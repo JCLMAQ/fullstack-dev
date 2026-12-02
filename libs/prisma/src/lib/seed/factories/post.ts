@@ -1,21 +1,32 @@
+import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import { Category, Organization, PrismaClient, User } from '../../generated/prisma/client';
+import type { Category, Organization, User } from '../../generated/prisma/client';
 
+export const createPost = async (
+  iOrg: number,
+  iUser: number,
+  z: number,
+  org: Pick<Organization, 'id'>,
+  user: Pick<User, 'id'>,
+  cat: Pick<Category, 'id'>,
+  orm: SeedOrm,
+) => {
+  console.log('Posts: ', z, '/Org: ', iOrg, '/User: ', iUser);
 
-export const createPost = async (iOrg: number,iUser: number, z: number, org: Organization, user: User, cat: Category, prisma: PrismaClient) => {
-
-  console.log("Posts: ",z,"/Org: ", iOrg,"/User: ", iUser);
-
-    const post = await prisma.post.create({
-      data: {
-        title: 'post : '+ z.toString + "/ Org: " + iOrg.toString()+ "/User: " + iUser.toString()  ,
-        content : faker.lorem.paragraph(),
-        published : faker.datatype.boolean(),
-        orderPost : faker.number.int(100),
-        org: { connect: { id: org.id }},
-        owner: { connect: { id: user.id } },
-        Categories: { connect: { id: cat.id}}
-      }
-    })
-    return post
-  }
+  const post = await orm.Post.create({
+    title:
+      'post : ' +
+      z.toString() +
+      '/ Org: ' +
+      iOrg.toString() +
+      '/User: ' +
+      iUser.toString(),
+    content: faker.lorem.paragraph(),
+    published: faker.datatype.boolean(),
+    orderPost: faker.number.int(100),
+    orgId: org.id,
+    ownerId: user.id,
+    Categories: (categories) => categories.connect({ id: cat.id }),
+  });
+  return post;
+};

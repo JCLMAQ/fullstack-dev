@@ -192,24 +192,24 @@ async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqu
    * Find public domains
    */
   async findPublic(): Promise<AppEmailDomain[]> {
-    return await this.prisma.appEmailDomain.findMany({
-      where: {
-        isPublic: true,
-        published: true,
-        isDeleted: 0,
-      },
-      orderBy: { domain: 'asc' },
-    });
+    const db = await this.prisma.getPrisma8();
+    return await db.orm.public.AppEmailDomain.where({
+      isPublic: true,
+      published: true,
+      isDeleted: 0,
+    })
+      .orderBy((row) => row.domain.asc())
+      .all();
   }
 
   /**
    * Get unique domain extensions
    */
   async getUniqueExtensions(): Promise<string[]> {
-    const domains = await this.prisma.appEmailDomain.findMany({
-      where: { isDeleted: 0 },
-      select: { domain: true },
-    });
+    const db = await this.prisma.getPrisma8();
+    const domains = await db.orm.public.AppEmailDomain.where({ isDeleted: 0 })
+      .select('domain')
+      .all();
 
     const extensions = new Set<string>();
     domains.forEach(({ domain }) => {
@@ -226,13 +226,14 @@ async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqu
    * Check if domain is allowed
    */
   async isDomainAllowed(domain: string): Promise<boolean> {
-    const result = await this.prisma.appEmailDomain.findFirst({
-      where: {
+    const db = await this.prisma.getPrisma8();
+    const result =
+      (await db.orm.public.AppEmailDomain.where({
         domain: domain.toLowerCase(),
         isDeleted: 0,
-      },
-      select: { allowed: true },
-    });
+      })
+        .select('allowed')
+        .first()) ?? null;
 
     return result?.allowed ?? false;
   }
@@ -241,12 +242,13 @@ async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqu
    * Check if domain exists
    */
   async domainExists(domain: string): Promise<boolean> {
-    const count = await this.prisma.appEmailDomain.count({
-      where: {
+    const db = await this.prisma.getPrisma8();
+    const count = await (
+      await db.orm.public.AppEmailDomain.where({
         domain: domain.toLowerCase(),
         isDeleted: 0,
-      },
-    });
+      }).aggregate((row) => ({ total: row.count() }))
+    ).total;
 
     return count > 0;
   }
@@ -255,26 +257,29 @@ async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqu
    * Get app email domain statistics
    */
   async getStatistics(): Promise<AppEmailDomainStatistics> {
-    const [
-      total,
-      allowed,
-      blocked,
-      published,
-      publicCount,
-      deleted,
-      domains,
-    ] = await Promise.all([
-      this.prisma.appEmailDomain.count({ where: { isDeleted: 0 } }),
-      this.prisma.appEmailDomain.count({ where: { allowed: true, isDeleted: 0 } }),
-      this.prisma.appEmailDomain.count({ where: { allowed: false, isDeleted: 0 } }),
-      this.prisma.appEmailDomain.count({ where: { published: true, isDeleted: 0 } }),
-      this.prisma.appEmailDomain.count({ where: { isPublic: true, isDeleted: 0 } }),
-      this.prisma.appEmailDomain.count({ where: { isDeleted: { gt: 0 } } }),
-      this.prisma.appEmailDomain.findMany({
-        where: { isDeleted: 0 },
-        select: { domain: true, allowed: true, createdAt: true, updatedAt: true },
-      }),
-    ]);
+    const db = await this.prisma.getPrisma8();
+    const [total, allowed, blocked, published, publicCount, deleted, domains] =
+      await Promise.all([
+        db.orm.public.AppEmailDomain.where({ isDeleted: 0 })
+          .aggregate((row) => ({ total: row.count() }))
+          .then(({ total }) => total),
+        db.orm.public.AppEmailDomain.where({ allowed: true, isDeleted: 0 })
+          .aggregate((row) => ({ total: row.count() }))
+          .then(({ total }) => total),
+        db.orm.public.AppEmailDomain.where({ allowed: false, isDeleted: 0 })
+          .aggregate((row) => ({ total: row.count() }))
+          .then(({ total }) => total),
+        db.orm.public.AppEmailDomain.where({ published: true, isDeleted: 0 })
+          .aggregate((row) => ({ total: row.count() }))
+          .then(({ total }) => total),
+        db.orm.public.AppEmailDomain.where({ isPublic: true, isDeleted: 0 })
+          .aggregate((row) => ({ total: row.count() }))
+          .then(({ total }) => total),
+        this.prisma.appEmailDomain.count({ where: { isDeleted: { gt: 0 } } }),
+        db.orm.public.AppEmailDomain.where({ isDeleted: 0 })
+          .select('domain', 'allowed', 'createdAt', 'updatedAt')
+          .all(),
+      ]);
 
     // Group by domain extension
     const extensionStats = new Map<string, { count: number; allowedCount: number; blockedCount: number }>();

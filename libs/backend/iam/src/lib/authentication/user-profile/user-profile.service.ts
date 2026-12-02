@@ -15,10 +15,11 @@ export class UserProfileService {
    */
   async getUserByEmail(email: string, lang = 'en'): Promise<UserProfileResponse | AuthResponse> {
     try {
-      const user = await this.prisma.user.findUnique({
-        where: { email: email.toLowerCase() },
-        include: { Language: true }
-      });
+      const db = await this.prisma.getPrisma8();
+      const user =
+        (await db.orm.public.User.where({ email: email.toLowerCase() })
+          .include('Language')
+          .first()) ?? null;
 
       if (!user) {
         return {
@@ -42,7 +43,7 @@ export class UserProfileService {
         nickName: user.nickName || undefined,
         title: user.title || undefined,
         Gender: user.Gender || undefined,
-        Role: user.Roles ? user.Roles.map(role => role.toString()) : undefined,
+        Role: user.Roles ? user.Roles.filter((role) => role !== null) : undefined,
         Language: user.Language?.code || undefined,
         photoUrl: user.photoUrl || undefined
       };
@@ -111,9 +112,9 @@ export class UserProfileService {
    */
   async isUserActive(email: string): Promise<boolean> {
     try {
-      const user = await this.prisma.user.findUnique({
-        where: { email: email.toLowerCase() }
-      });
+      const db = await this.prisma.getPrisma8();
+      const user =
+        (await db.orm.public.User.where({ email: email.toLowerCase() }).first()) ?? null;
 
       if (!user) return false;
 

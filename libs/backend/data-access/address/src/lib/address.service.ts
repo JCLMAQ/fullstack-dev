@@ -59,12 +59,9 @@ export class AddressService {
   // Find address by ID
   async findOne(id: number): Promise<Address> {
     try {
-      const address = await this.prisma.address.findUnique({
-        where: { id },
-        include: {
-          user: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      const address =
+        (await db.orm.public.Address.where({ id }).include('user').first()) ?? null;
 
       if (!address) {
         throw new NotFoundException(`Address with ID ${id} not found`);
@@ -151,13 +148,11 @@ export class AddressService {
   // Find addresses by type
   async findByType(type: AddressType): Promise<Address[]> {
     try {
-      return await this.prisma.address.findMany({
-        where: { addressType: type },
-        orderBy: { createdAt: 'desc' },
-        include: {
-          user: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      return await db.orm.public.Address.where({ addressType: type })
+        .include('user')
+        .orderBy((row) => row.createdAt.desc())
+        .all();
     } catch (error) {
       throw new BadRequestException(`Failed to fetch addresses by type: ${getErrorMessage(error)}`);
     }
@@ -166,15 +161,15 @@ export class AddressService {
   // Get primary address for user
   async getPrimaryAddress(userId: string): Promise<Address | null> {
     try {
-      return await this.prisma.address.findFirst({
-        where: {
+      const db = await this.prisma.getPrisma8();
+      return (
+        (await db.orm.public.Address.where({
           userId,
           isPrimary: true,
-        },
-        include: {
-          user: true,
-        },
-      });
+        })
+          .include('user')
+          .first()) ?? null
+      );
     } catch (error) {
       throw new BadRequestException(`Failed to fetch primary address: ${getErrorMessage(error)}`);
     }

@@ -57,15 +57,14 @@ export class CategoriesService {
   // Find a single category by ID
   async findOne(id: string): Promise<Category> {
     try {
-      const category = await this.prisma.category.findFirst({
-        where: {
+      const db = await this.prisma.getPrisma8();
+      const category =
+        (await db.orm.public.Category.where({
           id,
           isDeleted: 0,
-        },
-        include: {
-          Posts: true,
-        },
-      });
+        })
+          .include('Posts')
+          .first()) ?? null;
 
       if (!category) {
         throw new Error(`Category with ID ${id} not found`);
@@ -266,15 +265,15 @@ export class CategoriesService {
   // Find category by name (exact match)
   async findByName(name: string): Promise<Category | null> {
     try {
-      return await this.prisma.category.findFirst({
-        where: {
+      const db = await this.prisma.getPrisma8();
+      return (
+        (await db.orm.public.Category.where({
           name,
           isDeleted: 0,
-        },
-        include: {
-          Posts: true,
-        },
-      });
+        })
+          .include('Posts')
+          .first()) ?? null
+      );
     } catch (error) {
       throw new Error(`Failed to find category by name: ${getErrorMessage(error)}`);
     }

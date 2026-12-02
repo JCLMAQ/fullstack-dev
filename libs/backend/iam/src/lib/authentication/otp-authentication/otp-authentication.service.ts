@@ -25,18 +25,11 @@ export class OtpAuthenticationService {
   }
 
   async enableTfaForUser(email: string, secret: string) {
-    const user = await this.prisma.user.findFirstOrThrow({
-      where: { email },
-      select: { id: true },
+    const db = await this.prisma.getPrisma8();
+    const user = await db.orm.public.User.where({ email }).update({
+      tfaSecret: secret,
+      isTfaEnable: true,
     });
-    await this.prisma.user.update({
-      where: {
-        id: user.id,
-      },
-      data: {
-        tfaSecret: secret,
-        isTfaEnable: true,
-      },
-    });
+    if (!user) throw new Error('User not found');
   }
 }

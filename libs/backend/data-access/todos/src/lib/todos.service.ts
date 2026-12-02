@@ -194,23 +194,15 @@ export class TodosService {
    * Récupère les sous-todos d'un todo principal
    */
   async findSubTodos(mainTodoId: string) {
-    return this.prisma.todo.findMany({
-      where: {
-        mainTodoId,
-        isDeleted: 0,
-      },
-      include: {
-        owner: true,
-        Users: {
-          include: {
-            user: true,
-          },
-        },
-      },
-      orderBy: {
-        orderTodo: 'asc',
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.Todo.where({
+      mainTodoId,
+      isDeleted: 0,
+    })
+      .include('owner')
+      .include('Users', (relation) => relation.include('user'))
+      .orderBy((row) => row.orderTodo.asc())
+      .all();
   }
 
   /**
@@ -277,28 +269,16 @@ export class TodosService {
    * Récupère les todos d'une organisation
    */
   async findByOrganization(orgId: string) {
-    return this.prisma.todo.findMany({
-      where: {
-        orgId,
-        isDeleted: 0,
-      },
-      include: {
-        owner: true,
-        Users: {
-          include: {
-            user: true,
-          },
-        },
-        SubTodos: {
-          include: {
-            owner: true,
-          },
-        },
-      },
-      orderBy: {
-        orderTodo: 'asc',
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.Todo.where({
+      orgId,
+      isDeleted: 0,
+    })
+      .include('owner')
+      .include('Users', (relation) => relation.include('user'))
+      .include('SubTodos', (relation) => relation.include('owner'))
+      .orderBy((row) => row.orderTodo.asc())
+      .all();
   }
 
   /**

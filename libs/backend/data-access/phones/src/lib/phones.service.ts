@@ -147,41 +147,36 @@ export class PhonesService {
    * Récupère les téléphones par type
    */
   async findByType(phoneType: PhoneType) {
-    return this.prisma.phone.findMany({
-      where: {
-        phoneType,
-      },
-      include: {
-        user: true,
-      },
-      orderBy: {
-        createdAt: 'asc',
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.Phone.where({
+      phoneType,
+    })
+      .include('user')
+      .orderBy((row) => row.createdAt.asc())
+      .all();
   }
 
   /**
    * Récupère le téléphone primaire d'un utilisateur
    */
   async findPrimaryByUser(userId: string): Promise<Phone | null> {
-    return this.prisma.phone.findFirst({
-      where: {
+    const db = await this.prisma.getPrisma8();
+    return (
+      (await db.orm.public.Phone.where({
         userId,
         isPrimary: true,
-      },
-      include: {
-        user: true,
-      },
-    });
+      })
+        .include('user')
+        .first()) ?? null
+    );
   }
 
   /**
    * Définit un téléphone comme primaire
    */
   async setPrimary(phoneId: number): Promise<Phone> {
-    const phone = await this.prisma.phone.findUnique({
-      where: { id: phoneId },
-    });
+    const db = await this.prisma.getPrisma8();
+    const phone = (await db.orm.public.Phone.where({ id: phoneId }).first()) ?? null;
 
     if (!phone) {
       throw new Error('Téléphone non trouvé');

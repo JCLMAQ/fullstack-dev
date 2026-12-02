@@ -23,10 +23,11 @@ export class AvatarBase64Service {
     console.log('✅ Validation base64 OK, mise à jour utilisateur...');
 
     // Sauvegarder directement dans photoUrl
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: { photoUrl: base64Data }
+    const db = await this.prisma.getPrisma8();
+    const user = await db.orm.public.User.where({ id: userId }).update({
+      photoUrl: base64Data,
     });
+    if (!user) throw new Error('User not found');
 
     console.log('✅ Utilisateur mis à jour avec succès');
   }
@@ -35,10 +36,9 @@ export class AvatarBase64Service {
    * Récupère l'avatar base64 d'un utilisateur
    */
   async getAvatarBase64(userId: string): Promise<string | null> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { photoUrl: true }
-    });
+    const db = await this.prisma.getPrisma8();
+    const user =
+      (await db.orm.public.User.where({ id: userId }).select('photoUrl').first()) ?? null;
 
     // Retourner seulement si c'est du base64 (commence par data:image/)
     if (user?.photoUrl?.startsWith('data:image/')) {
@@ -52,9 +52,10 @@ export class AvatarBase64Service {
    * Supprime l'avatar d'un utilisateur
    */
   async deleteAvatar(userId: string): Promise<void> {
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: { photoUrl: null }
+    const db = await this.prisma.getPrisma8();
+    const user = await db.orm.public.User.where({ id: userId }).update({
+      photoUrl: null,
     });
+    if (!user) throw new Error('User not found');
   }
 }

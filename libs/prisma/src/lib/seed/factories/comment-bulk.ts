@@ -1,11 +1,12 @@
+import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import { Post, PrismaClient, User } from '../../generated/prisma/client';
+import type { Post, User } from '../../generated/prisma/client';
 
 export const createCommentsForPost = async (
-  post: Post,
-  users: User[],
+  post: Pick<Post, 'id' | 'ownerId'>,
+  users: readonly Pick<User, 'id'>[],
   commentsPerPost: number,
-  prisma: PrismaClient
+  orm: SeedOrm,
 ): Promise<void> => {
   // Get random comments from different users (avoid post owner commenting their own post)
   const postOwner = post.ownerId;
@@ -16,14 +17,12 @@ export const createCommentsForPost = async (
     .slice(0, Math.min(commentsPerPost, eligibleUsers.length));
 
   for (const user of selectedUsers) {
-    await prisma.comment.create({
-      data: {
-        orderComment: faker.number.int(100),
-        content: faker.lorem.sentences({ min: 1, max: 3 }),
-        published: faker.datatype.boolean({ likelihood: 80 }),
-        author: { connect: { id: user.id } },
-        post: { connect: { id: post.id } },
-      },
+    await orm.Comment.create({
+      orderComment: faker.number.int(100),
+      content: faker.lorem.sentences({ min: 1, max: 3 }),
+      published: faker.datatype.boolean({ probability: 0.8 }),
+      authorId: user.id,
+      postId: post.id,
     });
   }
 };

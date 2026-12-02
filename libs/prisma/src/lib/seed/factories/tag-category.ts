@@ -1,23 +1,22 @@
-import { PrismaClient, TagCategories } from '../../generated/prisma/client';
+import type { SeedOrm } from '../seed-orm';
+import type { TagCategories } from '../../generated/prisma/client';
 
 type TagCategoryOptions = {
   models?: string[];
 };
 
 export async function createTagCategories(
-  prisma: PrismaClient,
-  options?: TagCategoryOptions
-): Promise<TagCategories[]> {
+  orm: SeedOrm,
+  options?: TagCategoryOptions,
+): Promise<Pick<TagCategories, 'id' | 'modelName'>[]> {
   const models = options?.models ?? ['Post', 'Task', 'Todo', 'Group', 'File'];
-  const categories: TagCategories[] = [];
+  const categories: Pick<TagCategories, 'id' | 'modelName'>[] = [];
 
   for (const modelName of models) {
-    const category = await prisma.tagCategories.create({
-      data: {
-        modelName,
-        recordId: `seed-${modelName.toLowerCase()}`,
-        description: `Tags for ${modelName}`,
-      },
+    const category = await orm.TagCategories.create({
+      modelName,
+      recordId: `seed-${modelName.toLowerCase()}`,
+      description: `Tags for ${modelName}`,
     });
 
     categories.push(category);

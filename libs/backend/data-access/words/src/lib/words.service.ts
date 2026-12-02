@@ -56,16 +56,11 @@ export class WordsService {
 
   async findOne(id: number): Promise<Word> {
     try {
-      const word = await this.prisma.word.findUnique({
-        where: { id },
-        include: {
-          translations: {
-            include: {
-              language: true,
-            },
-          },
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      const word =
+        (await db.orm.public.Word.where({ id })
+          .include('translations', (relation) => relation.include('language'))
+          .first()) ?? null;
 
       if (!word) {
         throw new Error(`Word with ID ${id} not found`);
@@ -79,16 +74,12 @@ export class WordsService {
 
   async findBySlug(slug: string): Promise<Word | null> {
     try {
-      return await this.prisma.word.findUnique({
-        where: { slug },
-        include: {
-          translations: {
-            include: {
-              language: true,
-            },
-          },
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      return (
+        (await db.orm.public.Word.where({ slug })
+          .include('translations', (relation) => relation.include('language'))
+          .first()) ?? null
+      );
     } catch (error) {
       throw new Error(`Failed to fetch word by slug: ${getErrorMessage(error)}`);
     }

@@ -57,15 +57,14 @@ export class StoriesService {
   // Find a single story by ID
   async findOne(id: string): Promise<Story> {
     try {
-      const story = await this.prisma.story.findFirst({
-        where: {
+      const db = await this.prisma.getPrisma8();
+      const story =
+        (await db.orm.public.Story.where({
           id,
           isDeleted: 0,
-        },
-        include: {
-          user: true,
-        },
-      });
+        })
+          .include('user')
+          .first()) ?? null;
 
       if (!story) {
         throw new Error(`Story with ID ${id} not found`);
@@ -244,12 +243,13 @@ export class StoriesService {
   // Get stories count by user
   async getStoriesCountByUser(userId: string): Promise<number> {
     try {
-      return await this.prisma.story.count({
-        where: {
+      const db = await this.prisma.getPrisma8();
+      return await (
+        await db.orm.public.Story.where({
           user_id: userId,
           isDeleted: 0,
-        },
-      });
+        }).aggregate((row) => ({ total: row.count() }))
+      ).total;
     } catch (error) {
       throw new Error(`Failed to count stories for user: ${getErrorMessage(error)}`);
     }

@@ -97,18 +97,12 @@ export class UserFollowersService {
   // Find a specific follow relationship by user and follower IDs
   async findOne(userId: string, followerId: string): Promise<UserFollowerLink | null> {
     try {
-      return await this.prisma.userFollowerLink.findUnique({
-        where: {
-          user_id_follower_id: {
-            user_id: userId,
-            follower_id: followerId,
-          },
-        },
-        include: {
-          user: true,
-          follower: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      return (await db.orm.public.UserFollowerLink
+        .where({ user_id: userId, follower_id: followerId })
+        .include('user')
+        .include('follower')
+        .first()) ?? null;
     } catch (error) {
       throw new Error(`Failed to fetch follow relationship: ${getErrorMessage(error)}`);
     }
@@ -151,9 +145,11 @@ export class UserFollowersService {
   // Count followers for a specific user
   async countFollowers(userId: string): Promise<number> {
     try {
-      return await this.prisma.userFollowerLink.count({
-        where: { user_id: userId },
-      });
+      const db = await this.prisma.getPrisma8();
+      const { total } = await db.orm.public.UserFollowerLink.where({ user_id: userId }).aggregate((row) => ({
+          total: row.count(),
+        }));
+      return total;
     } catch (error) {
       throw new Error(`Failed to count followers: ${getErrorMessage(error)}`);
     }
@@ -162,9 +158,11 @@ export class UserFollowersService {
   // Count users that a specific user is following
   async countFollowing(followerId: string): Promise<number> {
     try {
-      return await this.prisma.userFollowerLink.count({
-        where: { follower_id: followerId },
-      });
+      const db = await this.prisma.getPrisma8();
+      const { total } = await db.orm.public.UserFollowerLink.where({ follower_id: followerId }).aggregate(
+          (row) => ({ total: row.count() }),
+        );
+      return total;
     } catch (error) {
       throw new Error(`Failed to count following users: ${getErrorMessage(error)}`);
     }
@@ -193,23 +191,15 @@ export class UserFollowersService {
   // Get users with most followers
   async getMostFollowedUsers(limit = 10): Promise<{ user_id: string; _count: number }[]> {
     try {
-      const result = await this.prisma.userFollowerLink.groupBy({
-        by: ['user_id'],
-        _count: {
-          user_id: true,
-        },
-        orderBy: {
-          _count: {
-            user_id: 'desc',
-          },
-        },
-        take: limit,
-      });
-
-      return result.map(item => ({
-        user_id: item.user_id,
-        _count: item._count.user_id,
-      }));
+      const db = await this.prisma.getPrisma8();
+      const rows = await db.query(db.raw.sql`
+        SELECT "user_id", COUNT(*) AS "_count"
+        FROM "public"."UserFollowerLink"
+        GROUP BY "user_id"
+        ORDER BY "_count" DESC
+        LIMIT ${limit}
+      `.returnsRow({ user_id: 'pg/text@1', _count: 'pg/int8@1' }).build());
+      return rows.map((row) => ({ ...row, _count: Number(row._count) }));
     } catch (error) {
       throw new Error(`Failed to get most followed users: ${getErrorMessage(error)}`);
     }
@@ -218,23 +208,15 @@ export class UserFollowersService {
   // Get users who follow the most users
   async getMostActiveFollowers(limit = 10): Promise<{ follower_id: string; _count: number }[]> {
     try {
-      const result = await this.prisma.userFollowerLink.groupBy({
-        by: ['follower_id'],
-        _count: {
-          follower_id: true,
-        },
-        orderBy: {
-          _count: {
-            follower_id: 'desc',
-          },
-        },
-        take: limit,
-      });
-
-      return result.map(item => ({
-        follower_id: item.follower_id,
-        _count: item._count.follower_id,
-      }));
+      const db = await this.prisma.getPrisma8();
+      const rows = await db.query(db.raw.sql`
+        SELECT "follower_id", COUNT(*) AS "_count"
+        FROM "public"."UserFollowerLink"
+        GROUP BY "follower_id"
+        ORDER BY "_count" DESC
+        LIMIT ${limit}
+      `.returnsRow({ follower_id: 'pg/text@1', _count: 'pg/int8@1' }).build());
+      return rows.map((row) => ({ ...row, _count: Number(row._count) }));
     } catch (error) {
       throw new Error(`Failed to get most active followers: ${getErrorMessage(error)}`);
     }

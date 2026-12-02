@@ -14,21 +14,19 @@ export class DictionariesService {
    * Returns format: { en: { key: value }, fr: { key: value }, ... }
    */
   async getAllDictionaries() {
-    // Get all languages
-    const languages = await this.prisma.language.findMany({
-      select: { id: true, code: true },
-    });
-
-    // Get all words with their translations
-    const words = await this.prisma.word.findMany({
-      include: {
-        translations: {
-          include: {
-            language: true,
-          },
-        },
-      },
-    });
+    const {
+      orm: { public: orm },
+    } = await this.prisma.getPrisma8();
+    const [languages, words] = await Promise.all([
+      orm.Language.select('code').all(),
+      orm.Word.select('slug')
+        .include('translations', (translations) =>
+          translations
+            .select('text')
+            .include('language', (language) => language.select('code')),
+        )
+        .all(),
+    ]);
 
     // Build dictionaries object grouped by language
     const dictionaries: Record<string, Record<string, string>> = {};
@@ -43,6 +41,7 @@ export class DictionariesService {
     // Populate dictionaries with translations
     words.forEach((word) => {
       word.translations.forEach((translation) => {
+        if (!translation.language) return;
         const langCode = translation.language.code;
         // Use word slug as key and translation text as value
         dictionaries[langCode][word.slug] = translation.text;
@@ -62,24 +61,27 @@ export class DictionariesService {
   async getDictionaryByLanguage(languageCode: string) {
     // Get language
     const db = await this.prisma.getPrisma8();
-    const language = await db.orm.public.Language.where({ code: languageCode }).first();
+    const language = await db.orm.public.Language.where({
+      code: languageCode,
+    }).first();
 
     if (!language) {
       throw new Error(`Language ${languageCode} not found`);
     }
 
     // Get all translations for this language
-    const translations = await this.prisma.translation.findMany({
-      where: { languageId: language.id },
-      include: {
-        word: true,
-      },
-    });
+    const translations = await db.orm.public.Translation.where({
+      languageId: language.id,
+    })
+      .select('text')
+      .include('word', (word) => word.select('slug'))
+      .all();
 
     // Build dictionary object
     const dictionary: Record<string, string> = {};
     translations.forEach((translation) => {
-      dictionary[translation.word.slug] = translation.text;
+      if (translation.word)
+        dictionary[translation.word.slug] = translation.text;
     });
 
     return dictionary;
@@ -90,16 +92,15 @@ export class DictionariesService {
    * Returns format: { slug: "apple", type: "WORD", translations: { en: "apple", fr: "pomme" } }
    */
   async getWordTranslations(slug: string) {
-    const word = await this.prisma.word.findUnique({
-      where: { slug },
-      include: {
-        translations: {
-          include: {
-            language: true,
-          },
-        },
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    const word = await db.orm.public.Word.where({ slug })
+      .select('slug', 'type')
+      .include('translations', (translations) =>
+        translations
+          .select('text')
+          .include('language', (language) => language.select('code')),
+      )
+      .first();
 
     if (!word) {
       throw new Error(`Word ${slug} not found`);
@@ -108,7 +109,8 @@ export class DictionariesService {
     // Build translations object grouped by language code
     const translations: Record<string, string> = {};
     word.translations.forEach((translation) => {
-      translations[translation.language.code] = translation.text;
+      if (translation.language)
+        translations[translation.language.code] = translation.text;
     });
 
     return {

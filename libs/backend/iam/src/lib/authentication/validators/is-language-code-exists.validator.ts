@@ -15,7 +15,8 @@ export class IsLanguageCodeExistsConstraint implements ValidatorConstraintInterf
 
   async validate(code: string): Promise<boolean> {
     if (!code) return true; // handled by @IsOptional
-    const language = await this.prisma.language.findUnique({ where: { code } });
+    const db = await this.prisma.getPrisma8();
+    const language = await db.orm.public.Language.where({ code }).select('id').first();
     return !!language;
   }
 

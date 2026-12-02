@@ -442,6 +442,7 @@ export class OrgEmailUseTosService {
     byUseTo: Array<{ useTo: string; count: number }>;
     byOrganization: Array<{ orgId: string; count: number; orgName?: string }>;
   }> {
+    const db = await this.prisma.getPrisma8();
     const [
       total,
       published,
@@ -453,13 +454,25 @@ export class OrgEmailUseTosService {
       byEmailOrg,
       byUseTo,
     ] = await Promise.all([
-      this.prisma.orgEmailUseTo.count(),
-      this.prisma.orgEmailUseTo.count({ where: { published: true, isDeleted: 0 } }),
+      db.orm.public.OrgEmailUseTo.aggregate((row) => ({ total: row.count() })).then(
+        ({ total }) => total,
+      ),
+      db.orm.public.OrgEmailUseTo.where({ published: true, isDeleted: 0 })
+        .aggregate((row) => ({ total: row.count() }))
+        .then(({ total }) => total),
       this.prisma.orgEmailUseTo.count({ where: { isDeleted: { gt: 0 } } }),
-      this.prisma.orgEmailUseTo.count({ where: { isPublic: true, isDeleted: 0 } }),
-      this.prisma.orgEmailUseTo.count({ where: { isPublic: false, isDeleted: 0 } }),
-      this.prisma.orgEmailUseTo.count({ where: { isActiv: true, isDeleted: 0 } }),
-      this.prisma.orgEmailUseTo.count({ where: { isActiv: false, isDeleted: 0 } }),
+      db.orm.public.OrgEmailUseTo.where({ isPublic: true, isDeleted: 0 })
+        .aggregate((row) => ({ total: row.count() }))
+        .then(({ total }) => total),
+      db.orm.public.OrgEmailUseTo.where({ isPublic: false, isDeleted: 0 })
+        .aggregate((row) => ({ total: row.count() }))
+        .then(({ total }) => total),
+      db.orm.public.OrgEmailUseTo.where({ isActiv: true, isDeleted: 0 })
+        .aggregate((row) => ({ total: row.count() }))
+        .then(({ total }) => total),
+      db.orm.public.OrgEmailUseTo.where({ isActiv: false, isDeleted: 0 })
+        .aggregate((row) => ({ total: row.count() }))
+        .then(({ total }) => total),
       this.prisma.orgEmailUseTo.groupBy({
         by: ['emailOrgId'],
         _count: { id: true },
@@ -593,42 +606,30 @@ export class OrgEmailUseTosService {
    * Gets published organization email use tos for a specific email
    */
   async getPublishedByEmailOrg(emailOrgId: number): Promise<OrgEmailUseTo[]> {
-    return this.prisma.orgEmailUseTo.findMany({
-      where: {
-        emailOrgId,
-        published: true,
-        isDeleted: 0,
-      },
-      include: {
-        emailOrg: {
-          include: {
-            org: true,
-          },
-        },
-      },
-      orderBy: { useTo: 'asc' },
-    });
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.OrgEmailUseTo.where({
+      emailOrgId,
+      published: true,
+      isDeleted: 0,
+    })
+      .include('emailOrg', (relation) => relation.include('org'))
+      .orderBy((row) => row.useTo.asc())
+      .all();
   }
 
   /**
    * Gets public organization email use tos
    */
   async getPublicUseTos(): Promise<OrgEmailUseTo[]> {
-    return this.prisma.orgEmailUseTo.findMany({
-      where: {
-        isPublic: true,
-        published: true,
-        isDeleted: 0,
-      },
-      include: {
-        emailOrg: {
-          include: {
-            org: true,
-          },
-        },
-      },
-      orderBy: { useTo: 'asc' },
-    });
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.OrgEmailUseTo.where({
+      isPublic: true,
+      published: true,
+      isDeleted: 0,
+    })
+      .include('emailOrg', (relation) => relation.include('org'))
+      .orderBy((row) => row.useTo.asc())
+      .all();
   }
 
   /**
@@ -664,22 +665,21 @@ export class OrgEmailUseTosService {
     }
 
     // Check if email organization exists
-    const emailOrgExists = await this.prisma.orgEmail.findFirst({
-      where: { id: emailOrgId, isDeleted: 0 },
-    });
+    const db = await this.prisma.getPrisma8();
+    const emailOrgExists =
+      (await db.orm.public.OrgEmail.where({ id: emailOrgId, isDeleted: 0 }).first()) ?? null;
 
     if (!emailOrgExists) {
       errors.push('Email organization does not exist');
     }
 
     // Check for duplicate use to for the same email organization
-    const existingUseTo = await this.prisma.orgEmailUseTo.findFirst({
-      where: {
+    const existingUseTo =
+      (await db.orm.public.OrgEmailUseTo.where({
         useTo: useTo.trim(),
         emailOrgId,
         isDeleted: 0,
-      },
-    });
+      }).first()) ?? null;
 
     if (existingUseTo) {
       errors.push('Use to already exists for this email organization');

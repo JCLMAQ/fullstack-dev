@@ -57,15 +57,14 @@ export class ProfilesService {
   // Find a single profile by ID
   async findOne(id: number): Promise<Profile> {
     try {
-      const profile = await this.prisma.profile.findFirst({
-        where: {
+      const db = await this.prisma.getPrisma8();
+      const profile =
+        (await db.orm.public.Profile.where({
           id,
           isDeleted: 0,
-        },
-        include: {
-          Users: true,
-        },
-      });
+        })
+          .include('Users')
+          .first()) ?? null;
 
       if (!profile) {
         throw new Error(`Profile with ID ${id} not found`);

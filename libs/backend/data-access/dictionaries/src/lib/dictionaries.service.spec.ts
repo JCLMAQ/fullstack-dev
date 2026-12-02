@@ -1,3 +1,4 @@
+import { PrismaClientService } from '@db/prisma-client';
 import { Test } from '@nestjs/testing';
 import { DictionariesService } from './dictionaries.service';
 
@@ -6,7 +7,7 @@ describe('DictionariesService', () => {
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
-      providers: [DictionariesService],
+      providers: [DictionariesService, { provide: PrismaClientService, useValue: {} }],
     }).compile();
 
     service = module.get(DictionariesService);

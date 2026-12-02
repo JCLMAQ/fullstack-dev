@@ -231,21 +231,21 @@ export class AuthenticationController {
     @ActiveUser() activeUser: ActiveUserData,
     @I18nLang() lang: string
   ): Promise<UserProfileResponse | AuthResponse> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: activeUser.sub },
-      select: {
-        id: true,
-        email: true,
-        firstName: true,
-        lastName: true,
-        nickName: true,
-        title: true,
-        Gender: true,
-        Language: true,
-        photoUrl: true,
-        Roles: true
-      }
-    });
+    const db = await this.prisma.getPrisma8();
+    const user = await db.orm.public.User.where({ id: activeUser.sub })
+      .select(
+        'id',
+        'email',
+        'firstName',
+        'lastName',
+        'nickName',
+        'title',
+        'Gender',
+        'photoUrl',
+        'Roles',
+      )
+      .include('Language', (language) => language.select('code'))
+      .first();
 
     if (!user) {
       return {
@@ -262,7 +262,7 @@ export class AuthenticationController {
       nickName: user.nickName || undefined,
       title: user.title || undefined,
       Gender: user.Gender || undefined,
-      Role: user.Roles ? user.Roles.map(role => role.toString()) : undefined,
+      Role: user.Roles ? user.Roles.filter((role) => role !== null) : undefined,
       Language: user.Language?.code || undefined,
       photoUrl: user.photoUrl || undefined
     };

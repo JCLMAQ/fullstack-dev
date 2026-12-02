@@ -36,11 +36,7 @@ export class ApiKeysRepository {
   }
 
   async findAllApiKeyforOneUser(userId: string): Promise<ApiKey[]> {
-    const apiKeys: ApiKey[] = await this.prisma.apiKey.findMany({
-      where: {
-        user: { id: userId },
-      },
-    });
-    return apiKeys;
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.ApiKey.where({ userId }).all();
   }
 }

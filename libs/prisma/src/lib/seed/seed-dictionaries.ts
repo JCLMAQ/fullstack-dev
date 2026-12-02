@@ -1,14 +1,9 @@
-import { PrismaPg } from '@prisma/adapter-pg';
-import { DictioEntryType, PrismaClient } from '../generated/prisma/client';
-import { createTranslation, createWord } from './factories';
+import { DictioEntryType } from '../generated/prisma/enums';
+import { createPrisma8Client } from '../prisma8-client';
 
-const adapter = new PrismaPg({
-  connectionString:
-    process.env['DATABASE_URL'] ||
-    'postgresql://postgres:password@localhost:5432/postgres',
-});
-
-const prisma = new PrismaClient({ adapter });
+const connectionString =
+  process.env['DATABASE_URL'] ||
+  'postgresql://postgres:password@localhost:5432/postgres';
 
 // Dataset simple avec ~50 mots réalistes traduits en 4 langues (EN, FR, DE, NL)
 // Structure: slug, type (WORD/PHRASE/SENTENCE/IDIOM), translations (EN/FR/DE/NL)
@@ -419,20 +414,15 @@ const dictionaryDataset: Array<{
 async function main() {
   console.log('🌱 Starting dictionary seed...\n');
 
+  const db = await createPrisma8Client(connectionString);
+  const language = db.orm.public.Language;
   try {
-    // Récupérer les 4 langues existantes (créées par seed-param)
-    const enLanguage = await prisma.language.findUnique({
-      where: { code: 'en' },
-    });
-    const frLanguage = await prisma.language.findUnique({
-      where: { code: 'fr' },
-    });
-    const deLanguage = await prisma.language.findUnique({
-      where: { code: 'de' },
-    });
-    const nlLanguage = await prisma.language.findUnique({
-      where: { code: 'nl' },
-    });
+    const [enLanguage, frLanguage, deLanguage, nlLanguage] = await Promise.all([
+      language.where({ code: 'en' }).select('id').first(),
+      language.where({ code: 'fr' }).select('id').first(),
+      language.where({ code: 'de' }).select('id').first(),
+      language.where({ code: 'nl' }).select('id').first(),
+    ]);
 
     if (!enLanguage || !frLanguage || !deLanguage || !nlLanguage) {
       throw new Error(
@@ -460,38 +450,18 @@ async function main() {
       const entry = dictionaryDataset[i];
       console.log(`[${i + 1}/${dictionaryDataset.length}] Creating: ${entry.slug} (${entry.type})`);
 
-      // Créer le Word
-      const word = await createWord(entry.slug, entry.type, prisma);
-
-      // Créer les Translations pour les 4 langues
-      await createTranslation(
-        word.id,
-        languages.en,
-        entry.translations.en,
-        undefined,
-        prisma
-      );
-      await createTranslation(
-        word.id,
-        languages.fr,
-        entry.translations.fr,
-        undefined,
-        prisma
-      );
-      await createTranslation(
-        word.id,
-        languages.de,
-        entry.translations.de,
-        undefined,
-        prisma
-      );
-      await createTranslation(
-        word.id,
-        languages.nl,
-        entry.translations.nl,
-        undefined,
-        prisma
-      );
+      await db.transaction(async (tx) => {
+        const word = await tx.orm.public.Word.create({
+          slug: entry.slug,
+          type: entry.type,
+        });
+        await tx.orm.public.Translation.createAndCount([
+          { wordId: word.id, languageId: languages.en, text: entry.translations.en },
+          { wordId: word.id, languageId: languages.fr, text: entry.translations.fr },
+          { wordId: word.id, languageId: languages.de, text: entry.translations.de },
+          { wordId: word.id, languageId: languages.nl, text: entry.translations.nl },
+        ]);
+      });
     }
 
     console.log('\n✅ Dictionary seed completed successfully!');
@@ -513,17 +483,12 @@ async function main() {
       const percentage = ((count / dictionaryDataset.length) * 100).toFixed(1);
       console.log(`  - ${type}: ${count} (${percentage}%)`);
     });
-  } catch (error) {
-    console.error('❌ Error during dictionary seed:', error);
-    process.exit(1);
+  } finally {
+    await db.close();
   }
 }
 
-main()
-  .catch((e) => {
-    console.log(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+main().catch((error: unknown) => {
+  console.error('❌ Error during dictionary seed:', error);
+  process.exitCode = 1;
+});

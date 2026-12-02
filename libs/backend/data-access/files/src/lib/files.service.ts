@@ -274,14 +274,10 @@ export class FilesService {
     storageTypes: Record<string, number>;
     categories: Record<string, number>;
   }> {
-    const files = await this.prisma.file.findMany({
-      where: { isDeleted: 0 },
-      select: {
-        fileSize: true,
-        storageType: true,
-        category: true,
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    const files = await db.orm.public.File.where({ isDeleted: 0 })
+      .select('fileSize', 'storageType', 'category')
+      .all();
 
     const totalFiles = files.length;
     const totalSize = files.reduce((sum, file) => sum + file.fileSize, 0);

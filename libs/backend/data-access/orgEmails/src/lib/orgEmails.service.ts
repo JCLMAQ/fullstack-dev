@@ -311,26 +311,29 @@ export class OrgEmailsService {
     private: number;
     byOrganization: Array<{ orgId: string; count: number; orgName?: string }>;
   }> {
-    const [
-      total,
-      published,
-      deleted,
-      publicEmails,
-      privateEmails,
-      byOrganization,
-    ] = await Promise.all([
-      this.prisma.orgEmail.count(),
-      this.prisma.orgEmail.count({ where: { published: true, isDeleted: 0 } }),
-      this.prisma.orgEmail.count({ where: { isDeleted: { gt: 0 } } }),
-      this.prisma.orgEmail.count({ where: { isPublic: true, isDeleted: 0 } }),
-      this.prisma.orgEmail.count({ where: { isPublic: false, isDeleted: 0 } }),
-      this.prisma.orgEmail.groupBy({
-        by: ['orgId'],
-        _count: { id: true },
-        where: { isDeleted: 0 },
-        orderBy: { _count: { id: 'desc' } },
-      }),
-    ]);
+    const db = await this.prisma.getPrisma8();
+    const [total, published, deleted, publicEmails, privateEmails, byOrganization] =
+      await Promise.all([
+        db.orm.public.OrgEmail.aggregate((row) => ({ total: row.count() })).then(
+          ({ total }) => total,
+        ),
+        db.orm.public.OrgEmail.where({ published: true, isDeleted: 0 })
+          .aggregate((row) => ({ total: row.count() }))
+          .then(({ total }) => total),
+        this.prisma.orgEmail.count({ where: { isDeleted: { gt: 0 } } }),
+        db.orm.public.OrgEmail.where({ isPublic: true, isDeleted: 0 })
+          .aggregate((row) => ({ total: row.count() }))
+          .then(({ total }) => total),
+        db.orm.public.OrgEmail.where({ isPublic: false, isDeleted: 0 })
+          .aggregate((row) => ({ total: row.count() }))
+          .then(({ total }) => total),
+        this.prisma.orgEmail.groupBy({
+          by: ['orgId'],
+          _count: { id: true },
+          where: { isDeleted: 0 },
+          orderBy: { _count: { id: 'desc' } },
+        }),
+      ]);
 
     // Get organization names for the statistics
     const orgIds = byOrganization.map(item => item.orgId);
@@ -393,36 +396,32 @@ export class OrgEmailsService {
    * Gets published organization emails for a specific organization
    */
   async getPublishedByOrganization(orgId: string): Promise<OrgEmail[]> {
-    return this.prisma.orgEmail.findMany({
-      where: {
-        orgId,
-        published: true,
-        isDeleted: 0,
-      },
-      include: {
-        org: true,
-        OrgEmailUseTos: true,
-      },
-      orderBy: { email: 'asc' },
-    });
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.OrgEmail.where({
+      orgId,
+      published: true,
+      isDeleted: 0,
+    })
+      .include('org')
+      .include('OrgEmailUseTos')
+      .orderBy((row) => row.email.asc())
+      .all();
   }
 
   /**
    * Gets public organization emails
    */
   async getPublicEmails(): Promise<OrgEmail[]> {
-    return this.prisma.orgEmail.findMany({
-      where: {
-        isPublic: true,
-        published: true,
-        isDeleted: 0,
-      },
-      include: {
-        org: true,
-        OrgEmailUseTos: true,
-      },
-      orderBy: { email: 'asc' },
-    });
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.OrgEmail.where({
+      isPublic: true,
+      published: true,
+      isDeleted: 0,
+    })
+      .include('org')
+      .include('OrgEmailUseTos')
+      .orderBy((row) => row.email.asc())
+      .all();
   }
 
   /**
@@ -438,22 +437,21 @@ export class OrgEmailsService {
     }
 
     // Check if organization exists
-    const orgExists = await this.prisma.organization.findFirst({
-      where: { id: orgId, isDeleted: 0 },
-    });
+    const db = await this.prisma.getPrisma8();
+    const orgExists =
+      (await db.orm.public.Organization.where({ id: orgId, isDeleted: 0 }).first()) ?? null;
 
     if (!orgExists) {
       errors.push('Organization does not exist');
     }
 
     // Check for duplicate email in the same organization
-    const existingEmail = await this.prisma.orgEmail.findFirst({
-      where: {
+    const existingEmail =
+      (await db.orm.public.OrgEmail.where({
         email,
         orgId,
         isDeleted: 0,
-      },
-    });
+      }).first()) ?? null;
 
     if (existingEmail) {
       errors.push('Email already exists for this organization');

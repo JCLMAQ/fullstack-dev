@@ -20,9 +20,9 @@ export class AccountValidationService {
     lang = 'en',
   ): Promise<AuthResponse> {
     // Find user by email
-    const user = await this.prisma.user.findUnique({
-      where: { email: email.toLowerCase() },
-    });
+    const db = await this.prisma.getPrisma8();
+    const user =
+      (await db.orm.public.User.where({ email: email.toLowerCase() }).first()) ?? null;
 
     if (!user) {
       return {
@@ -49,14 +49,12 @@ export class AccountValidationService {
       expiresAt.setHours(expiresAt.getHours() + 24); // 24 hours expiry
 
       // Save token to database
-      await this.prisma.token.create({
-        data: {
-          tokenId: token,
-          type: TokenType.ACCOUNT,
-          userId: user.id,
-          expiration: expiresAt,
-          valid: true,
-        },
+      await db.orm.public.Token.create({
+        tokenId: token,
+        type: TokenType.ACCOUNT,
+        userId: user.id,
+        expiration: expiresAt,
+        valid: true,
       });
 
       // TODO: Send email with validation link
@@ -86,22 +84,25 @@ export class AccountValidationService {
    */
   async validateAccount(token: string, lang = 'en'): Promise<AuthResponse> {
     try {
-      // Find and verify token
-      const tokenRecord = await this.prisma.token.findFirst({
-        where: {
-          tokenId: token,
-          type: TokenType.ACCOUNT,
-          valid: true,
-          expiration: {
-            gte: new Date(),
-          },
-        },
-        include: {
-          user: true,
-        },
+      const db = await this.prisma.getPrisma8();
+      const validated = await db.transaction(async (tx) => {
+        const eligibleTokens = tx.orm.public.Token
+          .where({ tokenId: token, type: TokenType.ACCOUNT, valid: true })
+          .where((record) => record.expiration.gte(new Date()));
+        const tokenRecord = await eligibleTokens.select('id', 'userId').first();
+        if (!tokenRecord) return false;
+
+        const consumed = await eligibleTokens.where({ id: tokenRecord.id })
+          .updateAndCount({ valid: false });
+        if (!consumed) return false;
+
+        const user = await tx.orm.public.User.where({ id: tokenRecord.userId })
+          .update({ isValidated: new Date() });
+        if (!user) throw new Error('User not found');
+        return true;
       });
 
-      if (!tokenRecord) {
+      if (!validated) {
         return {
           success: false,
           message: await this.i18n.translate(
@@ -110,18 +111,6 @@ export class AccountValidationService {
           ),
         };
       }
-
-      // Update user validation status
-      await this.prisma.user.update({
-        where: { id: tokenRecord.userId },
-        data: { isValidated: new Date() },
-      });
-
-      // Mark token as used
-      await this.prisma.token.update({
-        where: { id: tokenRecord.id },
-        data: { valid: false },
-      });
 
       return {
         success: true,

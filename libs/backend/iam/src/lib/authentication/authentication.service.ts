@@ -48,9 +48,9 @@ export class AuthenticationService {
   async emailCheck(email: string): Promise<boolean> {
       try {
         console.log('🔎 [AuthService] Recherche email:', email);
-        const user = await this.prisma.user.findUnique({
-          where: { email: email.toLowerCase() }
-        });
+        const db = await this.prisma.getPrisma8();
+        const user =
+          (await db.orm.public.User.where({ email: email.toLowerCase() }).first()) ?? null;
         console.log('👤 [AuthService] User trouvé:', user ? `Oui (id: ${user.id})` : 'Non');
         const exists = !!user;
         console.log('✅ [AuthService] Résultat:', exists);
@@ -124,9 +124,10 @@ export class AuthenticationService {
       // Find language by code if provided
       let languageId: number | undefined;
       if (signUpDto.languageCode) {
-        const language = await this.prisma.language.findUnique({
-          where: { code: signUpDto.languageCode },
-        });
+        const db = await this.prisma.getPrisma8();
+        const language =
+          (await db.orm.public.Language.where({ code: signUpDto.languageCode }).first()) ??
+          null;
         if (language) {
           languageId = language.id;
         }
@@ -172,12 +173,11 @@ export class AuthenticationService {
   }
 
   async signIn(signInDto: SignInDto) {
-    const user = await this.prisma.user.findUnique({
-      where: { email: signInDto.email },
-      include: {
-        userSecret: true, // Return all fields
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    const user =
+      (await db.orm.public.User.where({ email: signInDto.email })
+        .include('userSecret')
+        .first()) ?? null;
     if (!user) {
       throw new UnauthorizedException('User does not exists');
     }
@@ -209,12 +209,11 @@ export class AuthenticationService {
   }
 
   async verifyPassword(signInDto: SignInDto): Promise<boolean> {
-    const user = await this.prisma.user.findUnique({
-      where: { email: signInDto.email },
-      include: {
-        userSecret: true, // Return all fields
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    const user =
+      (await db.orm.public.User.where({ email: signInDto.email })
+        .include('userSecret')
+        .first()) ?? null;
     if (!user) {
       console.log('❌ [AuthService] User does not exist for email:', signInDto.email);
       return false;
@@ -237,13 +236,17 @@ export class AuthenticationService {
     return true;
   }
 
-  async generateTokens(user: User) {
+  async generateTokens(
+    user: Pick<User, 'id' | 'email'> & {
+      Roles: readonly (User['Roles'][number] | null)[] | null;
+    },
+  ) {
     const refreshTokenId = randomUUID();
     const [accessToken, refreshToken] = await Promise.all([
       this.signToken<Partial<ActiveUserData>>(
         user.id,
         this.jwtConfiguration.accessTokenTtl,
-        { email: user.email, role: user.Roles },
+        { email: user.email, role: user.Roles?.filter((role) => role !== null) ?? [] },
       ),
       this.signToken(user.id, this.jwtConfiguration.refreshTokenTtl, {
         refreshTokenId,
@@ -265,9 +268,8 @@ export class AuthenticationService {
         audience: this.jwtConfiguration.audience,
         issuer: this.jwtConfiguration.issuer,
       });
-      const user = await this.prisma.user.findUnique({
-        where: { id: sub },
-      });
+      const db = await this.prisma.getPrisma8();
+      const user = (await db.orm.public.User.where({ id: sub }).first()) ?? null;
       const isValid = await this.refreshTokenIdsStorage.validate(
         user!.id,
         refreshTokenId,

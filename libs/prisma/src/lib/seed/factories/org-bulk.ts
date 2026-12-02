@@ -1,45 +1,44 @@
+import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import { Organization, Prisma, PrismaClient } from '../../generated/prisma/client';
+import type { Organization } from '../../generated/prisma/client';
 import { dataOrgDomain } from './orgDomain';
 import { dataOrgEmail } from './orgEmail';
 
 // Create 3 Organizations
 
-export const create3Orgs = async (prisma: PrismaClient) => {
-  const orgs: Organization[] = [];
+export const create3Orgs = async (orm: SeedOrm) => {
+  const orgs: Pick<Organization, 'id' | 'name'>[] = [];
 
   const orgNames = ['TechCorp', 'InnovateLabs', 'FutureWorks'];
   const domains = ['techcorp', 'innovate', 'future'];
-  const emails = ['info@techcorp.com', 'contact@innovate.io', 'hello@future.dev'];
+  const emails = [
+    'info@techcorp.com',
+    'contact@innovate.io',
+    'hello@future.dev',
+  ];
 
   for (let i = 0; i < 3; i++) {
-    const address = [
+    const address: Record<string, string>[] = [
       { street: faker.location.street() },
       { buildingNumber: faker.location.buildingNumber() },
       { city: faker.location.city() },
       { country: faker.location.country() },
       { countryCode: faker.location.countryCode() },
-    ] as Prisma.JsonArray;
+    ];
 
-    const org = await prisma.organization.create({
-      data: {
-        name: orgNames[i],
-        emailITAdmin: faker.internet.email(),
-        description: faker.lorem.paragraph(),
-        address: address,
-        webSite: faker.internet.domainName(),
-      },
+    const org = await orm.Organization.create({
+      name: orgNames[i],
+      emailITAdmin: faker.internet.email(),
+      description: faker.lorem.paragraph(),
+      address: address,
+      webSite: faker.internet.domainName(),
     });
 
     orgs.push(org);
 
-    await prisma.orgDomain.create({
-      data: dataOrgDomain(org, domains[i], 'com'),
-    });
+    await orm.OrgDomain.create(dataOrgDomain(org.id, domains[i], 'com'));
 
-    await prisma.orgEmail.create({
-      data: dataOrgEmail(org, emails[i]),
-    });
+    await orm.OrgEmail.create(dataOrgEmail(org.id, emails[i]));
 
     console.log(`Organization ${i + 1}: ${org.name}`);
   }

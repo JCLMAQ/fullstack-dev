@@ -36,9 +36,9 @@ console.log('🔍 [SERVICE] Lang:', lang);
 
   // Find user by email
   console.log('🔍 [SERVICE] Searching for user in database...');
-  const user = await this.prisma.user.findUnique({
-    where: { email: email.toLowerCase() },
-  });
+  const db = await this.prisma.getPrisma8();
+  const user =
+    (await db.orm.public.User.where({ email: email.toLowerCase() }).first()) ?? null;
   console.log('🔍 [SERVICE] User found:', user ? `ID: ${user.id}` : 'NO USER FOUND');
 
   if (!user) {
@@ -168,16 +168,12 @@ console.log('🔍 [SERVICE] Lang:', lang);
     lang = 'en',
   ): Promise<{ valid: boolean; userId?: string; message: string }> {
     try {
-      const tokenRecord = await this.prisma.token.findFirst({
-        where: {
-          tokenId: token,
-          type: TokenType.FORGOT,
-          valid: true,
-          expiration: {
-            gte: new Date(),
-          },
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      const tokenRecord = await db.orm.public.Token
+        .where({ tokenId: token, type: TokenType.FORGOT, valid: true })
+        .where((record) => record.expiration.gte(new Date()))
+        .select('userId')
+        .first();
 
       if (!tokenRecord) {
         return {
@@ -233,10 +229,11 @@ console.log('🔍 [SERVICE] Lang:', lang);
       this.logger.debug(`🔐 Starting password reset for userId: ${tokenVerification.userId}`);
 
       // Get user email (UserSecret.userId references User.email, not User.id)
-      const user = await this.prisma.user.findUnique({
-        where: { id: tokenVerification.userId },
-        select: { email: true },
-      });
+      const db = await this.prisma.getPrisma8();
+      const user =
+        (await db.orm.public.User.where({ id: tokenVerification.userId })
+          .select('email')
+          .first()) ?? null;
 
       if (!user) {
         this.logger.error(`❌ User not found for userId: ${tokenVerification.userId}`);
@@ -313,10 +310,9 @@ console.log('🔍 [SERVICE] Lang:', lang);
       console.log('🔍 changePassword - Received userId (User.id):', userId);
 
       // Get user email from User.id (UserSecret.userId references User.email)
-      const user = await this.prisma.user.findUnique({
-        where: { id: userId },
-        select: { email: true },
-      });
+      const db = await this.prisma.getPrisma8();
+      const user =
+        (await db.orm.public.User.where({ id: userId }).select('email').first()) ?? null;
 
       console.log('🔍 changePassword - Found user:', user);
 
@@ -331,9 +327,8 @@ console.log('🔍 [SERVICE] Lang:', lang);
       console.log('🔍 changePassword - Looking for UserSecret with userId (email):', user.email);
 
       // Get user with current password (using email as userId per schema)
-      const userSecret = await this.prisma.userSecret.findUnique({
-        where: { userId: user.email },
-      });
+      const userSecret =
+        (await db.orm.public.UserSecret.where({ userId: user.email }).first()) ?? null;
 
       console.log('🔍 changePassword - Found userSecret:', userSecret ? 'Yes' : 'No');
 

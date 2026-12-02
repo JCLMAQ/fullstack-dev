@@ -1,32 +1,30 @@
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generated/prisma/client';
+import { createPrisma8Client } from '../prisma8-client';
 
-const adapter = new PrismaPg({
-  connectionString:
-    process.env['DATABASE_URL'] ||
-    'postgresql://postgres:password@localhost:5432/postgres',
-});
-
-const prisma = new PrismaClient({ adapter });
+const connectionString =
+  process.env['DATABASE_URL'] ||
+  'postgresql://postgres:password@localhost:5432/postgres';
 
 async function verifySeed() {
   console.log('🔍 Vérification des données du seed...\n');
 
+  const db = await createPrisma8Client(connectionString);
+  const orm = db.orm.public;
+
   try {
-    const orgCount = await prisma.organization.count();
-    const userCount = await prisma.user.count();
-    const profileCount = await prisma.profile.count();
-    const postCount = await prisma.post.count();
-    const commentCount = await prisma.comment.count();
-    const todoCount = await prisma.todo.count();
-    const taskCount = await prisma.task.count();
-    const userTodoLinkCount = await prisma.userTodoLink.count();
-    const userTaskLinkCount = await prisma.userTaskLink.count();
-    const storyCount = await prisma.story.count();
-    const imageCount = await prisma.image.count();
-    const categoryCount = await prisma.category.count();
-    const followerCount = await prisma.userFollowerLink.count();
-    const likeCount = await prisma.userPostLikeLink.count();
+    const { total: orgCount } = await orm.Organization.aggregate((a) => ({ total: a.count() }));
+    const { total: userCount } = await orm.User.aggregate((a) => ({ total: a.count() }));
+    const { total: profileCount } = await orm.Profile.aggregate((a) => ({ total: a.count() }));
+    const { total: postCount } = await orm.Post.aggregate((a) => ({ total: a.count() }));
+    const { total: commentCount } = await orm.Comment.aggregate((a) => ({ total: a.count() }));
+    const { total: todoCount } = await orm.Todo.aggregate((a) => ({ total: a.count() }));
+    const { total: taskCount } = await orm.Task.aggregate((a) => ({ total: a.count() }));
+    const { total: userTodoLinkCount } = await orm.UserTodoLink.aggregate((a) => ({ total: a.count() }));
+    const { total: userTaskLinkCount } = await orm.UserTaskLink.aggregate((a) => ({ total: a.count() }));
+    const { total: storyCount } = await orm.Story.aggregate((a) => ({ total: a.count() }));
+    const { total: imageCount } = await orm.Image.aggregate((a) => ({ total: a.count() }));
+    const { total: categoryCount } = await orm.Category.aggregate((a) => ({ total: a.count() }));
+    const { total: followerCount } = await orm.UserFollowerLink.aggregate((a) => ({ total: a.count() }));
+    const { total: likeCount } = await orm.UserPostLikeLink.aggregate((a) => ({ total: a.count() }));
 
     console.log('📊 Statistiques de la base de données:\n');
     console.log(`  ✓ Organizations: ${orgCount} (attendu: 3)`);
@@ -45,44 +43,34 @@ async function verifySeed() {
     console.log(`  ✓ Post Likes: ${likeCount} (attendu: ~1000)`);
 
     // Check if users have profiles
-    const usersWithProfiles = await prisma.user.findMany({
-      where: { Profiles: { some: {} } },
-    });
-    console.log(`\n  ✓ Users with profiles: ${usersWithProfiles.length}/${userCount}`);
+    const { total: usersWithProfiles } = await orm.User.where((row) => row.Profiles.some()).aggregate((a) => ({ total: a.count() }));
+    console.log(`\n  ✓ Users with profiles: ${usersWithProfiles}/${userCount}`);
 
     // Check if posts have comments
-    const postsWithComments = await prisma.post.findMany({
-      where: { Comments: { some: {} } },
-    });
-    console.log(`  ✓ Posts with comments: ${postsWithComments.length}/${postCount}`);
+    const { total: postsWithComments } = await orm.Post.where((row) => row.Comments.some()).aggregate((a) => ({ total: a.count() }));
+    console.log(`  ✓ Posts with comments: ${postsWithComments}/${postCount}`);
 
     // Check if todos have UserTodoLink
-    const todosWithLinks = await prisma.todo.findMany({
-      where: { Users: { some: {} } },
-    });
-    console.log(`  ✓ Todos with UserTodoLinks: ${todosWithLinks.length}/${todoCount}`);
+    const { total: todosWithLinks } = await orm.Todo.where((row) => row.Users.some()).aggregate((a) => ({ total: a.count() }));
+    console.log(`  ✓ Todos with UserTodoLinks: ${todosWithLinks}/${todoCount}`);
 
     // Check if tasks have UserTaskLink
-    const tasksWithLinks = await prisma.task.findMany({
-      where: { Users: { some: {} } },
-    });
-    console.log(`  ✓ Tasks with UserTaskLinks: ${tasksWithLinks.length}/${taskCount}`);
+    const { total: tasksWithLinks } = await orm.Task.where((row) => row.Users.some()).aggregate((a) => ({ total: a.count() }));
+    console.log(`  ✓ Tasks with UserTaskLinks: ${tasksWithLinks}/${taskCount}`);
 
     // Verify password consistency
-    const users = await prisma.user.findMany({
-      select: { email: true, passWordFaker: true },
-      take: 5,
-    });
+    const users = await orm.User.select('passWordFaker').limit(5).all();
     const allSamePassword = users.every((u) => u.passWordFaker === 'Pwd!123465');
     console.log(`\n  ✓ Tous les utilisateurs ont le même mot de passe: ${allSamePassword}`);
     console.log(`    Mot de passe test: ${users[0]?.passWordFaker}\n`);
 
     console.log('✅ Vérification complète!\n');
-  } catch (error) {
-    console.error('❌ Erreur lors de la vérification:', error);
   } finally {
-    await prisma.$disconnect();
+    await db.close();
   }
 }
 
-verifySeed();
+verifySeed().catch((error: unknown) => {
+  console.error('❌ Erreur lors de la vérification:', error);
+  process.exitCode = 1;
+});

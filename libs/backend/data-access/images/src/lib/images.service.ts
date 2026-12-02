@@ -87,10 +87,10 @@ export class ImagesService {
     let uploadedByConnect = undefined;
     if (!isGenericId) {
       try {
-        const userExists = await this.prisma.user.findUnique({
-          where: { id: data.uploadedById },
-          select: { id: true }
-        });
+        const db = await this.prisma.getPrisma8();
+        const userExists =
+          (await db.orm.public.User.where({ id: data.uploadedById }).select('id').first()) ??
+          null;
         if (userExists) {
           uploadedByConnect = { connect: { id: data.uploadedById } };
         }
@@ -174,18 +174,15 @@ export class ImagesService {
   }
 
   async findImageByFilename(filename: string): Promise<Pick<Image, 'id' | 'filename' | 'isPublic' | 'uploadedById'> | null> {
-    return this.prisma.image.findFirst({
-      where: {
+    const db = await this.prisma.getPrisma8();
+    return (
+      (await db.orm.public.Image.where({
         filename,
-        isDeleted: 0
-      },
-      select: {
-        id: true,
-        filename: true,
-        isPublic: true,
-        uploadedById: true
-      }
-    });
+        isDeleted: 0,
+      })
+        .select('id', 'filename', 'isPublic', 'uploadedById')
+        .first()) ?? null
+    );
   }
 
   async findImages(
@@ -381,19 +378,16 @@ export class ImagesService {
 
   async bulkDeleteImages(ids: string[], softDelete = true): Promise<{ count: number }> {
     if (softDelete) {
-      const result = await this.prisma.image.updateMany({
-        where: {
-          id: { in: ids },
-          isDeleted: 0
-        },
-        data: {
+      const db = await this.prisma.getPrisma8();
+      const count = await db.orm.public.Image.where({ isDeleted: 0 })
+        .where((image) => image.id.in(ids))
+        .updateAndCount({
           isDeleted: 1,
           isDeletedDT: new Date(),
-          updatedAt: new Date()
-        }
-      });
+          updatedAt: new Date(),
+        });
 
-      return { count: result.count };
+      return { count };
     } else {
       // Récupérer toutes les images avant de les supprimer
       const images = await this.prisma.image.findMany({
@@ -408,32 +402,28 @@ export class ImagesService {
       }
 
       // Supprimer les entrées de la base de données
-      const result = await this.prisma.image.deleteMany({
-        where: {
-          id: { in: ids }
-        }
-      });
+      const db = await this.prisma.getPrisma8();
+      const count = await db.orm.public.Image.where((image) =>
+        image.id.in(ids),
+      ).deleteAndCount();
 
-      return { count: result.count };
+      return { count };
     }
   }
 
   // Association Management
   async associateWithPost(imageIds: string[], postId: string): Promise<{ count: number }> {
-    const result = await this.prisma.image.updateMany({
-      where: {
-        id: { in: imageIds },
-        isDeleted: 0
-      },
-      data: {
+    const db = await this.prisma.getPrisma8();
+    const count = await db.orm.public.Image.where({ isDeleted: 0 })
+      .where((image) => image.id.in(imageIds))
+      .updateAndCount({
         postId,
         associatedId: postId,
         associationType: 'post',
-        updatedAt: new Date()
-      }
-    });
+        updatedAt: new Date(),
+      });
 
-    return { count: result.count };
+    return { count };
   }
 
   async associateWithUser(imageIds: string[], userId: string, asProfile = false): Promise<{ count: number }> {
@@ -448,52 +438,43 @@ export class ImagesService {
           associationType: 'user'
         };
 
-    const result = await this.prisma.image.updateMany({
-      where: {
-        id: { in: imageIds },
-        isDeleted: 0
-      },
-      data: {
+    const db = await this.prisma.getPrisma8();
+    const count = await db.orm.public.Image.where({ isDeleted: 0 })
+      .where((image) => image.id.in(imageIds))
+      .updateAndCount({
         ...updateData,
-        updatedAt: new Date()
-      }
-    });
+        updatedAt: new Date(),
+      });
 
-    return { count: result.count };
+    return { count };
   }
 
   async associateWithOrganization(imageIds: string[], orgId: string): Promise<{ count: number }> {
-    const result = await this.prisma.image.updateMany({
-      where: {
-        id: { in: imageIds },
-        isDeleted: 0
-      },
-      data: {
+    const db = await this.prisma.getPrisma8();
+    const count = await db.orm.public.Image.where({ isDeleted: 0 })
+      .where((image) => image.id.in(imageIds))
+      .updateAndCount({
         orgId,
         associatedId: orgId,
         associationType: 'organization',
-        updatedAt: new Date()
-      }
-    });
+        updatedAt: new Date(),
+      });
 
-    return { count: result.count };
+    return { count };
   }
 
   async associateWithStory(imageIds: string[], storyId: string): Promise<{ count: number }> {
-    const result = await this.prisma.image.updateMany({
-      where: {
-        id: { in: imageIds },
-        isDeleted: 0
-      },
-      data: {
+    const db = await this.prisma.getPrisma8();
+    const count = await db.orm.public.Image.where({ isDeleted: 0 })
+      .where((image) => image.id.in(imageIds))
+      .updateAndCount({
         storyId,
         associatedId: storyId,
         associationType: 'story',
-        updatedAt: new Date()
-      }
-    });
+        updatedAt: new Date(),
+      });
 
-    return { count: result.count };
+    return { count };
   }
 
   // Tagging and Metadata Management
@@ -501,10 +482,9 @@ export class ImagesService {
     let updatedCount = 0;
 
     for (const imageId of imageIds) {
-      const image = await this.prisma.image.findUnique({
-        where: { id: imageId },
-        select: { tags: true }
-      });
+      const db = await this.prisma.getPrisma8();
+      const image =
+        (await db.orm.public.Image.where({ id: imageId }).select('tags').first()) ?? null;
 
       if (image) {
         const existingTags = Array.isArray(image.tags) ? image.tags : [];
@@ -529,10 +509,9 @@ export class ImagesService {
     let updatedCount = 0;
 
     for (const imageId of imageIds) {
-      const image = await this.prisma.image.findUnique({
-        where: { id: imageId },
-        select: { tags: true }
-      });
+      const db = await this.prisma.getPrisma8();
+      const image =
+        (await db.orm.public.Image.where({ id: imageId }).select('tags').first()) ?? null;
 
       if (image) {
         const existingTags = Array.isArray(image.tags) ? image.tags : [];
@@ -605,23 +584,26 @@ export class ImagesService {
     });
 
     // Monthly uploads
-    const monthlyStats = await this.prisma.$queryRaw<Array<{
-      month: string;
-      count: bigint;
-      totalSize: bigint;
-    }>>`
+    const db = await this.prisma.getPrisma8();
+    const createdAfter = filters?.createdAfter?.toISOString() ?? '';
+    const createdBefore = filters?.createdBefore?.toISOString() ?? '';
+    const monthlyStats = await db.query(db.raw.sql`
       SELECT
-        TO_CHAR("createdAt", 'YYYY-MM') as month,
-        COUNT(*) as count,
-        SUM("fileSize") as "totalSize"
-      FROM "Image"
+        TO_CHAR("createdAt", 'YYYY-MM') AS month,
+        COUNT(*) AS count,
+        SUM("fileSize") AS "totalSize"
+      FROM "public"."Image"
       WHERE "isDeleted" = 0
-      ${filters?.createdAfter ? Prisma.sql`AND "createdAt" >= ${filters.createdAfter}` : Prisma.empty}
-      ${filters?.createdBefore ? Prisma.sql`AND "createdAt" <= ${filters.createdBefore}` : Prisma.empty}
+        AND (NULLIF(${createdAfter}, '')::timestamp IS NULL OR "createdAt" >= NULLIF(${createdAfter}, '')::timestamp)
+        AND (NULLIF(${createdBefore}, '')::timestamp IS NULL OR "createdAt" <= NULLIF(${createdBefore}, '')::timestamp)
       GROUP BY TO_CHAR("createdAt", 'YYYY-MM')
       ORDER BY month DESC
       LIMIT 12
-    `;
+    `.returnsRow({
+      month: 'pg/text@1',
+      count: 'pg/int8@1',
+      totalSize: 'pg/int8@1',
+    }).build());
 
     return {
       totalImages: totalStats._count.id,
@@ -791,14 +773,11 @@ export class ImagesService {
     usedAsProfilePicture: number;
     totalUsage: number;
   }> {
-    const image = await this.prisma.image.findUnique({
-      where: { id: imageId },
-      select: {
-        postId: true,
-        storyId: true,
-        profileUserId: true
-      }
-    });
+    const db = await this.prisma.getPrisma8();
+    const image =
+      (await db.orm.public.Image.where({ id: imageId })
+        .select('postId', 'storyId', 'profileUserId')
+        .first()) ?? null;
 
     if (!image) {
       throw new Error(`Image with ID ${imageId} not found`);
@@ -814,19 +793,16 @@ export class ImagesService {
 
   // Recovery Operations
   async recoverDeletedImages(ids: string[]): Promise<{ count: number }> {
-    const result = await this.prisma.image.updateMany({
-      where: {
-        id: { in: ids },
-        isDeleted: 1
-      },
-      data: {
+    const db = await this.prisma.getPrisma8();
+    const count = await db.orm.public.Image.where({ isDeleted: 1 })
+      .where((image) => image.id.in(ids))
+      .updateAndCount({
         isDeleted: 0,
         isDeletedDT: null,
-        updatedAt: new Date()
-      }
-    });
+        updatedAt: new Date(),
+      });
 
-    return { count: result.count };
+    return { count };
   }
 
   async getDeletedImages(pagination?: { skip?: number; take?: number }): Promise<Image[]> {

@@ -1,5 +1,6 @@
+import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import { Prisma, PrismaClient } from '../../generated/prisma/client';
+import type { Prisma } from '../../generated/prisma/client';
 
 export const dataCategory = (j: number): Prisma.CategoryCreateInput => {
   const orderCategory = faker.number.int(100);
@@ -7,21 +8,18 @@ export const dataCategory = (j: number): Prisma.CategoryCreateInput => {
   return {
     orderCategory,
     name,
-  }
+  };
+};
 
-}
-
-export const createCategories = async (maxj: number, prisma: PrismaClient) => {
+export const createCategories = async (maxj: number, orm: SeedOrm) => {
   for (let j = 0; j < maxj; j++) {
-    console.log("Category: ", j)
+    console.log('Category: ', j);
     const orderCategory = faker.number.int(100);
     const name = 'Category ' + j.toString();
-    await prisma.category.create({
-      data: {
-        numSeq: j,
-        orderCategory,
-        name
-      }
-    })
+    await orm.Category.create({
+      numSeq: j,
+      orderCategory,
+      name,
+    });
   }
-}
+};

@@ -1,6 +1,6 @@
+import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
 import { hash } from 'bcrypt';
-import { PrismaClient, Role, User } from '../../generated/prisma/client';
 
 interface BulkUserOptions {
   count: number;
@@ -12,9 +12,9 @@ interface BulkUserOptions {
 }
 
 export const createBulkUsers = async (
-  prisma: PrismaClient,
-  options: BulkUserOptions
-): Promise<User[]> => {
+  orm: SeedOrm,
+  options: BulkUserOptions,
+) => {
   const {
     count,
     orgsIds,
@@ -24,7 +24,7 @@ export const createBulkUsers = async (
     languages = [],
   } = options;
 
-  const users: User[] = [];
+  const users = [];
 
   // Hash the password once with bcrypt (same as authentication service)
   const pwdHash = await hash(passwordFaker, 10);
@@ -34,29 +34,31 @@ export const createBulkUsers = async (
     const lastName = faker.person.lastName();
     const email = faker.internet.email({ provider: 'example.com' });
 
-    const randomLanguage = languages.length > 0 ? faker.helpers.arrayElement(languages) : null;
+    const randomLanguage =
+      languages.length > 0 ? faker.helpers.arrayElement(languages) : null;
 
-    const user = await prisma.user.create({
-      data: {
-        email,
-        firstName,
-        lastName,
-        nickName: `${firstName[0]}${lastName}`.toUpperCase().substring(0, 10),
-        dateOfBirth: faker.date.birthdate({ min: 18, max: 65, mode: 'age' }),
-        passWordFaker: passwordFaker,
-        Gender: faker.helpers.arrayElement(['MALE', 'FEMELE', 'UNKNOWN', 'NONE']),
-        photoUrl: faker.image.avatar(),
-        jobTitle: faker.person.jobTitle(),
-        position: faker.helpers.arrayElement(['Manager', 'Member', 'Individual', 'Secretary']),
-        ...(randomLanguage && { languageId: randomLanguage.id }),
-        Orgs: {
-          connect: {
-            id: faker.helpers.arrayElement(orgsIds),
-          },
-        },
-        Roles: [Role.USER],
-        Address: {
-          create: Array.from({ length: addressPerUser }).map(() => ({
+    const user = await orm.User.create({
+      email,
+      firstName,
+      lastName,
+      nickName: `${firstName[0]}${lastName}`.toUpperCase().substring(0, 10),
+      dateOfBirth: faker.date.birthdate({ min: 18, max: 65, mode: 'age' }),
+      passWordFaker: passwordFaker,
+      Gender: faker.helpers.arrayElement(['MALE', 'FEMELE', 'UNKNOWN', 'NONE']),
+      photoUrl: faker.image.avatar(),
+      jobTitle: faker.person.jobTitle(),
+      position: faker.helpers.arrayElement([
+        'Manager',
+        'Member',
+        'Individual',
+        'Secretary',
+      ]),
+      ...(randomLanguage && { languageId: randomLanguage.id }),
+      Orgs: (orgs) => orgs.connect({ id: faker.helpers.arrayElement(orgsIds) }),
+      Roles: ['USER'],
+      Address: (relation) =>
+        relation.create(
+          Array.from({ length: addressPerUser }).map(() => ({
             street: faker.location.street(),
             buildingNum: faker.location.buildingNumber(),
             aptNum: faker.number.int({ min: 1, max: 999 }).toString(),
@@ -65,26 +67,36 @@ export const createBulkUsers = async (
             zipCode: faker.location.zipCode(),
             country: faker.location.country(),
             countryIso: faker.location.countryCode('alpha-2'),
-            addressType: faker.helpers.arrayElement(['Home', 'Work', 'Organisation', 'Other']),
+            addressType: faker.helpers.arrayElement([
+              'Home',
+              'Work',
+              'Organisation',
+              'Other',
+            ]),
             isPrimary: Math.random() < 0.3,
           })),
-        },
-        Phones: {
-          create: Array.from({ length: phonesPerUser }).map(() => ({
+        ),
+      Phones: (relation) =>
+        relation.create(
+          Array.from({ length: phonesPerUser }).map(() => ({
             countryCode: faker.location.countryCode(),
             countryIso: faker.location.countryCode('alpha-2'),
             number: faker.phone.number(),
-            phoneType: faker.helpers.arrayElement(['Mobile', 'Home', 'Work', 'Organisation', 'Other']),
+            phoneType: faker.helpers.arrayElement([
+              'Mobile',
+              'Home',
+              'Work',
+              'Organisation',
+              'Other',
+            ]),
             isPrimary: Math.random() < 0.3,
           })),
-        },
-        userSecret: {
-          create: {
-            pwdHash,
-            isAdmin: false,
-          },
-        },
-      },
+        ),
+      userSecret: (secret) =>
+        secret.create({
+          pwdHash,
+          isAdmin: false,
+        }),
     });
 
     users.push(user);

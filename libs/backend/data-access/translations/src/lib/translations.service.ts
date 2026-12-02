@@ -50,13 +50,12 @@ export class TranslationsService {
 
   async findOne(id: number): Promise<Translation> {
     try {
-      const translation = await this.prisma.translation.findUnique({
-        where: { id },
-        include: {
-          language: true,
-          word: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      const translation =
+        (await db.orm.public.Translation.where({ id })
+          .include('language')
+          .include('word')
+          .first()) ?? null;
 
       if (!translation) {
         throw new Error(`Translation with ID ${id} not found`);

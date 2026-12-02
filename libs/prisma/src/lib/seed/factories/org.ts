@@ -1,69 +1,57 @@
+import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import { Organization, Prisma, PrismaClient } from '../../generated/prisma/client';
+import type { Organization } from '../../generated/prisma/client';
 import { dataOrgDomain } from './orgDomain';
 import { dataOrgEmail } from './orgEmail';
 
 // create two Organizations
 
-export const create2Orgs = async (prisma: PrismaClient) => {
+export const create2Orgs = async (orm: SeedOrm) => {
+  const orgs: Pick<Organization, 'id'>[] = [];
 
-  const orgs: Organization[]=[];
-
-  const address1 = [
+  const address1: Record<string, string>[] = [
     { street: faker.location.street() },
     { buildingNumber: faker.location.buildingNumber() },
     { city: faker.location.buildingNumber() },
     { country: faker.location.country() },
     { countryCode: faker.location.countryCode() },
-  ] as Prisma.JsonArray
+  ];
 
-  const address2 = [
+  const address2: Record<string, string>[] = [
     { street: faker.location.street() },
     { buildingNumber: faker.location.buildingNumber() },
     { city: faker.location.buildingNumber() },
     { country: faker.location.country() },
     { countryCode: faker.location.countryCode() },
-  ] as Prisma.JsonArray
+  ];
 
-  const org1 = await prisma.organization.create({
-      data: {
-        name: 'TheBest',
-        emailITAdmin: 'jcl.maquinay@gmail.com',
-        description: faker.lorem.paragraph(),
-        address: address1,
-        webSite: faker.internet.domainName(),
-      }
-  })
+  const org1 = await orm.Organization.create({
+    name: 'TheBest',
+    emailITAdmin: 'jcl.maquinay@gmail.com',
+    description: faker.lorem.paragraph(),
+    address: address1,
+    webSite: faker.internet.domainName(),
+  });
   orgs.push(org1);
 
-  await prisma.orgDomain.create({
-    data: dataOrgDomain(org1, "thebest", "be")
-  });
-  await prisma.orgEmail.create({
-    data: dataOrgEmail(org1, "info@thebest.be")
-  });
+  await orm.OrgDomain.create(dataOrgDomain(org1.id, 'thebest', 'be'));
+  await orm.OrgEmail.create(dataOrgEmail(org1.id, 'info@thebest.be'));
 
-  console.log("Organization 1: ", org1);
+  console.log('Organization 1: ', org1);
 
-  const org2 = await prisma.organization.create({
-    data: {
-      name: 'TheOne',
-      emailITAdmin: 'jcl.maquinay@outlook.com',
-      description: faker.lorem.paragraph(),
-      address: address2,
-      webSite: faker.internet.domainName(),
-    }
-  })
+  const org2 = await orm.Organization.create({
+    name: 'TheOne',
+    emailITAdmin: 'jcl.maquinay@outlook.com',
+    description: faker.lorem.paragraph(),
+    address: address2,
+    webSite: faker.internet.domainName(),
+  });
   orgs.push(org2);
 
-  await prisma.orgDomain.create({
-    data: dataOrgDomain(org2, "theone", "be")
-  });
-  await prisma.orgEmail.create({
-    data: dataOrgEmail(org2, "info@theone.be")
-  });
+  await orm.OrgDomain.create(dataOrgDomain(org2.id, 'theone', 'be'));
+  await orm.OrgEmail.create(dataOrgEmail(org2.id, 'info@theone.be'));
 
-  console.log("Organization 2: ", org2)
+  console.log('Organization 2: ', org2);
 
-  return orgs
-}
+  return orgs;
+};

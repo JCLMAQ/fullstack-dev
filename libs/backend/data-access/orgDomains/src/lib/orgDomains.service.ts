@@ -343,6 +343,7 @@ export class OrgDomainsService {
     byExtension: Array<{ extension: string; count: number }>;
     topDomains: Array<{ domainName: string; extension: string; count: number }>;
   }> {
+    const db = await this.prisma.getPrisma8();
     const [
       total,
       published,
@@ -352,11 +353,19 @@ export class OrgDomainsService {
       byOrganization,
       byExtension,
     ] = await Promise.all([
-      this.prisma.orgDomain.count(),
-      this.prisma.orgDomain.count({ where: { published: true, isDeleted: 0 } }),
+      db.orm.public.OrgDomain.aggregate((row) => ({ total: row.count() })).then(
+        ({ total }) => total,
+      ),
+      db.orm.public.OrgDomain.where({ published: true, isDeleted: 0 })
+        .aggregate((row) => ({ total: row.count() }))
+        .then(({ total }) => total),
       this.prisma.orgDomain.count({ where: { isDeleted: { gt: 0 } } }),
-      this.prisma.orgDomain.count({ where: { isPublic: true, isDeleted: 0 } }),
-      this.prisma.orgDomain.count({ where: { isPublic: false, isDeleted: 0 } }),
+      db.orm.public.OrgDomain.where({ isPublic: true, isDeleted: 0 })
+        .aggregate((row) => ({ total: row.count() }))
+        .then(({ total }) => total),
+      db.orm.public.OrgDomain.where({ isPublic: false, isDeleted: 0 })
+        .aggregate((row) => ({ total: row.count() }))
+        .then(({ total }) => total),
       this.prisma.orgDomain.groupBy({
         by: ['orgId'],
         _count: { id: true },
@@ -450,34 +459,30 @@ export class OrgDomainsService {
    * Gets published organization domains for a specific organization
    */
   async getPublishedByOrganization(orgId: string): Promise<OrgDomain[]> {
-    return this.prisma.orgDomain.findMany({
-      where: {
-        orgId,
-        published: true,
-        isDeleted: 0,
-      },
-      include: {
-        org: true,
-      },
-      orderBy: { domainName: 'asc' },
-    });
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.OrgDomain.where({
+      orgId,
+      published: true,
+      isDeleted: 0,
+    })
+      .include('org')
+      .orderBy((row) => row.domainName.asc())
+      .all();
   }
 
   /**
    * Gets public organization domains
    */
   async getPublicDomains(): Promise<OrgDomain[]> {
-    return this.prisma.orgDomain.findMany({
-      where: {
-        isPublic: true,
-        published: true,
-        isDeleted: 0,
-      },
-      include: {
-        org: true,
-      },
-      orderBy: { domainName: 'asc' },
-    });
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.OrgDomain.where({
+      isPublic: true,
+      published: true,
+      isDeleted: 0,
+    })
+      .include('org')
+      .orderBy((row) => row.domainName.asc())
+      .all();
   }
 
   /**
@@ -517,23 +522,22 @@ export class OrgDomainsService {
     }
 
     // Check if organization exists
-    const orgExists = await this.prisma.organization.findFirst({
-      where: { id: orgId, isDeleted: 0 },
-    });
+    const db = await this.prisma.getPrisma8();
+    const orgExists =
+      (await db.orm.public.Organization.where({ id: orgId, isDeleted: 0 }).first()) ?? null;
 
     if (!orgExists) {
       errors.push('Organization does not exist');
     }
 
     // Check for duplicate domain in the same organization
-    const existingDomain = await this.prisma.orgDomain.findFirst({
-      where: {
+    const existingDomain =
+      (await db.orm.public.OrgDomain.where({
         domainName,
         extension,
         orgId,
         isDeleted: 0,
-      },
-    });
+      }).first()) ?? null;
 
     if (existingDomain) {
       errors.push('Domain already exists for this organization');
@@ -549,13 +553,13 @@ export class OrgDomainsService {
    * Checks if a domain is available (not used by any organization)
    */
   async isDomainAvailable(domainName: string, extension: string): Promise<boolean> {
-    const existing = await this.prisma.orgDomain.findFirst({
-      where: {
+    const db = await this.prisma.getPrisma8();
+    const existing =
+      (await db.orm.public.OrgDomain.where({
         domainName,
         extension,
         isDeleted: 0,
-      },
-    });
+      }).first()) ?? null;
 
     return !existing;
   }

@@ -93,18 +93,12 @@ export class PostLikesService {
   // Find a specific post like by user and post IDs
   async findOne(userId: string, postId: string): Promise<UserPostLikeLink | null> {
     try {
-      return await this.prisma.userPostLikeLink.findUnique({
-        where: {
-          user_id_post_id: {
-            user_id: userId,
-            post_id: postId,
-          },
-        },
-        include: {
-          user: true,
-          post: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      return (await db.orm.public.UserPostLikeLink
+        .where({ user_id: userId, post_id: postId })
+        .include('user')
+        .include('post')
+        .first()) ?? null;
     } catch (error) {
       throw new Error(`Failed to fetch post like: ${getErrorMessage(error)}`);
     }
@@ -147,9 +141,11 @@ export class PostLikesService {
   // Count total likes for a specific post
   async countLikesForPost(postId: string): Promise<number> {
     try {
-      return await this.prisma.userPostLikeLink.count({
-        where: { post_id: postId },
-      });
+      const db = await this.prisma.getPrisma8();
+      const { total } = await db.orm.public.UserPostLikeLink.where({ post_id: postId }).aggregate((row) => ({
+          total: row.count(),
+        }));
+      return total;
     } catch (error) {
       throw new Error(`Failed to count likes for post: ${getErrorMessage(error)}`);
     }
@@ -158,9 +154,11 @@ export class PostLikesService {
   // Count total likes by a specific user
   async countLikesByUser(userId: string): Promise<number> {
     try {
-      return await this.prisma.userPostLikeLink.count({
-        where: { user_id: userId },
-      });
+      const db = await this.prisma.getPrisma8();
+      const { total } = await db.orm.public.UserPostLikeLink.where({ user_id: userId }).aggregate((row) => ({
+          total: row.count(),
+        }));
+      return total;
     } catch (error) {
       throw new Error(`Failed to count likes by user: ${getErrorMessage(error)}`);
     }
@@ -169,23 +167,15 @@ export class PostLikesService {
   // Get most liked posts (posts with most likes)
   async getMostLikedPosts(limit = 10): Promise<{ post_id: string; _count: number }[]> {
     try {
-      const result = await this.prisma.userPostLikeLink.groupBy({
-        by: ['post_id'],
-        _count: {
-          post_id: true,
-        },
-        orderBy: {
-          _count: {
-            post_id: 'desc',
-          },
-        },
-        take: limit,
-      });
-
-      return result.map(item => ({
-        post_id: item.post_id,
-        _count: item._count.post_id,
-      }));
+      const db = await this.prisma.getPrisma8();
+      const rows = await db.query(db.raw.sql`
+        SELECT "post_id", COUNT(*) AS "_count"
+        FROM "public"."UserPostLikeLink"
+        GROUP BY "post_id"
+        ORDER BY "_count" DESC
+        LIMIT ${limit}
+      `.returnsRow({ post_id: 'pg/text@1', _count: 'pg/int8@1' }).build());
+      return rows.map((row) => ({ ...row, _count: Number(row._count) }));
     } catch (error) {
       throw new Error(`Failed to get most liked posts: ${getErrorMessage(error)}`);
     }
@@ -194,23 +184,15 @@ export class PostLikesService {
   // Get most active users (users who like most posts)
   async getMostActiveUsers(limit = 10): Promise<{ user_id: string; _count: number }[]> {
     try {
-      const result = await this.prisma.userPostLikeLink.groupBy({
-        by: ['user_id'],
-        _count: {
-          user_id: true,
-        },
-        orderBy: {
-          _count: {
-            user_id: 'desc',
-          },
-        },
-        take: limit,
-      });
-
-      return result.map(item => ({
-        user_id: item.user_id,
-        _count: item._count.user_id,
-      }));
+      const db = await this.prisma.getPrisma8();
+      const rows = await db.query(db.raw.sql`
+        SELECT "user_id", COUNT(*) AS "_count"
+        FROM "public"."UserPostLikeLink"
+        GROUP BY "user_id"
+        ORDER BY "_count" DESC
+        LIMIT ${limit}
+      `.returnsRow({ user_id: 'pg/text@1', _count: 'pg/int8@1' }).build());
+      return rows.map((row) => ({ ...row, _count: Number(row._count) }));
     } catch (error) {
       throw new Error(`Failed to get most active users: ${getErrorMessage(error)}`);
     }

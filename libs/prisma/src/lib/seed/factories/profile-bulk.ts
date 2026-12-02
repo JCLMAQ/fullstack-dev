@@ -1,18 +1,16 @@
+import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import { PrismaClient } from '../../generated/prisma/client';
 
-export const createProfiles = async (prisma: PrismaClient): Promise<any[]> => {
-  const profiles: any[] = [];
+export const createProfiles = async (orm: SeedOrm) => {
+  const profiles = [];
 
   // Create 5 profiles that users can connect to
   for (let i = 0; i < 5; i++) {
-    const profile = await prisma.profile.create({
-      data: {
-        orderProfile: i,
-        bio: faker.person.bio(),
-        published: true,
-        isPublic: true,
-      },
+    const profile = await orm.Profile.create({
+      orderProfile: i,
+      bio: faker.person.bio(),
+      published: true,
+      isPublic: true,
     });
     profiles.push(profile);
   }
@@ -22,19 +20,14 @@ export const createProfiles = async (prisma: PrismaClient): Promise<any[]> => {
 };
 
 export const assignProfilesToUsers = async (
-  prisma: PrismaClient,
-  users: any[],
-  profiles: any[]
+  orm: SeedOrm,
+  users: readonly { id: string }[],
+  profiles: readonly { id: number }[],
 ): Promise<void> => {
   for (const user of users) {
     const randomProfile = faker.helpers.arrayElement(profiles);
-    await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        Profiles: {
-          connect: { id: randomProfile.id },
-        },
-      },
+    await orm.User.where({ id: user.id }).update({
+      Profiles: (relation) => relation.connect({ id: randomProfile.id }),
     });
   }
 

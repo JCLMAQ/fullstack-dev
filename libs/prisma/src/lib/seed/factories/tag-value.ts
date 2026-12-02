@@ -1,4 +1,5 @@
-import { PrismaClient, TagCategories } from '../../generated/prisma/client';
+import type { SeedOrm } from '../seed-orm';
+import type { TagCategories } from '../../generated/prisma/client';
 
 type TagSeedOptions = {
   perCategory?: number;
@@ -6,9 +7,9 @@ type TagSeedOptions = {
 };
 
 export async function createTagsForCategories(
-  prisma: PrismaClient,
-  categories: TagCategories[],
-  options?: TagSeedOptions
+  orm: SeedOrm,
+  categories: Pick<TagCategories, 'id' | 'modelName'>[],
+  options?: TagSeedOptions,
 ): Promise<void> {
   const perCategory = options?.perCategory ?? 10;
   const colors = options?.colors ?? [];
@@ -19,15 +20,13 @@ export async function createTagsForCategories(
       const name = `Tag ${category.modelName} ${i + 1}`;
       const color = colors.length ? colors[colorIndex++ % colors.length] : null;
 
-      await prisma.tagValue.create({
-        data: {
-          name,
-          tagCategoriesId: category.id,
-          position: i,
-          color,
-          published: true,
-          isPublic: true,
-        },
+      await orm.TagValue.create({
+        name,
+        tagCategoriesId: category.id,
+        position: i,
+        color,
+        published: true,
+        isPublic: true,
       });
     }
   }

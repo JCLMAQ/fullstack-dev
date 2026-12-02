@@ -1,11 +1,10 @@
 import { faker } from '@faker-js/faker';
-import { Prisma, PrismaClient } from '../../generated/prisma/client';
 
 export const dataImage = (
   associated_id: string,
   associationType: string,
-  sequence = 0
-): Prisma.ImageCreateInput => {
+  sequence = 0,
+) => {
   const filename = faker.system.fileName({ extensionCount: 1 });
   return {
     associationType,
@@ -20,24 +19,7 @@ export const dataImage = (
     storageUrl:
       faker.image.avatar() +
       // This is make sure the browser doesn't just retrieve the image from cache
-      "/?random=" +
+      '/?random=' +
       Math.ceil(Math.random() * 10000),
   };
 };
-
-
-export const createImage = async (i: number, associated_id: string, type: string, sequence: number) => {
-  console.log("Image: ", i)
-      const image = await prisma.image.create({
-        data: {
-          associated_id,
-          type,
-          sequence,
-          url: faker.image.avatar() + "/?random=" + Math.ceil(Math.random() * 10000),
-        // This is make sure the browser doesn't just retrieve the image from cache
-
-        }
-      });
-
-      return image
-    }
