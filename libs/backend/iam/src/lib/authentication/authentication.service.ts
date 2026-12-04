@@ -19,9 +19,12 @@ import { OtpAuthenticationService } from './otp-authentication/otp-authenticatio
 import { InvalidatedRefreshTokenError } from './refresh-token-ids.storage/invalid-refresh-token.error';
 import { RefreshTokenIdsStorage } from './refresh-token-ids.storage/refresh-token-ids.storage';
 
-type PgError = {
-  code?: string;
-};
+function isUniqueViolation(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  return ('sqlState' in error && error.sqlState === '23505') ||
+    ('code' in error && error.code === '23505') ||
+    ('cause' in error && error.cause !== error && isUniqueViolation(error.cause));
+}
 
 @Injectable()
 export class AuthenticationService {
@@ -69,26 +72,11 @@ export class AuthenticationService {
       const payload = await this.apiKeysService.createAndHash(uuid);
       const key = payload.hashedKey;
 
-      const data = {
-        email: signUpDto.email,
-        userSecret: {
-          create: {
-            pwdHash: password,
-          },
-        },
-        ApiKeys: {
-          create: {
-            key: key,
-            uuid: uuid,
-          },
-        },
-      };
-      await this.prisma.user.create({ data });
+      await this.createAccount({ email: signUpDto.email }, password, key, uuid);
       const apiUserKey = payload.apiKey;
       return { apiUserKey };
     } catch (err: unknown) {
-      const pgUniqueViolationErrorCode = '23505';
-      if ((err as PgError).code === pgUniqueViolationErrorCode) {
+      if (isUniqueViolation(err)) {
         throw new ConflictException();
       }
       throw err;
@@ -133,29 +121,14 @@ export class AuthenticationService {
         }
       }
 
-      const data = {
+      const user = await this.createAccount({
         email: signUpDto.email.toLowerCase(),
         lastName: signUpDto.lastName || null,
         firstName: signUpDto.firstName || null,
         nickName: signUpDto.nickName || null,
         Gender: signUpDto.Gender || null,
         languageId: languageId || null,
-        userSecret: {
-          create: {
-            pwdHash: password,
-          },
-        },
-        ApiKeys: {
-          create: {
-            key: key,
-            uuid: uuid,
-          },
-        },
-      };
-
-      // TODO: Add Roles after implementing proper role assignment
-
-      const user = await this.prisma.user.create({ data });
+      }, password, key, uuid);
       const apiUserKey = payload.apiKey;
 
       return {
@@ -163,13 +136,28 @@ export class AuthenticationService {
         apiUserKey,
         success: true,
       };
-    } catch (err: any) {
-      const pgUniqueViolationErrorCode = '23505';
-      if (err.code === pgUniqueViolationErrorCode) {
+    } catch (err: unknown) {
+      if (isUniqueViolation(err)) {
         throw new ConflictException('User already exists');
       }
       throw err;
     }
+  }
+
+  private async createAccount(
+    fields: Pick<User, 'email'> &
+      Partial<Pick<User, 'lastName' | 'firstName' | 'nickName' | 'Gender' | 'languageId'>>,
+    pwdHash: string,
+    key: string,
+    uuid: string,
+  ): Promise<Pick<User, 'id'>> {
+    const db = await this.prisma.getPrisma8();
+    return db.transaction(async (tx) => {
+      const user = await tx.orm.public.User.select('id', 'email').create(fields);
+      await tx.orm.public.UserSecret.create({ userId: user.email, pwdHash });
+      await tx.orm.public.ApiKey.create({ userId: user.id, key, uuid });
+      return user;
+    });
   }
 
   async signIn(signInDto: SignInDto) {

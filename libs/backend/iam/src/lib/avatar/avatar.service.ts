@@ -19,66 +19,50 @@ export class AvatarService {
     const actualBase64 = matches[2];
     const fileSize = Buffer.from(actualBase64, 'base64').length;
 
-    // Créer ou mettre à jour le fichier d'avatar
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      include: { avatarFile: true }
+    const db = await this.prisma.getPrisma8();
+    return db.transaction(async (tx) => {
+      const users = tx.orm.public.User.where({ id: userId });
+      const user = await users.forNoKeyUpdate().first();
+      if (!user) throw new Error('Utilisateur non trouvé');
+
+      const files = tx.orm.public.File;
+      const fields = {
+        name: fileName,
+        storageName: `avatar_${userId}_${Date.now()}`,
+        type: mimeType,
+        data: base64Data,
+        size: fileSize,
+      };
+
+      if (user.avatarFileId) {
+        const avatar = await files.where({ id: user.avatarFileId }).update(fields);
+        if (!avatar) throw new Error('Fichier avatar non trouvé');
+        return avatar.id;
+      }
+
+      const avatar = await files.create({
+        ...fields,
+        filename: fields.storageName,
+        originalName: fileName,
+        mimeType,
+        fileSize,
+        ownerId: userId,
+        orgId: user.orgId || 'default-org-id',
+        published: true,
+        isPublic: false,
+        isDeleted: 0,
+      });
+      await users.update({ avatarFileId: avatar.id });
+      return avatar.id;
     });
-
-    if (!user) {
-      throw new Error('Utilisateur non trouvé');
-    }
-
-    let avatarFile;
-
-    if (user.avatarFile) {
-      // Mettre à jour le fichier existant
-      avatarFile = await this.prisma.file.update({
-        where: { id: user.avatarFile.id },
-        data: {
-          name: fileName,
-          storageName: `avatar_${userId}_${Date.now()}`,
-          type: mimeType,
-          data: base64Data, // Stocke le base64 complet avec metadata
-          size: fileSize,
-          updatedAt: new Date()
-        }
-      });
-    } else {
-      // Créer un nouveau fichier
-      avatarFile = await this.prisma.file.create({
-        data: {
-          name: fileName,
-          storageName: `avatar_${userId}_${Date.now()}`,
-          type: mimeType,
-          data: base64Data, // Stocke le base64 complet avec metadata
-          size: fileSize,
-          owner: { connect: { id: userId } },
-          org: { connect: { id: user.orgId || 'default-org-id' } }, // À adapter selon votre logique
-          published: true,
-          isPublic: false,
-          isDeleted: 0
-        }
-      });
-
-      // Lier le fichier à l'utilisateur
-      await this.prisma.user.update({
-        where: { id: userId },
-        data: { avatarFileId: avatarFile.id }
-      });
-    }
-
-    return avatarFile.id;
   }
 
   /**
    * Récupère l'avatar base64 d'un utilisateur
    */
   async getAvatarBase64(userId: string): Promise<string | null> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      include: { avatarFile: true }
-    });
+    const db = await this.prisma.getPrisma8();
+    const user = await db.orm.public.User.where({ id: userId }).include('avatarFile').first();
 
     return user?.avatarFile?.data || null;
   }
@@ -87,23 +71,15 @@ export class AvatarService {
    * Supprime l'avatar d'un utilisateur
    */
   async deleteAvatar(userId: string): Promise<void> {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      include: { avatarFile: true }
+    const db = await this.prisma.getPrisma8();
+    await db.transaction(async (tx) => {
+      const users = tx.orm.public.User.where({ id: userId });
+      const user = await users.forNoKeyUpdate().first();
+      if (!user?.avatarFileId) return;
+
+      await tx.orm.public.File.where({ id: user.avatarFileId })
+        .updateAndCount({ isDeleted: 1, isDeletedDT: new Date() });
+      await users.update({ avatarFileId: null });
     });
-
-    if (user?.avatarFile) {
-      // Soft delete du fichier
-      await this.prisma.file.update({
-        where: { id: user.avatarFile.id },
-        data: { isDeleted: 1, isDeletedDT: new Date() }
-      });
-
-      // Supprimer la référence de l'utilisateur
-      await this.prisma.user.update({
-        where: { id: userId },
-        data: { avatarFileId: null }
-      });
-    }
   }
 }

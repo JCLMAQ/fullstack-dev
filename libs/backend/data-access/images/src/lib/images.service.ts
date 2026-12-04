@@ -1,7 +1,8 @@
 import { Image } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
-import { Prisma } from '@db/prisma/client';
+import type { Prisma } from '@db/prisma';
 import { Injectable } from '@nestjs/common';
+import { or, orderByField } from '@prisma/orm-postgres/orm-client';
 import { unlink } from 'fs/promises';
 import { join } from 'path';
 
@@ -63,15 +64,15 @@ export interface ImageAnalyticsResult {
   monthlyUploads: Array<{ month: string; count: number; totalSize: number }>;
 }
 
-interface GroupByStat {
-  _count: Record<string, number>;
-  [key: string]: unknown;
-}
-
 interface MonthlyStatResult {
   month: string;
   count: bigint;
   totalSize: bigint;
+}
+
+function normalizeImage<T extends { tags: readonly (string | null)[] | null; variants: unknown }>(image: T) {
+  const { tags, variants, ...fields } = image;
+  return { ...fields, tags: tags?.filter((tag) => tag !== null) ?? [], variants: variants as Image['variants'] };
 }
 
 @Injectable()
@@ -80,97 +81,65 @@ export class ImagesService {
 
   // Core CRUD Operations
   async createImage(data: ImageCreateData): Promise<Image> {
+    const db = await this.prisma.getPrisma8();
     // Vérifier si l'uploadedById est un ID système générique ou s'il correspond à un utilisateur existant
     const isGenericId = !data.uploadedById || ['system', 'anonymous', 'unknown'].includes(data.uploadedById);
 
     // Si c'est un ID générique, vérifier s'il existe un utilisateur système, sinon ne pas connecter
-    let uploadedByConnect = undefined;
+    let uploadedById: string | undefined;
     if (!isGenericId) {
       try {
-        const db = await this.prisma.getPrisma8();
         const userExists =
           (await db.orm.public.User.where({ id: data.uploadedById }).select('id').first()) ??
           null;
         if (userExists) {
-          uploadedByConnect = { connect: { id: data.uploadedById } };
+          uploadedById = data.uploadedById;
         }
       } catch (error) {
         console.warn(`User ${data.uploadedById} not found, creating image without uploadedBy connection`);
       }
     }
 
-    return await this.prisma.image.create({
-      data: {
-        filename: data.filename,
-        originalName: data.originalName,
-        mimeType: data.mimeType,
-        fileSize: data.fileSize,
-        width: data.width,
-        height: data.height,
-        storageType: data.storageType || 'local',
-        storagePath: data.storagePath,
-        storageUrl: data.storageUrl,
-        bucketName: data.bucketName,
-        thumbnailUrl: data.thumbnailUrl,
-        variants: data.variants as Prisma.InputJsonValue,
-        tags: data.tags || [],
-        altText: data.altText,
-        description: data.description,
-        sequence: data.sequence || 0,
-        isPublic: data.isPublic ?? true,
-        ...(uploadedByConnect && { uploadedBy: uploadedByConnect }),
-        ...(data.associatedId && { associatedId: data.associatedId }),
-        ...(data.associationType && { associationType: data.associationType }),
-        ...(data.orgId && { org: { connect: { id: data.orgId } } }),
-        ...(data.postId && { post: { connect: { id: data.postId } } }),
-        ...(data.storyId && { story: { connect: { id: data.storyId } } }),
-        ...(data.profileUserId && { profileUser: { connect: { id: data.profileUserId } } })
-      }
+    const image = await db.orm.public.Image.create({
+      filename: data.filename,
+      originalName: data.originalName,
+      mimeType: data.mimeType,
+      fileSize: data.fileSize,
+      width: data.width,
+      height: data.height,
+      storageType: data.storageType || 'local',
+      storagePath: data.storagePath,
+      storageUrl: data.storageUrl,
+      bucketName: data.bucketName,
+      thumbnailUrl: data.thumbnailUrl,
+      variants: data.variants && JSON.parse(JSON.stringify(data.variants)),
+      tags: data.tags || [],
+      altText: data.altText,
+      description: data.description,
+      sequence: data.sequence || 0,
+      isPublic: data.isPublic ?? true,
+      uploadedById,
+      ...(data.associatedId && { associatedId: data.associatedId }),
+      ...(data.associationType && { associationType: data.associationType }),
+      orgId: data.orgId || undefined,
+      postId: data.postId || undefined,
+      storyId: data.storyId || undefined,
+      profileUserId: data.profileUserId || undefined
     });
+    return normalizeImage(image);
   }
 
-
-
   async findImageById(id: string): Promise<Image | null> {
-    return this.prisma.image.findUnique({
-      where: { id },
-      include: {
-        uploadedBy: {
-          select: {
-            id: true,
-            email: true,
-            firstName: true,
-            lastName: true
-          }
-        },
-        org: {
-          select: {
-            id: true,
-            name: true
-          }
-        },
-        post: {
-          select: {
-            id: true,
-            title: true
-          }
-        },
-        story: {
-          select: {
-            id: true,
-            caption: true
-          }
-        },
-        profileUser: {
-          select: {
-            id: true,
-            email: true,
-            firstName: true,
-            lastName: true
-          }
-        }
-      }
-    });
+    const db = await this.prisma.getPrisma8();
+    const image = await db.orm.public.Image
+      .where({ id })
+      .include('uploadedBy', (relation) => relation.select('id', 'email', 'firstName', 'lastName'))
+      .include('org', (relation) => relation.select('id', 'name'))
+      .include('post', (relation) => relation.select('id', 'title'))
+      .include('story', (relation) => relation.select('id', 'caption'))
+      .include('profileUser', (relation) => relation.select('id', 'email', 'firstName', 'lastName'))
+      .first();
+    return image && normalizeImage(image);
   }
 
   async findImageByFilename(filename: string): Promise<Pick<Image, 'id' | 'filename' | 'isPublic' | 'uploadedById'> | null> {
@@ -189,69 +158,67 @@ export class ImagesService {
     options: ImageSearchOptions = {},
     pagination?: { skip?: number; take?: number; orderBy?: Prisma.ImageOrderByWithRelationInput }
   ): Promise<Image[]> {
-    const where: Prisma.ImageWhereInput = {
+    const db = await this.prisma.getPrisma8();
+    const images = db.orm.public.Image;
+    let query = images.where({
       isDeleted: 0,
-      ...(options.uploadedById && { uploadedById: options.uploadedById }),
-      ...(options.associatedId && { associatedId: options.associatedId }),
-      ...(options.associationType && { associationType: options.associationType }),
-      ...(options.orgId && { orgId: options.orgId }),
-      ...(options.postId && { postId: options.postId }),
-      ...(options.storyId && { storyId: options.storyId }),
-      ...(options.profileUserId && { profileUserId: options.profileUserId }),
-      ...(options.mimeType && { mimeType: options.mimeType }),
-      ...(options.isPublic !== undefined && { isPublic: options.isPublic }),
-      ...(options.storageType && { storageType: options.storageType }),
-      ...(options.tags && options.tags.length > 0 && {
-        tags: {
-          hasSome: options.tags
-        }
-      }),
-      ...(options.createdAfter && {
-        createdAt: {
-          gte: options.createdAfter
-        }
-      }),
-      ...(options.createdBefore && {
-        createdAt: {
-          lte: options.createdBefore
-        }
-      })
-    };
-
-    return this.prisma.image.findMany({
-      where,
-      skip: pagination?.skip,
-      take: pagination?.take,
-      orderBy: pagination?.orderBy || { createdAt: 'desc' },
-      include: {
-        uploadedBy: {
-          select: {
-            id: true,
-            email: true,
-            firstName: true,
-            lastName: true
-          }
-        },
-        org: {
-          select: {
-            id: true,
-            name: true
-          }
-        },
-        post: {
-          select: {
-            id: true,
-            title: true
-          }
-        },
-        story: {
-          select: {
-            id: true,
-            caption: true
-          }
-        }
-      }
+      uploadedById: options.uploadedById || undefined,
+      associatedId: options.associatedId || undefined,
+      associationType: options.associationType || undefined,
+      orgId: options.orgId || undefined,
+      postId: options.postId || undefined,
+      storyId: options.storyId || undefined,
+      profileUserId: options.profileUserId || undefined,
+      mimeType: options.mimeType || undefined,
+      isPublic: options.isPublic,
+      storageType: options.storageType || undefined,
     });
+
+    const { createdAfter, createdBefore, tags } = options;
+    if (createdAfter) query = query.where((row) => row.createdAt.gte(createdAfter));
+    if (createdBefore) query = query.where((row) => row.createdAt.lte(createdBefore));
+    if (tags?.length) {
+      query = query.where((row, { fns }) => fns.raw`
+        ${row.tags} && ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(tags)}::jsonb))
+      `.returns('pg/bool@1'));
+    }
+
+    const orderBy = pagination?.orderBy ?? { createdAt: 'desc' };
+    const reverse = (pagination?.take ?? 0) < 0;
+    for (const [field, order] of Object.entries(orderBy)) {
+      if (order !== 'asc' && order !== 'desc') {
+        throw new Error(`Invalid image sort order for ${field}`);
+      }
+      const direction = reverse ? (order === 'asc' ? 'desc' : 'asc') : order;
+      if (field === 'published' || field === 'isPublic' || field === 'isProcessed') {
+        query = query.orderBy((row, { fns }) => {
+          const value = fns.raw`CAST(${row[field]} AS integer)`.returns('pg/int4@1');
+          return direction === 'asc' ? value.asc() : value.desc();
+        });
+      } else if (field === 'tags') {
+        query = query.orderBy((row, { fns }) => {
+          const value = fns.raw`${row.tags}`.returns('pg/text@1');
+          return direction === 'asc' ? value.asc() : value.desc();
+        });
+      } else {
+        query = query.orderBy(orderByField(images, field, direction, [
+          'id', 'numSeq', 'createdAt', 'updatedAt', 'isDeleted', 'isDeletedDT', 'filename',
+          'originalName', 'mimeType', 'fileSize', 'width', 'height', 'storageType', 'storagePath',
+          'storageUrl', 'bucketName', 'thumbnailUrl', 'altText', 'description', 'sequence',
+          'uploadedById', 'associatedId', 'associationType', 'orgId', 'postId', 'storyId', 'profileUserId',
+        ]));
+      }
+    }
+
+    let page = query
+      .include('uploadedBy', (user) => user.select('id', 'email', 'firstName', 'lastName'))
+      .include('org', (org) => org.select('id', 'name'))
+      .include('post', (post) => post.select('id', 'title'))
+      .include('story', (story) => story.select('id', 'caption'));
+    if (pagination?.skip !== undefined) page = page.offset(pagination.skip);
+    if (pagination?.take !== undefined) page = page.limit(Math.abs(pagination.take));
+    const rows = await page.all();
+    return (reverse ? rows.reverse() : rows).map(normalizeImage);
   }
 
   private cleanUpdateData(data: Partial<Omit<Image, 'id' | 'numSeq' | 'createdAt' | 'updatedAt' | 'uploadedById'>>) {
@@ -273,13 +240,11 @@ export class ImagesService {
   ): Promise<Image> {
     try {
       const cleanedData = this.cleanUpdateData(data);
-      return await this.prisma.image.update({
-        where: { id },
-        data: {
-          ...cleanedData,
-          updatedAt: new Date()
-        }
-      });
+      const db = await this.prisma.getPrisma8();
+      const image = await db.orm.public.Image.where({ id })
+        .update({ ...cleanedData, updatedAt: new Date() });
+      if (!image) throw new Error(`Image with ID ${id} not found`);
+      return normalizeImage(image);
     } catch {
       throw new Error(`Image with ID ${id} not found`);
     }
@@ -305,9 +270,9 @@ export class ImagesService {
         await this.deletePhysicalFile(image);
 
         // Supprimer l'entrée de la base de données
-        return await this.prisma.image.delete({
-          where: { id }
-        });
+        const deleted = await db.orm.public.Image.where({ id }).delete();
+        if (!deleted) throw new Error(`Image with ID ${id} not found`);
+        return normalizeImage(deleted);
       } catch (error) {
         throw new Error(`Failed to delete image: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
@@ -361,24 +326,19 @@ export class ImagesService {
 
   // Bulk Operations
   async bulkUpdateImages(data: ImageBulkUpdateData): Promise<{ count: number }> {
+    if (!data.ids.length) return { count: 0 };
     const cleanedUpdates = this.cleanUpdateData(data.updates);
-    const result = await this.prisma.image.updateMany({
-      where: {
-        id: { in: data.ids },
-        isDeleted: 0
-      },
-      data: {
-        ...cleanedUpdates,
-        updatedAt: new Date()
-      }
-    });
-
-    return { count: result.count };
+    const db = await this.prisma.getPrisma8();
+    const count = await db.orm.public.Image.where({ isDeleted: 0 })
+      .where((row) => row.id.in(data.ids))
+      .updateAndCount({ ...cleanedUpdates, updatedAt: new Date() });
+    return { count };
   }
 
   async bulkDeleteImages(ids: string[], softDelete = true): Promise<{ count: number }> {
+    if (!ids.length) return { count: 0 };
+    const db = await this.prisma.getPrisma8();
     if (softDelete) {
-      const db = await this.prisma.getPrisma8();
       const count = await db.orm.public.Image.where({ isDeleted: 0 })
         .where((image) => image.id.in(ids))
         .updateAndCount({
@@ -390,11 +350,9 @@ export class ImagesService {
       return { count };
     } else {
       // Récupérer toutes les images avant de les supprimer
-      const images = await this.prisma.image.findMany({
-        where: {
-          id: { in: ids }
-        }
-      });
+      const images = await db.orm.public.Image
+        .where((row) => row.id.in(ids))
+        .all();
 
       // Supprimer les fichiers physiques
       for (const image of images) {
@@ -402,7 +360,6 @@ export class ImagesService {
       }
 
       // Supprimer les entrées de la base de données
-      const db = await this.prisma.getPrisma8();
       const count = await db.orm.public.Image.where((image) =>
         image.id.in(ids),
       ).deleteAndCount();
@@ -479,57 +436,30 @@ export class ImagesService {
 
   // Tagging and Metadata Management
   async addTagsToImages(imageIds: string[], newTags: string[]): Promise<{ count: number }> {
-    let updatedCount = 0;
-
-    for (const imageId of imageIds) {
-      const db = await this.prisma.getPrisma8();
-      const image =
-        (await db.orm.public.Image.where({ id: imageId }).select('tags').first()) ?? null;
-
-      if (image) {
-        const existingTags = Array.isArray(image.tags) ? image.tags : [];
-        const uniqueTags = [...new Set([...existingTags, ...newTags])];
-
-        await this.prisma.image.update({
-          where: { id: imageId },
-          data: {
-            tags: uniqueTags,
-            updatedAt: new Date()
-          }
-        });
-
-        updatedCount++;
-      }
-    }
-
-    return { count: updatedCount };
+    return this.updateImageTags(imageIds, (current) => [...new Set([...current, ...newTags])]);
   }
 
   async removeTagsFromImages(imageIds: string[], tagsToRemove: string[]): Promise<{ count: number }> {
-    let updatedCount = 0;
+    const removed = new Set(tagsToRemove);
+    return this.updateImageTags(imageIds, (current) => current.filter((tag) => !removed.has(tag)));
+  }
 
-    for (const imageId of imageIds) {
-      const db = await this.prisma.getPrisma8();
-      const image =
-        (await db.orm.public.Image.where({ id: imageId }).select('tags').first()) ?? null;
-
-      if (image) {
-        const existingTags = Array.isArray(image.tags) ? image.tags : [];
-        const filteredTags = existingTags.filter((tag: string) => !tagsToRemove.includes(tag));
-
-        await this.prisma.image.update({
-          where: { id: imageId },
-          data: {
-            tags: filteredTags,
-            updatedAt: new Date()
-          }
-        });
-
-        updatedCount++;
-      }
+  private async updateImageTags(
+    imageIds: string[],
+    update: (tags: string[]) => string[],
+  ): Promise<{ count: number }> {
+    const db = await this.prisma.getPrisma8();
+    let count = 0;
+    for (const id of imageIds) {
+      count += await db.transaction(async (tx) => {
+        const images = tx.orm.public.Image.where({ id });
+        const image = await images.select('tags').forNoKeyUpdate().first();
+        if (!image) return 0;
+        const tags = image.tags?.filter((tag) => tag !== null) ?? [];
+        return images.updateAndCount({ tags: update(tags), updatedAt: new Date() });
+      });
     }
-
-    return { count: updatedCount };
+    return { count };
   }
 
   async updateImageMetadata(
@@ -545,46 +475,29 @@ export class ImagesService {
 
   // Analytics and Statistics
   async getImageAnalytics(filters?: ImageSearchOptions): Promise<ImageAnalyticsResult> {
-    const where: Prisma.ImageWhereInput = {
-      isDeleted: 0,
-      ...(filters?.uploadedById && { uploadedById: filters.uploadedById }),
-      ...(filters?.orgId && { orgId: filters.orgId }),
-      ...(filters?.associationType && { associationType: filters.associationType }),
-      ...(filters?.createdAfter && { createdAt: { gte: filters.createdAfter } }),
-      ...(filters?.createdBefore && { createdAt: { lte: filters.createdBefore } })
-    };
-
-    // Total counts and sizes
-    const totalStats = await this.prisma.image.aggregate({
-      where,
-      _count: { id: true },
-      _sum: { fileSize: true },
-      _avg: { fileSize: true }
-    });
-
-    // MIME type distribution
-    const mimeTypeStats = await this.prisma.image.groupBy({
-      by: ['mimeType'],
-      where,
-      _count: { mimeType: true }
-    });
-
-    // Storage type distribution
-    const storageTypeStats = await this.prisma.image.groupBy({
-      by: ['storageType'],
-      where,
-      _count: { storageType: true }
-    });
-
-    // Uploader distribution
-    const uploaderStats = await this.prisma.image.groupBy({
-      by: ['uploadedById'],
-      where,
-      _count: { uploadedById: true }
-    });
-
-    // Monthly uploads
     const db = await this.prisma.getPrisma8();
+    let images = db.orm.public.Image.where({
+      isDeleted: 0,
+      uploadedById: filters?.uploadedById || undefined,
+      orgId: filters?.orgId || undefined,
+      associationType: filters?.associationType || undefined,
+    });
+    if (filters?.createdAfter) {
+      const { createdAfter } = filters;
+      images = images.where((row) => row.createdAt.gte(createdAfter));
+    }
+    if (filters?.createdBefore) {
+      const { createdBefore } = filters;
+      images = images.where((row) => row.createdAt.lte(createdBefore));
+    }
+
+    const [totalStats, mimeTypeStats, storageTypeStats, uploaderStats] = await Promise.all([
+      images.aggregate((row) => ({ count: row.count(), total: row.sum('fileSize'), average: row.avg('fileSize') })),
+      images.groupBy('mimeType').aggregate((row) => ({ count: row.count() })),
+      images.groupBy('storageType').aggregate((row) => ({ count: row.count() })),
+      images.groupBy('uploadedById').aggregate((row) => ({ count: row.count() })),
+    ]);
+
     const createdAfter = filters?.createdAfter?.toISOString() ?? '';
     const createdBefore = filters?.createdBefore?.toISOString() ?? '';
     const monthlyStats = await db.query(db.raw.sql`
@@ -606,21 +519,12 @@ export class ImagesService {
     }).build());
 
     return {
-      totalImages: totalStats._count.id,
-      totalSize: totalStats._sum.fileSize || 0,
-      averageSize: totalStats._avg.fileSize || 0,
-      mimeTypeDistribution: mimeTypeStats.reduce((acc: Record<string, number>, stat: GroupByStat) => {
-        acc[stat['mimeType'] as string] = stat._count['mimeType'];
-        return acc;
-      }, {} as Record<string, number>),
-      storageTypeDistribution: storageTypeStats.reduce((acc: Record<string, number>, stat: GroupByStat) => {
-        acc[stat['storageType'] as string] = stat._count['storageType'];
-        return acc;
-      }, {} as Record<string, number>),
-      uploaderDistribution: uploaderStats.reduce((acc: Record<string, number>, stat: GroupByStat) => {
-        acc[stat['uploadedById'] as string] = stat._count['uploadedById'];
-        return acc;
-      }, {} as Record<string, number>),
+      totalImages: totalStats.count,
+      totalSize: totalStats.total ?? 0,
+      averageSize: totalStats.average ?? 0,
+      mimeTypeDistribution: Object.fromEntries(mimeTypeStats.map((row) => [row.mimeType, row.count])),
+      storageTypeDistribution: Object.fromEntries(storageTypeStats.map((row) => [String(row.storageType), row.storageType === null ? 0 : row.count])),
+      uploaderDistribution: Object.fromEntries(uploaderStats.map((row) => [String(row.uploadedById), row.uploadedById === null ? 0 : row.count])),
       monthlyUploads: monthlyStats.map((stat: MonthlyStatResult) => ({
         month: stat.month,
         count: Number(stat.count),
@@ -635,76 +539,55 @@ export class ImagesService {
     options: ImageSearchOptions = {},
     pagination?: { skip?: number; take?: number }
   ): Promise<Image[]> {
-    const where: Prisma.ImageWhereInput = {
+    const db = await this.prisma.getPrisma8();
+    const pattern = `%${query}%`;
+    const images = db.orm.public.Image.where({
       isDeleted: 0,
-      OR: [
-        { originalName: { contains: query, mode: 'insensitive' } },
-        { filename: { contains: query, mode: 'insensitive' } },
-        { altText: { contains: query, mode: 'insensitive' } },
-        { description: { contains: query, mode: 'insensitive' } },
-        { tags: { hasSome: [query] } }
-      ],
-      ...(options.uploadedById && { uploadedById: options.uploadedById }),
-      ...(options.orgId && { orgId: options.orgId }),
-      ...(options.mimeType && { mimeType: options.mimeType }),
-      ...(options.isPublic !== undefined && { isPublic: options.isPublic })
-    };
-
-    return this.prisma.image.findMany({
-      where,
-      skip: pagination?.skip,
-      take: pagination?.take,
-      orderBy: { createdAt: 'desc' },
-      include: {
-        uploadedBy: {
-          select: {
-            id: true,
-            email: true,
-            firstName: true,
-            lastName: true
-          }
-        },
-        org: {
-          select: {
-            id: true,
-            name: true
-          }
-        }
-      }
-    });
+      uploadedById: options.uploadedById || undefined,
+      orgId: options.orgId || undefined,
+      mimeType: options.mimeType || undefined,
+      isPublic: options.isPublic,
+    }).where((row, { fns }) => or(
+      row.originalName.ilike(pattern),
+      row.filename.ilike(pattern),
+      row.altText.ilike(pattern),
+      row.description.ilike(pattern),
+      fns.raw`${query} = ANY(${row.tags})`.returns('pg/bool@1'),
+    ));
+    const reverse = (pagination?.take ?? 0) < 0;
+    let page = images.orderBy((row) => reverse ? row.createdAt.asc() : row.createdAt.desc())
+      .include('uploadedBy', (user) => user.select('id', 'email', 'firstName', 'lastName'))
+      .include('org', (org) => org.select('id', 'name'));
+    if (pagination?.skip !== undefined) page = page.offset(pagination.skip);
+    if (pagination?.take !== undefined) page = page.limit(Math.abs(pagination.take));
+    const rows = await page.all();
+    return (reverse ? rows.reverse() : rows).map(normalizeImage);
   }
 
   async getImagesByTags(
     tags: string[],
     options: ImageSearchOptions = {},
-    pagination?: { skip?: number; take?: number }
+    pagination?: { skip?: number; take?: number },
   ): Promise<Image[]> {
-    const where: Prisma.ImageWhereInput = {
-      isDeleted: 0,
-      tags: {
-        hasSome: tags
-      },
-      ...(options.uploadedById && { uploadedById: options.uploadedById }),
-      ...(options.orgId && { orgId: options.orgId }),
-      ...(options.isPublic !== undefined && { isPublic: options.isPublic })
-    };
+    if (!tags.length) return [];
 
-    return this.prisma.image.findMany({
-      where,
-      skip: pagination?.skip,
-      take: pagination?.take,
-      orderBy: { createdAt: 'desc' },
-      include: {
-        uploadedBy: {
-          select: {
-            id: true,
-            email: true,
-            firstName: true,
-            lastName: true
-          }
-        }
-      }
-    });
+    const db = await this.prisma.getPrisma8();
+    const reverse = (pagination?.take ?? 0) < 0;
+    let page = db.orm.public.Image.where({
+      isDeleted: 0,
+      uploadedById: options.uploadedById || undefined,
+      orgId: options.orgId || undefined,
+      isPublic: options.isPublic,
+    })
+      .where((row, { fns }) => fns.raw`
+        ${row.tags} && ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(tags)}::jsonb))
+      `.returns('pg/bool@1'))
+      .orderBy((row) => reverse ? row.createdAt.asc() : row.createdAt.desc())
+      .include('uploadedBy', (user) => user.select('id', 'email', 'firstName', 'lastName'));
+    if (pagination?.skip !== undefined) page = page.offset(pagination.skip);
+    if (pagination?.take !== undefined) page = page.limit(Math.abs(pagination.take));
+    const rows = await page.all();
+    return (reverse ? rows.reverse() : rows).map(normalizeImage);
   }
 
   // Utility Methods
@@ -712,55 +595,38 @@ export class ImagesService {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - daysOld);
 
-    return this.prisma.image.findMany({
-      where: {
-        isDeleted: 0,
-        createdAt: { lt: cutoffDate },
-        AND: [
-          { postId: null },
-          { storyId: null },
-          { profileUserId: null },
-          { associatedId: null }
-        ]
-      },
-      orderBy: { createdAt: 'asc' }
-    });
+    const db = await this.prisma.getPrisma8();
+    const rows = await db.orm.public.Image.where({
+      isDeleted: 0,
+      postId: null,
+      storyId: null,
+      profileUserId: null,
+      associatedId: null,
+    })
+      .where((row) => row.createdAt.lt(cutoffDate))
+      .orderBy((row) => row.createdAt.asc())
+      .all();
+    return rows.map(normalizeImage);
   }
 
   async getDuplicateImages(): Promise<Array<{ originalName: string; fileSize: number; images: Image[] }>> {
-    const duplicates = await this.prisma.image.groupBy({
-      by: ['originalName', 'fileSize'],
-      where: { isDeleted: 0 },
-      _count: { id: true },
-      having: {
-        id: { _count: { gt: 1 } }
-      }
-    });
+    const db = await this.prisma.getPrisma8();
+    const duplicates = await db.orm.public.Image.where({ isDeleted: 0 })
+      .groupBy('originalName', 'fileSize')
+      .having((group) => group.count().gt(1))
+      .aggregate((group) => ({ count: group.count() }));
 
     const result = [];
     for (const duplicate of duplicates) {
-      const images = await this.prisma.image.findMany({
-        where: {
-          originalName: duplicate.originalName,
-          fileSize: duplicate.fileSize,
-          isDeleted: 0
-        },
-        include: {
-          uploadedBy: {
-            select: {
-              id: true,
-              email: true,
-              firstName: true,
-              lastName: true
-            }
-          }
-        }
-      });
+      const images = await db.orm.public.Image
+        .where({ originalName: duplicate.originalName, fileSize: duplicate.fileSize, isDeleted: 0 })
+        .include('uploadedBy', (relation) => relation.select('id', 'email', 'firstName', 'lastName'))
+        .all();
 
       result.push({
         originalName: duplicate.originalName,
         fileSize: duplicate.fileSize,
-        images
+        images: images.map(normalizeImage)
       });
     }
 
@@ -806,22 +672,15 @@ export class ImagesService {
   }
 
   async getDeletedImages(pagination?: { skip?: number; take?: number }): Promise<Image[]> {
-    return this.prisma.image.findMany({
-      where: { isDeleted: 1 },
-      skip: pagination?.skip,
-      take: pagination?.take,
-      orderBy: { isDeletedDT: 'desc' },
-      include: {
-        uploadedBy: {
-          select: {
-            id: true,
-            email: true,
-            firstName: true,
-            lastName: true
-          }
-        }
-      }
-    });
+    const db = await this.prisma.getPrisma8();
+    const reverse = (pagination?.take ?? 0) < 0;
+    let page = db.orm.public.Image.where({ isDeleted: 1 })
+      .orderBy((row) => reverse ? row.isDeletedDT.asc() : row.isDeletedDT.desc())
+      .include('uploadedBy', (user) => user.select('id', 'email', 'firstName', 'lastName'));
+    if (pagination?.skip !== undefined) page = page.offset(pagination.skip);
+    if (pagination?.take !== undefined) page = page.limit(Math.abs(pagination.take));
+    const rows = await page.all();
+    return (reverse ? rows.reverse() : rows).map(normalizeImage);
   }
 
   async permanentlyDeleteOldImages(daysOld = 90): Promise<{ count: number }> {
@@ -829,12 +688,11 @@ export class ImagesService {
     cutoffDate.setDate(cutoffDate.getDate() - daysOld);
 
     // Récupérer les images avant de les supprimer
-    const images = await this.prisma.image.findMany({
-      where: {
-        isDeleted: 1,
-        isDeletedDT: { lt: cutoffDate }
-      }
-    });
+    const db = await this.prisma.getPrisma8();
+    const images = await db.orm.public.Image
+      .where((row) => row.isDeleted.eq(1))
+      .where((row) => row.isDeletedDT.lt(cutoffDate))
+      .all();
 
     // Supprimer les fichiers physiques
     for (const image of images) {
@@ -842,13 +700,9 @@ export class ImagesService {
     }
 
     // Supprimer les entrées de la base de données
-    const result = await this.prisma.image.deleteMany({
-      where: {
-        isDeleted: 1,
-        isDeletedDT: { lt: cutoffDate }
-      }
-    });
-
-    return { count: result.count };
+    const count = await db.orm.public.Image.where({ isDeleted: 1 })
+      .where((row) => row.isDeletedDT.lt(cutoffDate))
+      .deleteAndCount();
+    return { count };
   }
 }

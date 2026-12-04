@@ -1,9 +1,50 @@
 import { AppEmailDomain, Prisma } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { atOrAfterCursor, createScalarFilters, integerUpdateValue, PrismaClientService, scalarUpdateValue } from '@db/prisma-client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-function hasErrorCode(error: unknown, code: string): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === code;
+import { and, orderByField } from '@prisma/orm-postgres/orm-client';
+
+
+const { field: domainField, filters: domainFilters } = createScalarFilters({
+  id: 'number', isDeleted: 'number',
+  domain: 'string',
+  createdAt: 'date', updatedAt: 'date', isDeletedDT: 'date',
+  allowed: 'boolean', published: 'boolean', isPublic: 'boolean',
+});
+
+type DomainField = ReturnType<typeof domainField>;
+type DomainOrder = { field: DomainField; direction: 'asc' | 'desc'; nulls: 'first' | 'last' };
+
+function normalizeUpdate(data: Prisma.AppEmailDomainUpdateInput) {
+  const createdAt = scalarUpdateValue<Date | string>(data.createdAt);
+  const isDeletedDT = scalarUpdateValue<Date | string | null>(data.isDeletedDT);
+  return {
+    domain: scalarUpdateValue<string>(data.domain),
+    allowed: scalarUpdateValue<boolean>(data.allowed),
+    published: scalarUpdateValue<boolean>(data.published),
+    isPublic: scalarUpdateValue<boolean>(data.isPublic),
+    isDeleted: integerUpdateValue(data.isDeleted, 0),
+    createdAt: typeof createdAt === 'string' ? new Date(createdAt) : createdAt,
+    isDeletedDT: typeof isDeletedDT === 'string' ? new Date(isDeletedDT) : isDeletedDT,
+    updatedAt: new Date(),
+  };
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  return ('code' in error && error.code === 'P2002') ||
+    ('sqlState' in error && error.sqlState === '23505') ||
+    ('cause' in error && error.cause !== error && isUniqueViolation(error.cause));
+}
+
+function normalizeCreate(data: Prisma.AppEmailDomainCreateInput) {
+  const { createdAt, updatedAt, isDeletedDT, ...values } = data;
+  return {
+    ...values,
+    createdAt: typeof createdAt === 'string' ? new Date(createdAt) : createdAt,
+    updatedAt: typeof updatedAt === 'string' ? new Date(updatedAt) : updatedAt,
+    isDeletedDT: typeof isDeletedDT === 'string' ? new Date(isDeletedDT) : isDeletedDT,
+  };
 }
 
 export interface AppEmailDomainWithStats {
@@ -48,10 +89,9 @@ export class AppEmailDomainsService {
    * and if the domain is accepted
   */
 
-async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqueInput): Promise<AppEmailDomain | null> {
-    return this.prisma.appEmailDomain.findUnique({
-      where: emaildomainWhereUniqueInput,
-    })
+  async findOneUnique(where: { id: number } | { domain: string }): Promise<AppEmailDomain | null> {
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.AppEmailDomain.where(where).first();
   }
 
   async isEmailDomainAccepted(domain: string): Promise<boolean> {
@@ -78,11 +118,10 @@ async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqu
         throw new BadRequestException('Invalid domain format');
       }
 
-      return await this.prisma.appEmailDomain.create({
-        data: createAppEmailDomainDto,
-      });
+      const db = await this.prisma.getPrisma8();
+      return await db.orm.public.AppEmailDomain.create(normalizeCreate(createAppEmailDomainDto));
     } catch (error) {
-      if (hasErrorCode(error, 'P2002')) {
+      if (isUniqueViolation(error)) {
         throw new ConflictException('Domain already exists');
       }
       throw error;
@@ -100,10 +139,12 @@ async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqu
       }
     }
 
-    return await this.prisma.appEmailDomain.createMany({
-      data: createAppEmailDomainsDto,
-      skipDuplicates: true,
-    });
+    const db = await this.prisma.getPrisma8();
+    const count = await db.orm.public.AppEmailDomain.createAndCount(
+      createAppEmailDomainsDto.map(normalizeCreate),
+      { onConflict: 'skip' },
+    );
+    return { count };
   }
 
   /**
@@ -118,74 +159,98 @@ async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqu
     includeDeleted?: boolean;
   } = {}): Promise<AppEmailDomain[]> {
     const { skip, take, cursor, where, orderBy, includeDeleted = false } = params;
-
-    const whereClause: Prisma.AppEmailDomainWhereInput = {
+    const db = await this.prisma.getPrisma8();
+    const collection = db.orm.public.AppEmailDomain;
+    let domains = collection.where((row) => and(...domainFilters(row, {
       ...where,
       ...(includeDeleted ? {} : { isDeleted: 0 }),
-    };
+    })));
 
-    return await this.prisma.appEmailDomain.findMany({
-      skip,
-      take,
-      cursor,
-      where: whereClause,
-      orderBy: orderBy || { createdAt: 'desc' },
+    const reverse = take !== undefined && take < 0;
+    const order: DomainOrder[] = Object.entries(orderBy ?? { createdAt: 'desc' }).map(([name, value]) => {
+      const field = domainField(name);
+      const direction = typeof value === 'string' ? value : value.sort;
+      if (direction !== 'asc' && direction !== 'desc') {
+        throw new BadRequestException(`Invalid domain sort order for ${field}`);
+      }
+      const nulls = (typeof value === 'string' ? undefined : value.nulls) ??
+        (direction === 'asc' ? 'last' : 'first');
+      return reverse
+        ? { field, direction: direction === 'asc' ? 'desc' : 'asc', nulls: nulls === 'first' ? 'last' : 'first' }
+        : { field, direction, nulls };
     });
+
+    if (cursor) {
+      const anchor = await collection.where((row) => and(...domainFilters(row, cursor))).first();
+      if (!anchor) return [];
+      domains = domains.where((row) => atOrAfterCursor(row, anchor, order));
+    }
+
+    for (const { field, direction, nulls } of order) {
+      if (field === 'published' || field === 'isPublic' || field === 'allowed') {
+        domains = domains.orderBy((row, { fns }) => {
+          const value = fns.raw`CAST(${row[field]} AS integer)`.returns('pg/int4@1');
+          return direction === 'asc' ? value.asc() : value.desc();
+        });
+      } else if (field === 'isDeletedDT') {
+        domains = domains.orderBy((row) => direction === 'asc'
+          ? row.isDeletedDT.asc({ nulls })
+          : row.isDeletedDT.desc({ nulls }));
+      } else {
+        domains = domains.orderBy(orderByField(collection, field, direction, [
+          'id', 'createdAt', 'updatedAt', 'isDeleted', 'domain',
+        ]));
+      }
+    }
+
+    if (skip !== undefined) domains = domains.offset(skip);
+    if (take !== undefined) domains = domains.limit(Math.abs(take));
+    const result = await domains.all();
+    return reverse ? result.reverse() : result;
   }
 
   /**
    * Find app email domains by domain pattern
    */
   async findByDomainPattern(pattern: string, includeDeleted = false): Promise<AppEmailDomain[]> {
-    return await this.prisma.appEmailDomain.findMany({
-      where: {
-        domain: {
-          contains: pattern,
-          mode: 'insensitive',
-        },
-        ...(includeDeleted ? {} : { isDeleted: 0 }),
-      },
-      orderBy: { domain: 'asc' },
-    });
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.AppEmailDomain
+      .where(includeDeleted ? {} : { isDeleted: 0 })
+      .where((row) => row.domain.ilike(`%${pattern}%`))
+      .orderBy((row) => row.domain.asc())
+      .all();
   }
 
   /**
    * Find allowed domains only
    */
   async findAllowed(includeDeleted = false): Promise<AppEmailDomain[]> {
-    return await this.prisma.appEmailDomain.findMany({
-      where: {
-        allowed: true,
-        ...(includeDeleted ? {} : { isDeleted: 0 }),
-      },
-      orderBy: { domain: 'asc' },
-    });
+    return this.findByStatus({ allowed: true }, includeDeleted);
   }
 
   /**
    * Find blocked domains only
    */
   async findBlocked(includeDeleted = false): Promise<AppEmailDomain[]> {
-    return await this.prisma.appEmailDomain.findMany({
-      where: {
-        allowed: false,
-        ...(includeDeleted ? {} : { isDeleted: 0 }),
-      },
-      orderBy: { domain: 'asc' },
-    });
+    return this.findByStatus({ allowed: false }, includeDeleted);
   }
 
   /**
    * Find published domains
    */
   async findPublished(includeDeleted = false): Promise<AppEmailDomain[]> {
-    return await this.prisma.appEmailDomain.findMany({
-      where: {
-        published: true,
-        ...(includeDeleted ? {} : { isDeleted: 0 }),
-      },
-      orderBy: { domain: 'asc' },
-    });
+    return this.findByStatus({ published: true }, includeDeleted);
+  }
+
+  private async findByStatus(
+    status: { allowed: boolean } | { published: boolean },
+    includeDeleted: boolean,
+  ): Promise<AppEmailDomain[]> {
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.AppEmailDomain
+      .where({ ...status, ...(includeDeleted ? {} : { isDeleted: 0 }) })
+      .orderBy((row) => row.domain.asc())
+      .all();
   }
 
   /**
@@ -275,7 +340,10 @@ async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqu
         db.orm.public.AppEmailDomain.where({ isPublic: true, isDeleted: 0 })
           .aggregate((row) => ({ total: row.count() }))
           .then(({ total }) => total),
-        this.prisma.appEmailDomain.count({ where: { isDeleted: { gt: 0 } } }),
+        db.orm.public.AppEmailDomain
+          .where((row) => row.isDeleted.gt(0))
+          .aggregate((row) => ({ total: row.count() }))
+          .then(({ total }) => total),
         db.orm.public.AppEmailDomain.where({ isDeleted: 0 })
           .select('domain', 'allowed', 'createdAt', 'updatedAt')
           .all(),
@@ -343,26 +411,24 @@ async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqu
    * Count app email domains with optional filtering
    */
   async count(where?: Prisma.AppEmailDomainWhereInput, includeDeleted = false): Promise<number> {
-    const whereClause: Prisma.AppEmailDomainWhereInput = {
-      ...where,
-      ...(includeDeleted ? {} : { isDeleted: 0 }),
-    };
-
-    return await this.prisma.appEmailDomain.count({
-      where: whereClause,
-    });
+    const db = await this.prisma.getPrisma8();
+    const { total } = await db.orm.public.AppEmailDomain
+      .where((row) => and(...domainFilters(row, {
+        ...where,
+        ...(includeDeleted ? {} : { isDeleted: 0 }),
+      }))).aggregate((row) => ({ total: row.count() }));
+    return total;
   }
 
   /**
    * Find one app email domain by ID
    */
   async findOne(id: number, includeDeleted = false): Promise<AppEmailDomain | null> {
-    return await this.prisma.appEmailDomain.findFirst({
-      where: {
-        id,
-        ...(includeDeleted ? {} : { isDeleted: 0 }),
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.AppEmailDomain.where({
+      id,
+      ...(includeDeleted ? {} : { isDeleted: 0 }),
+    }).first();
   }
 
   /**
@@ -393,26 +459,19 @@ async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqu
    * Update an app email domain
    */
   async update(id: number, updateAppEmailDomainDto: Prisma.AppEmailDomainUpdateInput): Promise<AppEmailDomain> {
-    // Check if domain exists
-    await this.findOneOrThrow(id);
-
-    // Validate domain format if domain is being updated
-    if (updateAppEmailDomainDto.domain && typeof updateAppEmailDomainDto.domain === 'string') {
-      if (!this.isValidDomain(updateAppEmailDomainDto.domain)) {
-        throw new BadRequestException('Invalid domain format');
-      }
+    const domain = scalarUpdateValue<string>(updateAppEmailDomainDto.domain);
+    if (domain && !this.isValidDomain(domain)) {
+      throw new BadRequestException('Invalid domain format');
     }
 
     try {
-      return await this.prisma.appEmailDomain.update({
-        where: { id },
-        data: {
-          ...updateAppEmailDomainDto,
-          updatedAt: new Date(),
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      const updated = await db.orm.public.AppEmailDomain.where({ id, isDeleted: 0 })
+        .update(normalizeUpdate(updateAppEmailDomainDto));
+      if (!updated) throw new NotFoundException(`App email domain with ID ${id} not found`);
+      return updated;
     } catch (error) {
-      if (hasErrorCode(error, 'P2002')) {
+      if (isUniqueViolation(error)) {
         throw new ConflictException('Domain already exists');
       }
       throw error;
@@ -426,16 +485,12 @@ async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqu
     where: Prisma.AppEmailDomainWhereInput,
     data: Prisma.AppEmailDomainUpdateInput
   ): Promise<{ count: number }> {
-    return await this.prisma.appEmailDomain.updateMany({
-      where: {
-        ...where,
-        isDeleted: 0,
-      },
-      data: {
-        ...data,
-        updatedAt: new Date(),
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    const filter = { ...where, isDeleted: 0 };
+    const count = await db.orm.public.AppEmailDomain
+      .where((row) => and(...domainFilters(row, filter)))
+      .updateAndCount(normalizeUpdate(data));
+    return { count };
   }
 
   /**
@@ -480,16 +535,11 @@ async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqu
    * Soft delete an app email domain
    */
   async remove(id: number): Promise<AppEmailDomain> {
-    await this.findOneOrThrow(id);
-
-    return await this.prisma.appEmailDomain.update({
-      where: { id },
-      data: {
-        isDeleted: Date.now(),
-        isDeletedDT: new Date(),
-        updatedAt: new Date(),
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    const removed = await db.orm.public.AppEmailDomain.where({ id, isDeleted: 0 })
+      .update({ isDeleted: 1, isDeletedDT: new Date(), updatedAt: new Date() });
+    if (!removed) throw new NotFoundException(`App email domain with ID ${id} not found`);
+    return removed;
   }
 
   /**
@@ -505,43 +555,27 @@ async findOneUnique(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqu
       throw new BadRequestException('App email domain is not deleted');
     }
 
-    return await this.prisma.appEmailDomain.update({
-      where: { id },
-      data: {
-        isDeleted: 0,
-        isDeletedDT: null,
-        updatedAt: new Date(),
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    const restored = await db.orm.public.AppEmailDomain.where({ id, isDeleted: domain.isDeleted })
+      .update({ isDeleted: 0, isDeletedDT: null, updatedAt: new Date() });
+    if (!restored) throw new NotFoundException(`App email domain with ID ${id} not found`);
+    return restored;
   }
 
   /**
    * Permanently delete an app email domain
    */
   async hardDelete(id: number): Promise<void> {
-    await this.findOneOrThrow(id, true);
-
-    await this.prisma.appEmailDomain.delete({
-      where: { id },
-    });
+    const db = await this.prisma.getPrisma8();
+    const deleted = await db.orm.public.AppEmailDomain.where({ id }).delete();
+    if (!deleted) throw new NotFoundException(`App email domain with ID ${id} not found`);
   }
 
   /**
    * Bulk soft delete app email domains
    */
   async bulkDelete(where: Prisma.AppEmailDomainWhereInput): Promise<{ count: number }> {
-    const now = Date.now();
-    return await this.prisma.appEmailDomain.updateMany({
-      where: {
-        ...where,
-        isDeleted: 0,
-      },
-      data: {
-        isDeleted: now,
-        isDeletedDT: new Date(),
-        updatedAt: new Date(),
-      },
-    });
+    return this.bulkUpdate(where, { isDeleted: 1, isDeletedDT: new Date() });
   }
 
   /**

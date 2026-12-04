@@ -98,9 +98,10 @@ export class UsersService {
       throw new BadRequestException('userId must be provided');
     }
 
-    const addresses = await this.prisma.address.findMany({
-      where: { userId: userId }
-    });
+    const db = await this.prisma.getPrisma8();
+    const addresses = await db.orm.public.Address
+      .where({ userId: userId })
+      .all();
 
     return addresses ?? [];
   }

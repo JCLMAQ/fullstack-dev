@@ -1,6 +1,14 @@
 import { ConfigParam, Prisma } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { atOrAfterCursor, createScalarFilters, integerUpdateValue, PrismaClientService, scalarUpdateValue, toDate } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
+import { and, orderByField } from '@prisma/orm-postgres/orm-client';
+
+const { field: configField, filters: configFilters } = createScalarFilters({
+  id: 'number', isDeleted: 'number',
+  name: 'string', value: 'string', utility: 'string',
+  createdAt: 'date', updatedAt: 'date', isDeletedDT: 'date',
+  published: 'boolean', isPublic: 'boolean',
+});
 
 // Helper function for type-safe error handling
 function getErrorMessage(error: unknown): string {
@@ -38,20 +46,57 @@ export class ConfigParamsService {
     includeDeleted?: boolean;
   }): Promise<ConfigParam[]> {
     try {
-      const { skip, take, cursor, where = {}, orderBy, includeDeleted = false } = params;
+      const { skip, take, cursor, where, orderBy, includeDeleted = false } = params;
+      const db = await this.prisma.getPrisma8();
+      const collection = db.orm.public.ConfigParam;
+      let parameters = collection.where((row) => and(...configFilters(row, {
+        ...where,
+        ...(includeDeleted ? {} : { isDeleted: 0 }),
+      })));
 
-      // Add soft delete filter unless explicitly including deleted
-      if (!includeDeleted) {
-        where.isDeleted = 0;
+      const reverse = take !== undefined && take < 0;
+      const order = Object.entries(orderBy ?? { createdAt: 'desc' }).map(([name, value]): {
+        field: ReturnType<typeof configField>; direction: 'asc' | 'desc'; nulls: 'first' | 'last';
+      } => {
+        const field = configField(name);
+        const direction = typeof value === 'string' ? value : value.sort;
+        if (direction !== 'asc' && direction !== 'desc') {
+          throw new Error(`Invalid config parameter sort order for ${field}`);
+        }
+        const nulls = (typeof value === 'string' ? undefined : value.nulls) ??
+          (direction === 'asc' ? 'last' : 'first');
+        return reverse
+          ? { field, direction: direction === 'asc' ? 'desc' : 'asc', nulls: nulls === 'first' ? 'last' : 'first' }
+          : { field, direction, nulls };
+      });
+
+      if (cursor) {
+        const anchor = await collection.where((row) => and(...configFilters(row, cursor))).first();
+        if (!anchor) return [];
+        parameters = parameters.where((row) => atOrAfterCursor(row, anchor, order));
       }
 
-      return await this.prisma.configParam.findMany({
-        skip,
-        take,
-        cursor,
-        where,
-        orderBy: orderBy || { createdAt: 'desc' },
-      });
+      for (const { field, direction, nulls } of order) {
+        if (field === 'published' || field === 'isPublic') {
+          parameters = parameters.orderBy((row, { fns }) => {
+            const value = fns.raw`CAST(${row[field]} AS integer)`.returns('pg/int4@1');
+            return direction === 'asc' ? value.asc() : value.desc();
+          });
+        } else if (field === 'isDeletedDT') {
+          parameters = parameters.orderBy((row) => direction === 'asc'
+            ? row.isDeletedDT.asc({ nulls })
+            : row.isDeletedDT.desc({ nulls }));
+        } else {
+          parameters = parameters.orderBy(orderByField(collection, field, direction, [
+            'id', 'createdAt', 'updatedAt', 'isDeleted', 'name', 'value', 'utility',
+          ]));
+        }
+      }
+
+      if (skip !== undefined) parameters = parameters.offset(skip);
+      if (take !== undefined) parameters = parameters.limit(Math.abs(take));
+      const result = await parameters.all();
+      return reverse ? result.reverse() : result;
     } catch (error) {
       throw new Error(`Failed to fetch config parameters: ${getErrorMessage(error)}`);
     }
@@ -86,19 +131,20 @@ export class ConfigParamsService {
   // Update a config parameter
   async update(id: number, data: Prisma.ConfigParamUpdateInput): Promise<ConfigParam> {
     try {
-      // Check if parameter exists and is not deleted
-      const existing = await this.findOne(id);
-      if (!existing) {
-        throw new Error('Config parameter not found or is deleted');
-      }
-
-      return await this.prisma.configParam.update({
-        where: { id },
-        data: {
-          ...data,
-          updatedAt: new Date(),
-        },
+      const db = await this.prisma.getPrisma8();
+      const updated = await db.orm.public.ConfigParam.where({ id, isDeleted: 0 }).update({
+        name: scalarUpdateValue<string>(data.name),
+        value: scalarUpdateValue<string>(data.value),
+        utility: scalarUpdateValue<string>(data.utility),
+        published: scalarUpdateValue<boolean>(data.published),
+        isPublic: scalarUpdateValue<boolean>(data.isPublic),
+        isDeleted: integerUpdateValue(data.isDeleted, 0),
+        isDeletedDT: toDate(scalarUpdateValue<Date | string | null>(data.isDeletedDT)),
+        createdAt: toDate(scalarUpdateValue<Date | string>(data.createdAt)) ?? undefined,
+        updatedAt: new Date(),
       });
+      if (!updated) throw new Error('Config parameter not found or is deleted');
+      return updated;
     } catch (error) {
       throw new Error(`Failed to update config parameter: ${getErrorMessage(error)}`);
     }

@@ -1,3 +1,5 @@
 export * from './lib/prisma-client.controller';
 export * from './lib/prisma-client.service';
 export * from './lib/prisma-client.module';
+export * from './lib/scalar-filters';
+export * from './lib/scalar-updates';

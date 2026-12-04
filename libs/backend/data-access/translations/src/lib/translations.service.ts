@@ -85,14 +85,13 @@ export class TranslationsService {
 
   async remove(id: number): Promise<Translation> {
     try {
-      await this.findOne(id);
-      return await this.prisma.translation.delete({
-        where: { id },
-        include: {
-          language: true,
-          word: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      const deleted = await db.orm.public.Translation.where({ id })
+        .include('language')
+        .include('word')
+        .delete();
+      if (!deleted) throw new Error(`Translation with ID ${id} not found`);
+      return deleted;
     } catch (error) {
       throw new Error(`Failed to delete translation: ${getErrorMessage(error)}`);
     }

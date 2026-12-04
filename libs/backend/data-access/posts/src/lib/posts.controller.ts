@@ -34,27 +34,17 @@ export class PostsController {
     @Query('orgId') orgId?: string
   ): Promise<PostModel[]> {
     try {
-      const params: {
-        skip?: number;
-        take?: number;
-        where?: Prisma.PostWhereInput;
-        orderBy?: Prisma.PostOrderByWithRelationInput;
-      } = {};
+      const params: Parameters<PostsService['posts']>[0] = {};
 
       // Pagination
       if (skip) params.skip = parseInt(skip);
       if (take) params.take = parseInt(take);
 
       // Construction des filtres
-      const whereConditions: Prisma.PostWhereInput = {};
+      const whereConditions: NonNullable<typeof params.where> = {};
 
       // Filtrage par recherche textuelle
-      if (search) {
-        whereConditions.OR = [
-          { title: { contains: search, mode: 'insensitive' } },
-          { content: { contains: search, mode: 'insensitive' } }
-        ];
-      }
+      if (search) params.search = search;
 
       // Filtrage par statut de publication
       if (published !== undefined) {
@@ -86,22 +76,22 @@ export class PostsController {
         const order = sortOrder || 'desc';
         switch (orderBy) {
           case 'title':
-            params.orderBy = { title: order };
+            params.orderBy = { field: 'title', direction: order };
             break;
           case 'createdAt':
-            params.orderBy = { createdAt: order };
+            params.orderBy = { field: 'createdAt', direction: order };
             break;
           case 'updatedAt':
-            params.orderBy = { updatedAt: order };
+            params.orderBy = { field: 'updatedAt', direction: order };
             break;
           case 'numSeq':
-            params.orderBy = { numSeq: order };
+            params.orderBy = { field: 'numSeq', direction: order };
             break;
           default:
-            params.orderBy = { createdAt: 'desc' };
+            params.orderBy = { field: 'createdAt', direction: 'desc' };
         }
       } else {
-        params.orderBy = { createdAt: 'desc' };
+        params.orderBy = { field: 'createdAt', direction: 'desc' };
       }
 
       return await this.postsService.posts(params);
@@ -151,17 +141,12 @@ export class PostsController {
     @Query('published') published?: string
   ): Promise<PostModel[]> {
     try {
-      const params: {
-        skip?: number;
-        take?: number;
-        where?: Prisma.PostWhereInput;
-        orderBy?: Prisma.PostOrderByWithRelationInput;
-      } = {};
+      const params: Parameters<PostsService['posts']>[0] = {};
 
       if (skip) params.skip = parseInt(skip);
       if (take) params.take = parseInt(take);
 
-      const whereConditions: Prisma.PostWhereInput = {
+      const whereConditions: NonNullable<typeof params.where> = {
         ownerId: userId,
         isDeleted: 0
       };
@@ -171,7 +156,7 @@ export class PostsController {
       }
 
       params.where = whereConditions;
-      params.orderBy = { createdAt: 'desc' };
+      params.orderBy = { field: 'createdAt', direction: 'desc' };
 
       return await this.postsService.posts(params);
     } catch {
@@ -193,17 +178,12 @@ export class PostsController {
     @Query('published') published?: string
   ): Promise<PostModel[]> {
     try {
-      const params: {
-        skip?: number;
-        take?: number;
-        where?: Prisma.PostWhereInput;
-        orderBy?: Prisma.PostOrderByWithRelationInput;
-      } = {};
+      const params: Parameters<PostsService['posts']>[0] = {};
 
       if (skip) params.skip = parseInt(skip);
       if (take) params.take = parseInt(take);
 
-      const whereConditions: Prisma.PostWhereInput = {
+      const whereConditions: NonNullable<typeof params.where> = {
         orgId: orgId,
         isDeleted: 0
       };
@@ -213,7 +193,7 @@ export class PostsController {
       }
 
       params.where = whereConditions;
-      params.orderBy = { createdAt: 'desc' };
+      params.orderBy = { field: 'createdAt', direction: 'desc' };
 
       return await this.postsService.posts(params);
     } catch {

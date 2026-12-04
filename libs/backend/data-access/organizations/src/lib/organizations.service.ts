@@ -94,22 +94,20 @@ export class OrganizationsService {
   }
 
   async getSubOrganizations(parentOrgId: string): Promise<Organization[]> {
-    return this.prisma.organization.findMany({
-      where: {
-        mainOrgId: parentOrgId,
-        isDeleted: 0,
-      },
-      orderBy: { name: 'asc' },
-    });
+    const db = await this.prisma.getPrisma8();
+    const organizations = await db.orm.public.Organization
+      .where({ mainOrgId: parentOrgId, isDeleted: 0 })
+      .orderBy((row) => row.name.asc())
+      .all();
+    return organizations.map((org) => ({ ...org, address: org.address as Prisma.Prisma.JsonValue }));
   }
 
   async getRootOrganizations(): Promise<Organization[]> {
-    return this.prisma.organization.findMany({
-      where: {
-        mainOrgId: null,
-        isDeleted: 0,
-      },
-      orderBy: { name: 'asc' },
-    });
+    const db = await this.prisma.getPrisma8();
+    const organizations = await db.orm.public.Organization
+      .where({ mainOrgId: null, isDeleted: 0 })
+      .orderBy((row) => row.name.asc())
+      .all();
+    return organizations.map((org) => ({ ...org, address: org.address as Prisma.Prisma.JsonValue }));
   }
 }

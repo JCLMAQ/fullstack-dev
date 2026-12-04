@@ -1,6 +1,6 @@
 import { Prisma, Todo, TodoState } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { SaveTodoDto } from './todo.dto';
 
 @Injectable()
@@ -100,51 +100,22 @@ export class TodosService {
       ...payload
     } = data;
 
-    if (!id) {
-      return this.prisma.todo.create({
-        data: payload as Prisma.TodoUncheckedCreateInput,
-        include: {
-          owner: true,
-          org: true,
-          mainTodo: true,
-          SubTodos: true,
-        },
-      });
+    const db = await this.prisma.getPrisma8();
+    const todos = db.orm.public.Todo
+      .include('owner')
+      .include('org')
+      .include('mainTodo')
+      .include('SubTodos');
+
+    if (!id) return todos.create(payload);
+
+    if (payload.ownerId && payload.orderTodo !== undefined && payload.title) {
+      return todos.upsert({ create: { ...payload, id }, update: payload });
     }
 
-    const updateData = payload as Prisma.TodoUncheckedUpdateInput;
-    const hasCreateData =
-      !!payload.ownerId &&
-      payload.orderTodo !== undefined &&
-      !!payload.title;
-
-    if (hasCreateData) {
-      return this.prisma.todo.upsert({
-        where: { id },
-        create: {
-          ...(payload as Prisma.TodoUncheckedCreateInput),
-          id,
-        },
-        update: updateData,
-        include: {
-          owner: true,
-          org: true,
-          mainTodo: true,
-          SubTodos: true,
-        },
-      });
-    }
-
-    return this.prisma.todo.update({
-      where: { id },
-      data: updateData,
-      include: {
-        owner: true,
-        org: true,
-        mainTodo: true,
-        SubTodos: true,
-      },
-    });
+    const updated = await todos.where({ id }).update(payload);
+    if (!updated) throw new NotFoundException(`Todo with ID ${id} not found`);
+    return updated;
   }
 
   /**
@@ -285,52 +256,35 @@ export class TodosService {
    * Change l'état d'un todo
    */
   async changeState(todoId: string, newState: TodoState): Promise<Todo> {
-    return this.prisma.todo.update({
-      where: { id: todoId },
-      data: { todoState: newState },
-      include: {
-        owner: true,
-        org: true,
-        Users: {
-          include: {
-            user: true,
-          },
-        },
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    const updated = await db.orm.public.Todo.where({ id: todoId })
+      .include('owner')
+      .include('org')
+      .include('Users', (link) => link.include('user'))
+      .update({ todoState: newState });
+    if (!updated) throw new NotFoundException(`Todo with ID ${todoId} not found`);
+    return updated;
   }
 
   /**
    * Assigne un utilisateur à un todo
    */
   async assignUser(todoId: string, userId: string, comment?: string) {
-    return this.prisma.userTodoLink.create({
-      data: {
-        todoId,
-        userId,
-        isAssigned: true,
-        isAuthor: false,
-        comment: comment || '',
-      },
-      include: {
-        user: true,
-        todo: true,
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.UserTodoLink
+      .include('user')
+      .include('todo')
+      .create({ todoId, userId, isAssigned: true, isAuthor: false, comment: comment || '' });
   }
 
   /**
    * Désassigne un utilisateur d'un todo
    */
   async unassignUser(todoId: string, userId: string) {
-    return this.prisma.userTodoLink.delete({
-      where: {
-        userId_todoId: {
-          userId,
-          todoId,
-        },
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    const deleted = await db.orm.public.UserTodoLink.where({ userId, todoId }).delete();
+    if (!deleted) throw new NotFoundException('User is not assigned to this todo');
+    return deleted;
   }
 
   /**

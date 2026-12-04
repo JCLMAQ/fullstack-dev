@@ -106,17 +106,12 @@ export class WordsService {
 
   async remove(id: number): Promise<Word> {
     try {
-      await this.findOne(id);
-      return await this.prisma.word.delete({
-        where: { id },
-        include: {
-          translations: {
-            include: {
-              language: true,
-            },
-          },
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      const deleted = await db.orm.public.Word.where({ id })
+        .include('translations', (rows) => rows.include('language'))
+        .delete();
+      if (!deleted) throw new Error(`Word with ID ${id} not found`);
+      return deleted;
     } catch (error) {
       throw new Error(`Failed to delete word: ${getErrorMessage(error)}`);
     }

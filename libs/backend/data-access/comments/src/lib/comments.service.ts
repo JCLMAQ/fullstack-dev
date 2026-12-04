@@ -1,35 +1,46 @@
 import * as Prisma from '@db/prisma';
 import { Comment } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { orderByField } from '@prisma/orm-postgres/orm-client';
+
+interface CommentListOptions {
+  skip?: number;
+  take?: number;
+  search?: string;
+  where?: Partial<Pick<Comment, 'published' | 'isPublic' | 'isDeleted' | 'postId' | 'authorId'>>;
+  orderBy?: { field: 'createdAt' | 'updatedAt' | 'numSeq' | 'orderComment'; direction: 'asc' | 'desc' };
+}
 
 @Injectable()
 export class CommentsService {
   constructor(private prisma: PrismaClientService) {}
 
-  async comment(
-    commentWhereUniqueInput: Prisma.CommentWhereUniqueInput
-  ): Promise<Comment | null> {
-    return this.prisma.comment.findUnique({
-      where: commentWhereUniqueInput,
-    });
+  async comment(where: { id: string }): Promise<Comment | null> {
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.Comment.where(where).first();
   }
 
-  async comments(params: {
-    skip?: number;
-    take?: number;
-    cursor?: Prisma.CommentWhereUniqueInput;
-    where?: Prisma.CommentWhereInput;
-    orderBy?: Prisma.CommentOrderByWithRelationInput;
-  }): Promise<Comment[]> {
-    const { skip, take, cursor, where, orderBy } = params;
-    return this.prisma.comment.findMany({
-      skip,
-      take,
-      cursor,
-      where,
-      orderBy,
-    });
+  async comments(params: CommentListOptions): Promise<Comment[]> {
+    const { skip, take, search, where, orderBy } = params;
+    const db = await this.prisma.getPrisma8();
+    const collection = db.orm.public.Comment;
+    let rows = collection.where(where ?? {});
+    if (search) {
+      const pattern = `%${search}%`;
+      rows = rows.where((row) => row.content.ilike(pattern));
+    }
+
+    const reverse = take !== undefined && take < 0;
+    const { field, direction } = orderBy ?? { field: 'createdAt', direction: 'desc' };
+    const sortDirection = reverse ? (direction === 'asc' ? 'desc' : 'asc') : direction;
+    let page = rows.orderBy(orderByField(collection, field, sortDirection, [
+      'createdAt', 'updatedAt', 'numSeq', 'orderComment',
+    ]));
+    if (skip !== undefined) page = page.offset(skip);
+    if (take !== undefined) page = page.limit(Math.abs(take));
+    const result = await page.all();
+    return reverse ? result.reverse() : result;
   }
 
   async createComment(data: Prisma.CommentCreateInput): Promise<Comment> {
@@ -49,9 +60,10 @@ export class CommentsService {
     });
   }
 
-  async deleteComment(where: Prisma.CommentWhereUniqueInput): Promise<Comment> {
-    return this.prisma.comment.delete({
-      where,
-    });
+  async deleteComment(where: { id: string }): Promise<Comment> {
+    const db = await this.prisma.getPrisma8();
+    const deleted = await db.orm.public.Comment.where(where).delete();
+    if (!deleted) throw new NotFoundException();
+    return deleted;
   }
 }

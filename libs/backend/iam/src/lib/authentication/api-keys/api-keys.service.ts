@@ -38,7 +38,7 @@ export class ApiKeysService {
     const data = {
       uuid: randomUUID(),
       key: payload.hashedKey,
-      user: { connect: { id: userId } },
+      userId,
     };
     const apiUserKey = await this.apiKeyRepository.createApiKey(data);
     return apiUserKey;

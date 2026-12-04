@@ -100,20 +100,12 @@ export class CategoriesService {
   // Soft delete a category
   async remove(id: string): Promise<Category> {
     try {
-      // Check if category exists and is not already deleted
-      await this.findOne(id);
-
-      return await this.prisma.category.update({
-        where: { id },
-        data: {
-          isDeleted: 1,
-          isDeletedDT: new Date(),
-          updatedAt: new Date(),
-        },
-        include: {
-          Posts: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      const category = await db.orm.public.Category.where({ id, isDeleted: 0 })
+        .include('Posts')
+        .update({ isDeleted: 1, isDeletedDT: new Date(), updatedAt: new Date() });
+      if (!category) throw new Error(`Category with ID ${id} not found`);
+      return category;
     } catch (error) {
       throw new Error(`Failed to delete category: ${getErrorMessage(error)}`);
     }
@@ -187,20 +179,16 @@ export class CategoriesService {
   // Get categories with posts count
   async findCategoriesWithPostsCount(): Promise<(Category & { _count: { Posts: number } })[]> {
     try {
-      return await this.prisma.category.findMany({
-        where: {
-          isDeleted: 0,
-        },
-        include: {
-          Posts: true,
-          _count: {
-            select: {
-              Posts: true,
-            },
-          },
-        },
-        orderBy: { orderCategory: 'asc' },
-      });
+      const db = await this.prisma.getPrisma8();
+      const categories = await db.orm.public.Category.where({ isDeleted: 0 })
+        .include('Posts', (posts) => posts.combine({ rows: posts, count: posts.count() }))
+        .orderBy((row) => row.orderCategory.asc())
+        .all();
+      return categories.map(({ Posts, ...category }) => ({
+        ...category,
+        Posts: Posts.rows,
+        _count: { Posts: Posts.count },
+      }));
     } catch (error) {
       throw new Error(`Failed to fetch categories with posts count: ${getErrorMessage(error)}`);
     }
@@ -282,27 +270,19 @@ export class CategoriesService {
   // Get most popular categories (by post count)
   async findMostPopularCategories(limit = 10): Promise<(Category & { _count: { Posts: number } })[]> {
     try {
-      return await this.prisma.category.findMany({
-        where: {
-          isDeleted: 0,
-          published: true,
-          isPublic: true,
-        },
-        include: {
-          Posts: true,
-          _count: {
-            select: {
-              Posts: true,
-            },
-          },
-        },
-        orderBy: {
-          Posts: {
-            _count: 'desc',
-          },
-        },
-        take: limit,
-      });
+      const db = await this.prisma.getPrisma8();
+      const reverse = limit < 0;
+      const categories = await db.orm.public.Category
+        .where({ isDeleted: 0, published: true, isPublic: true })
+        .include('Posts', (posts) => posts.combine({ rows: posts, count: posts.count() }))
+        .orderBy((row) => reverse ? row.Posts.count().asc() : row.Posts.count().desc())
+        .limit(Math.abs(limit))
+        .all();
+      return (reverse ? categories.reverse() : categories).map(({ Posts, ...category }) => ({
+        ...category,
+        Posts: Posts.rows,
+        _count: { Posts: Posts.count },
+      }));
     } catch (error) {
       throw new Error(`Failed to fetch most popular categories: ${getErrorMessage(error)}`);
     }

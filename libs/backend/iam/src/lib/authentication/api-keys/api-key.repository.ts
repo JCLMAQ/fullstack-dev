@@ -1,38 +1,29 @@
-import { ApiKey, Prisma } from '@db/prisma';
+import type { ApiKey } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class ApiKeysRepository {
   constructor(private prisma: PrismaClientService) {}
-  async createApiKey(data: Prisma.ApiKeyCreateInput): Promise<ApiKey> {
-    const apikeyCreated = await this.prisma.apiKey.create({ data });
-    return apikeyCreated;
+  async createApiKey(data: Pick<ApiKey, 'userId' | 'key' | 'uuid'>): Promise<ApiKey> {
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.ApiKey.create(data);
   }
 
   async deleteApiKeys(userId: string): Promise<boolean> {
-    // Delete all ApiKeys related to a User !!!
-    const done = await this.prisma.user.update({
-      where: { id: userId },
-      data: {
-        ApiKeys: {
-          deleteMany: {},
-        },
-      },
+    const db = await this.prisma.getPrisma8();
+    return db.transaction(async (tx) => {
+      const user = await tx.orm.public.User.where({ id: userId }).forUpdate().firstOrThrow();
+      await tx.orm.public.ApiKey.where({ userId: user.id }).deleteAndCount();
+      return false;
     });
-    return !done;
   }
 
   async deleteOneApiKey(userId: string, apiKeyId: number): Promise<boolean> {
-    const done = await this.prisma.user.update({
-      where: { id: userId },
-      data: {
-        ApiKeys: {
-          delete: { id: apiKeyId },
-        },
-      },
-    });
-    return !done;
+    const db = await this.prisma.getPrisma8();
+    const deleted = await db.orm.public.ApiKey.where({ userId, id: apiKeyId }).delete();
+    if (!deleted) throw new Error('API key not found for user');
+    return false;
   }
 
   async findAllApiKeyforOneUser(userId: string): Promise<ApiKey[]> {

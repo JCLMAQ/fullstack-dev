@@ -1,6 +1,7 @@
 import { Phone, PhoneType, Prisma } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
+import { or } from '@prisma/orm-postgres/orm-client';
 
 @Injectable()
 export class PhonesService {
@@ -128,19 +129,13 @@ export class PhonesService {
    * Récupère les téléphones d'un utilisateur
    */
   async findByUser(userId: string) {
-    return this.prisma.phone.findMany({
-      where: {
-        userId,
-      },
-      include: {
-        user: true,
-      },
-      orderBy: [
-        { isPrimary: 'desc' }, // Téléphone primaire en premier
-        { phoneType: 'asc' },
-        { createdAt: 'asc' },
-      ],
-    });
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.Phone.where({ userId })
+      .include('user')
+      .orderBy((row, { fns }) => fns.raw`CAST(${row.isPrimary} AS integer)`.returns('pg/int4@1').desc())
+      .orderBy((row, { fns }) => fns.raw`${row.phoneType}`.returns('pg/text@1').asc())
+      .orderBy((row) => row.createdAt.asc())
+      .all();
   }
 
   /**
@@ -176,31 +171,20 @@ export class PhonesService {
    */
   async setPrimary(phoneId: number): Promise<Phone> {
     const db = await this.prisma.getPrisma8();
-    const phone = (await db.orm.public.Phone.where({ id: phoneId }).first()) ?? null;
+    return db.transaction(async (tx) => {
+      const phones = tx.orm.public.Phone;
+      const phone = await phones.where({ id: phoneId }).select('userId').first();
+      if (!phone) throw new Error('Téléphone non trouvé');
 
-    if (!phone) {
-      throw new Error('Téléphone non trouvé');
-    }
-
-    // Désactiver tous les autres téléphones primaires de cet utilisateur
-    await this.prisma.phone.updateMany({
-      where: {
-        userId: phone.userId,
-        isPrimary: true,
-        id: { not: phoneId },
-      },
-      data: {
-        isPrimary: false,
-      },
-    });
-
-    // Activer ce téléphone comme primaire
-    return this.prisma.phone.update({
-      where: { id: phoneId },
-      data: { isPrimary: true },
-      include: {
-        user: true,
-      },
+      await tx.orm.public.User.where({ id: phone.userId }).forNoKeyUpdate().firstOrThrow();
+      await phones.where({ userId: phone.userId, isPrimary: true })
+        .where((row) => row.id.neq(phoneId))
+        .updateAndCount({ isPrimary: false });
+      const updated = await phones.where({ id: phoneId, userId: phone.userId })
+        .include('user')
+        .update({ isPrimary: true });
+      if (!updated) throw new Error('Téléphone non trouvé');
+      return updated;
     });
   }
 
@@ -208,20 +192,12 @@ export class PhonesService {
    * Recherche des téléphones par numéro
    */
   async searchByNumber(searchTerm: string) {
-    return this.prisma.phone.findMany({
-      where: {
-        OR: [
-          { number: { contains: searchTerm, mode: 'insensitive' } },
-          { countryCode: { contains: searchTerm, mode: 'insensitive' } },
-        ],
-      },
-      include: {
-        user: true,
-      },
-      orderBy: {
-        createdAt: 'desc',
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    const pattern = `%${searchTerm}%`;
+    return db.orm.public.Phone.where((row) => or(
+      row.number.ilike(pattern),
+      row.countryCode.ilike(pattern),
+    )).include('user').orderBy((row) => row.createdAt.desc()).all();
   }
 
   /**

@@ -87,11 +87,11 @@ export class UserProfileService {
    */
   async updateUserPhoto(userId: string, photoUrl: string, lang = 'en'): Promise<AuthResponse & { photoUrl?: string }> {
     try {
-      const updatedUser = await this.prisma.user.update({
-        where: { id: userId },
-        data: { photoUrl },
-        select: { photoUrl: true, email: true }
-      });
+      const db = await this.prisma.getPrisma8();
+      const updatedUser = await db.orm.public.User.where({ id: userId })
+        .select('photoUrl')
+        .update({ photoUrl });
+      if (!updatedUser) throw new Error('User not found');
 
       return {
         success: true,

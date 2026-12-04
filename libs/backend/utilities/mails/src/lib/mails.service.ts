@@ -1,6 +1,6 @@
 import { DbConfigService } from '@be/db-config';
 // import { MailerService } from '@nestjs-modules/mailer';
-import { AppEmailDomain, Prisma } from '@db/prisma';
+import type { AppEmailDomain } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
 import { HttpException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -137,10 +137,11 @@ import SMTPTransport = require('nodemailer/lib/smtp-transport');
 
   // Email Allowed Domain Validation
 
-    async findOneUniqueEmailDomain(emaildomainWhereUniqueInput: Prisma.AppEmailDomainWhereUniqueInput): Promise<AppEmailDomain | null> {
-      // Find the domain name within the DB if Exist
-      const domains: AppEmailDomain | null  = await this.prisma.appEmailDomain.findUnique({ where: emaildomainWhereUniqueInput, })
-      return domains
+    async findOneUniqueEmailDomain(
+      where: { id: number } | { domain: string },
+    ): Promise<AppEmailDomain | null> {
+      const db = await this.prisma.getPrisma8();
+      return (await db.orm.public.AppEmailDomain.where(where).first()) ?? null;
     }
 
     async isEmailDomainAccepted(domain: string): Promise<boolean> {

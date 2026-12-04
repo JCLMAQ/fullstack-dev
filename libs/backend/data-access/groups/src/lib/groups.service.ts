@@ -69,17 +69,16 @@ export class GroupsService {
   // Find group by ID
   async findOne(id: number): Promise<Group> {
     try {
-      const group = await this.prisma.group.findUnique({
-        where: { id },
-        include: {
-          org: true,
-          Members: true,
-          Tasks: true,
-          Todos: true,
-          Posts: true,
-          Files: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      const group = await db.orm.public.Group
+        .where({ id })
+        .include('org')
+        .include('Members')
+        .include('Tasks')
+        .include('Todos')
+        .include('Posts')
+        .include('Files')
+        .first();
 
       if (!group) {
         throw new NotFoundException(`Group with ID ${id} not found`);
@@ -217,16 +216,16 @@ export class GroupsService {
   // Add user to group
   async addUserToGroup(groupId: number, userId: string): Promise<Group> {
     try {
-      const group = await this.prisma.group.findUnique({
-        where: { id: groupId },
-        include: { Members: true },
-      });
+      const db = await this.prisma.getPrisma8();
+      const group = await db.orm.public.Group
+        .where({ id: groupId })
+        .include('Members')
+        .first();
 
       if (!group) {
         throw new NotFoundException(`Group with ID ${groupId} not found`);
       }
 
-      const db = await this.prisma.getPrisma8();
       const user = await db.orm.public.User.where({ id: userId }).select('id').first();
 
       if (!user) {
@@ -266,10 +265,11 @@ export class GroupsService {
   // Remove user from group
   async removeUserFromGroup(groupId: number, userId: string): Promise<Group> {
     try {
-      const group = await this.prisma.group.findUnique({
-        where: { id: groupId },
-        include: { Members: true },
-      });
+      const db = await this.prisma.getPrisma8();
+      const group = await db.orm.public.Group
+        .where({ id: groupId })
+        .include('Members')
+        .first();
 
       if (!group) {
         throw new NotFoundException(`Group with ID ${groupId} not found`);

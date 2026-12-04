@@ -46,23 +46,14 @@ export class UserFollowersService {
   // Unfollow a user (remove follow relationship)
   async unfollowUser(userId: string, followerId: string): Promise<UserFollowerLink> {
     try {
-      const existingFollow = await this.findOne(userId, followerId);
-      if (!existingFollow) {
-        throw new Error('Follow relationship not found');
-      }
-
-      return await this.prisma.userFollowerLink.delete({
-        where: {
-          user_id_follower_id: {
-            user_id: userId,
-            follower_id: followerId,
-          },
-        },
-        include: {
-          user: true,
-          follower: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      const follow = await db.orm.public.UserFollowerLink
+        .where({ user_id: userId, follower_id: followerId })
+        .include('user')
+        .include('follower')
+        .delete();
+      if (!follow) throw new Error('Follow relationship not found');
+      return follow;
     } catch (error) {
       throw new Error(`Failed to unfollow user: ${getErrorMessage(error)}`);
     }

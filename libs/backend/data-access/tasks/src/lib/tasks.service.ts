@@ -1,6 +1,7 @@
 import { Prisma, Task, TaskState } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { or } from '@prisma/orm-postgres/orm-client';
 
 // Helper function for type-safe error handling
 function getErrorMessage(error: unknown): string {
@@ -78,22 +79,17 @@ export class TasksService {
   // Find task by ID
   async findOne(id: string): Promise<Task> {
     try {
-      const task = await this.prisma.task.findUnique({
-        where: { id },
-        include: {
-          owner: true,
-          org: true,
-          groups: true,
-          mainTask: true,
-          SubTasks: true,
-          Users: {
-            include: {
-              user: true,
-            },
-          },
-          todo: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      const task = await db.orm.public.Task
+        .where({ id })
+        .include('owner')
+        .include('org')
+        .include('groups')
+        .include('mainTask')
+        .include('SubTasks')
+        .include('Users', (relation) => relation.include('user'))
+        .include('todo')
+        .first();
 
       if (!task) {
         throw new NotFoundException(`Task with ID ${id} not found`);
@@ -143,37 +139,28 @@ export class TasksService {
     }
   }
 
+  private async updateTaskFields(
+    id: string,
+    data: Partial<Pick<Task, 'isDeleted' | 'isDeletedDT' | 'published' | 'taskState' | 'orderTask'>>,
+  ): Promise<Task> {
+    const db = await this.prisma.getPrisma8();
+    const updated = await db.orm.public.Task.where({ id })
+      .include('owner')
+      .include('org')
+      .include('groups')
+      .include('mainTask')
+      .include('SubTasks')
+      .include('Users', (link) => link.include('user'))
+      .include('todo')
+      .update(data);
+    if (!updated) throw new NotFoundException(`Task with ID ${id} not found`);
+    return updated;
+  }
+
   // Delete task (soft delete)
   async remove(id: string): Promise<Task> {
     try {
-      const db = await this.prisma.getPrisma8();
-      const existingTask = await db.orm.public.Task.where({ id }).first();
-
-      if (!existingTask) {
-        throw new NotFoundException(`Task with ID ${id} not found`);
-      }
-
-      return await this.prisma.task.update({
-        where: { id },
-        data: {
-          isDeleted: 1,
-          isDeletedDT: new Date(),
-          published: false,
-        },
-        include: {
-          owner: true,
-          org: true,
-          groups: true,
-          mainTask: true,
-          SubTasks: true,
-          Users: {
-            include: {
-              user: true,
-            },
-          },
-          todo: true,
-        },
-      });
+      return await this.updateTaskFields(id, { isDeleted: 1, isDeletedDT: new Date(), published: false });
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
@@ -182,33 +169,37 @@ export class TasksService {
     }
   }
 
+  private async listTasks(
+    where: Partial<Pick<Task, 'ownerId' | 'orgId' | 'taskState' | 'mainTaskId' | 'published'>>,
+    options: { includeParent?: boolean; userId?: string; searchTerm?: string } = {},
+  ): Promise<Task[]> {
+    const { includeParent = true, userId, searchTerm } = options;
+    const db = await this.prisma.getPrisma8();
+    let tasks = db.orm.public.Task.where({ ...where, isDeleted: 0 });
+    if (userId !== undefined) tasks = tasks.where((row) => row.Users.some({ userId }));
+    if (searchTerm !== undefined) {
+      const pattern = `%${searchTerm}%`;
+      tasks = tasks.where((row) => or(row.title.ilike(pattern), row.content.ilike(pattern)));
+    }
+    const selected = tasks
+      .include('owner')
+      .include('org')
+      .include('groups')
+      .include('Users', (links) => links.combine({ rows: links.include('user'), count: links.count() }))
+      .include('SubTasks', (subtasks) => subtasks.count());
+    const withParent = includeParent ? selected.include('mainTask') : selected;
+    const rows = await (userId === undefined ? withParent.orderBy((row) => row.orderTask.asc()) : withParent).all();
+    return rows.map(({ Users, SubTasks, ...task }) => ({
+      ...task,
+      Users: Users.rows,
+      _count: { Users: Users.count, SubTasks },
+    }));
+  }
+
   // Find tasks by owner
   async findByOwner(ownerId: string): Promise<Task[]> {
     try {
-      return await this.prisma.task.findMany({
-        where: {
-          ownerId,
-          isDeleted: 0,
-        },
-        orderBy: { orderTask: 'asc' },
-        include: {
-          owner: true,
-          org: true,
-          groups: true,
-          mainTask: true,
-          Users: {
-            include: {
-              user: true,
-            },
-          },
-          _count: {
-            select: {
-              SubTasks: true,
-              Users: true,
-            },
-          },
-        },
-      });
+      return await this.listTasks({ ownerId });
     } catch (error) {
       throw new BadRequestException(`Failed to fetch tasks for owner: ${getErrorMessage(error)}`);
     }
@@ -217,30 +208,7 @@ export class TasksService {
   // Find tasks by organization
   async findByOrganization(orgId: string): Promise<Task[]> {
     try {
-      return await this.prisma.task.findMany({
-        where: {
-          orgId,
-          isDeleted: 0,
-        },
-        orderBy: { orderTask: 'asc' },
-        include: {
-          owner: true,
-          org: true,
-          groups: true,
-          mainTask: true,
-          Users: {
-            include: {
-              user: true,
-            },
-          },
-          _count: {
-            select: {
-              SubTasks: true,
-              Users: true,
-            },
-          },
-        },
-      });
+      return await this.listTasks({ orgId });
     } catch (error) {
       throw new BadRequestException(`Failed to fetch tasks for organization: ${getErrorMessage(error)}`);
     }
@@ -249,30 +217,7 @@ export class TasksService {
   // Find tasks by state
   async findByState(taskState: TaskState): Promise<Task[]> {
     try {
-      return await this.prisma.task.findMany({
-        where: {
-          taskState,
-          isDeleted: 0,
-        },
-        orderBy: { orderTask: 'asc' },
-        include: {
-          owner: true,
-          org: true,
-          groups: true,
-          mainTask: true,
-          Users: {
-            include: {
-              user: true,
-            },
-          },
-          _count: {
-            select: {
-              SubTasks: true,
-              Users: true,
-            },
-          },
-        },
-      });
+      return await this.listTasks({ taskState });
     } catch (error) {
       throw new BadRequestException(`Failed to fetch tasks by state: ${getErrorMessage(error)}`);
     }
@@ -281,30 +226,7 @@ export class TasksService {
   // Update task state
   async updateState(id: string, newState: TaskState): Promise<Task> {
     try {
-      const db = await this.prisma.getPrisma8();
-      const existingTask = await db.orm.public.Task.where({ id }).first();
-
-      if (!existingTask) {
-        throw new NotFoundException(`Task with ID ${id} not found`);
-      }
-
-      return await this.prisma.task.update({
-        where: { id },
-        data: { taskState: newState },
-        include: {
-          owner: true,
-          org: true,
-          groups: true,
-          mainTask: true,
-          SubTasks: true,
-          Users: {
-            include: {
-              user: true,
-            },
-          },
-          todo: true,
-        },
-      });
+      return await this.updateTaskFields(id, { taskState: newState });
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
@@ -316,29 +238,7 @@ export class TasksService {
   // Find sub-tasks for a main task
   async findSubTasks(mainTaskId: string): Promise<Task[]> {
     try {
-      return await this.prisma.task.findMany({
-        where: {
-          mainTaskId,
-          isDeleted: 0,
-        },
-        orderBy: { orderTask: 'asc' },
-        include: {
-          owner: true,
-          org: true,
-          groups: true,
-          Users: {
-            include: {
-              user: true,
-            },
-          },
-          _count: {
-            select: {
-              SubTasks: true,
-              Users: true,
-            },
-          },
-        },
-      });
+      return await this.listTasks({ mainTaskId }, { includeParent: false });
     } catch (error) {
       throw new BadRequestException(`Failed to fetch sub-tasks: ${getErrorMessage(error)}`);
     }
@@ -347,16 +247,16 @@ export class TasksService {
   // Assign user to task
   async assignUserToTask(taskId: string, userId: string, comment = ''): Promise<Task> {
     try {
-      const task = await this.prisma.task.findUnique({
-        where: { id: taskId },
-        include: { Users: true },
-      });
+      const db = await this.prisma.getPrisma8();
+      const task = await db.orm.public.Task
+        .where({ id: taskId })
+        .include('Users')
+        .first();
 
       if (!task) {
         throw new NotFoundException(`Task with ID ${taskId} not found`);
       }
 
-      const db = await this.prisma.getPrisma8();
       const user = await db.orm.public.User.where({ id: userId }).select('id').first();
 
       if (!user) {
@@ -370,13 +270,7 @@ export class TasksService {
       }
 
       // Create user-task link
-      await this.prisma.userTaskLink.create({
-        data: {
-          userId,
-          taskId,
-          comment,
-        },
-      });
+      await db.orm.public.UserTaskLink.create({ userId, taskId, comment });
 
       return await this.findOne(taskId);
     } catch (error) {
@@ -390,10 +284,11 @@ export class TasksService {
   // Remove user from task
   async removeUserFromTask(taskId: string, userId: string): Promise<Task> {
     try {
-      const task = await this.prisma.task.findUnique({
-        where: { id: taskId },
-        include: { Users: true },
-      });
+      const db = await this.prisma.getPrisma8();
+      const task = await db.orm.public.Task
+        .where({ id: taskId })
+        .include('Users')
+        .first();
 
       if (!task) {
         throw new NotFoundException(`Task with ID ${taskId} not found`);
@@ -406,14 +301,8 @@ export class TasksService {
       }
 
       // Remove user-task link
-      await this.prisma.userTaskLink.delete({
-        where: {
-          userId_taskId: {
-            userId,
-            taskId,
-          },
-        },
-      });
+      const deleted = await db.orm.public.UserTaskLink.where({ userId, taskId }).delete();
+      if (!deleted) throw new BadRequestException('User is not assigned to this task');
 
       return await this.findOne(taskId);
     } catch (error) {
@@ -427,34 +316,7 @@ export class TasksService {
   // Find tasks assigned to user
   async findTasksForUser(userId: string): Promise<Task[]> {
     try {
-      const userTaskLinks = await this.prisma.userTaskLink.findMany({
-        where: { userId },
-        include: {
-          task: {
-            include: {
-              owner: true,
-              org: true,
-              groups: true,
-              mainTask: true,
-              Users: {
-                include: {
-                  user: true,
-                },
-              },
-              _count: {
-                select: {
-                  SubTasks: true,
-                  Users: true,
-                },
-              },
-            },
-          },
-        },
-      });
-
-      return userTaskLinks
-        .map(link => link.task)
-        .filter(task => task.isDeleted === 0);
+      return await this.listTasks({}, { userId });
     } catch (error) {
       throw new BadRequestException(`Failed to fetch tasks for user: ${getErrorMessage(error)}`);
     }
@@ -463,38 +325,7 @@ export class TasksService {
   // Search tasks by title or content
   async searchTasks(searchTerm: string): Promise<Task[]> {
     try {
-      return await this.prisma.task.findMany({
-        where: {
-          AND: [
-            { isDeleted: 0 },
-            { published: true },
-            {
-              OR: [
-                { title: { contains: searchTerm, mode: 'insensitive' } },
-                { content: { contains: searchTerm, mode: 'insensitive' } },
-              ],
-            },
-          ],
-        },
-        orderBy: { orderTask: 'asc' },
-        include: {
-          owner: true,
-          org: true,
-          groups: true,
-          mainTask: true,
-          Users: {
-            include: {
-              user: true,
-            },
-          },
-          _count: {
-            select: {
-              SubTasks: true,
-              Users: true,
-            },
-          },
-        },
-      });
+      return await this.listTasks({ published: true }, { searchTerm });
     } catch (error) {
       throw new BadRequestException(`Failed to search tasks: ${getErrorMessage(error)}`);
     }
@@ -503,30 +334,7 @@ export class TasksService {
   // Update task order
   async updateTaskOrder(id: string, newOrder: number): Promise<Task> {
     try {
-      const db = await this.prisma.getPrisma8();
-      const existingTask = await db.orm.public.Task.where({ id }).first();
-
-      if (!existingTask) {
-        throw new NotFoundException(`Task with ID ${id} not found`);
-      }
-
-      return await this.prisma.task.update({
-        where: { id },
-        data: { orderTask: newOrder },
-        include: {
-          owner: true,
-          org: true,
-          groups: true,
-          mainTask: true,
-          SubTasks: true,
-          Users: {
-            include: {
-              user: true,
-            },
-          },
-          todo: true,
-        },
-      });
+      return await this.updateTaskFields(id, { orderTask: newOrder });
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;

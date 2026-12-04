@@ -34,24 +34,17 @@ export class CommentsController {
     @Query('authorId') authorId?: string
   ): Promise<Comment[]> {
     try {
-      const params: {
-        skip?: number;
-        take?: number;
-        where?: Prisma.CommentWhereInput;
-        orderBy?: Prisma.CommentOrderByWithRelationInput;
-      } = {};
+      const params: Parameters<CommentsService['comments']>[0] = {};
 
       // Pagination
       if (skip) params.skip = parseInt(skip);
       if (take) params.take = parseInt(take);
 
       // Construction des filtres
-      const whereConditions: Prisma.CommentWhereInput = {};
+      const whereConditions: NonNullable<typeof params.where> = {};
 
       // Filtrage par recherche textuelle
-      if (search) {
-        whereConditions.content = { contains: search, mode: 'insensitive' };
-      }
+      if (search) params.search = search;
 
       // Filtrage par statut de publication
       if (published !== undefined) {
@@ -83,22 +76,22 @@ export class CommentsController {
         const order = sortOrder || 'desc';
         switch (orderBy) {
           case 'createdAt':
-            params.orderBy = { createdAt: order };
+            params.orderBy = { field: 'createdAt', direction: order };
             break;
           case 'updatedAt':
-            params.orderBy = { updatedAt: order };
+            params.orderBy = { field: 'updatedAt', direction: order };
             break;
           case 'orderComment':
-            params.orderBy = { orderComment: order };
+            params.orderBy = { field: 'orderComment', direction: order };
             break;
           case 'numSeq':
-            params.orderBy = { numSeq: order };
+            params.orderBy = { field: 'numSeq', direction: order };
             break;
           default:
-            params.orderBy = { createdAt: 'desc' };
+            params.orderBy = { field: 'createdAt', direction: 'desc' };
         }
       } else {
-        params.orderBy = { createdAt: 'desc' };
+        params.orderBy = { field: 'createdAt', direction: 'desc' };
       }
 
       return await this.commentsService.comments(params);
@@ -150,17 +143,12 @@ export class CommentsController {
     @Query('sortOrder') sortOrder?: 'asc' | 'desc'
   ): Promise<Comment[]> {
     try {
-      const params: {
-        skip?: number;
-        take?: number;
-        where?: Prisma.CommentWhereInput;
-        orderBy?: Prisma.CommentOrderByWithRelationInput;
-      } = {};
+      const params: Parameters<CommentsService['comments']>[0] = {};
 
       if (skip) params.skip = parseInt(skip);
       if (take) params.take = parseInt(take);
 
-      const whereConditions: Prisma.CommentWhereInput = {
+      const whereConditions: NonNullable<typeof params.where> = {
         postId: postId,
         isDeleted: 0
       };
@@ -176,16 +164,16 @@ export class CommentsController {
         const order = sortOrder || 'asc';
         switch (orderBy) {
           case 'createdAt':
-            params.orderBy = { createdAt: order };
+            params.orderBy = { field: 'createdAt', direction: order };
             break;
           case 'orderComment':
-            params.orderBy = { orderComment: order };
+            params.orderBy = { field: 'orderComment', direction: order };
             break;
           default:
-            params.orderBy = { orderComment: 'asc' };
+            params.orderBy = { field: 'orderComment', direction: 'asc' };
         }
       } else {
-        params.orderBy = { orderComment: 'asc' };
+        params.orderBy = { field: 'orderComment', direction: 'asc' };
       }
 
       return await this.commentsService.comments(params);
@@ -208,17 +196,12 @@ export class CommentsController {
     @Query('published') published?: string
   ): Promise<Comment[]> {
     try {
-      const params: {
-        skip?: number;
-        take?: number;
-        where?: Prisma.CommentWhereInput;
-        orderBy?: Prisma.CommentOrderByWithRelationInput;
-      } = {};
+      const params: Parameters<CommentsService['comments']>[0] = {};
 
       if (skip) params.skip = parseInt(skip);
       if (take) params.take = parseInt(take);
 
-      const whereConditions: Prisma.CommentWhereInput = {
+      const whereConditions: NonNullable<typeof params.where> = {
         authorId: authorId,
         isDeleted: 0
       };
@@ -228,7 +211,7 @@ export class CommentsController {
       }
 
       params.where = whereConditions;
-      params.orderBy = { createdAt: 'desc' };
+      params.orderBy = { field: 'createdAt', direction: 'desc' };
 
       return await this.commentsService.comments(params);
     } catch {

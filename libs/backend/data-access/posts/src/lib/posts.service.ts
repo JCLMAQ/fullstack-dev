@@ -1,35 +1,46 @@
 import * as Prisma from '@db/prisma';
 import { Post } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { or, orderByField } from '@prisma/orm-postgres/orm-client';
+
+interface PostListOptions {
+  skip?: number;
+  take?: number;
+  search?: string;
+  where?: Partial<Pick<Post, 'published' | 'isPublic' | 'isDeleted' | 'ownerId' | 'orgId'>>;
+  orderBy?: { field: 'createdAt' | 'updatedAt' | 'numSeq' | 'title'; direction: 'asc' | 'desc' };
+}
 
 @Injectable()
 export class PostsService {
   constructor(private prisma: PrismaClientService) {}
 
-  async post(
-    postWhereUniqueInput: Prisma.PostWhereUniqueInput
-  ): Promise<Post | null> {
-    return this.prisma.post.findUnique({
-      where: postWhereUniqueInput,
-    });
+  async post(where: { id: string }): Promise<Post | null> {
+    const db = await this.prisma.getPrisma8();
+    return db.orm.public.Post.where(where).first();
   }
 
-  async posts(params: {
-    skip?: number;
-    take?: number;
-    cursor?: Prisma.PostWhereUniqueInput;
-    where?: Prisma.PostWhereInput;
-    orderBy?: Prisma.PostOrderByWithRelationInput;
-  }): Promise<Post[]> {
-    const { skip, take, cursor, where, orderBy } = params;
-    return this.prisma.post.findMany({
-      skip,
-      take,
-      cursor,
-      where,
-      orderBy,
-    });
+  async posts(params: PostListOptions): Promise<Post[]> {
+    const { skip, take, search, where, orderBy } = params;
+    const db = await this.prisma.getPrisma8();
+    const collection = db.orm.public.Post;
+    let rows = collection.where(where ?? {});
+    if (search) {
+      const pattern = `%${search}%`;
+      rows = rows.where((row) => or(row.title.ilike(pattern), row.content.ilike(pattern)));
+    }
+
+    const reverse = take !== undefined && take < 0;
+    const { field, direction } = orderBy ?? { field: 'createdAt', direction: 'desc' };
+    const sortDirection = reverse ? (direction === 'asc' ? 'desc' : 'asc') : direction;
+    let page = rows.orderBy(orderByField(collection, field, sortDirection, [
+      'createdAt', 'updatedAt', 'numSeq', 'title',
+    ]));
+    if (skip !== undefined) page = page.offset(skip);
+    if (take !== undefined) page = page.limit(Math.abs(take));
+    const result = await page.all();
+    return reverse ? result.reverse() : result;
   }
 
   async createPost(data: Prisma.PostCreateInput): Promise<Post> {
@@ -49,9 +60,10 @@ export class PostsService {
     });
   }
 
-  async deletePost(where: Prisma.PostWhereUniqueInput): Promise<Post> {
-    return this.prisma.post.delete({
-      where,
-    });
+  async deletePost(where: { id: string }): Promise<Post> {
+    const db = await this.prisma.getPrisma8();
+    const deleted = await db.orm.public.Post.where(where).delete();
+    if (!deleted) throw new NotFoundException();
+    return deleted;
   }
 }

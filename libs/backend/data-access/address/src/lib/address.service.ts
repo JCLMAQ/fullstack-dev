@@ -1,6 +1,7 @@
 import { Address, AddressType, Prisma } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { or } from '@prisma/orm-postgres/orm-client';
 
 // Helper function for type-safe error handling
 function getErrorMessage(error: unknown): string {
@@ -110,15 +111,9 @@ export class AddressService {
   async remove(id: number): Promise<Address> {
     try {
       const db = await this.prisma.getPrisma8();
-      const existingAddress = await db.orm.public.Address.where({ id }).first();
-
-      if (!existingAddress) {
-        throw new NotFoundException(`Address with ID ${id} not found`);
-      }
-
-      return await this.prisma.address.delete({
-        where: { id },
-      });
+      const deleted = await db.orm.public.Address.where({ id }).delete();
+      if (!deleted) throw new NotFoundException(`Address with ID ${id} not found`);
+      return deleted;
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
@@ -130,16 +125,12 @@ export class AddressService {
   // Find addresses by user
   async findByUser(userId: string): Promise<Address[]> {
     try {
-      return await this.prisma.address.findMany({
-        where: { userId },
-        orderBy: [
-          { isPrimary: 'desc' }, // Primary addresses first
-          { createdAt: 'desc' },  // Then by creation date
-        ],
-        include: {
-          user: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      return await db.orm.public.Address.where({ userId })
+        .include('user')
+        .orderBy((row, { fns }) => fns.raw`CAST(${row.isPrimary} AS integer)`.returns('pg/int4@1').desc())
+        .orderBy((row) => row.createdAt.desc())
+        .all();
     } catch (error) {
       throw new BadRequestException(`Failed to fetch addresses for user: ${getErrorMessage(error)}`);
     }
@@ -179,22 +170,20 @@ export class AddressService {
   async setPrimary(id: number): Promise<Address> {
     try {
       const db = await this.prisma.getPrisma8();
-      const address = await db.orm.public.Address.where({ id }).first();
+      return await db.transaction(async (tx) => {
+        const addresses = tx.orm.public.Address;
+        const address = await addresses.where({ id }).select('userId').first();
+        if (!address) throw new NotFoundException(`Address with ID ${id} not found`);
 
-      if (!address) {
-        throw new NotFoundException(`Address with ID ${id} not found`);
-      }
-
-      // Unset other primary addresses for this user
-      await this.unsetPrimaryAddresses(address.userId);
-
-      // Set this address as primary
-      return await this.prisma.address.update({
-        where: { id },
-        data: { isPrimary: true },
-        include: {
-          user: true,
-        },
+        await tx.orm.public.User.where({ id: address.userId }).forNoKeyUpdate().firstOrThrow();
+        await addresses.where({ userId: address.userId, isPrimary: true })
+          .where((row) => row.id.neq(id))
+          .updateAndCount({ isPrimary: false });
+        const updated = await addresses.where({ id, userId: address.userId })
+          .include('user')
+          .update({ isPrimary: true });
+        if (!updated) throw new NotFoundException(`Address with ID ${id} not found`);
+        return updated;
       });
     } catch (error) {
       if (error instanceof NotFoundException) {
@@ -207,21 +196,15 @@ export class AddressService {
   // Search addresses by location
   async searchAddresses(searchTerm: string): Promise<Address[]> {
     try {
-      return await this.prisma.address.findMany({
-        where: {
-          OR: [
-            { street: { contains: searchTerm, mode: 'insensitive' } },
-            { city: { contains: searchTerm, mode: 'insensitive' } },
-            { state: { contains: searchTerm, mode: 'insensitive' } },
-            { zipCode: { contains: searchTerm, mode: 'insensitive' } },
-            { country: { contains: searchTerm, mode: 'insensitive' } },
-          ],
-        },
-        orderBy: { createdAt: 'desc' },
-        include: {
-          user: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      const pattern = `%${searchTerm}%`;
+      return await db.orm.public.Address.where((row) => or(
+        row.street.ilike(pattern),
+        row.city.ilike(pattern),
+        row.state.ilike(pattern),
+        row.zipCode.ilike(pattern),
+        row.country.ilike(pattern),
+      )).include('user').orderBy((row) => row.createdAt.desc()).all();
     } catch (error) {
       throw new BadRequestException(`Failed to search addresses: ${getErrorMessage(error)}`);
     }
@@ -230,18 +213,12 @@ export class AddressService {
   // Find addresses by city
   async findByCity(city: string): Promise<Address[]> {
     try {
-      return await this.prisma.address.findMany({
-        where: {
-          city: {
-            equals: city,
-            mode: 'insensitive'
-          }
-        },
-        orderBy: { createdAt: 'desc' },
-        include: {
-          user: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      return await db.orm.public.Address
+        .where((row, { fns }) => fns.raw`LOWER(${row.city}) = LOWER(${city})`.returns('pg/bool@1'))
+        .include('user')
+        .orderBy((row) => row.createdAt.desc())
+        .all();
     } catch (error) {
       throw new BadRequestException(`Failed to fetch addresses by city: ${getErrorMessage(error)}`);
     }
@@ -250,18 +227,12 @@ export class AddressService {
   // Find addresses by country
   async findByCountry(country: string): Promise<Address[]> {
     try {
-      return await this.prisma.address.findMany({
-        where: {
-          country: {
-            equals: country,
-            mode: 'insensitive'
-          }
-        },
-        orderBy: { createdAt: 'desc' },
-        include: {
-          user: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      return await db.orm.public.Address
+        .where((row, { fns }) => fns.raw`LOWER(${row.country}) = LOWER(${country})`.returns('pg/bool@1'))
+        .include('user')
+        .orderBy((row) => row.createdAt.desc())
+        .all();
     } catch (error) {
       throw new BadRequestException(`Failed to fetch addresses by country: ${getErrorMessage(error)}`);
     }
@@ -269,12 +240,8 @@ export class AddressService {
 
   // Private helper method to unset primary addresses for a user
   private async unsetPrimaryAddresses(userId: string): Promise<void> {
-    await this.prisma.address.updateMany({
-      where: {
-        userId,
-        isPrimary: true,
-      },
-      data: { isPrimary: false },
-    });
+    const db = await this.prisma.getPrisma8();
+    await db.orm.public.Address.where({ userId, isPrimary: true })
+      .updateAndCount({ isPrimary: false });
   }
 }

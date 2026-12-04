@@ -63,49 +63,28 @@ console.log('🔍 [SERVICE] Lang:', lang);
   try {
     this.logger.debug('Invalidating existing tokens...');
 
-    // Invalidate existing forgot password tokens
-    const invalidatedCount = await this.prisma.token.updateMany({
-      where: {
+    const token = this.generateToken();
+    const expiresAt = new Date();
+    expiresAt.setHours(expiresAt.getHours() + 2);
+
+    const tokendata = await db.transaction(async (tx) => {
+      // Serialize token issuance for this user.
+      await tx.orm.public.User.where({ id: user.id }).forNoKeyUpdate().firstOrThrow();
+      await tx.orm.public.Token.where({
         userId: user.id,
         type: TokenType.FORGOT,
         valid: true,
-      },
-      data: { valid: false },
-    });
-
-    this.logger.debug(`Invalidated ${invalidatedCount.count} existing tokens`);
-
-    // Generate new reset token
-    const token = this.generateToken();
-    this.logger.debug(`Generated token: ${token.substring(0, 10)}...`);
-
-    const expiresAt = new Date();
-    expiresAt.setHours(expiresAt.getHours() + 2);
-    this.logger.debug(`Token expires at: ${expiresAt.toISOString()}`);
-
-    // Save token to database
-    this.logger.debug('Saving token to database...');
-    const tokendata = await this.prisma.token.create({
-      data: {
+      }).updateAndCount({ valid: false });
+      return tx.orm.public.Token.create({
         tokenId: token,
         type: TokenType.FORGOT,
         userId: user.id,
         expiration: expiresAt,
         valid: true,
-      },
+      });
     });
 
     this.logger.debug(`Token saved with ID: ${tokendata.id}`);
-
-    if (!tokendata) {
-      this.logger.error('Failed to create password reset token in database');
-      return {
-        success: false,
-        message: await this.i18n.translate('auths.FORGOT_PWD_EMAIL_NOT_SENT', {
-          lang,
-        }),
-      };
-    }
 
     this.logger.log(`Generated forgot password token for user ${user.id}`);
 
@@ -126,10 +105,8 @@ console.log('🔍 [SERVICE] Lang:', lang);
       );
 
       // Invalidate token since email failed
-      await this.prisma.token.update({
-        where: { id: tokendata.id },
-        data: { valid: false },
-      });
+      await db.orm.public.Token.where({ id: tokendata.id })
+        .updateAndCount({ valid: false });
 
       return {
         success: false,
@@ -249,29 +226,32 @@ console.log('🔍 [SERVICE] Lang:', lang);
       const hashedPassword = await this.hashingService.hash(newPassword);
       this.logger.debug(`✅ Password hashed successfully`);
 
-      // Update user password (using email as userId per schema)
-      this.logger.debug(`🔄 Updating UserSecret for email: ${user.email}`);
-      await this.prisma.userSecret.upsert({
-        where: { userId: user.email },
-        update: { pwdHash: hashedPassword },
-        create: {
-          userId: user.email,
-          pwdHash: hashedPassword,
-        },
-      });
-      this.logger.debug(`✅ UserSecret updated successfully`);
-
-      // Invalidate the token
-      this.logger.debug(`🔄 Invalidating token: ${token}`);
-      await this.prisma.token.updateMany({
-        where: {
+      const consumed = await db.transaction(async (tx) => {
+        const updated = await tx.orm.public.Token.where({
           tokenId: token,
+          userId: tokenVerification.userId,
           type: TokenType.FORGOT,
           valid: true,
-        },
-        data: { valid: false },
+        }).where((row) => row.expiration.gte(new Date()))
+          .updateAndCount({ valid: false });
+
+        if (!updated) return false;
+
+        await tx.execute(tx.raw.sql`
+          INSERT INTO "public"."UserSecret" ("userId", "pwdHash")
+          VALUES (${user.email}, ${hashedPassword})
+          ON CONFLICT ("userId") DO UPDATE
+          SET "pwdHash" = EXCLUDED."pwdHash", "updatedAt" = CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
+        `.affectedCount().build());
+        return true;
       });
-      this.logger.debug(`✅ Token invalidated successfully`);
+
+      if (!consumed) {
+        return {
+          success: false,
+          message: await this.i18n.translate('auths.FORGOT_PWD_BAD_TOKEN', { lang }),
+        };
+      }
 
       return {
         success: true,
@@ -370,10 +350,9 @@ console.log('🔍 [SERVICE] Lang:', lang);
       console.log('🔍 changePassword - Updating UserSecret with userId (email):', user.email);
 
       // Update password (using email as userId per schema)
-      await this.prisma.userSecret.update({
-        where: { userId: user.email },
-        data: { pwdHash: hashedPassword },
-      });
+      const updated = await db.orm.public.UserSecret.where({ userId: user.email })
+        .update({ pwdHash: hashedPassword });
+      if (!updated) throw new Error('User secret not found');
 
       console.log('✅ changePassword - Password updated successfully');
 

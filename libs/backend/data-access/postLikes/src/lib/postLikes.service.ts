@@ -42,23 +42,14 @@ export class PostLikesService {
   // Unlike a post (remove like)
   async unlikePost(userId: string, postId: string): Promise<UserPostLikeLink> {
     try {
-      const existingLike = await this.findOne(userId, postId);
-      if (!existingLike) {
-        throw new Error('Like not found');
-      }
-
-      return await this.prisma.userPostLikeLink.delete({
-        where: {
-          user_id_post_id: {
-            user_id: userId,
-            post_id: postId,
-          },
-        },
-        include: {
-          user: true,
-          post: true,
-        },
-      });
+      const db = await this.prisma.getPrisma8();
+      const like = await db.orm.public.UserPostLikeLink
+        .where({ user_id: userId, post_id: postId })
+        .include('user')
+        .include('post')
+        .delete();
+      if (!like) throw new Error('Like not found');
+      return like;
     } catch (error) {
       throw new Error(`Failed to unlike post: ${getErrorMessage(error)}`);
     }

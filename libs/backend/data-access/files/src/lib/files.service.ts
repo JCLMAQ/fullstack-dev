@@ -1,4 +1,4 @@
-import { File, Prisma } from '@db/prisma';
+import type { File } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
@@ -66,50 +66,59 @@ export interface FileSearchOptions {
   createdBefore?: Date;
 }
 
+function normalizeFile<T extends {
+  binaryData: Uint8Array | null;
+  tags: readonly (string | null)[] | null;
+}>(file: T) {
+  const { binaryData, tags, ...fields } = file;
+  return {
+    ...fields,
+    binaryData: binaryData && new Uint8Array(binaryData),
+    tags: tags?.filter((tag) => tag !== null) ?? [],
+  };
+}
+
 @Injectable()
 export class FilesService {
   constructor(private readonly prisma: PrismaClientService) {}
 
   async create(data: FileCreateDto): Promise<File> {
     try {
-      return await this.prisma.file.create({
-        data: {
+      const db = await this.prisma.getPrisma8();
+      const file = await db.orm.public.File
+        .include('owner', (owner) => owner.select('id', 'firstName', 'lastName', 'email'))
+        .include('uploadedBy', (user) => user.select('id', 'firstName', 'lastName', 'email'))
+        .include('org', (org) => org.select('id', 'name'))
+        .include('post', (post) => post.select('id', 'title'))
+        .include('story', (story) => story.select('id', 'caption'))
+        .include('profileUser', (user) => user.select('id', 'firstName', 'lastName'))
+        .create({
           filename: data.filename,
           originalName: data.originalName,
           mimeType: data.mimeType,
           fileSize: data.fileSize,
           extension: data.extension,
           encoding: data.encoding,
-          storageType: data.storageType || 'local',
           storagePath: data.storagePath,
           storageUrl: data.storageUrl,
           bucketName: data.bucketName,
           storageName: data.storageName,
           category: data.category,
-          tags: data.tags || [],
           description: data.description,
+          expiresAt: data.expiresAt,
+          ownerId: data.ownerId,
+          storageType: data.storageType || 'local',
+          tags: data.tags || [],
           version: data.version || '1.0',
           isPublicDownload: data.isPublicDownload ?? false,
           downloadCount: 0,
-          expiresAt: data.expiresAt,
-
-          // Relations
-          owner: { connect: { id: data.ownerId } },
-          ...(data.uploadedById && { uploadedBy: { connect: { id: data.uploadedById } } }),
-          ...(data.orgId ? { org: { connect: { id: data.orgId } } } : {}),
-          ...(data.postId && { post: { connect: { id: data.postId } } }),
-          ...(data.storyId && { story: { connect: { id: data.storyId } } }),
-          ...(data.profileUserId && { profileUser: { connect: { id: data.profileUserId } } }),
-        },
-        include: {
-          owner: { select: { id: true, firstName: true, lastName: true, email: true } },
-          uploadedBy: { select: { id: true, firstName: true, lastName: true, email: true } },
-          org: { select: { id: true, name: true } },
-          post: { select: { id: true, title: true } },
-          story: { select: { id: true, caption: true } },
-          profileUser: { select: { id: true, firstName: true, lastName: true } },
-        },
-      });
+          uploadedById: data.uploadedById || undefined,
+          orgId: data.orgId || undefined,
+          postId: data.postId || undefined,
+          storyId: data.storyId || undefined,
+          profileUserId: data.profileUserId || undefined,
+        });
+      return normalizeFile(file);
     } catch (error) {
       throw new BadRequestException(`Failed to create file: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
@@ -125,56 +134,57 @@ export class FilesService {
   }
 
   async findById(id: string): Promise<File | null> {
-    return await this.prisma.file.findUnique({
-      where: { id, isDeleted: 0 },
-      include: {
-        owner: { select: { id: true, firstName: true, lastName: true, email: true } },
-        uploadedBy: { select: { id: true, firstName: true, lastName: true, email: true } },
-        org: { select: { id: true, name: true } },
-        post: { select: { id: true, title: true } },
-        story: { select: { id: true, caption: true } },
-        profileUser: { select: { id: true, firstName: true, lastName: true } },
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    const file = await db.orm.public.File
+      .where({ id, isDeleted: 0 })
+      .include('owner', (owner) => owner.select('id', 'firstName', 'lastName', 'email'))
+      .include('uploadedBy', (user) => user.select('id', 'firstName', 'lastName', 'email'))
+      .include('org', (org) => org.select('id', 'name'))
+      .include('post', (post) => post.select('id', 'title'))
+      .include('story', (story) => story.select('id', 'caption'))
+      .include('profileUser', (user) => user.select('id', 'firstName', 'lastName'))
+      .first();
+    return file && normalizeFile(file);
   }
 
   async findAll(options: FileSearchOptions = {}): Promise<File[]> {
-    const where: Prisma.FileWhereInput = {
+    const db = await this.prisma.getPrisma8();
+    let files = db.orm.public.File.where({
       isDeleted: 0,
-      ...(options.filename && { filename: { contains: options.filename, mode: 'insensitive' } }),
-      ...(options.mimeType && { mimeType: options.mimeType }),
-      ...(options.category && { category: options.category }),
-      ...(options.tags && options.tags.length > 0 && { tags: { hasSome: options.tags } }),
-      ...(options.storageType && { storageType: options.storageType }),
-      ...(options.processingStatus && { processingStatus: options.processingStatus }),
-      ...(options.virusScanStatus && { virusScanStatus: options.virusScanStatus }),
-      ...(options.ownerId && { ownerId: options.ownerId }),
-      ...(options.orgId && { orgId: options.orgId }),
-      ...(options.isPublicDownload !== undefined && { isPublicDownload: options.isPublicDownload }),
-      ...(options.minSize && { fileSize: { gte: options.minSize } }),
-      ...(options.maxSize && { fileSize: { lte: options.maxSize } }),
-      ...(options.createdAfter && { createdAt: { gte: options.createdAfter } }),
-      ...(options.createdBefore && { createdAt: { lte: options.createdBefore } }),
-    };
-
-    return await this.prisma.file.findMany({
-      where,
-      include: {
-        owner: { select: { id: true, firstName: true, lastName: true, email: true } },
-        uploadedBy: { select: { id: true, firstName: true, lastName: true, email: true } },
-        org: { select: { id: true, name: true } },
-      },
-      orderBy: { createdAt: 'desc' },
+      mimeType: options.mimeType || undefined,
+      category: options.category || undefined,
+      storageType: options.storageType || undefined,
+      processingStatus: options.processingStatus || undefined,
+      virusScanStatus: options.virusScanStatus || undefined,
+      ownerId: options.ownerId || undefined,
+      orgId: options.orgId || undefined,
+      isPublicDownload: options.isPublicDownload,
     });
+
+    const { filename, tags, minSize, maxSize, createdAfter, createdBefore } = options;
+    if (filename) files = files.where((row) => row.filename.ilike(`%${filename}%`));
+    if (minSize) files = files.where((row) => row.fileSize.gte(minSize));
+    if (maxSize) files = files.where((row) => row.fileSize.lte(maxSize));
+    if (createdAfter) files = files.where((row) => row.createdAt.gte(createdAfter));
+    if (createdBefore) files = files.where((row) => row.createdAt.lte(createdBefore));
+
+    if (tags?.length) {
+      files = files.where((row, { fns }) => fns.raw`
+        ${row.tags} && ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(tags)}::jsonb))
+      `.returns('pg/bool@1'));
+    }
+
+    const rows = await files
+      .include('owner', (owner) => owner.select('id', 'firstName', 'lastName', 'email'))
+      .include('uploadedBy', (user) => user.select('id', 'firstName', 'lastName', 'email'))
+      .include('org', (org) => org.select('id', 'name'))
+      .orderBy((row) => row.createdAt.desc())
+      .all();
+    return rows.map(normalizeFile);
   }
 
   async update(id: string, data: FileUpdateDto): Promise<File> {
-    const existingFile = await this.findById(id);
-    if (!existingFile) {
-      throw new NotFoundException(`File with ID ${id} not found`);
-    }
-
-    const updateData: Prisma.FileUpdateInput = {};
+    const updateData: FileUpdateDto = {};
     if (data.filename !== undefined) updateData.filename = data.filename;
     if (data.mimeType !== undefined) updateData.mimeType = data.mimeType;
     if (data.isPublicDownload !== undefined) updateData.isPublicDownload = data.isPublicDownload;
@@ -192,60 +202,54 @@ export class FilesService {
     if (data.storagePath !== undefined) updateData.storagePath = data.storagePath;
     if (data.storageUrl !== undefined) updateData.storageUrl = data.storageUrl;
 
-    return await this.prisma.file.update({
-      where: { id },
-      data: updateData,
-      include: {
-        owner: { select: { id: true, firstName: true, lastName: true, email: true } },
-        uploadedBy: { select: { id: true, firstName: true, lastName: true, email: true } },
-        org: { select: { id: true, name: true } },
-      },
-    });
+    const db = await this.prisma.getPrisma8();
+    const file = await db.orm.public.File.where({ id, isDeleted: 0 })
+      .include('owner', (owner) => owner.select('id', 'firstName', 'lastName', 'email'))
+      .include('uploadedBy', (user) => user.select('id', 'firstName', 'lastName', 'email'))
+      .include('org', (org) => org.select('id', 'name'))
+      .update(updateData);
+    if (!file) throw new NotFoundException(`File with ID ${id} not found`);
+    return normalizeFile(file);
   }
 
   async remove(id: string): Promise<void> {
-    const existingFile = await this.findById(id);
-    if (!existingFile) {
-      throw new NotFoundException(`File with ID ${id} not found`);
-    }
-
-    await this.prisma.file.update({
-      where: { id },
-      data: { isDeleted: 1, isDeletedDT: new Date() },
-    });
+    const db = await this.prisma.getPrisma8();
+    const count = await db.orm.public.File.where({ id, isDeleted: 0 })
+      .updateAndCount({ isDeleted: 1, isDeletedDT: new Date() });
+    if (!count) throw new NotFoundException(`File with ID ${id} not found`);
   }
 
   async findByOwner(ownerId: string): Promise<File[]> {
-    return await this.prisma.file.findMany({
-      where: { ownerId, isDeleted: 0 },
-      include: {
-        owner: { select: { id: true, firstName: true, lastName: true, email: true } },
-        org: { select: { id: true, name: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+    const db = await this.prisma.getPrisma8();
+    const files = await db.orm.public.File
+      .where({ ownerId, isDeleted: 0 })
+      .orderBy((row) => row.createdAt.desc())
+      .include('owner', (relation) => relation.select('id', 'firstName', 'lastName', 'email'))
+      .include('org', (relation) => relation.select('id', 'name'))
+      .all();
+    return files.map(normalizeFile);
   }
 
   async findByOrganization(orgId: string): Promise<File[]> {
-    return await this.prisma.file.findMany({
-      where: { orgId, isDeleted: 0 },
-      include: {
-        owner: { select: { id: true, firstName: true, lastName: true, email: true } },
-        org: { select: { id: true, name: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+    const db = await this.prisma.getPrisma8();
+    const files = await db.orm.public.File
+      .where({ orgId, isDeleted: 0 })
+      .orderBy((row) => row.createdAt.desc())
+      .include('owner', (relation) => relation.select('id', 'firstName', 'lastName', 'email'))
+      .include('org', (relation) => relation.select('id', 'name'))
+      .all();
+    return files.map(normalizeFile);
   }
 
   async findByStorageType(storageType: string): Promise<File[]> {
-    return await this.prisma.file.findMany({
-      where: { storageType, isDeleted: 0 },
-      include: {
-        owner: { select: { id: true, firstName: true, lastName: true, email: true } },
-        org: { select: { id: true, name: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+    const db = await this.prisma.getPrisma8();
+    const files = await db.orm.public.File
+      .where({ storageType, isDeleted: 0 })
+      .orderBy((row) => row.createdAt.desc())
+      .include('owner', (relation) => relation.select('id', 'firstName', 'lastName', 'email'))
+      .include('org', (relation) => relation.select('id', 'name'))
+      .all();
+    return files.map(normalizeFile);
   }
 
   async updateProcessingStatus(id: string, status: string): Promise<File> {
@@ -257,14 +261,19 @@ export class FilesService {
   }
 
   async incrementDownloadCount(id: string): Promise<File> {
-    const file = await this.findById(id);
-    if (!file) {
-      throw new NotFoundException(`File with ID ${id} not found`);
-    }
+    const db = await this.prisma.getPrisma8();
+    return db.transaction(async (tx) => {
+      const files = tx.orm.public.File.where({ id, isDeleted: 0 });
+      const file = await files.select('downloadCount').forNoKeyUpdate().first();
+      if (!file) throw new NotFoundException(`File with ID ${id} not found`);
 
-    return await this.update(id, {
-      downloadCount: file.downloadCount + 1,
-      lastAccessedAt: new Date()
+      const updated = await files
+        .include('owner', (owner) => owner.select('id', 'firstName', 'lastName', 'email'))
+        .include('uploadedBy', (user) => user.select('id', 'firstName', 'lastName', 'email'))
+        .include('org', (org) => org.select('id', 'name'))
+        .update({ downloadCount: file.downloadCount + 1, lastAccessedAt: new Date() });
+      if (!updated) throw new NotFoundException(`File with ID ${id} not found`);
+      return normalizeFile(updated);
     });
   }
 
