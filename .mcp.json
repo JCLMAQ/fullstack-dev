@@ -1,0 +1,39 @@
+{
+	"mcpServers": {
+		"angular-cli": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@angular/cli",
+				"mcp"
+			],
+			"tools": [
+				"*"
+			]
+		},
+		"deepcontext": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"@wildcard-ai/deepcontext"
+			],
+			"tools": [
+				"*"
+			]
+		},
+		"Prisma-Remote": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"mcp-remote",
+				"https://mcp.prisma.io/mcp"
+			],
+			"tools": [
+				"*"
+			]
+		}
+	}
+}
