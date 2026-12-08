@@ -7,7 +7,7 @@ describe('UserFollowersController', () => {
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
-      providers: [UserFollowersService],
+      providers: [{ provide: UserFollowersService, useValue: {} }],
       controllers: [UserFollowersController],
     }).compile();
 

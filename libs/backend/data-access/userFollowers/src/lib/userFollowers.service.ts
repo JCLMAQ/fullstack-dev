@@ -1,11 +1,32 @@
 import { Prisma, UserFollowerLink } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { atOrAfterCursor, createScalarFilters, PrismaClientService, toDate } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
+import { and } from '@prisma/orm-postgres/orm-client';
 
-// Helper function for type-safe error handling
-function getErrorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message;
-  return String(error);
+const { field: followField, filters: followFilters } = createScalarFilters({
+  user_id: 'string',
+  follower_id: 'string',
+  createdAt: 'date',
+  updatedAt: 'date',
+});
+
+function hasRelationFilter(where: Prisma.UserFollowerLinkWhereInput): boolean {
+  const { user, follower, AND, OR, NOT } = where;
+  return !!user || !!follower || [AND, OR, NOT].some((value) =>
+    (Array.isArray(value) ? value : value ? [value] : []).some(hasRelationFilter));
+}
+
+function simpleConnect(input: { connect?: Prisma.UserWhereUniqueInput }): string | undefined {
+  const connect = input.connect;
+  if (Object.keys(input).length === 1 && connect && Object.keys(connect).length === 1) {
+    return connect.id;
+  }
+  return undefined;
+}
+
+function followError(message: string, cause: unknown): Error {
+  const detail = cause instanceof Error ? cause.message : String(cause);
+  return Object.assign(new Error(`${message}: ${detail}`), { cause });
 }
 
 @Injectable()
@@ -15,6 +36,21 @@ export class UserFollowersService {
   // Create a new user follow relationship
   async create(data: Prisma.UserFollowerLinkCreateInput): Promise<UserFollowerLink> {
     try {
+      const userId = simpleConnect(data.user);
+      const followerId = simpleConnect(data.follower);
+      if (userId !== undefined && followerId !== undefined) {
+        const db = await this.prisma.getPrisma8();
+        return await db.orm.public.UserFollowerLink
+          .include('user')
+          .include('follower')
+          .create({
+            user_id: userId,
+            follower_id: followerId,
+            createdAt: toDate(data.createdAt) ?? undefined,
+            updatedAt: toDate(data.updatedAt) ?? undefined,
+          });
+      }
+
       return await this.prisma.userFollowerLink.create({
         data,
         include: {
@@ -23,7 +59,7 @@ export class UserFollowersService {
         },
       });
     } catch (error) {
-      throw new Error(`Failed to create user follow relationship: ${getErrorMessage(error)}`);
+      throw followError('Failed to create user follow relationship', error);
     }
   }
 
@@ -39,7 +75,7 @@ export class UserFollowersService {
         follower: { connect: { id: followerId } },
       });
     } catch (error) {
-      throw new Error(`Failed to follow user: ${getErrorMessage(error)}`);
+      throw followError('Failed to follow user', error);
     }
   }
 
@@ -55,7 +91,7 @@ export class UserFollowersService {
       if (!follow) throw new Error('Follow relationship not found');
       return follow;
     } catch (error) {
-      throw new Error(`Failed to unfollow user: ${getErrorMessage(error)}`);
+      throw followError('Failed to unfollow user', error);
     }
   }
 
@@ -69,19 +105,46 @@ export class UserFollowersService {
   }): Promise<UserFollowerLink[]> {
     try {
       const { skip, take, cursor, where, orderBy } = params;
-      return await this.prisma.userFollowerLink.findMany({
-        skip,
-        take,
-        cursor,
-        where,
-        orderBy: orderBy || { createdAt: 'desc' },
-        include: {
-          user: true,
-          follower: true,
-        },
+      if (hasRelationFilter(where ?? {}) || (cursor && hasRelationFilter(cursor)) ||
+          orderBy?.user || orderBy?.follower) {
+        return await this.prisma.userFollowerLink.findMany({
+          ...params,
+          orderBy: orderBy ?? { createdAt: 'desc' },
+          include: { user: true, follower: true },
+        });
+      }
+
+      const db = await this.prisma.getPrisma8();
+      const collection = db.orm.public.UserFollowerLink;
+      let query = collection.include('user').include('follower')
+        .where((row) => and(...followFilters(row, where ?? {})));
+      const reverse = take !== undefined && take < 0;
+      const order = Object.entries(orderBy ?? { createdAt: 'desc' }).map(([key, sort]) => {
+        if (sort !== 'asc' && sort !== 'desc') throw new Error('Invalid follow relationship sort order');
+        const direction = reverse ? (sort === 'asc' ? 'desc' : 'asc') : sort;
+        return { field: followField(key), direction, nulls: direction === 'asc' ? 'last' : 'first' } as const;
       });
+
+      if (cursor) {
+        const { user_id_follower_id: key, ...filters } = cursor;
+        if (!key) throw new Error('A user ID and follower ID are required');
+        const anchor = await collection.where((row) => and(
+          row.user_id.eq(key.user_id), row.follower_id.eq(key.follower_id),
+          ...followFilters(row, filters),
+        )).first();
+        if (!anchor) return [];
+        query = query.where((row) => atOrAfterCursor(row, anchor, order));
+      }
+
+      for (const { field, direction } of order) {
+        query = query.orderBy((row) => direction === 'asc' ? row[field].asc() : row[field].desc());
+      }
+      if (skip !== undefined) query = query.offset(skip);
+      if (take !== undefined) query = query.limit(Math.abs(take));
+      const follows = await query.all();
+      return reverse ? follows.reverse() : follows;
     } catch (error) {
-      throw new Error(`Failed to fetch user follow relationships: ${getErrorMessage(error)}`);
+      throw followError('Failed to fetch user follow relationships', error);
     }
   }
 
@@ -95,7 +158,7 @@ export class UserFollowersService {
         .include('follower')
         .first()) ?? null;
     } catch (error) {
-      throw new Error(`Failed to fetch follow relationship: ${getErrorMessage(error)}`);
+      throw followError('Failed to fetch follow relationship', error);
     }
   }
 
@@ -105,7 +168,7 @@ export class UserFollowersService {
       const followRelation = await this.findOne(userId, followerId);
       return followRelation !== null;
     } catch (error) {
-      throw new Error(`Failed to check follow relationship: ${getErrorMessage(error)}`);
+      throw followError('Failed to check follow relationship', error);
     }
   }
 
@@ -117,7 +180,7 @@ export class UserFollowersService {
         orderBy: { createdAt: 'desc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch followers: ${getErrorMessage(error)}`);
+      throw followError('Failed to fetch followers', error);
     }
   }
 
@@ -129,7 +192,7 @@ export class UserFollowersService {
         orderBy: { createdAt: 'desc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch following users: ${getErrorMessage(error)}`);
+      throw followError('Failed to fetch following users', error);
     }
   }
 
@@ -142,7 +205,7 @@ export class UserFollowersService {
         }));
       return total;
     } catch (error) {
-      throw new Error(`Failed to count followers: ${getErrorMessage(error)}`);
+      throw followError('Failed to count followers', error);
     }
   }
 
@@ -155,7 +218,7 @@ export class UserFollowersService {
         );
       return total;
     } catch (error) {
-      throw new Error(`Failed to count following users: ${getErrorMessage(error)}`);
+      throw followError('Failed to count following users', error);
     }
   }
 
@@ -175,7 +238,7 @@ export class UserFollowersService {
         orderBy: { createdAt: 'desc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch mutual follows: ${getErrorMessage(error)}`);
+      throw followError('Failed to fetch mutual follows', error);
     }
   }
 
@@ -192,7 +255,7 @@ export class UserFollowersService {
       `.returnsRow({ user_id: 'pg/text@1', _count: 'pg/int8@1' }).build());
       return rows.map((row) => ({ ...row, _count: Number(row._count) }));
     } catch (error) {
-      throw new Error(`Failed to get most followed users: ${getErrorMessage(error)}`);
+      throw followError('Failed to get most followed users', error);
     }
   }
 
@@ -209,7 +272,7 @@ export class UserFollowersService {
       `.returnsRow({ follower_id: 'pg/text@1', _count: 'pg/int8@1' }).build());
       return rows.map((row) => ({ ...row, _count: Number(row._count) }));
     } catch (error) {
-      throw new Error(`Failed to get most active followers: ${getErrorMessage(error)}`);
+      throw followError('Failed to get most active followers', error);
     }
   }
 
@@ -221,7 +284,7 @@ export class UserFollowersService {
         orderBy: { createdAt: 'desc' },
       });
     } catch (error) {
-      throw new Error(`Failed to get recent follows: ${getErrorMessage(error)}`);
+      throw followError('Failed to get recent follows', error);
     }
   }
 
@@ -237,7 +300,7 @@ export class UserFollowersService {
         orderBy: { createdAt: 'desc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch follows for users: ${getErrorMessage(error)}`);
+      throw followError('Failed to fetch follows for users', error);
     }
   }
 
@@ -254,7 +317,7 @@ export class UserFollowersService {
         orderBy: { createdAt: 'desc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch follows by date range: ${getErrorMessage(error)}`);
+      throw followError('Failed to fetch follows by date range', error);
     }
   }
 
@@ -275,7 +338,7 @@ export class UserFollowersService {
         return { action: 'followed', follow: newFollow };
       }
     } catch (error) {
-      throw new Error(`Failed to toggle follow: ${getErrorMessage(error)}`);
+      throw followError('Failed to toggle follow', error);
     }
   }
 
@@ -312,7 +375,7 @@ export class UserFollowersService {
         recentFollowing,
       };
     } catch (error) {
-      throw new Error(`Failed to get user follow stats: ${getErrorMessage(error)}`);
+      throw followError('Failed to get user follow stats', error);
     }
   }
 
@@ -347,7 +410,7 @@ export class UserFollowersService {
 
       return suggestions;
     } catch (error) {
-      throw new Error(`Failed to get suggested users: ${getErrorMessage(error)}`);
+      throw followError('Failed to get suggested users', error);
     }
   }
 }
