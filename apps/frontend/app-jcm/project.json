@@ -22,6 +22,11 @@
           {
             "glob": "**/*",
             "input": "apps/frontend/app-jcm/public"
+          },
+          {
+            "glob": "index.css",
+            "input": "node_modules/@prisma/studio-core/dist/ui",
+            "output": "assets/prisma-studio"
           }
         ],
         "styles": [

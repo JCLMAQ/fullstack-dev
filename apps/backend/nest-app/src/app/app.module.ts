@@ -38,6 +38,7 @@ import { ClsModule } from 'nestjs-cls';
 import { AcceptLanguageResolver, HeaderResolver, I18nJsonLoader, I18nModule, QueryResolver } from 'nestjs-i18n';
 import path from 'path';
 import { validateEnvironment } from '../config/env.validation';
+import { PrismaStudioController } from './prisma-studio.controller';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
@@ -146,7 +147,7 @@ import { AppService } from './app.service';
     DictionariesModule,
 
   ],
-  controllers: [AppController],
+  controllers: [AppController, PrismaStudioController],
   providers: [
     AppService,
     TimeUtilService,

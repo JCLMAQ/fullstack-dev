@@ -35,6 +35,12 @@ These targets are either [inferred automatically](https://nx.dev/concepts/inferr
 
 [More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
 
+## Prisma Studio intégré
+
+Pour activer Studio, définissez `PRISMA_STUDIO_DATABASE_URL` dans l’environnement de NestJS avec l’URL PostgreSQL de la base à administrer. Les requêtes SQL de Studio utilisent les droits du compte PostgreSQL de cette URL.
+
+Connectez-vous à l’application avec un compte `SUPERADMIN`, puis ouvrez `/prisma-studio`.
+
 ## Add new projects
 
 While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
