@@ -1,11 +1,11 @@
 import { Address, Organization, Prisma, User, UserWithBasicRelations, UserWithRelations } from '@db/prisma';
-import { atOrAfterCursor, createScalarFilters, PrismaClientService, scalarUpdateValue, toDate } from '@db/prisma-client';
+import { atOrAfterCursor, createScalarFilters, PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { and } from '@prisma/orm-postgres/orm-client';
+import { modelFilters, modelIncludes, modelWrite, type IncludeCollection } from './user-query-input';
 
 type UserCollection = Awaited<ReturnType<PrismaClientService['getPrisma8']>>['orm']['public']['User'];
 
-const dateFields = ['createdAt', 'updatedAt', 'isDeletedDT', 'dateOfBirth', 'isValidated', 'isSuspended'] as const;
 const scalarFields = {
   id: 'string', email: 'string', numSeq: 'number', isDeleted: 'number',
   firstName: 'string', lastName: 'string', nickName: 'string', photoUrl: 'string',
@@ -16,10 +16,11 @@ const scalarFields = {
   createdAt: 'date', updatedAt: 'date', isDeletedDT: 'date', dateOfBirth: 'date',
   isValidated: 'date', isSuspended: 'date',
 } as const;
-const { filters: userFilters, field: userField } = createScalarFilters(scalarFields);
+const { field: userField } = createScalarFilters(scalarFields);
 
-// The public service still accepts Prisma 7 DTOs, including relation filters and nested writes.
-// Keep those forms on the existing client until their Prisma 8 equivalents are mapped.
+function userFilters(row: unknown, where: Prisma.UserWhereInput) {
+  return modelFilters('User', row, where);
+}
 
 function withBasicLinks(collection: UserCollection) {
   return collection
@@ -72,22 +73,6 @@ type UserListOptions = {
   orderBy?: Prisma.UserOrderByWithRelationInput;
 };
 
-function supportsScalarFilter(where: object): boolean {
-  return Object.entries(where).every(([key, value]) => {
-    if (value === undefined) return true;
-    if (key === 'AND' || key === 'OR' || key === 'NOT') {
-      return (Array.isArray(value) ? value : [value]).every(supportsScalarFilter);
-    }
-    return Object.prototype.hasOwnProperty.call(scalarFields, key);
-  });
-}
-
-function supportsUserList({ where, cursor, orderBy }: UserListOptions): boolean {
-  return (!where || supportsScalarFilter(where)) && (!cursor || supportsScalarFilter(cursor)) &&
-    Object.entries(orderBy ?? {}).every(([key, value]) =>
-      value === undefined || Object.prototype.hasOwnProperty.call(scalarFields, key));
-}
-
 function uniqueFilter(where: Prisma.UserWhereUniqueInput) {
   if (typeof where.id !== 'string' && typeof where.email !== 'string') {
     throw new BadRequestException('A user ID or email is required');
@@ -95,46 +80,16 @@ function uniqueFilter(where: Prisma.UserWhereUniqueInput) {
   return where;
 }
 
-function isSingleOperation(value: object, key: string): boolean {
-  const keys = Object.keys(value);
-  return keys.length === 1 && keys[0] === key;
-}
-
-function normalizeFields(data: Prisma.UserCreateInput | Prisma.UserUpdateInput, update: boolean) {
-  const values: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(data)) {
-    if (value === undefined) continue;
-    if (Object.prototype.hasOwnProperty.call(scalarFields, key)) {
-      if (update && value && typeof value === 'object' && !(value instanceof Date) && !('set' in value)) {
-        return null;
-      }
-      values[key] = update ? scalarUpdateValue(value) : value;
-    } else if (['Roles', 'Permissions'].includes(key)) {
-      if (!Array.isArray(value) && (!value || typeof value !== 'object' || !('set' in value))) return null;
-      values[key] = Array.isArray(value) ? value : value.set;
-    } else if (key === 'social' || key === 'preference') {
-      if (value instanceof Prisma.NullTypes.JsonNull || value instanceof Prisma.NullTypes.DbNull) return null;
-      values[key] = value;
-    } else if (key !== 'Address' && key !== 'Language' && key !== 'manager') {
-      return null;
-    }
-  }
-
+function userWrite(data: Prisma.UserCreateInput | Prisma.UserUpdateInput, update = false) {
+  const values = modelWrite('User', data, update);
   for (const [relation, field] of [['Language', 'languageId'], ['manager', 'managerId']] as const) {
     const input = data[relation];
-    if (!input) continue;
-    const type = scalarFields[field];
-    const connect = input.connect;
-    if (connect && isSingleOperation(input, 'connect') && isSingleOperation(connect, 'id') &&
-        typeof connect.id === type && values[field] === undefined) {
+    const connect = input?.connect;
+    if (input && connect && Object.keys(input).length === 1 && Object.keys(connect).length === 1 &&
+        connect.id !== undefined && values[field] === undefined) {
       values[field] = connect.id;
-    } else {
-      return null;
+      delete values[relation];
     }
-  }
-
-  for (const key of dateFields) {
-    if (typeof values[key] === 'string') values[key] = toDate(values[key]);
   }
   return values;
 }
@@ -148,18 +103,6 @@ export class UsersService {
   }
 
   async users(options: UserListOptions): Promise<UserWithBasicRelations[]> {
-    if (!supportsUserList(options)) {
-      return this.prisma.user.findMany({
-        ...options,
-        include: {
-          Address: true,
-          Orgs: true,
-          Followers: { include: { follower: true } },
-          Followings: { include: { user: true } },
-        },
-      });
-    }
-
     const page = await this.userPage(options);
     if (!page) return [];
     // Prisma 8 types JSON payloads as readonly. The decoded values have the same API shape.
@@ -206,31 +149,12 @@ export class UsersService {
   }
 
   async createUser(data: Prisma.UserCreateInput): Promise<User> {
-    const fields = normalizeFields(data, false);
-    if (!fields || (data.Address && (!data.Address.create || !isSingleOperation(data.Address, 'create')))) {
-      return this.prisma.user.create({ data });
-    }
     const db = await this.prisma.getPrisma8();
-    const addresses = data.Address?.create;
-    if (!addresses) return await db.orm.public.User.create({ ...fields, email: data.email }) as User;
-
-    const rows = Array.isArray(addresses) ? addresses : [addresses];
-    return await db.orm.public.User.create({
-      ...fields,
-      email: data.email,
-      Address: (address) => address.create(rows.map(({ createdAt, updatedAt, ...row }) => ({
-        ...row,
-        createdAt: toDate(createdAt) ?? undefined,
-        updatedAt: toDate(updatedAt) ?? undefined,
-      }))),
-    }) as User;
+    return await db.orm.public.User.create({ ...userWrite(data), email: data.email }) as User;
   }
 
   async updateUser({ where, data }: { where: Prisma.UserWhereUniqueInput; data: Prisma.UserUpdateInput }): Promise<User> {
-    const fields = normalizeFields(data, true);
-    if (!fields || !supportsScalarFilter(where) || data.Address) {
-      return this.prisma.user.update({ where, data });
-    }
+    const fields = userWrite(data, true);
     const db = await this.prisma.getPrisma8();
     const user = await db.orm.public.User
       .where((row) => and(...userFilters(row, uniqueFilter(where))))
@@ -240,7 +164,6 @@ export class UsersService {
   }
 
   async deleteUser(where: Prisma.UserWhereUniqueInput): Promise<User> {
-    if (!supportsScalarFilter(where)) return this.prisma.user.delete({ where });
     const db = await this.prisma.getPrisma8();
     const user = await db.orm.public.User.where((row) => and(...userFilters(row, uniqueFilter(where)))).delete();
     if (!user) throw new NotFoundException('User not found');
@@ -274,8 +197,7 @@ export class UsersService {
   }
 
   async getOneUserByUniqueWithAllLinks(where: Prisma.UserWhereUniqueInput): Promise<UserWithRelations | null> {
-    const filter = await this.resolveUniqueFilter(where);
-    if (!filter) return null;
+    const filter = uniqueFilter(where);
     const db = await this.prisma.getPrisma8();
     const user = await withAllLinks(db.orm.public.User)
       .where((row) => and(...userFilters(row, filter)))
@@ -284,18 +206,12 @@ export class UsersService {
   }
 
   async getOneUserByUniqueWithBasicLinks(where: Prisma.UserWhereUniqueInput): Promise<UserWithBasicRelations | null> {
-    const filter = await this.resolveUniqueFilter(where);
-    if (!filter) return null;
+    const filter = uniqueFilter(where);
     const db = await this.prisma.getPrisma8();
     return await withBasicLinks(db.orm.public.User)
       .include('Followings', (followings) => followings.include('user'))
       .where((row) => and(...userFilters(row, filter)))
       .first() as UserWithBasicRelations | null;
-  }
-
-  private async resolveUniqueFilter(where: Prisma.UserWhereUniqueInput): Promise<Prisma.UserWhereUniqueInput | null> {
-    if (supportsScalarFilter(where)) return uniqueFilter(where);
-    return this.prisma.user.findUnique({ where, select: { id: true } });
   }
 
   async findUsersWithParams(params: {
@@ -309,18 +225,16 @@ export class UsersService {
   }): Promise<User[]> {
     const { skip, take, cursor, where, orderBy, include } = params;
     const options = { skip, take, cursor, where, orderBy };
-    if (include || !supportsUserList(options)) {
-      return this.prisma.user.findMany({ ...options, include });
-    }
-
     const page = await this.userPage(options);
     if (!page) return [];
-    const users = await page.query.all() as User[];
+    const query = include
+      ? modelIncludes('User', page.query as unknown as IncludeCollection, include) as unknown as typeof page.query
+      : page.query;
+    const users = await query.all() as User[];
     return page.reverse ? users.reverse() : users;
   }
 
   async getOneUserByUnique(where: Prisma.UserWhereUniqueInput): Promise<User | null> {
-    if (!supportsScalarFilter(where)) return this.prisma.user.findUnique({ where });
     const db = await this.prisma.getPrisma8();
     return await db.orm.public.User.where((row) => and(...userFilters(row, uniqueFilter(where)))).first() as User | null;
   }

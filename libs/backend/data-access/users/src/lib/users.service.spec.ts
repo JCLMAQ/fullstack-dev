@@ -2,6 +2,8 @@ import { PrismaClientService } from '@db/prisma-client';
 import { jest } from '@jest/globals';
 import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { and } from '@prisma/orm-postgres/orm-client';
+import { modelFilters, modelIncludes, modelWrite, type IncludeCollection } from './user-query-input';
 import { UsersService } from './users.service';
 
 describe('UsersService', () => {
@@ -66,5 +68,53 @@ describe('UsersService', () => {
       firstName: 'Alex',
       updatedAt: expect.any(Date),
     });
+  });
+});
+
+describe('User Prisma 8 query inputs', () => {
+  it('applies an organization filter through the relation predicate', () => {
+    const eq = jest.fn(() => and());
+    const some = jest.fn((predicate: (row: unknown) => unknown) => {
+      predicate({ name: { eq } });
+      return and();
+    });
+
+    modelFilters('User', { Orgs: { some } }, { Orgs: { some: { name: 'Acme' } } });
+
+    expect(some).toHaveBeenCalledTimes(1);
+    expect(eq).toHaveBeenCalledWith('Acme');
+  });
+
+  it('sorts and limits posts on the included relation', () => {
+    const limit = jest.fn(() => ({ orderBy }));
+    const desc = jest.fn();
+    const orderBy = jest.fn((sort: (row: unknown) => unknown) => {
+      sort({ createdAt: { desc } });
+      return { limit };
+    });
+    const include = jest.fn((_key: string, refine: (query: unknown) => unknown) => {
+      refine({ orderBy, limit });
+    });
+
+    modelIncludes('User', { include } as unknown as IncludeCollection, {
+      Posts: { take: 3, orderBy: { createdAt: 'desc' } },
+    });
+
+    expect(include).toHaveBeenCalledWith('Posts', expect.any(Function));
+    expect(desc).toHaveBeenCalledTimes(1);
+    expect(limit).toHaveBeenCalledWith(3);
+  });
+
+  it('uses the unique email constraint to create or connect a manager', () => {
+    const email = 'manager@example.com';
+    const create = jest.fn();
+    const payload = modelWrite('User', {
+      email: 'alex@example.com',
+      manager: { connectOrCreate: { where: { email }, create: { email } } },
+    });
+
+    (payload['manager'] as (mutator: { create: typeof create }) => unknown)({ create });
+
+    expect(create).toHaveBeenCalledWith({ email }, { onConflict: 'connect', conflictOn: ['email'] });
   });
 });
