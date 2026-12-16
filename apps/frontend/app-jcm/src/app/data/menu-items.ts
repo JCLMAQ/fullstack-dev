@@ -43,7 +43,7 @@
     route: 'phones',
   },
   {
-    icon: 'dictionary',
+    icon: 'menu_book',
     label: 'SideNavMenu.Dictionary',
     route: 'dictionary',
   },
