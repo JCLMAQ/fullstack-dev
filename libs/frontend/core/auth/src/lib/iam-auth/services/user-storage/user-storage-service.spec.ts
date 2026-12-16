@@ -28,7 +28,9 @@ describe('UserStorageService', () => {
     Roles: null,
   } as User;
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
   beforeEach(() => {
     // Mock localStorage
@@ -64,7 +66,8 @@ describe('UserStorageService', () => {
       localStorageMock['user'] = JSON.stringify(mockUser);
 
       // Create new service instance to trigger constructor
-      const newService = new UserStorageService();
+      TestBed.resetTestingModule();
+      const newService = TestBed.inject(UserStorageService);
 
       expect(newService.user()?.email).toBe(mockUser.email);
     });

@@ -28,7 +28,7 @@ describe('TodoDetail', () => {
 
     fixture = TestBed.createComponent(TodoDetail);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
   it('should create', () => {

@@ -28,7 +28,7 @@ describe('PostDetail', () => {
 
     fixture = TestBed.createComponent(PostDetail);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
   it('should create', () => {

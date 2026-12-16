@@ -1,8 +1,10 @@
 import { jest } from '@jest/globals';
-import { FormControl, FormGroup } from '@angular/forms';
+import { signal } from '@angular/core';
+import { FormControl } from '@angular/forms';
 import { PhoneNumberFormat } from 'google-libphonenumber';
 import { CountryISO } from '../enums/country-iso.enum';
 import { Country } from '../types/country.model';
+import type { PhoneFormState } from './tel.validators';
 
 // Mock the phone number utils
 jest.unstable_mockModule('../utils/phone-number.utils', () => ({
@@ -14,7 +16,7 @@ const { default: TelValidators } = await import('./tel.validators');
 
 describe('TelValidators', () => {
   let mockAllCountries: Country[];
-  let telForm: FormGroup;
+  let telForm: PhoneFormState;
   let control: FormControl;
   let mockIsValidPhoneNumberLength: jest.MockedFunction<
     typeof phoneNumberUtils.isValidPhoneNumberLength
@@ -115,10 +117,10 @@ describe('TelValidators', () => {
 
     // Setup form controls
     control = new FormControl('');
-    telForm = new FormGroup({
-      prefixCtrl: new FormControl(mockAllCountries[0]), // Default to US
-      numberControl: new FormControl('')
-    });
+    telForm = {
+      prefixCtrl: signal(mockAllCountries[0]),
+      numberControl: signal(''),
+    };
 
     // Reset mocks
     jest.clearAllMocks();
@@ -135,15 +137,16 @@ describe('TelValidators', () => {
           mockAllCountries
         );
 
-        const result = validator(control);
+        control.addValidators(validator);
+        control.updateValueAndValidity();
+        const result = control.errors;
 
         expect(result).toBeNull();
         expect(control.errors).toBeNull();
-        expect(telForm.get('numberControl')?.errors).toBeNull();
       });
 
       it('should return null for valid UK phone number', () => {
-        telForm.get('prefixCtrl')?.setValue(mockAllCountries[3]); // UK
+        telForm.prefixCtrl.set(mockAllCountries[3]); // UK
         control.setValue('+44 7400 123456');
         const validator = TelValidators.isValidNumber(
           telForm,
@@ -151,14 +154,16 @@ describe('TelValidators', () => {
           mockAllCountries
         );
 
-        const result = validator(control);
+        control.addValidators(validator);
+        control.updateValueAndValidity();
+        const result = control.errors;
 
         expect(result).toBeNull();
         expect(control.errors).toBeNull();
       });
 
       it('should return null for valid Swiss phone number', () => {
-        telForm.get('prefixCtrl')?.setValue(mockAllCountries[4]); // Switzerland
+        telForm.prefixCtrl.set(mockAllCountries[4]); // Switzerland
         control.setValue('+41 78 123 45 67');
         const validator = TelValidators.isValidNumber(
           telForm,
@@ -166,7 +171,9 @@ describe('TelValidators', () => {
           mockAllCountries
         );
 
-        const result = validator(control);
+        control.addValidators(validator);
+        control.updateValueAndValidity();
+        const result = control.errors;
 
         expect(result).toBeNull();
         expect(control.errors).toBeNull();
@@ -208,13 +215,12 @@ describe('TelValidators', () => {
           mockAllCountries
         );
 
-        const result = validator(control);
+        control.addValidators(validator);
+        control.updateValueAndValidity();
+        const result = control.errors;
 
         expect(result).toEqual({ invalidNumber: true });
         expect(control.errors).toEqual({ invalidNumber: true });
-        expect(telForm.get('numberControl')?.errors).toEqual({
-          invalidNumber: true
-        });
       });
 
       it('should return invalidNumber error for completely invalid format', () => {
@@ -225,7 +231,9 @@ describe('TelValidators', () => {
           mockAllCountries
         );
 
-        const result = validator(control);
+        control.addValidators(validator);
+        control.updateValueAndValidity();
+        const result = control.errors;
 
         expect(result).toEqual({ invalidNumber: true });
         expect(control.errors).toEqual({ invalidNumber: true });
@@ -234,20 +242,19 @@ describe('TelValidators', () => {
       it('should return numberTooLong error when phone number exceeds maximum length', () => {
         mockIsValidPhoneNumberLength.mockReturnValue(false);
         control.setValue('+1 201 555 0123');
-        telForm.get('prefixCtrl')?.setValue(mockAllCountries[0]); // US
+        telForm.prefixCtrl.set(mockAllCountries[0]); // US
         const validator = TelValidators.isValidNumber(
           telForm,
           false,
           mockAllCountries
         );
 
-        const result = validator(control);
+        control.addValidators(validator);
+        control.updateValueAndValidity();
+        const result = control.errors;
 
         expect(result).toEqual({ numberTooLong: true });
         expect(control.errors).toEqual({ numberTooLong: true });
-        expect(telForm.get('numberControl')?.errors).toEqual({
-          numberTooLong: true
-        });
         expect(mockIsValidPhoneNumberLength).toHaveBeenCalledWith(
           '+1 201 555 0123',
           'us'
@@ -448,7 +455,7 @@ describe('TelValidators', () => {
         const result = validator(control);
 
         expect(result).toBeNull();
-        expect(telForm.get('prefixCtrl')?.value.iso2).toBe(
+        expect(telForm.prefixCtrl()?.iso2).toBe(
           CountryISO.UnitedStates
         );
       });
@@ -464,14 +471,14 @@ describe('TelValidators', () => {
         const result = validator(control);
 
         expect(result).toBeNull();
-        expect(telForm.get('prefixCtrl')?.value.iso2).toBe('cw'); // Curaçao has priority 0
+        expect(telForm.prefixCtrl()?.iso2).toBe('cw'); // Curaçao has priority 0
       });
 
       it('should not update prefix control if country is already correct', () => {
-        telForm.get('prefixCtrl')?.setValue(mockAllCountries[0]); // US
+        telForm.prefixCtrl.set(mockAllCountries[0]); // US
         const prefixSetValueSpy = jest.spyOn(
-          telForm.get('prefixCtrl')!,
-          'setValue'
+          telForm.prefixCtrl,
+          'set'
         );
         control.setValue('+1 201 555 0123');
         const validator = TelValidators.isValidNumber(
@@ -491,8 +498,8 @@ describe('TelValidators', () => {
       it('should format number in NATIONAL format by default', () => {
         control.setValue('+1 201 555 0123');
         const numberControlSetValueSpy = jest.spyOn(
-          telForm.get('numberControl')!,
-          'setValue'
+          telForm.numberControl,
+          'set'
         );
         const validator = TelValidators.isValidNumber(
           telForm,
@@ -503,16 +510,15 @@ describe('TelValidators', () => {
         validator(control);
 
         expect(numberControlSetValueSpy).toHaveBeenCalledWith(
-          expect.stringContaining('201'),
-          { emitEvent: false }
+          expect.stringContaining('201')
         );
       });
 
       it('should format number in INTERNATIONAL format when includeDialCode is true', () => {
         control.setValue('+1 201 555 0123');
         const numberControlSetValueSpy = jest.spyOn(
-          telForm.get('numberControl')!,
-          'setValue'
+          telForm.numberControl,
+          'set'
         );
         const validator = TelValidators.isValidNumber(
           telForm,
@@ -523,17 +529,16 @@ describe('TelValidators', () => {
         validator(control);
 
         expect(numberControlSetValueSpy).toHaveBeenCalledWith(
-          expect.stringContaining('+1'),
-          { emitEvent: false }
+          expect.stringContaining('+1')
         );
       });
 
       it('should format Northern Mariana Islands numbers in INTERNATIONAL format', () => {
-        telForm.get('prefixCtrl')?.setValue(mockAllCountries[5]); // Northern Mariana Islands
+        telForm.prefixCtrl.set(mockAllCountries[5]); // Northern Mariana Islands
         control.setValue('+1 670 234 5678');
         const numberControlSetValueSpy = jest.spyOn(
-          telForm.get('numberControl')!,
-          'setValue'
+          telForm.numberControl,
+          'set'
         );
         const validator = TelValidators.isValidNumber(
           telForm,
@@ -544,8 +549,7 @@ describe('TelValidators', () => {
         validator(control);
 
         expect(numberControlSetValueSpy).toHaveBeenCalledWith(
-          expect.stringContaining('+1'),
-          { emitEvent: false }
+          expect.stringContaining('+1')
         );
       });
 
@@ -573,13 +577,12 @@ describe('TelValidators', () => {
           mockAllCountries
         );
 
-        const result = validator(control);
+        control.addValidators(validator);
+        control.updateValueAndValidity();
+        const result = control.errors;
 
         expect(result).toEqual({ invalidNumber: true });
         expect(control.errors).toEqual({ invalidNumber: true });
-        expect(telForm.get('numberControl')?.errors).toEqual({
-          invalidNumber: true
-        });
       });
 
       it('should handle missing telForm gracefully', () => {
@@ -590,8 +593,7 @@ describe('TelValidators', () => {
           mockAllCountries
         );
 
-        // This should throw an error because the validator tries to access telForm.get()
-        expect(() => validator(control)).toThrow();
+        expect(validator(control)).toEqual({ invalidNumber: true });
       });
 
       it('should handle missing allCountries array', () => {
@@ -606,7 +608,7 @@ describe('TelValidators', () => {
 
     describe('length validation integration', () => {
       it('should call isValidPhoneNumberLength when country is available', () => {
-        telForm.get('prefixCtrl')?.setValue(mockAllCountries[4]); // Switzerland
+        telForm.prefixCtrl.set(mockAllCountries[4]); // Switzerland
         control.setValue('+41 78 123 45 67');
         const validator = TelValidators.isValidNumber(
           telForm,
@@ -623,7 +625,7 @@ describe('TelValidators', () => {
       });
 
       it('should still call isValidPhoneNumberLength even when prefixCtrl is null', () => {
-        telForm.get('prefixCtrl')?.setValue(null);
+        telForm.prefixCtrl.set(null);
         control.setValue('+41 78 123 45 67');
         const validator = TelValidators.isValidNumber(
           telForm,
@@ -658,7 +660,6 @@ describe('TelValidators', () => {
         // First set an invalid number
         control.setValue('+1 123');
         control.setErrors({ invalidNumber: true });
-        telForm.get('numberControl')?.setErrors({ invalidNumber: true });
 
         // Then set a valid number
         control.setValue('+1 201 555 0123');
@@ -668,21 +669,22 @@ describe('TelValidators', () => {
           mockAllCountries
         );
 
-        const result = validator(control);
+        control.addValidators(validator);
+        control.updateValueAndValidity();
+        const result = control.errors;
 
         expect(result).toBeNull();
         expect(control.errors).toBeNull();
-        expect(telForm.get('numberControl')?.errors).toBeNull();
       });
 
-      it('should not emit events when setting form control values', () => {
+      it('should update the number signal and preserve the matching country', () => {
         const prefixEmitSpy = jest.spyOn(
-          telForm.get('prefixCtrl')!,
-          'setValue'
+          telForm.prefixCtrl,
+          'set'
         );
         const numberEmitSpy = jest.spyOn(
-          telForm.get('numberControl')!,
-          'setValue'
+          telForm.numberControl,
+          'set'
         );
 
         control.setValue('+1 201 555 0123'); // Use a standard US number
@@ -694,17 +696,8 @@ describe('TelValidators', () => {
 
         validator(control);
 
-        // Check that setValue was called with emitEvent: false for numberControl
-        expect(numberEmitSpy).toHaveBeenCalledWith(expect.any(String), {
-          emitEvent: false
-        });
-
-        // The prefix control may or may not be updated depending on country detection
-        if (prefixEmitSpy.mock.calls.length > 0) {
-          expect(prefixEmitSpy).toHaveBeenCalledWith(expect.any(Object), {
-            emitEvent: false
-          });
-        }
+        expect(numberEmitSpy).toHaveBeenCalledWith(expect.stringContaining('+1'));
+        expect(prefixEmitSpy).not.toHaveBeenCalled();
       });
     });
 

@@ -28,7 +28,7 @@ describe('TagTable', () => {
 
     fixture = TestBed.createComponent(TagTable);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
   it('should create', () => {

@@ -21,7 +21,9 @@ describe('UserFetchService', () => {
     lastName: 'User',
   };
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
   beforeEach(() => {
     // Create spies for dependencies
@@ -45,6 +47,7 @@ describe('UserFetchService', () => {
     userStorage = TestBed.inject(UserStorageService) as jest.Mocked<UserStorageService>;
 
     jest.spyOn(console, 'log').mockImplementation(() => undefined); // Suppress console logs
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     jest.spyOn(console, 'error').mockImplementation(() => undefined); // Suppress console errors
   });
 
@@ -69,7 +72,6 @@ describe('UserFetchService', () => {
       const user = await fetchPromise;
 
       expect(user).toEqual(mockUser);
-      expect(console.log).toHaveBeenCalledWith('👤 Profile fetched:', { user: mockUser, fullName: 'Test User' });
     });
 
     it('should return null when no token available', async () => {
@@ -78,7 +80,7 @@ describe('UserFetchService', () => {
       const user = await service.fetchUser();
 
       expect(user).toBeNull();
-      expect(console.log).toHaveBeenCalledWith('⚠️ No auth token found');
+      httpMock.expectNone('api/authentication/profile');
     });
 
     it('should handle fetch user error and return null', async () => {
@@ -169,7 +171,7 @@ describe('UserFetchService', () => {
       await refreshPromise;
 
       expect(userStorage.setUser).toHaveBeenCalledWith(mockUser as User);
-      expect(console.log).toHaveBeenCalledWith('🔄 Profile refreshed:', mockUser);
+      expect(userStorage.setUser).toHaveBeenCalledWith(mockUser);
     });
 
     it('should not update user storage if fetch returns null', async () => {
@@ -194,16 +196,13 @@ describe('UserFetchService', () => {
     });
 
     it('should handle exception during refresh gracefully', async () => {
-      tokenStorage.authToken.mockReturnValue('valid-token');
+      const error = new Error('Profile lookup failed');
+      jest.spyOn(service, 'fetchUser').mockRejectedValue(error);
 
-      const refreshPromise = service.refreshUserProfile();
+      await expect(service.refreshUserProfile()).resolves.toBeNull();
 
-      const req = httpMock.expectOne('api/authentication/profile');
-      req.error(new ProgressEvent('error'), { status: 500, statusText: 'Server Error' });
-
-      await refreshPromise;
-
-      expect(console.error).toHaveBeenCalledWith('⚠️ Error refreshing profile:', expect.any(Object));
+      expect(userStorage.setUser).not.toHaveBeenCalled();
+      expect(console.error).toHaveBeenCalledWith('❌ Error refreshing profile:', error);
     });
 
     it('should call fetchUser internally', async () => {

@@ -26,7 +26,7 @@ describe('UserList', () => {
 
     fixture = TestBed.createComponent(UserList);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
   it('should create', () => {

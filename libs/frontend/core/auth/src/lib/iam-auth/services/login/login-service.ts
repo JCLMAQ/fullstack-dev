@@ -93,54 +93,25 @@ export class LoginService {
     console.log('👤 Fetching user profile...');
     const userLogged = await this.userFetchService.fetchUser();
 
-    if (userLogged) {
-      console.log('👤 User fetched successfully:', userLogged);
-      console.log('📋 User object keys:', Object.keys(userLogged));
-      console.log('📋 User data:', JSON.stringify(userLogged, null, 2));
-
-      // 3. Stocker l'utilisateur complet
-      this.userStorage.setUser(userLogged);
-      console.log('✅ User stored in UserStorageService');
-
-
-
-    } else {
+    if (!userLogged) {
       console.error('❌ Failed to fetch user profile');
+      return { ...loginResponse, user: null, organizations: [] };
     }
-    // 5. Retourner la réponse complète
-    console.log('✅ Login successful:', { email, user: userLogged?.email });
 
-    // 4. Récuperer les données de l'organisation si nécessaire
-      console.log('👥 Fetching Organizations...');
-      const org = await this.userFetchService.fetchUserOrganizations(userLogged!.id, userLogged!);
-      if (org) {
-        console.log('👥 Organizations fetched successfully:', org);
-      } else {
-        console.warn('⚠️ No organizations found for user');
-      }
-    return { ...loginResponse, user: userLogged, organizations: org || [] };
+    this.userStorage.setUser(userLogged);
+    const organizations = await this.userFetchService.fetchUserOrganizations(userLogged.id, userLogged);
+    return { ...loginResponse, user: userLogged, organizations: organizations ?? [] };
   }
 
-  /**
-   * ✅ VÉRIFICATION CREDENTIALS avec endpoint IAM
-   * IAM: POST /api/authentication/check-credentials/:email ✅
-   */
-  async checkUserCredentials(
-    email: string,
-    password: string,
-  ): Promise<boolean> {
-    const apiPrefix = this.environment.API_BACKEND_PREFIX?.replace(/^\//, '').replace(/\/$/, '');
-    const pathUrl = `${apiPrefix}check-credentials/${email}`;
+  async checkUserCredentials(email: string, password: string): Promise<boolean> {
+    const prefix = (this.environment.API_BACKEND_PREFIX ?? 'api').replace(/^\/+|\/+$/g, '');
+    const url = `/${prefix ? `${prefix}/` : ''}authentication/verify-password`;
+
     try {
       const response = await firstValueFrom(
-
-        this.httpClient.post<{ success: boolean; message: string }>(
-          `${pathUrl}`,
-          { password },
-        ),
+        this.httpClient.post<{ valid: boolean }>(url, { email, password }),
       );
-
-      return response.success;
+      return response.valid === true;
     } catch (error) {
       console.error('❌ Error checking credentials:', error);
       return false;

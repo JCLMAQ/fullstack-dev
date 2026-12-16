@@ -1,22 +1,17 @@
-<p>Dictionary works!</p>
-@if (store['isLoading']()) {
-  <div>Loading...</div>
-} @else if (store['error']()) {
+@if (store.dictionariesIsLoading()) {
+  <p>Chargement…</p>
+} @else if (store.dictionariesError()) {
   <p>Une erreur est survenue.</p>
-} @else if (store['hasValue']()) {
+} @else {
   <ul>
-    @for (word of store['dictionaries']().value(); track word.id) {
+    @for (entry of words(); track entry.word) {
       <li>
-        <strong>{{ word.text }}</strong>
-        @if (word.translations?.length) {
-          <ul>
-            @for (translation of word.translations; track translation.id) {
-              <li>{{ translation.text }} <span>({{ translation.language?.name }})</span></li>
-            }
-          </ul>
-        } @else {
-          <span>Aucune traduction</span>
-        }
+        <strong>{{ entry.word }}</strong>
+        <ul>
+          @for (translation of entry.translations; track translation.language) {
+            <li>{{ translation.text }} <span>({{ translation.language }})</span></li>
+          }
+        </ul>
       </li>
     }
   </ul>

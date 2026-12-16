@@ -29,13 +29,18 @@ describe('LoginService', () => {
     refreshToken: 'mock-refresh-token',
   };
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
   beforeEach(() => {
     // Create spies for dependencies
     const tokenStorageSpy = { setToken: jest.fn() };
     const userStorageSpy = { setUser: jest.fn() };
-    const userFetchServiceSpy = { fetchUser: jest.fn() };
+    const userFetchServiceSpy = {
+      fetchUser: jest.fn<UserFetchService['fetchUser']>(),
+      fetchUserOrganizations: jest.fn<UserFetchService['fetchUserOrganizations']>().mockResolvedValue(null),
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -83,10 +88,11 @@ describe('LoginService', () => {
 
       const response = await loginPromise;
 
-      expect(response).toEqual(mockLoginResponse);
+      expect(response).toEqual({ ...mockLoginResponse, user: mockUser, organizations: [] });
       expect(tokenStorage.setToken).toHaveBeenCalledWith('mock-jwt-token');
       expect(userFetchService.fetchUser).toHaveBeenCalled();
       expect(userStorage.setUser).toHaveBeenCalledWith(mockUser as User);
+      expect(userFetchService.fetchUserOrganizations).toHaveBeenCalledWith(mockUser.id, mockUser);
     });
 
     it('should handle login without storing user if fetch returns null', async () => {
@@ -102,9 +108,10 @@ describe('LoginService', () => {
 
       const response = await loginPromise;
 
-      expect(response).toEqual(mockLoginResponse);
+      expect(response).toEqual({ ...mockLoginResponse, user: null, organizations: [] });
       expect(tokenStorage.setToken).toHaveBeenCalled();
       expect(userStorage.setUser).not.toHaveBeenCalled();
+      expect(userFetchService.fetchUserOrganizations).not.toHaveBeenCalled();
     });
 
     it('should handle login error', async () => {
@@ -173,10 +180,10 @@ describe('LoginService', () => {
 
       const checkPromise = service.checkUserCredentials(email, password);
 
-      const req = httpMock.expectOne(`api/authentication/check-credentials/${email}`);
+      const req = httpMock.expectOne('/api/authentication/verify-password');
       expect(req.request.method).toBe('POST');
-      expect(req.request.body).toEqual({ password });
-      req.flush({ success: true, message: 'Valid credentials' });
+      expect(req.request.body).toEqual({ email, password });
+      req.flush({ valid: true });
 
       const result = await checkPromise;
 
@@ -189,8 +196,8 @@ describe('LoginService', () => {
 
       const checkPromise = service.checkUserCredentials(email, password);
 
-      const req = httpMock.expectOne(`api/authentication/check-credentials/${email}`);
-      req.flush({ success: false, message: 'Invalid credentials' });
+      const req = httpMock.expectOne('/api/authentication/verify-password');
+      req.flush({ valid: false });
 
       const result = await checkPromise;
 
@@ -203,7 +210,7 @@ describe('LoginService', () => {
 
       const checkPromise = service.checkUserCredentials(email, password);
 
-      const req = httpMock.expectOne(`api/authentication/check-credentials/${email}`);
+      const req = httpMock.expectOne('/api/authentication/verify-password');
       req.error(new ProgressEvent('error'), { status: 500, statusText: 'Server Error' });
 
       const result = await checkPromise;
@@ -212,15 +219,15 @@ describe('LoginService', () => {
       expect(console.error).toHaveBeenCalled();
     });
 
-    it('should include email in URL path', async () => {
+    it('should send the email and password in the request body', async () => {
       const email = 'specific@example.com';
       const password = 'password123';
 
       const checkPromise = service.checkUserCredentials(email, password);
 
-      const req = httpMock.expectOne(`api/authentication/check-credentials/${email}`);
-      expect(req.request.url).toBe(`api/authentication/check-credentials/${email}`);
-      req.flush({ success: true, message: 'Valid' });
+      const req = httpMock.expectOne('/api/authentication/verify-password');
+      expect(req.request.body).toEqual({ email, password });
+      req.flush({ valid: true });
 
       await checkPromise;
     });
@@ -231,7 +238,7 @@ describe('LoginService', () => {
 
       const checkPromise = service.checkUserCredentials(email, password);
 
-      const req = httpMock.expectOne(`api/authentication/check-credentials/${email}`);
+      const req = httpMock.expectOne('/api/authentication/verify-password');
       req.error(new ProgressEvent('error'), { status: 0, statusText: 'Unknown Error' });
 
       const result = await checkPromise;
@@ -245,7 +252,7 @@ describe('LoginService', () => {
       const email = 'test@example.com';
       const password = 'password123';
 
-      userFetchService.fetchUser.mockReturnValue(Promise.resolve(null));
+      userFetchService.fetchUser.mockReturnValue(Promise.resolve(mockUser as User));
 
       const loginPromise = service.login(email, password);
 
@@ -260,7 +267,7 @@ describe('LoginService', () => {
       const email = 'test@example.com';
       const password = 'password123';
 
-      userFetchService.fetchUser.mockReturnValue(Promise.resolve(null));
+      userFetchService.fetchUser.mockReturnValue(Promise.resolve(mockUser as User));
 
       const loginPromise = service.login(email, password);
 

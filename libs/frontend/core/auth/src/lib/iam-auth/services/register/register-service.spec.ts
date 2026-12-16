@@ -15,7 +15,9 @@ describe('RegisterService', () => {
     message: 'Registration successful',
   };
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -47,26 +49,21 @@ describe('RegisterService', () => {
       const password = 'password123';
       const confirmPassword = 'password123';
 
-      const registerPromise = service.register(email, password, confirmPassword);
+      const registerPromise = service.register(email, password, confirmPassword, 'en');
 
-      const req = httpMock.expectOne('api/authentication/register-extended');
+      const req = httpMock.expectOne('/api/authentication/register-extended');
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({
         email,
         password,
         verifyPassword: confirmPassword,
+        languageCode: 'en',
       });
       req.flush(mockRegisterResponse);
 
       const response = await registerPromise;
 
       expect(response).toEqual(mockRegisterResponse);
-      expect(console.log).toHaveBeenCalledWith('📝 Registering User (IAM):', {
-        email,
-        password,
-        verifyPassword: confirmPassword,
-      });
-      expect(console.log).toHaveBeenCalledWith('✅ Registration successful (IAM):', mockRegisterResponse);
     });
 
     it('should handle registration with different passwords', async () => {
@@ -74,9 +71,9 @@ describe('RegisterService', () => {
       const password = 'password123';
       const confirmPassword = 'password456';
 
-      const registerPromise = service.register(email, password, confirmPassword);
+      const registerPromise = service.register(email, password, confirmPassword, 'en');
 
-      const req = httpMock.expectOne('api/authentication/register-extended');
+      const req = httpMock.expectOne('/api/authentication/register-extended');
       expect(req.request.body.verifyPassword).toBe(confirmPassword);
       req.flush(mockRegisterResponse);
 
@@ -88,9 +85,9 @@ describe('RegisterService', () => {
       const password = 'password123';
       const confirmPassword = 'password123';
 
-      const registerPromise = service.register(email, password, confirmPassword);
+      const registerPromise = service.register(email, password, confirmPassword, 'en');
 
-      const req = httpMock.expectOne('api/authentication/register-extended');
+      const req = httpMock.expectOne('/api/authentication/register-extended');
       req.error(new ProgressEvent('error'), { status: 400, statusText: 'Bad Request' });
 
       try {
@@ -106,9 +103,9 @@ describe('RegisterService', () => {
       const password = 'password123';
       const confirmPassword = 'password123';
 
-      const registerPromise = service.register(email, password, confirmPassword);
+      const registerPromise = service.register(email, password, confirmPassword, 'en');
 
-      const req = httpMock.expectOne('api/authentication/register-extended');
+      const req = httpMock.expectOne('/api/authentication/register-extended');
       req.error(new ProgressEvent('error'), { status: 409, statusText: 'Conflict' });
 
       try {
@@ -124,9 +121,9 @@ describe('RegisterService', () => {
       const password = 'password123';
       const confirmPassword = 'password123';
 
-      const registerPromise = service.register(email, password, confirmPassword);
+      const registerPromise = service.register(email, password, confirmPassword, 'en');
 
-      const req = httpMock.expectOne('api/authentication/register-extended');
+      const req = httpMock.expectOne('/api/authentication/register-extended');
       req.error(new ProgressEvent('error'), { status: 500, statusText: 'Internal Server Error' });
 
       try {
@@ -142,15 +139,16 @@ describe('RegisterService', () => {
       const password = 'securePassword123';
       const confirmPassword = 'securePassword123';
 
-      const registerPromise = service.register(email, password, confirmPassword);
+      const registerPromise = service.register(email, password, confirmPassword, 'en');
 
-      const req = httpMock.expectOne('api/authentication/register-extended');
+      const req = httpMock.expectOne('/api/authentication/register-extended');
 
       // Verify payload structure
       expect(req.request.body).toEqual({
         email: email,
         password: password,
         verifyPassword: confirmPassword,
+        languageCode: 'en',
       });
 
       req.flush(mockRegisterResponse);
@@ -165,10 +163,10 @@ describe('RegisterService', () => {
       const password = 'password123';
       const confirmPassword = 'password123';
 
-      const registerPromise = service.register(email, password, confirmPassword);
+      const registerPromise = service.register(email, password, confirmPassword, 'en');
 
-      const req = httpMock.expectOne('api/authentication/register-extended');
-      expect(req.request.url).toBe('api/authentication/register-extended');
+      const req = httpMock.expectOne('/api/authentication/register-extended');
+      expect(req.request.url).toBe('/api/authentication/register-extended');
       req.flush(mockRegisterResponse);
 
       await registerPromise;
@@ -179,9 +177,9 @@ describe('RegisterService', () => {
       const password = 'password123';
       const confirmPassword = 'password123';
 
-      const registerPromise = service.register(email, password, confirmPassword);
+      const registerPromise = service.register(email, password, confirmPassword, 'en');
 
-      const req = httpMock.expectOne('api/authentication/register-extended');
+      const req = httpMock.expectOne('/api/authentication/register-extended');
       expect(req.request.method).toBe('POST');
       req.flush(mockRegisterResponse);
 

@@ -28,7 +28,7 @@ describe('PostList', () => {
 
     fixture = TestBed.createComponent(PostList);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
   it('should create', () => {

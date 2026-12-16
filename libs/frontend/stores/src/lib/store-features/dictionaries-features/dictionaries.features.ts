@@ -5,7 +5,6 @@ import { DictionaryApiService, type DictionariesResponse } from '@fe/services';
 import {
   patchState,
   signalStoreFeature,
-  SignalStoreFeature,
   withComputed,
   withHooks,
   withMethods,
@@ -18,7 +17,7 @@ import { getDictionaryHelper } from './dictionaries.helpers';
  * Feature that manages dictionaries loaded from API
  * Uses withResource for automatic state management with named resources (loading, error, value)
  */
-export function withDictionariesFeatures(): SignalStoreFeature {
+export function withDictionariesFeatures() {
   return signalStoreFeature(
     withState(() => ({
       selectedLanguage: '' as string,

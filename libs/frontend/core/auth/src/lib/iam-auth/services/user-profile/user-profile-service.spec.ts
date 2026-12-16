@@ -17,7 +17,9 @@ describe('UserProfileService', () => {
     API_BACKEND_PREFIX: 'api',
   };
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
   beforeEach(() => {
     // Create spy for UserStorageService

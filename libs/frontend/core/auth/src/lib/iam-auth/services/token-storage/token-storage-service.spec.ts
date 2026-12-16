@@ -6,7 +6,9 @@ describe('TokenStorageService', () => {
   let service: TokenStorageService;
   let localStorageMock: { [key: string]: string };
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
 
   beforeEach(() => {
     // Mock localStorage
@@ -41,7 +43,8 @@ describe('TokenStorageService', () => {
       localStorageMock['authJwtToken'] = testToken;
       
       // Create new service instance to trigger constructor
-      const newService = new TokenStorageService();
+      TestBed.resetTestingModule();
+      const newService = TestBed.inject(TokenStorageService);
       
       expect(newService.authToken()).toBe(testToken);
     });

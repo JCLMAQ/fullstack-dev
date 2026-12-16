@@ -26,7 +26,7 @@ describe('DictionaryTable', () => {
 
     fixture = TestBed.createComponent(DictionaryTable);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
   it('should create', () => {
