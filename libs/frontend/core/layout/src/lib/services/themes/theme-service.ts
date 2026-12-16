@@ -68,7 +68,9 @@ export class ThemeService {
               this.currentColorTheme.set(theme);
             }
         }
-      } catch {}
+      } catch {
+        // Storage may be unavailable. The theme remains usable in memory.
+      }
     }
 
     effect(() => {
@@ -99,7 +101,9 @@ export class ThemeService {
       if (typeof window !== 'undefined') {
         try {
           localStorage.setItem(this.STORAGE_LIGHT_DARK_KEY, lightDarkTheme);
-        } catch {}
+        } catch {
+          // Storage may be unavailable. The theme remains usable in memory.
+        }
       }
 
     });
@@ -156,7 +160,9 @@ export class ThemeService {
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem(this.STORAGE_COLOR_KEY, theme.id);
-      } catch {}
+      } catch {
+        // Storage may be unavailable. The theme remains usable in memory.
+      }
     }
   });
 }

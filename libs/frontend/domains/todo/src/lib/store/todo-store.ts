@@ -42,7 +42,7 @@ export const TodoStore = signalStore(
 
   // Appel avec les valeurs de l'utilisateur courant (depuis l'AppStore)
   withEntityResources((store) => ({
-      todos: store._todoServices.getTodosByUserIdOrOrgIdResource(store._appStore.user()?.id!, store._appStore.orgId() ?? null),
+      todos: store._todoServices.getTodosByUserIdOrOrgIdResource(store._appStore.user()?.id, store._appStore.orgId() ?? null),
     }),
   ),
   withTodoMethods(),

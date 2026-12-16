@@ -9,16 +9,16 @@ import { computed, Signal } from '@angular/core';
 
 export function withBusy(): SignalStoreFeature<
   {
-    state: {};
-    props: {};
-    methods: {};
+    state: Record<never, never>;
+    props: Record<never, never>;
+    methods: Record<never, never>;
   },
   {
     state: BusySlice;
     props: {
       isIdle: Signal<boolean>;
     };
-    methods: {};
+    methods: Record<never, never>;
   }
 >;
 export function withBusy(): SignalStoreFeature {

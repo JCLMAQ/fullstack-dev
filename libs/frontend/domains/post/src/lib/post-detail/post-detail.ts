@@ -21,9 +21,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PostWithRelations } from '@db/prisma/frontend';
 import { ConfirmDialogService } from '@fe/messages';
+import { UserOrganizationsService } from '@fe/services';
 import { baseTextSchema, baseTextSchemRequired, FieldError } from '@fe/signalform-utilities';
 import { AppStore } from '@fe/stores';
-import { UserStore } from '@fe/user';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PostService } from '../services/post-service';
 import { PostStore } from '../store/post-store';
@@ -78,14 +78,12 @@ const defaultPostData: PostFormData = {
     MatToolbarModule,
     MatTooltipModule,
     TranslatePipe],
-  providers: [UserStore],
   templateUrl: './post-detail.html',
   styleUrl: './post-detail.scss',
 })
 export class PostDetail {
   protected readonly store = inject(PostStore);
   private readonly appStore = inject(AppStore);
-  private readonly userStore = inject(UserStore);
   private readonly postService = inject(PostService);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly route = inject(ActivatedRoute);
@@ -119,8 +117,11 @@ export class PostDetail {
     disabled(path.published, disableInView);
   });
 
-  protected readonly orgIdOptions = computed(() => this.userStore.organizations());
-  private readonly orgsRequested = signal(false);
+  private readonly organizations = inject(UserOrganizationsService)
+    .getResource(() => this.appStore.user()?.id);
+  protected readonly orgIdOptions = computed(() =>
+    this.organizations.hasValue() ? this.organizations.value() : [],
+  );
   private readonly addInitRequested = signal(false);
   private readonly allowTabSync = signal(false);
 
@@ -203,14 +204,6 @@ export class PostDetail {
     });
 
     effect(() => {
-      const userId = this.appStore.user()?.id ?? null;
-      if (userId && !this.orgsRequested()) {
-        this.orgsRequested.set(true);
-        this.userStore.organizations();
-      }
-    });
-
-    effect(() => {
       const selectedPost = this.currentPost();
       if (selectedPost && this.mode() !== 'add') {
         this.store.initNavButton(selectedPost.id);
@@ -246,7 +239,7 @@ export class PostDetail {
     if (!orgId) {
       return '';
     }
-    return this.userStore.organizations().find((org) => org.id === orgId)?.name ?? orgId;
+    return this.orgIdOptions().find((org) => org.id === orgId)?.name ?? orgId;
   }
 
   protected ownerDisplayName(post: PostWithRelations | null): string {

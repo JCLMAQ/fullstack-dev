@@ -4,7 +4,7 @@
   "sourceRoot": "libs/frontend/domains/post/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": ["scope:frontend", "type:ui"],
+  "tags": ["scope:frontend", "type:feature"],
   "targets": {
     "lint": {
       "inputs": [

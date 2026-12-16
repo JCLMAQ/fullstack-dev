@@ -47,19 +47,20 @@ export class TodoService {
   }
 
   // Using httpResource for automatic caching, loading state, and error handling in the store
-  getTodosByUserIdOrOrgIdResource(ownerId: string, orgId?: string[] | null): HttpResourceRef<TodoWithRelations[]> {
-    let params = new HttpParams().set('ownerId', ownerId);
+  getTodosByUserIdOrOrgIdResource(ownerId: string | undefined, orgId?: string[] | null): HttpResourceRef<TodoWithRelations[]> {
+    let params = new HttpParams();
+    if (ownerId) params = params.set('ownerId', ownerId);
     const url = this.baseUrl;
     if (orgId) {
       orgId.forEach((id) => {
         params = params.append('orgId', id);
       });
     }
-    return httpResource<TodoWithRelations[]>(() => ({
+    return httpResource<TodoWithRelations[]>(() => ownerId ? ({
       url,
       method: 'GET',
       params,
-    }), {
+    }) : undefined, {
       defaultValue: [],
       // Utilisation du mapping pour valider et transformer les données avec Zod
       parse: (data) => parseResponse(TodoListSchema, data) as TodoWithRelations[]

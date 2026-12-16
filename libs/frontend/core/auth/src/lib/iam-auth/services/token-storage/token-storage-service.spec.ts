@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import { TestBed } from '@angular/core/testing';
 import { TokenStorageService } from './token-storage-service';
 
@@ -5,19 +6,21 @@ describe('TokenStorageService', () => {
   let service: TokenStorageService;
   let localStorageMock: { [key: string]: string };
 
+  afterEach(() => jest.restoreAllMocks());
+
   beforeEach(() => {
     // Mock localStorage
     localStorageMock = {};
     
-    spyOn(localStorage, 'getItem').and.callFake((key: string) => {
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => {
       return localStorageMock[key] || null;
     });
     
-    spyOn(localStorage, 'setItem').and.callFake((key: string, value: string) => {
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation((key: string, value: string) => {
       localStorageMock[key] = value;
     });
     
-    spyOn(localStorage, 'removeItem').and.callFake((key: string) => {
+    jest.spyOn(Storage.prototype, 'removeItem').mockImplementation((key: string) => {
       delete localStorageMock[key];
     });
 

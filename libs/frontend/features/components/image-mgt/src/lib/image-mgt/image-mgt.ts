@@ -115,8 +115,6 @@ export class ImageMgt {
   onImageUpdated(updatedImage: Image): void {
     // Après update, on recharge la liste depuis le service pour garantir la propagation
     this.loadImages();
-    // Optionnel : forcer le recalcul de la page affichée
-    this.currentPage = this.currentPage;
   }
 
 

@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import { TestBed } from '@angular/core/testing';
 import { User } from '@db/prisma/frontend';
 import { UserStorageService } from './user-storage-service';
@@ -27,23 +28,25 @@ describe('UserStorageService', () => {
     Roles: null,
   } as User;
 
+  afterEach(() => jest.restoreAllMocks());
+
   beforeEach(() => {
     // Mock localStorage
     localStorageMock = {};
 
-    spyOn(localStorage, 'getItem').and.callFake((key: string) => {
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => {
       return localStorageMock[key] || null;
     });
 
-    spyOn(localStorage, 'setItem').and.callFake((key: string, value: string) => {
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation((key: string, value: string) => {
       localStorageMock[key] = value;
     });
 
-    spyOn(localStorage, 'removeItem').and.callFake((key: string) => {
+    jest.spyOn(Storage.prototype, 'removeItem').mockImplementation((key: string) => {
       delete localStorageMock[key];
     });
 
-    spyOn(console, 'log'); // Suppress console logs in tests
+    jest.spyOn(console, 'log').mockImplementation(() => undefined); // Suppress console logs in tests
 
     TestBed.configureTestingModule({
       providers: [UserStorageService],

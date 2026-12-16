@@ -7,6 +7,7 @@ import { MatFormField } from '@angular/material/form-field';
  * basées sur l'état du formulaire Signal Forms
  */
 @Directive({
+  // eslint-disable-next-line @angular-eslint/directive-selector -- Preserves the public fieldState binding.
   selector: 'mat-form-field[fieldState]',
   standalone: true,
 })

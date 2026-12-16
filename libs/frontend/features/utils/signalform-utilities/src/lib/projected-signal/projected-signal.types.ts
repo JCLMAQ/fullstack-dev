@@ -1,7 +1,6 @@
 import { WritableSignal } from "@angular/core";
 
-export interface ProjectedSignal<T> extends WritableSignal<T> {
-}
+export type ProjectedSignal<T> = WritableSignal<T>;
 
 export interface ProjectedSignalOptions<T> {
   computation: () => T;

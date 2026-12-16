@@ -10,3 +10,5 @@ export * from './lib/dictionary/models/dictionary.model';
 export * from './lib/dictionary/models/translation.model';
 export * from './lib/dictionary/models/word.model';
 export * from './lib/dictionary/services';
+
+export * from './lib/organizations/user-organizations.service';

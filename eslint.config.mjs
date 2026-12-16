@@ -17,16 +17,24 @@ export default [
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
           depConstraints: [
             {
+              sourceTag: 'scope:frontend',
+              onlyDependOnLibsWithTags: ['scope:frontend', 'scope:shared'],
+            },
+            {
+              allSourceTags: ['scope:frontend', 'type:ui'],
+              notDependOnLibsWithTags: ['type:feature', 'type:composition'],
+            },
+            {
               allSourceTags: ['scope:frontend', 'type:data-access'],
-              notDependOnLibsWithTags: ['type:ui', 'type:composition', 'type:state'],
+              notDependOnLibsWithTags: ['type:ui', 'type:feature', 'type:composition', 'type:state'],
             },
             {
               allSourceTags: ['scope:frontend', 'type:state'],
-              notDependOnLibsWithTags: ['type:ui', 'type:composition'],
+              notDependOnLibsWithTags: ['type:ui', 'type:feature', 'type:composition'],
             },
             {
               allSourceTags: ['scope:frontend', 'type:utility'],
-              notDependOnLibsWithTags: ['type:ui', 'type:composition', 'type:state'],
+              notDependOnLibsWithTags: ['type:ui', 'type:feature', 'type:composition', 'type:state'],
             },
             {
               sourceTag: '*',
@@ -53,6 +61,13 @@ export default [
 
     },
 
+  },
+  {
+    basePath: import.meta.dirname,
+    files: ['libs/frontend/**/src/**/*.ts', 'apps/frontend/**/src/**/*.ts'],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
   },
   // Intégration des règles @ngrx/signals (flat config)
   {

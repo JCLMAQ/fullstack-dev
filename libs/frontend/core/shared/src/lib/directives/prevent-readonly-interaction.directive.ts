@@ -5,6 +5,7 @@ import { Directive, ElementRef, HostListener, inject } from '@angular/core';
  * Blocks: text selection, keyboard input, paste, cut, copy, drag
  */
 @Directive({
+  // eslint-disable-next-line @angular-eslint/directive-selector -- Targets the native readonly attribute.
   selector: 'input[readonly]',
   standalone: true,
 })

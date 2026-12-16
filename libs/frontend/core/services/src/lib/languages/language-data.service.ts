@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
@@ -13,7 +13,7 @@ export interface Language {
 export class LanguageDataService {
   private readonly apiUrl = '/api/languages';
 
-  constructor(private readonly http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   getLanguages(): Observable<Language[]> {
     return this.http.get<Language[]>(this.apiUrl);

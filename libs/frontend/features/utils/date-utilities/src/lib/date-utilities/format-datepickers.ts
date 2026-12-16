@@ -18,13 +18,13 @@ export const MY_FORMAT: MatDateFormats = {
 // import { MatDateFormats } from ‘@angular/material/core’;
 @Injectable()
 export class AppDateAdapter extends NativeDateAdapter {
-  override format(date: Date, displayFormat: Object): string {
+  override format(date: Date, displayFormat: unknown): string {
     if (displayFormat === 'input') {
       let day: string = date.getDate().toString();
       day = +day < 10 ? '0' + day : day;
       let month: string = (date.getMonth() + 1).toString();
       month = +month < 10 ? '0' + month : month;
-      let year = date.getFullYear();
+      const year = date.getFullYear();
       return `${day}-${month}-${year}`;
     }
     return date.toISOString();

@@ -62,7 +62,7 @@ export function withSort<T, Collection extends string | undefined = undefined>(o
       addSort(sort: Sort) {
         const currentSorts = store.sorts();
         const existingIndex = currentSorts.findIndex((s) => s.active === sort.active);
-        let newSorts = [...currentSorts];
+        const newSorts = [...currentSorts];
 
         if (existingIndex > -1) {
           if (!sort.direction) {
@@ -90,7 +90,7 @@ export function withSort<T, Collection extends string | undefined = undefined>(o
             for (const sort of sorts) {
               if (!sort.active || !sort.direction) continue;
 
-              let result = 0;
+              let result: number;
               if (comparators && comparators[sort.active]) {
                 result = comparators[sort.active](a, b);
               } else {

@@ -32,7 +32,7 @@ export const PostStore = signalStore(
   withDevtools('PostStore'),
   withEntityResources((store) => ({
     posts: store._postServices.getPostsByUserIdOrOrgIdResource(
-      store._appStore.user()?.id!,
+      store._appStore.user()?.id,
       store._appStore.orgId() ?? null
     ),
   })),

@@ -3,6 +3,8 @@
 // Guards
 export * from './lib/guards/auth.guard';
 
+export { AuthInterceptor } from './lib/interceptors/auth.interceptor';
+
 // IAM Auth exports
 export * from './lib/iam-auth/iam-auth';
 export * from './lib/iam-auth/iam-auth.interceptor';

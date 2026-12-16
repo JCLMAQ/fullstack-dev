@@ -128,10 +128,10 @@ export class Carousel {
         // Message d'erreur spécifique pour 401
         if (errorObj.status === 401) {
           console.error('❌ 401 Unauthorized: Authentication required to load images');
-          throw new Error('Authentication required. Please log in to view images.');
+          throw new Error('Authentication required. Please log in to view images.', { cause: err });
         }
 
-        throw new Error(errorObj.message || errorObj.statusText || `HTTP Error ${errorObj.status || 'Unknown'}`);
+        throw new Error(errorObj.message || errorObj.statusText || `HTTP Error ${errorObj.status || 'Unknown'}`, { cause: err });
       }
     }
   });

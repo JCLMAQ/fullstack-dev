@@ -2,6 +2,7 @@ import { concatOp, httpMutation, HttpMutationOptions } from '@angular-architects
 import { HttpClient, HttpParams, httpResource, HttpResourceRef } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Address, Organization, UserWithRelations } from '@db/prisma/frontend';
+import { UserOrganizationsService } from '@fe/services';
 import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 
 type SortOrder = 'asc' | 'desc';
@@ -22,6 +23,7 @@ export type UsersQueryOptions = {
 })
 export class UserService {
 	private readonly http = inject(HttpClient);
+	private readonly userOrganizations = inject(UserOrganizationsService);
     // Todo  refactor with httpResource
 	private readonly environment = inject(ENVIRONMENT_TOKEN);
 
@@ -89,13 +91,7 @@ export class UserService {
 
 	getUserOrganizationsResource(id: string): HttpResourceRef<Organization[]> {
 		if (!id) throw new Error("l'id utilisateur est requis");
-		const url = `${this.baseUrl}/${encodeURIComponent(id)}/organizations`;
-    return httpResource<Organization[]>(() => ({
-          url,
-          method: 'GET',
-        }), {
-          defaultValue: [],
-        });
+		return this.userOrganizations.getResource(() => id);
 	}
 
 	getUserFollowersResource(id: string): HttpResourceRef<UserWithRelations[]> {

@@ -1,3 +1,5 @@
+import { ENVIRONMENT_TOKEN } from '@fe/tokens';
+import { jest } from '@jest/globals';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -11,9 +13,9 @@ import { LoginService } from './login-service';
 describe('LoginService', () => {
   let service: LoginService;
   let httpMock: HttpTestingController;
-  let tokenStorage: jasmine.SpyObj<TokenStorageService>;
-  let userStorage: jasmine.SpyObj<UserStorageService>;
-  let userFetchService: jasmine.SpyObj<UserFetchService>;
+  let tokenStorage: jest.Mocked<TokenStorageService>;
+  let userStorage: jest.Mocked<UserStorageService>;
+  let userFetchService: jest.Mocked<UserFetchService>;
 
   const mockUser: Partial<User> = {
     id: '1',
@@ -27,14 +29,17 @@ describe('LoginService', () => {
     refreshToken: 'mock-refresh-token',
   };
 
+  afterEach(() => jest.restoreAllMocks());
+
   beforeEach(() => {
     // Create spies for dependencies
-    const tokenStorageSpy = jasmine.createSpyObj('TokenStorageService', ['setToken']);
-    const userStorageSpy = jasmine.createSpyObj('UserStorageService', ['setUser']);
-    const userFetchServiceSpy = jasmine.createSpyObj('UserFetchService', ['fetchUser']);
+    const tokenStorageSpy = { setToken: jest.fn() };
+    const userStorageSpy = { setUser: jest.fn() };
+    const userFetchServiceSpy = { fetchUser: jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
+        { provide: ENVIRONMENT_TOKEN, useValue: { API_BACKEND_PREFIX: 'api' } },
         LoginService,
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -46,12 +51,12 @@ describe('LoginService', () => {
 
     service = TestBed.inject(LoginService);
     httpMock = TestBed.inject(HttpTestingController);
-    tokenStorage = TestBed.inject(TokenStorageService) as jasmine.SpyObj<TokenStorageService>;
-    userStorage = TestBed.inject(UserStorageService) as jasmine.SpyObj<UserStorageService>;
-    userFetchService = TestBed.inject(UserFetchService) as jasmine.SpyObj<UserFetchService>;
+    tokenStorage = TestBed.inject(TokenStorageService) as jest.Mocked<TokenStorageService>;
+    userStorage = TestBed.inject(UserStorageService) as jest.Mocked<UserStorageService>;
+    userFetchService = TestBed.inject(UserFetchService) as jest.Mocked<UserFetchService>;
 
-    spyOn(console, 'log'); // Suppress console logs
-    spyOn(console, 'error'); // Suppress console errors
+    jest.spyOn(console, 'log').mockImplementation(() => undefined); // Suppress console logs
+    jest.spyOn(console, 'error').mockImplementation(() => undefined); // Suppress console errors
   });
 
   afterEach(() => {
@@ -67,7 +72,7 @@ describe('LoginService', () => {
       const email = 'test@example.com';
       const password = 'password123';
 
-      userFetchService.fetchUser.and.returnValue(Promise.resolve(mockUser as User));
+      userFetchService.fetchUser.mockReturnValue(Promise.resolve(mockUser as User));
 
       const loginPromise = service.login(email, password);
 
@@ -88,7 +93,7 @@ describe('LoginService', () => {
       const email = 'test@example.com';
       const password = 'password123';
 
-      userFetchService.fetchUser.and.returnValue(Promise.resolve(null));
+      userFetchService.fetchUser.mockReturnValue(Promise.resolve(null));
 
       const loginPromise = service.login(email, password);
 
@@ -124,11 +129,11 @@ describe('LoginService', () => {
       const password = 'password123';
       const callOrder: string[] = [];
 
-      tokenStorage.setToken.and.callFake(() => {
+      tokenStorage.setToken.mockImplementation(() => {
         callOrder.push('setToken');
       });
 
-      userFetchService.fetchUser.and.callFake(() => {
+      userFetchService.fetchUser.mockImplementation(() => {
         callOrder.push('fetchUser');
         return Promise.resolve(mockUser as User);
       });
@@ -240,7 +245,7 @@ describe('LoginService', () => {
       const email = 'test@example.com';
       const password = 'password123';
 
-      userFetchService.fetchUser.and.returnValue(Promise.resolve(null));
+      userFetchService.fetchUser.mockReturnValue(Promise.resolve(null));
 
       const loginPromise = service.login(email, password);
 
@@ -255,7 +260,7 @@ describe('LoginService', () => {
       const email = 'test@example.com';
       const password = 'password123';
 
-      userFetchService.fetchUser.and.returnValue(Promise.resolve(null));
+      userFetchService.fetchUser.mockReturnValue(Promise.resolve(null));
 
       const loginPromise = service.login(email, password);
 

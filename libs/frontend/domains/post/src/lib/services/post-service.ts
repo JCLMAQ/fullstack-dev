@@ -64,19 +64,20 @@ export class PostService {
     return `${this.apiPrefix}/posts`;
   }
 
-  getPostsByUserIdOrOrgIdResource(ownerId: string, orgId?: string[] | null): HttpResourceRef<PostWithRelations[]> {
-    let params = new HttpParams().set('ownerId', ownerId);
+  getPostsByUserIdOrOrgIdResource(ownerId: string | undefined, orgId?: string[] | null): HttpResourceRef<PostWithRelations[]> {
+    let params = new HttpParams();
+    if (ownerId) params = params.set('ownerId', ownerId);
     const url = this.baseUrl;
     if (orgId) {
       orgId.forEach((id) => {
         params = params.append('orgId', id);
       });
     }
-    return httpResource<PostWithRelations[]>(() => ({
+    return httpResource<PostWithRelations[]>(() => ownerId ? ({
       url,
       method: 'GET',
       params,
-    }), {
+    }) : undefined, {
       defaultValue: [],
       parse: (data) => parseResponse(PostListSchema, data) as PostWithRelations[],
     });

@@ -105,13 +105,11 @@ export class UserFetchService {
     if (!user && !userId) {
       return null;
     }
-    let id = userId ?? user?.id;
-    let orgsUrl = '';
-    if (id) {
-      orgsUrl = `${apiPrefix}/users/${encodeURIComponent(id)}/organizations`;
-    } else {
+    const id = userId ?? user?.id;
+    if (!id) {
       return null;
     }
+    const orgsUrl = `${apiPrefix}/users/${encodeURIComponent(id)}/organizations`;
 
     try {
       const organizations = await firstValueFrom(

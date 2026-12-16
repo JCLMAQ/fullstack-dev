@@ -1,3 +1,5 @@
+import { ENVIRONMENT_TOKEN } from '@fe/tokens';
+import { jest } from '@jest/globals';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -9,8 +11,8 @@ import { UserFetchService } from './user-fetch-service';
 describe('UserFetchService', () => {
   let service: UserFetchService;
   let httpMock: HttpTestingController;
-  let tokenStorage: jasmine.SpyObj<TokenStorageService>;
-  let userStorage: jasmine.SpyObj<UserStorageService>;
+  let tokenStorage: jest.Mocked<TokenStorageService>;
+  let userStorage: jest.Mocked<UserStorageService>;
 
   const mockUser: Partial<User> = {
     id: '1',
@@ -19,13 +21,16 @@ describe('UserFetchService', () => {
     lastName: 'User',
   };
 
+  afterEach(() => jest.restoreAllMocks());
+
   beforeEach(() => {
     // Create spies for dependencies
-    const tokenStorageSpy = jasmine.createSpyObj('TokenStorageService', ['authToken']);
-    const userStorageSpy = jasmine.createSpyObj('UserStorageService', ['setUser']);
+    const tokenStorageSpy = { authToken: jest.fn() };
+    const userStorageSpy = { setUser: jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
+        { provide: ENVIRONMENT_TOKEN, useValue: { API_BACKEND_PREFIX: 'api' } },
         UserFetchService,
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -36,11 +41,11 @@ describe('UserFetchService', () => {
 
     service = TestBed.inject(UserFetchService);
     httpMock = TestBed.inject(HttpTestingController);
-    tokenStorage = TestBed.inject(TokenStorageService) as jasmine.SpyObj<TokenStorageService>;
-    userStorage = TestBed.inject(UserStorageService) as jasmine.SpyObj<UserStorageService>;
+    tokenStorage = TestBed.inject(TokenStorageService) as jest.Mocked<TokenStorageService>;
+    userStorage = TestBed.inject(UserStorageService) as jest.Mocked<UserStorageService>;
 
-    spyOn(console, 'log'); // Suppress console logs
-    spyOn(console, 'error'); // Suppress console errors
+    jest.spyOn(console, 'log').mockImplementation(() => undefined); // Suppress console logs
+    jest.spyOn(console, 'error').mockImplementation(() => undefined); // Suppress console errors
   });
 
   afterEach(() => {
@@ -53,7 +58,7 @@ describe('UserFetchService', () => {
 
   describe('fetchUser', () => {
     it('should fetch user profile successfully', async () => {
-      tokenStorage.authToken.and.returnValue('valid-token');
+      tokenStorage.authToken.mockReturnValue('valid-token');
 
       const fetchPromise = service.fetchUser();
 
@@ -68,7 +73,7 @@ describe('UserFetchService', () => {
     });
 
     it('should return null when no token available', async () => {
-      tokenStorage.authToken.and.returnValue(undefined);
+      tokenStorage.authToken.mockReturnValue(undefined);
 
       const user = await service.fetchUser();
 
@@ -77,7 +82,7 @@ describe('UserFetchService', () => {
     });
 
     it('should handle fetch user error and return null', async () => {
-      tokenStorage.authToken.and.returnValue('invalid-token');
+      tokenStorage.authToken.mockReturnValue('invalid-token');
 
       const fetchPromise = service.fetchUser();
 
@@ -87,11 +92,11 @@ describe('UserFetchService', () => {
       const user = await fetchPromise;
 
       expect(user).toBeNull();
-      expect(console.error).toHaveBeenCalledWith('❌ Error fetching user:', jasmine.any(Object));
+      expect(console.error).toHaveBeenCalledWith('❌ Error fetching user:', expect.any(Object));
     });
 
     it('should not make HTTP request without token', async () => {
-      tokenStorage.authToken.and.returnValue(null);
+      tokenStorage.authToken.mockReturnValue(null);
 
       const user = await service.fetchUser();
 
@@ -100,7 +105,7 @@ describe('UserFetchService', () => {
     });
 
     it('should handle empty token string', async () => {
-      tokenStorage.authToken.and.returnValue('');
+      tokenStorage.authToken.mockReturnValue('');
 
       const user = await service.fetchUser();
 
@@ -108,7 +113,7 @@ describe('UserFetchService', () => {
     });
 
     it('should extract user from response correctly', async () => {
-      tokenStorage.authToken.and.returnValue('valid-token');
+      tokenStorage.authToken.mockReturnValue('valid-token');
 
       const mockResponse = {
         user: mockUser,
@@ -126,7 +131,7 @@ describe('UserFetchService', () => {
     });
 
     it('should handle server error (500)', async () => {
-      tokenStorage.authToken.and.returnValue('valid-token');
+      tokenStorage.authToken.mockReturnValue('valid-token');
 
       const fetchPromise = service.fetchUser();
 
@@ -139,7 +144,7 @@ describe('UserFetchService', () => {
     });
 
     it('should handle network error', async () => {
-      tokenStorage.authToken.and.returnValue('valid-token');
+      tokenStorage.authToken.mockReturnValue('valid-token');
 
       const fetchPromise = service.fetchUser();
 
@@ -154,7 +159,7 @@ describe('UserFetchService', () => {
 
   describe('refreshUserProfile', () => {
     it('should refresh user profile successfully', async () => {
-      tokenStorage.authToken.and.returnValue('valid-token');
+      tokenStorage.authToken.mockReturnValue('valid-token');
 
       const refreshPromise = service.refreshUserProfile();
 
@@ -168,7 +173,7 @@ describe('UserFetchService', () => {
     });
 
     it('should not update user storage if fetch returns null', async () => {
-      tokenStorage.authToken.and.returnValue(undefined);
+      tokenStorage.authToken.mockReturnValue(undefined);
 
       await service.refreshUserProfile();
 
@@ -176,7 +181,7 @@ describe('UserFetchService', () => {
     });
 
     it('should handle fetch error during refresh', async () => {
-      tokenStorage.authToken.and.returnValue('invalid-token');
+      tokenStorage.authToken.mockReturnValue('invalid-token');
 
       const refreshPromise = service.refreshUserProfile();
 
@@ -189,7 +194,7 @@ describe('UserFetchService', () => {
     });
 
     it('should handle exception during refresh gracefully', async () => {
-      tokenStorage.authToken.and.returnValue('valid-token');
+      tokenStorage.authToken.mockReturnValue('valid-token');
 
       const refreshPromise = service.refreshUserProfile();
 
@@ -198,11 +203,11 @@ describe('UserFetchService', () => {
 
       await refreshPromise;
 
-      expect(console.error).toHaveBeenCalledWith('⚠️ Error refreshing profile:', jasmine.any(Object));
+      expect(console.error).toHaveBeenCalledWith('⚠️ Error refreshing profile:', expect.any(Object));
     });
 
     it('should call fetchUser internally', async () => {
-      spyOn(service, 'fetchUser').and.returnValue(Promise.resolve(mockUser as User));
+      jest.spyOn(service, 'fetchUser').mockReturnValue(Promise.resolve(mockUser as User));
 
       await service.refreshUserProfile();
 
@@ -211,7 +216,7 @@ describe('UserFetchService', () => {
     });
 
     it('should not set user if fetchUser returns null', async () => {
-      spyOn(service, 'fetchUser').and.returnValue(Promise.resolve(null));
+      jest.spyOn(service, 'fetchUser').mockReturnValue(Promise.resolve(null));
 
       await service.refreshUserProfile();
 
@@ -221,7 +226,7 @@ describe('UserFetchService', () => {
 
   describe('API Endpoint', () => {
     it('should call correct profile endpoint', async () => {
-      tokenStorage.authToken.and.returnValue('valid-token');
+      tokenStorage.authToken.mockReturnValue('valid-token');
 
       const fetchPromise = service.fetchUser();
 
@@ -233,7 +238,7 @@ describe('UserFetchService', () => {
     });
 
     it('should use GET method', async () => {
-      tokenStorage.authToken.and.returnValue('valid-token');
+      tokenStorage.authToken.mockReturnValue('valid-token');
 
       const fetchPromise = service.fetchUser();
 

@@ -7,12 +7,6 @@ export default [
   ...baseConfig,
   {
     files: ['**/*.ts'],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.lib.json', './tsconfig.spec.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
     rules: {
       '@angular-eslint/directive-selector': [
         'error',

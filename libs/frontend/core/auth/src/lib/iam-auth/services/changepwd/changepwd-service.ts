@@ -37,7 +37,7 @@ export class ChangePwdService {
           if (error && typeof error === 'object' && 'status' in error) {
             const httpError = error as { status: number };
             if (httpError.status === 401) {
-              throw new Error('Votre session a expiré. Veuillez vous reconnecter pour changer votre mot de passe.');
+              throw new Error('Votre session a expiré. Veuillez vous reconnecter pour changer votre mot de passe.', { cause: error });
             }
           }
 

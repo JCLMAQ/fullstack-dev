@@ -1,3 +1,5 @@
+import { ENVIRONMENT_TOKEN } from '@fe/tokens';
+import { jest } from '@jest/globals';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -13,9 +15,12 @@ describe('RegisterService', () => {
     message: 'Registration successful',
   };
 
+  afterEach(() => jest.restoreAllMocks());
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
+        { provide: ENVIRONMENT_TOKEN, useValue: { API_BACKEND_PREFIX: 'api' } },
         RegisterService,
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -25,7 +30,7 @@ describe('RegisterService', () => {
     service = TestBed.inject(RegisterService);
     httpMock = TestBed.inject(HttpTestingController);
 
-    spyOn(console, 'log'); // Suppress console logs
+    jest.spyOn(console, 'log').mockImplementation(() => undefined); // Suppress console logs
   });
 
   afterEach(() => {

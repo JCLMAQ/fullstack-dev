@@ -1,3 +1,5 @@
+import { ENVIRONMENT_TOKEN } from '@fe/tokens';
+import { jest } from '@jest/globals';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -8,19 +10,22 @@ import { UserProfileService } from './user-profile-service';
 describe('UserProfileService', () => {
   let service: UserProfileService;
   let httpMock: HttpTestingController;
-  let userStorage: jasmine.SpyObj<UserStorageService>;
+  let userStorage: jest.Mocked<UserStorageService>;
 
   const mockEnvironment = {
     API_BACKEND_URL: 'http://localhost:3000',
     API_BACKEND_PREFIX: 'api',
   };
 
+  afterEach(() => jest.restoreAllMocks());
+
   beforeEach(() => {
     // Create spy for UserStorageService
-    const userStorageSpy = jasmine.createSpyObj('UserStorageService', ['updateUser']);
+    const userStorageSpy = { updateUser: jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
+        { provide: ENVIRONMENT_TOKEN, useValue: { API_BACKEND_PREFIX: 'api' } },
         UserProfileService,
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -31,10 +36,10 @@ describe('UserProfileService', () => {
 
     service = TestBed.inject(UserProfileService);
     httpMock = TestBed.inject(HttpTestingController);
-    userStorage = TestBed.inject(UserStorageService) as jasmine.SpyObj<UserStorageService>;
+    userStorage = TestBed.inject(UserStorageService) as jest.Mocked<UserStorageService>;
 
-    spyOn(console, 'log'); // Suppress console logs
-    spyOn(console, 'error'); // Suppress console errors
+    jest.spyOn(console, 'log').mockImplementation(() => undefined); // Suppress console logs
+    jest.spyOn(console, 'error').mockImplementation(() => undefined); // Suppress console errors
   });
 
   afterEach(() => {

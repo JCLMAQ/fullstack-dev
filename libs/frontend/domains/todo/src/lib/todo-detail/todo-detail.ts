@@ -21,9 +21,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TodoState, TodoWithRelations } from '@db/prisma/frontend';
 import { ConfirmDialogService } from '@fe/messages';
+import { UserOrganizationsService } from '@fe/services';
 import { baseTextSchema, baseTextSchemRequired, FieldError } from '@fe/signalform-utilities';
 import { AppStore } from '@fe/stores';
-import { UserStore } from '@fe/user';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TodoService } from '../services/todo-service';
 import { TodoStore } from '../store/todo-store';
@@ -80,14 +80,12 @@ const defaultTodoData: TodoFormData = {
     MatToolbarModule,
     MatTooltipModule,
     TranslatePipe],
-  providers: [UserStore],
   templateUrl: './todo-detail.html',
   styleUrl: './todo-detail.scss',
 })
 export class TodoDetail {
   protected readonly store = inject(TodoStore);
   private readonly appStore = inject(AppStore);
-  private readonly userStore = inject(UserStore);
   private readonly todoService = inject(TodoService);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly route = inject(ActivatedRoute);
@@ -123,8 +121,11 @@ export class TodoDetail {
   });
 
   protected readonly todoStateOptions = Object.values(TodoState);
-  protected readonly orgIdOptions = computed(() => this.userStore.organizations());
-  private readonly orgsRequested = signal(false);
+  private readonly organizations = inject(UserOrganizationsService)
+    .getResource(() => this.appStore.user()?.id);
+  protected readonly orgIdOptions = computed(() =>
+    this.organizations.hasValue() ? this.organizations.value() : [],
+  );
   private readonly addInitRequested = signal(false);
   private readonly subTodosTabIndex = 3;
   private readonly allowTabSync = signal(false);
@@ -230,15 +231,6 @@ export class TodoDetail {
     });
 
     effect(() => {
-      const userId = this.appStore.user()?.id ?? null;
-      if (userId && !this.orgsRequested()) {
-        this.orgsRequested.set(true);
-        // this.userStore.loadOrganizations(userId);
-        this.userStore.organizations(); // Trigger load
-      }
-    });
-
-    effect(() => {
       const selectedTodo = this.currentTodo();
       if (selectedTodo && this.mode() !== 'add') {
         this.store.initNavButton(selectedTodo.id);
@@ -276,7 +268,7 @@ export class TodoDetail {
     if (!orgId) {
       return '';
     }
-    return this.userStore.organizations().find((org) => org.id === orgId)?.name ?? orgId;
+    return this.orgIdOptions().find((org) => org.id === orgId)?.name ?? orgId;
   }
 
   protected save(): void {
