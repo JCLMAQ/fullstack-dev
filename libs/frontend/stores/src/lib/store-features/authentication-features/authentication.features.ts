@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { Organization, User } from '@db/prisma/frontend';
-import { IAM_AUTH_TOKEN, IamAuth } from '@fe/auth';
+import { IAM_AUTH_TOKEN } from '@fe/tokens';
 
 // TODO Circular dependency avec IamAuth
 import {
@@ -28,7 +28,7 @@ export function withAppAuthFeatures(availableLanguages: string[]): SignalStoreFe
   return signalStoreFeature(
     withProps(() => ({
       // _authService: inject(IamAuth),
-      _authService: inject(IAM_AUTH_TOKEN) as IamAuth,
+      _authService: inject(IAM_AUTH_TOKEN),
       _router: inject(Router),
       _snackbar: inject(MatSnackBar),
       _httpClient: inject(HttpClient),

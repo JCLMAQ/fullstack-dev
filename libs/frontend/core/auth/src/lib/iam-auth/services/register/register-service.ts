@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 import { firstValueFrom, timeout } from 'rxjs';
-import { IRegisterResponse } from '../../../models/auth.model';
+import { IRegisterResponse } from '@fe/models';
 
 /**
  * 📝 Service d'enregistrement

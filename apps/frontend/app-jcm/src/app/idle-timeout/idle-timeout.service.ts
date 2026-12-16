@@ -1,12 +1,10 @@
 import { Injectable, effect, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { LogoutService, TokenStorageService, UserStorageService } from '@fe/auth';
 import { AppStore } from '@fe/stores';
 import { ENVIRONMENT_TOKEN, type Environment } from '@fe/tokens';
-import { LogoutService } from '../iam-auth/services/logout/logout-service';
-import { TokenStorageService } from '../iam-auth/services/token-storage/token-storage-service';
-import { UserStorageService } from '../iam-auth/services/user-storage/user-storage-service';
-import { IdleWarningDialog, IdleWarningDialogData } from '../idle-timeout/idle-warning-dialog/idle-warning-dialog';
+import { IdleWarningDialog, IdleWarningDialogData } from './idle-warning-dialog/idle-warning-dialog';
 
 // Valeurs par défaut (fallback)
 const DEFAULT_INACTIVITY_LIMIT_MS = 15 * 60 * 1000; // 15 min

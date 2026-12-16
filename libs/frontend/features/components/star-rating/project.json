@@ -4,7 +4,7 @@
   "sourceRoot": "libs/frontend/features/components/star-rating/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": [],
+  "tags": ["scope:frontend", "type:ui"],
   "targets": {
     "lint": {
       "inputs": [

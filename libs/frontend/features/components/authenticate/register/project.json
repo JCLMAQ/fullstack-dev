@@ -1,10 +1,10 @@
 {
   "name": "register",
-  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/frontend/features/components/register/src",
+  "$schema": "../../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/features/components/authenticate/register/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": [],
+  "tags": ["scope:frontend", "type:ui"],
   "targets": {
     "test": {
       "executor": "nx:run-commands",

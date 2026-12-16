@@ -4,7 +4,7 @@
   "sourceRoot": "libs/frontend/core/auth/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": [],
+  "tags": ["scope:frontend", "type:data-access"],
   "targets": {
     "lint": {
       "inputs": [

@@ -17,6 +17,18 @@ export default [
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$'],
           depConstraints: [
             {
+              allSourceTags: ['scope:frontend', 'type:data-access'],
+              notDependOnLibsWithTags: ['type:ui', 'type:composition', 'type:state'],
+            },
+            {
+              allSourceTags: ['scope:frontend', 'type:state'],
+              notDependOnLibsWithTags: ['type:ui', 'type:composition'],
+            },
+            {
+              allSourceTags: ['scope:frontend', 'type:utility'],
+              notDependOnLibsWithTags: ['type:ui', 'type:composition', 'type:state'],
+            },
+            {
               sourceTag: '*',
               onlyDependOnLibsWithTags: ['*'],
             },

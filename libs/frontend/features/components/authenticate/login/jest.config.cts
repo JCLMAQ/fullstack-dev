@@ -1,9 +1,9 @@
 module.exports = {
   displayName: 'login',
-  preset: '../../../../../jest.preset.js',
+  preset: '../../../../../../jest.preset.js',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
   coverageDirectory:
-    '../../../../../coverage/libs/frontend/features/components/login',
+    '../../../../../../coverage/libs/frontend/features/components/authenticate/login',
   moduleNameMapper: { '^tslib$': 'tslib/tslib.es6.js' },
   transform: {
     '^.+\\.(ts|mjs|js|html)$': [

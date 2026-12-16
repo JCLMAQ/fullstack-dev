@@ -322,7 +322,7 @@ console.log({
 
 - [NgRx Signals Store](https://ngrx.io/guide/signals/store)
 - [httpResource Angular Docs](https://angular.dev/api/common/http/httpResource)
-- [DictionaryApiService](../../../features/dictionary/data/dictionary-api.service.ts)
+- [DictionaryApiService](../../../../../core/services/src/lib/dictionary/services/dictionary-api.service.ts)
 - [dictionariesErrorInterceptor](../../../../core/shared/src/lib/interceptors/dictionaries.interceptor.ts)
 
 ---

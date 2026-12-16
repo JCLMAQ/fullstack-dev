@@ -1,5 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Register } from '../../../../../../core/auth/src/lib/register/register';
+import { provideRouter } from '@angular/router';
+import { AppStore } from '@fe/stores';
+import { provideTranslateService } from '@ngx-translate/core';
+import { IAM_AUTH_TOKEN } from '@fe/tokens';
+import { Register } from './register';
 
 describe('Register', () => {
   let component: Register;
@@ -8,6 +12,12 @@ describe('Register', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Register],
+      providers: [
+        provideRouter([]),
+        provideTranslateService(),
+        { provide: AppStore, useValue: {} },
+        { provide: IAM_AUTH_TOKEN, useValue: { emailCheck: async () => false } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Register);

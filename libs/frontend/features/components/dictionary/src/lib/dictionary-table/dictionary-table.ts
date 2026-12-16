@@ -28,11 +28,9 @@ import {
     type Translation,
     type UpdateWordDto,
     type Word,
-} from '../models';
-import {
     TranslationApiService,
     WordApiService,
-} from '../services';
+} from '@fe/services';
 
 export interface WordWithTranslations {
   word: Word;

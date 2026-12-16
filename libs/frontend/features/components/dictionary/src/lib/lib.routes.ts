@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { isUserAuthenticated } from '@fe/core/auth';
+import { isUserAuthenticated } from '@fe/auth';
 const loadDictionary = () => import('./dictionary/dictionary').then(({ Dictionary }) => Dictionary);
 const loadDictionaryTable = () =>
   import('./dictionary-table/dictionary-table').then(({ DictionaryTable }) => DictionaryTable);

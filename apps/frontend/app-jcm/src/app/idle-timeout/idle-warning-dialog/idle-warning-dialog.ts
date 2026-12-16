@@ -9,7 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 export type IdleWarningDialogData = { remaining: number, loggedOut?: boolean };
 
 @Component({
-  selector: 'lib-auth-idle-warning-dialog',
+  selector: 'app-auth-idle-warning-dialog',
   templateUrl: './idle-warning-dialog.html',
   styleUrls: ['./idle-warning-dialog.scss'],
   imports: [TranslatePipe, MatButtonModule, MatDialogModule, MatIconModule]

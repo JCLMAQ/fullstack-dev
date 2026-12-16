@@ -4,7 +4,7 @@
   "sourceRoot": "libs/frontend/shared-misc/components/admin-banner/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": [],
+  "tags": ["scope:frontend", "type:ui"],
   "targets": {
     "test": {
       "executor": "nx:run-commands",

@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Organization, User } from '@db/prisma/frontend';
 import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 import { firstValueFrom } from 'rxjs';
-import { ILoginResponse } from '../../../models/auth.model';
+import { ILoginResponse } from '@fe/models';
 import { TokenStorageService } from '../token-storage/token-storage-service';
 import { UserFetchService } from '../user-fetch/user-fetch-service';
 import { UserStorageService } from '../user-storage/user-storage-service';

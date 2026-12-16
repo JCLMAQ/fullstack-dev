@@ -82,10 +82,6 @@
       ],
       "@fe/layout": ["libs/frontend/core/layout/src/index.ts"],
       "@fe/auth": ["libs/frontend/core/auth/src/index.ts"],
-      "@fe/core/auth": ["libs/frontend/core/auth/src/index.ts"],
-      "@fe/auth/idle-timeout": [
-        "libs/frontend/core/auth/src/lib/idle-timeout/index.ts"
-      ],
       "@fe/pages": ["libs/frontend/core/pages/src/index.ts"],
       "@fe/services": ["libs/frontend/core/services/src/index.ts"],
       "@fe/stores": ["libs/frontend/stores/src/index.ts"],
@@ -118,9 +114,6 @@
       "@fe/user-avatar": [
         "libs/frontend/features/components/user-avatar/src/index.ts"
       ],
-      "@fe/user-avatar-editor": [
-        "libs/frontend/features/components/user-avatar-editor/src/index.ts"
-      ],
       "@fe/shared": ["libs/frontend/core/shared/src/index.ts"],
       "@fe/carousel": [
         "libs/frontend/features/components/carousel/src/index.ts"
@@ -132,22 +125,12 @@
         "libs/frontend/features/components/admin-banner/src/index.ts"
       ],
       "@fe/tokens": ["libs/frontend/token/src/index.ts"],
-      "@fe/core-tokens": ["libs/frontend/core/shared/src/lib/tokens/index.ts"],
-      "@fe/auth/iam-auth/iam-auth.token": [
-        "libs/frontend/core/auth/src/lib/iam-auth/iam-auth.token.ts"
-      ],
-      "@fe/login": ["libs/frontend/features/components/login/src/index.ts"],
+      "@fe/login": ["libs/frontend/features/components/authenticate/login/src/index.ts"],
       "@fe/register": [
-        "libs/frontend/features/components/register/src/index.ts"
-      ],
-      "@fe/util/models/dictionary.model": [
-        "libs/frontend/core/util/models/dictionary.model.ts"
-      ],
-      "@fe/util/tokens/dictionaries.token": [
-        "libs/frontend/core/util/tokens/dictionaries.token.ts"
+        "libs/frontend/features/components/authenticate/register/src/index.ts"
       ],
       "@fe/models": ["libs/frontend/models/src/index.ts"],
-      "@fe/components": ["libs/frontend/features/components/index.ts"],
+      "@fe/auth-screens": ["libs/frontend/features/components/authenticate/index.ts"],
       "@fe/directives": [
         "libs/frontend/features/utils/directives/src/index.ts"
       ],

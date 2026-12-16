@@ -1,5 +1,5 @@
 import { Route } from '@angular/router';
-import { isUserAuthenticated } from '@fe/core/auth';
+import { isUserAuthenticated } from '@fe/auth';
 import { PhoneDetail } from './phone-detail/phone-detail';
 import { PhoneInclude } from './phone-include/phone-include';
 import { PhoneList } from './phone-list/phone-list';

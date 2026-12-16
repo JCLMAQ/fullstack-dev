@@ -4,7 +4,7 @@
   "sourceRoot": "libs/frontend/domains/todo/src",
   "prefix": "lib",
   "projectType": "library",
-  "tags": [],
+  "tags": ["scope:frontend", "type:ui"],
   "targets": {
     "lint": {
       "inputs": [

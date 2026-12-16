@@ -1,6 +1,6 @@
 import { HttpEvent, HttpHandlerFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { TokenStorageService } from '@fe/core/auth';
+import { TokenStorageService } from '@fe/auth';
 import { Observable } from 'rxjs';
 
 export function AuthInterceptor (request: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> {

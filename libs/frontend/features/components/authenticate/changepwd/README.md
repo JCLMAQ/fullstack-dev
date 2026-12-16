@@ -65,17 +65,7 @@ Les clés de traduction suivantes ont été ajoutées :
 
 ## Utilisation
 
-Le composant est utilisé dans les routes d'authentification :
-
-```typescript
-import { Changepwd } from '@fe/components/authenticate';
-
-// Dans le routing
-{
-  path: 'change-password',
-  component: Changepwd
-}
-```
+Le composant est accessible à l’URL `/auth/changepwd` via les routes chargées depuis `@fe/auth-screens`.
 
 ## Architecture
 

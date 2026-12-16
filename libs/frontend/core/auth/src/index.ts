@@ -1,8 +1,5 @@
 
 
-// Auth exports
-export * from './lib/iam-auth/services/changepwd/changepwd-service';
-
 // Guards
 export * from './lib/guards/auth.guard';
 
@@ -18,15 +15,16 @@ export * from './lib/iam-auth/services/user-fetch/user-fetch-service';
 export * from './lib/iam-auth/services/user-profile/user-profile-service';
 export * from './lib/iam-auth/services/user-storage/user-storage-service';
 
-// Export du token d'injection IAM_AUTH_TOKEN
-export * from './lib/iam-auth/iam-auth.token';
+export * from './lib/iam-auth/services/logout/logout-service';
 
-// Auth models
-export * from './lib/models/auth.model';
-
-//  Export des timers d'inactivité
-// export * from './lib/idle-timeout/index'; // Utiliser '@fe/auth/idle-timeout'
-
-
-
-
+export { IAM_AUTH_TOKEN } from '@fe/tokens';
+export type {
+  IChangePwdResponse,
+  ICurrentUser,
+  IForgotEmailResponse,
+  IJwt,
+  ILoginResponse,
+  IRegisterResponse,
+  IUserLogged,
+  IUserRegister,
+} from '@fe/models';

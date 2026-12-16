@@ -1,9 +1,9 @@
 module.exports = {
   displayName: 'register',
-  preset: '../../../../../jest.preset.js',
+  preset: '../../../../../../jest.preset.js',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
   coverageDirectory:
-    '../../../../../coverage/libs/frontend/features/components/register',
+    '../../../../../../coverage/libs/frontend/features/components/authenticate/register',
   moduleNameMapper: { '^tslib$': 'tslib/tslib.es6.js' },
   transform: {
     '^.+\\.(ts|mjs|js|html)$': [

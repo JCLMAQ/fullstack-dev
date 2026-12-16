@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 import { firstValueFrom } from 'rxjs';
-import { ILoginResponse } from '../../../models/auth.model';
+import { ILoginResponse } from '@fe/models';
 
 
 @Injectable({

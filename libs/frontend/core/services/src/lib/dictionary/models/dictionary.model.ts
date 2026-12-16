@@ -1,14 +1,4 @@
-/**
- * Dictionary type compatible with existing DICTIONARIES_TOKEN
- * Maps translation keys to their values
- */
-export type Dictionary = Record<string, string>;
-
-/**
- * Dictionaries type compatible with existing DICTIONARIES_TOKEN
- * Maps language codes to their dictionaries
- */
-export type Dictionaries = Record<string, Dictionary>;
+import type { Dictionaries } from '@fe/models';
 
 /**
  * Response from /dictionaries/all endpoint

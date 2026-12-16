@@ -13,9 +13,4 @@ export const pagesRoutes: Route[] = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
   { path: 'page-not-found', component: PageNotFound },
   { path: '**', component: PageNotFound },
-  {
-  path: 'auth',
-  loadChildren: () => import('@fe/components').then((m) => m.componentRoutes),
-},
-
 ];

@@ -5,7 +5,8 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Organization, User } from '@db/prisma/frontend';
-import { ILoginResponse, IRegisterResponse } from '../models/auth.model';
+import type { ILoginResponse, IRegisterResponse } from '@fe/models';
+import type { IamAuthContract } from '@fe/tokens';
 import { ChangePwdService } from './services/changepwd/changepwd-service';
 import { LoginService } from './services/login/login-service';
 import { LogoutService } from './services/logout/logout-service';
@@ -39,7 +40,7 @@ import { UserStorageService } from './services/user-storage/user-storage-service
 @Injectable({
   providedIn: 'root',
 })
-export class IamAuth {
+export class IamAuth implements IamAuthContract {
   /**
    * 🔄 Rafraîchir le token d'accès via le refreshToken
    */

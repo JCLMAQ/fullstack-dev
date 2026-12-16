@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { IamAuth } from '@fe/core/auth';
+import { IamAuth } from '@fe/auth';
 import { from, Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })

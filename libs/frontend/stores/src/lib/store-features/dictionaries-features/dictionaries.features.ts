@@ -1,7 +1,7 @@
 import { withMutations, withResource } from '@angular-architects/ngrx-toolkit';
 import { httpResource } from '@angular/common/http';
 import { computed, inject } from '@angular/core';
-import { DictionaryApiService, type DictionariesResponse } from '@fe/dictionary';
+import { DictionaryApiService, type DictionariesResponse } from '@fe/services';
 import {
   patchState,
   signalStoreFeature,

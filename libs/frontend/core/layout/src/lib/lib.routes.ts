@@ -21,7 +21,7 @@ children: [
       {
         path: 'auth',
         loadChildren: () =>
-          import('@fe/components').then((m) => m.componentRoutes),
+          import('@fe/auth-screens').then((m) => m.authScreenRoutes),
       },
       {
         path: 'users',
