@@ -1,3 +1,6 @@
+import { provideRouter } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
+import { MENU_ITEMS_TOKEN } from '@fe/tokens';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MenuItem } from './menu-item';
 
@@ -8,10 +11,17 @@ describe('MenuItem', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MenuItem],
+      providers: [
+        provideRouter([]),
+        provideTranslateService(),
+        { provide: MENU_ITEMS_TOKEN, useValue: [] },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MenuItem);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('item', { icon: 'home', label: 'Home', route: '/' });
+    fixture.componentRef.setInput('collapsed', false);
     fixture.detectChanges();
   });
 

@@ -30,7 +30,7 @@ import {
     type Word,
     TranslationApiService,
     WordApiService,
-} from '@fe/services';
+} from '@fe/dictionary-data-access';
 
 export interface WordWithTranslations {
   word: Word;

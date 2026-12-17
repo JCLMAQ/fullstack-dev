@@ -1,0 +1,10 @@
+{
+  "name": "auth-screens",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/features/authenticate",
+  "projectType": "library",
+  "tags": [
+    "scope:frontend",
+    "type:composition"
+  ]
+}

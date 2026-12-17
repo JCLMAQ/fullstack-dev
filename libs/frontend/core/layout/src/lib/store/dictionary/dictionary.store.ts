@@ -1,6 +1,6 @@
 import { withDevtools } from '@angular-architects/ngrx-toolkit';
 import { inject } from '@angular/core';
-import { withBusy } from '@fe/stores';
+import { withBusy } from '@fe/store-features';
 import { DICTIONARIES_TOKEN } from '@fe/tokens';
 import {
     patchState,

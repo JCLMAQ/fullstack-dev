@@ -1,3 +1,4 @@
+import { layoutTestProviders } from '../../../../layout-test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SidenavHeader } from './sidenav-header';
 
@@ -8,6 +9,9 @@ describe('SidenavHeader', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SidenavHeader],
+      providers: [
+        ...layoutTestProviders,
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SidenavHeader);

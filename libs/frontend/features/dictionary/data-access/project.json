@@ -1,0 +1,13 @@
+{
+  "name": "dictionary-data-access",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/features/dictionary/data-access/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": [
+    "scope:frontend",
+    "type:data-access"
+  ],
+  "// targets": "to see all targets run: nx show project dictionary-data-access --web",
+  "targets": {}
+}

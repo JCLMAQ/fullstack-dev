@@ -1,7 +1,7 @@
 import { withDevtools, withEntityResources } from '@angular-architects/ngrx-toolkit';
 import { computed, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { withFilter, withPagination, withSort } from '@fe/stores';
+import { withFilter, withPagination, withSort } from '@fe/store-features';
 import { signalStore, withComputed, withProps, withState } from '@ngrx/signals';
 import { TagListItem } from '../models/tag.models';
 import { TagService } from '../services/tag-service';

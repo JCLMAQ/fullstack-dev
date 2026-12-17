@@ -39,37 +39,39 @@ libs/
     utilities/                # Utils (mails, files, db-config)
   frontend/                   # Modules Angular
     core/                     # Fondations (auth, layout, shared)
-    domains/                  # Domaines métier (user/, task/, post/)
-    features/                 # Composants réutilisables
+    features/                 # Fonctionnalités métier et leurs routes
+    shared/                   # Composants UI et utilitaires réutilisables
     models/                   # Types TypeScript partagés
     stores/                   # State management global (AppStore)
   prisma/                     # Schema Prisma centralisé
 scripts/                      # Utilitaires de configuration
 ```
 
-### Organisation DDD Frontend
+### Organisation frontend
 
-**Pattern obligatoire** : Chaque domaine suit `feature/ui/data/util`  
-**⚠️ RÈGLE CRITIQUE** : Tous components/directives/pipes dans leur **propre sous-dossier**
+Les fonctionnalités et leurs routes sont dans `libs/frontend/features/`.
+Chaque fonctionnalité regroupe ses composants, services et stores.
+Les composants réutilisables sont dans `shared/ui/` et les utilitaires dans
+`shared/utils/`. Chaque composant, directive ou pipe a son propre sous-dossier.
 
 ```
-libs/frontend/domains/user/src/lib/
-  feature/                    # Composants intelligents (conteneurs)
-    user-list/                # ✅ Sous-dossier obligatoire
-  ui/                         # Composants de présentation
-    user-card/                # ✅ Sous-dossier obligatoire
-  data/                       # Services et accès données
-    services/
-    models/
-    infrastructure/
-  store/                      # State management (user.store.ts)
-  util/                       # Helpers
+libs/frontend/
+  features/
+    user/src/lib/
+      user-list/
+      user-detail/
+      services/
+      store/
+    dictionary/data-access/
+  shared/
+    ui/
+    utils/
+      store-features/
 ```
 
-**Exemples de référence** :
-- [libs/frontend/domains/user/src/lib/feature/user-list/](libs/frontend/domains/user/src/lib/feature/user-list/)
-- [libs/frontend/domains/task/src/lib/feature/task-list/](libs/frontend/domains/task/src/lib/feature/task-list/)
-- [libs/backend/data-access/users/](libs/backend/data-access/users/)
+Les extensions SignalStore réutilisables sont accessibles via `@fe/store-features`.
+L’état applicatif est accessible via `@fe/stores`. Les clients HTTP du dictionnaire
+sont accessibles via `@fe/dictionary-data-access`.
 
 ## Build & Test Commands
 
@@ -186,9 +188,9 @@ export class UsersService {
 ### 🎨 Angular Patterns (v21+)
 
 **Exemples de référence** :
-- Component moderne : [libs/frontend/domains/task/src/lib/feature/task-list/task-list.component.ts](libs/frontend/domains/task/src/lib/feature/task-list/task-list.component.ts)
+- Component moderne : [libs/frontend/features/task/src/lib/task-list/task-list.ts](libs/frontend/features/task/src/lib/task-list/task-list.ts)
 - NGRX Store : [libs/frontend/stores/src/lib/app-store/app.store.ts](libs/frontend/stores/src/lib/app-store/app.store.ts)
-- Service API : [libs/frontend/core/api/src/lib/services/](libs/frontend/core/api/src/lib/services/)
+- Service API : [libs/frontend/features/dictionary/data-access/src/lib/dictionary/services/](libs/frontend/features/dictionary/data-access/src/lib/dictionary/services/)
 
 **Standards** (détails dans `.github/instructions/angular.instructions.md`) :
 - ✅ Standalone components (pas de NgModules)

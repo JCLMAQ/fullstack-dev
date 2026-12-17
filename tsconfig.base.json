@@ -85,68 +85,74 @@
       "@fe/pages": ["libs/frontend/core/pages/src/index.ts"],
       "@fe/services": ["libs/frontend/core/services/src/index.ts"],
       "@fe/stores": ["libs/frontend/stores/src/index.ts"],
+      "@fe/store-features": [
+        "libs/frontend/shared/utils/store-features/src/index.ts"
+      ],
+      "@fe/dictionary-data-access": [
+        "libs/frontend/features/dictionary/data-access/src/index.ts"
+      ],
       "@fe/dashboard": [
         "libs/frontend/features/dashboard/src/index.ts"
       ],
       "@fe/file-mgt": [
-        "libs/frontend/features/components/file-mgt/src/index.ts"
+        "libs/frontend/shared/ui/file-mgt/src/index.ts"
       ],
       "@fe/image-mgt": [
-        "libs/frontend/features/components/image-mgt/src/index.ts"
+        "libs/frontend/shared/ui/image-mgt/src/index.ts"
       ],
       "@fe/loading-container": [
         "libs/frontend/shared/ui/loading-container/src/index.ts"
       ],
       "@fe/messages": [
-        "libs/frontend/features/components/messages/src/index.ts"
+        "libs/frontend/shared/ui/messages/src/index.ts"
       ],
-      "@fe/material": ["libs/frontend/features/utils/material/src/index.ts"],
+      "@fe/material": ["libs/frontend/shared/utils/material/src/index.ts"],
       "@fe/date-utilities": [
-        "libs/frontend/features/utils/date-utilities/src/index.ts"
+        "libs/frontend/shared/utils/date-utilities/src/index.ts"
       ],
       "@fe/signalform-utilities": [
-        "libs/frontend/features/utils/signalform-utilities/src/index.ts"
+        "libs/frontend/shared/utils/signalform-utilities/src/index.ts"
       ],
       "@fe/utils/directives": [
-        "libs/frontend/features/utils/directives/src/index.ts"
+        "libs/frontend/shared/utils/directives/src/index.ts"
       ],
-      "@fe/user": ["libs/frontend/domains/user/src/index.ts"],
+      "@fe/user": ["libs/frontend/features/user/src/index.ts"],
       "@fe/user-avatar": [
-        "libs/frontend/features/components/user-avatar/src/index.ts"
+        "libs/frontend/shared/ui/user-avatar/src/index.ts"
       ],
       "@fe/shared": ["libs/frontend/core/shared/src/index.ts"],
       "@fe/carousel": [
-        "libs/frontend/features/components/carousel/src/index.ts"
+        "libs/frontend/shared/ui/carousel/src/index.ts"
       ],
       "@fe/picture-mgt": [
-        "libs/frontend/features/components/picture-mgt/src/index.ts"
+        "libs/frontend/shared/ui/picture-mgt/src/index.ts"
       ],
       "@fe/admin-banner": [
-        "libs/frontend/features/components/admin-banner/src/index.ts"
+        "libs/frontend/shared/ui/admin-banner/src/index.ts"
       ],
       "@fe/tokens": ["libs/frontend/token/src/index.ts"],
-      "@fe/login": ["libs/frontend/features/components/authenticate/login/src/index.ts"],
+      "@fe/login": ["libs/frontend/features/authenticate/login/src/index.ts"],
       "@fe/register": [
-        "libs/frontend/features/components/authenticate/register/src/index.ts"
+        "libs/frontend/features/authenticate/register/src/index.ts"
       ],
       "@fe/models": ["libs/frontend/models/src/index.ts"],
-      "@fe/auth-screens": ["libs/frontend/features/components/authenticate/index.ts"],
+      "@fe/auth-screens": ["libs/frontend/features/authenticate/index.ts"],
       "@fe/directives": [
-        "libs/frontend/features/utils/directives/src/index.ts"
+        "libs/frontend/shared/utils/directives/src/index.ts"
       ],
-      "@fe/todo": ["libs/frontend/domains/todo/src/index.ts"],
-      "@fe/task": ["libs/frontend/domains/task/src/index.ts"],
-      "@fe/post": ["libs/frontend/domains/post/src/index.ts"],
-      "@fe/comment": ["libs/frontend/domains/comment/src/index.ts"],
+      "@fe/todo": ["libs/frontend/features/todo/src/index.ts"],
+      "@fe/task": ["libs/frontend/features/task/src/index.ts"],
+      "@fe/post": ["libs/frontend/features/post/src/index.ts"],
+      "@fe/comment": ["libs/frontend/features/comment/src/index.ts"],
       "@fe/star-rating": [
         "libs/frontend/shared/ui/star-rating/src/index.ts"
       ],
       "@fe/phone": ["libs/frontend/features/phone/src/index.ts"],
       "@fe/toast-container": [
-        "libs/frontend/features/components/toast-container/src/index.ts"
+        "libs/frontend/shared/ui/toast-container/src/index.ts"
       ],
       "@fe/address": [
-        "libs/frontend/features/components/address/address-form/src/index.ts"
+        "libs/frontend/shared/ui/address/address-form/src/index.ts"
       ],
       "@fe/dictionary": [
         "libs/frontend/features/dictionary/src/index.ts"

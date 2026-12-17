@@ -2,7 +2,7 @@ import { withDevtools, withEntityResources, withMutations, withUndoRedo } from '
 import { computed, inject, resource } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Phone } from '@db/prisma/frontend';
-import { buildSelectionComputed, withNavigationMethods, withSelectionFeature } from '@fe/stores';
+import { buildSelectionComputed, withNavigationMethods, withSelectionFeature } from '@fe/store-features';
 import { patchState, signalStore, withComputed, withHooks, withProps, withState } from '@ngrx/signals';
 import { addEntity, removeEntity } from '@ngrx/signals/entities';
 import { PhoneService } from '../services/phone-service';

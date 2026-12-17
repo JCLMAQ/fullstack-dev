@@ -7,4 +7,4 @@ export {
   TranslationApiService,
   WordApiService,
   type DictionariesResponse,
-} from '@fe/services';
+} from '@fe/dictionary-data-access';
