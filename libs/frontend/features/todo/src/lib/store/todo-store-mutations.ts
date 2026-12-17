@@ -1,4 +1,4 @@
-import { withMutations } from '@angular-architects/ngrx-toolkit';
+import { withMutations } from '@ngrx-toolkit/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TodoWithRelations } from '@db/prisma/frontend';
 import { patchState, signalStoreFeature, type } from '@ngrx/signals';

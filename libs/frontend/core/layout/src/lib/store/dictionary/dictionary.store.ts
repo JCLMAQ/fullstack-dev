@@ -1,4 +1,4 @@
-import { withDevtools } from '@angular-architects/ngrx-toolkit';
+import { withDevtools } from '@ngrx-toolkit/core';
 import { inject } from '@angular/core';
 import { withBusy } from '@fe/store-features';
 import { DICTIONARIES_TOKEN } from '@fe/tokens';

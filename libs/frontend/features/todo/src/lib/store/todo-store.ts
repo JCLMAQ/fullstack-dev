@@ -1,4 +1,4 @@
-import { withDevtools, withEntityResources, withUndoRedo } from "@angular-architects/ngrx-toolkit";
+import { withDevtools, withEntityResources, withUndoRedo } from "@ngrx-toolkit/core";
 import { computed, effect, inject } from '@angular/core';
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { TodoWithRelations } from '@db/prisma/frontend';
@@ -10,7 +10,7 @@ import { TodoService } from '../services/todo-service';
 import { initialTodoState } from './todo-slice';
 import { withTodoMethods } from "./todo-store-methods";
 import { withTodoMutations } from "./todo-store-mutations";
-// import { withMutations } from "@angular-architects/ngrx-toolkit";
+// import { withMutations } from "@ngrx-toolkit/core";
 // import { addEntity, removeEntity, updateEntity } from "@ngrx/signals/entities";
 
 

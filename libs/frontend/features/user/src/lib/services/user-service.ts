@@ -1,4 +1,4 @@
-import { concatOp, httpMutation, HttpMutationOptions } from '@angular-architects/ngrx-toolkit';
+import { concatOp, httpMutation, HttpMutationOptions } from '@ngrx-toolkit/core';
 import { HttpClient, HttpParams, httpResource, HttpResourceRef } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Address, Organization, UserWithRelations } from '@db/prisma/frontend';

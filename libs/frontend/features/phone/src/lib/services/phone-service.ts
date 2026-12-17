@@ -1,5 +1,5 @@
 
-import { concatOp, httpMutation, HttpMutationOptions } from '@angular-architects/ngrx-toolkit';
+import { concatOp, httpMutation, HttpMutationOptions } from '@ngrx-toolkit/core';
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Phone } from '@db/prisma/frontend';

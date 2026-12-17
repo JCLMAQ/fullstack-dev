@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
+  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
     "AccountValidation": {
       "model": "AccountValidation",
@@ -9488,24 +9488,6 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "postId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Comment"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Post"
-                  }
-                },
-                {
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
                       "authorId"
                     ],
                     "namespaceId": "public",
@@ -9517,6 +9499,24 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "User"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "postId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Comment"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Post"
                   }
                 }
               ],
@@ -9949,6 +9949,27 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "File_orgId_idx"
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "orgId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "File"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Organization"
+                  }
+                },
+                {
+                  "index": {
                     "name": "File_ownerId_idx"
                   },
                   "onDelete": "cascade",
@@ -9990,14 +10011,11 @@
                   }
                 },
                 {
-                  "index": {
-                    "name": "File_orgId_idx"
-                  },
-                  "onDelete": "cascade",
+                  "onDelete": "setNull",
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "orgId"
+                      "commentId"
                     ],
                     "namespaceId": "public",
                     "tableName": "File"
@@ -10007,7 +10025,7 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Organization"
+                    "tableName": "Comment"
                   }
                 },
                 {
@@ -10033,24 +10051,6 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "storyId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "File"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Story"
-                  }
-                },
-                {
-                  "onDelete": "setNull",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
                       "profileUserId"
                     ],
                     "namespaceId": "public",
@@ -10069,7 +10069,7 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "commentId"
+                      "storyId"
                     ],
                     "namespaceId": "public",
                     "tableName": "File"
@@ -10079,7 +10079,7 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Comment"
+                    "tableName": "Story"
                   }
                 }
               ],
@@ -10294,24 +10294,6 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "ownerId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Group"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  }
-                },
-                {
-                  "onDelete": "restrict",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
                       "orgId"
                     ],
                     "namespaceId": "public",
@@ -10323,6 +10305,24 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Organization"
+                  }
+                },
+                {
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "ownerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Group"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
                   }
                 }
               ],
@@ -10548,27 +10548,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "Image_uploadedById_idx"
-                  },
-                  "onDelete": "setNull",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "uploadedById"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Image"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  }
-                },
-                {
-                  "index": {
                     "name": "Image_orgId_idx"
                   },
                   "onDelete": "setNull",
@@ -10586,6 +10565,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Organization"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Image_uploadedById_idx"
+                  },
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "uploadedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Image"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
                   }
                 },
                 {
@@ -11435,24 +11435,6 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "ownerId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Post"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  }
-                },
-                {
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
                       "orgId"
                     ],
                     "namespaceId": "public",
@@ -11464,6 +11446,24 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Organization"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "ownerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Post"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
                   }
                 }
               ],
@@ -12355,6 +12355,24 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
+                      "orgId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Task"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Organization"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
                       "ownerId"
                     ],
                     "namespaceId": "public",
@@ -12373,7 +12391,7 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "orgId"
+                      "todoId"
                     ],
                     "namespaceId": "public",
                     "tableName": "Task"
@@ -12383,7 +12401,7 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Organization"
+                    "tableName": "Todo"
                   }
                 },
                 {
@@ -12402,24 +12420,6 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Task"
-                  }
-                },
-                {
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "todoId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Task"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Todo"
                   }
                 }
               ],
@@ -12561,24 +12561,6 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "ownerId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Todo"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  }
-                },
-                {
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
                       "orgId"
                     ],
                     "namespaceId": "public",
@@ -12590,6 +12572,24 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Organization"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "ownerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Todo"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
                   }
                 },
                 {
@@ -13152,6 +13152,24 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
+                      "groupId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Group"
+                  }
+                },
+                {
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
                       "languageId"
                     ],
                     "namespaceId": "public",
@@ -13179,24 +13197,6 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "User"
-                  }
-                },
-                {
-                  "onDelete": "setNull",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "groupId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Group"
                   }
                 }
               ],
@@ -13259,7 +13259,7 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "user_id"
+                      "follower_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "UserFollowerLink"
@@ -13277,7 +13277,7 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "follower_id"
+                      "user_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "UserFollowerLink"
@@ -13343,24 +13343,6 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "user_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "UserPostLikeLink"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  }
-                },
-                {
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
                       "post_id"
                     ],
                     "namespaceId": "public",
@@ -13372,6 +13354,24 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Post"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserPostLikeLink"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
                   }
                 }
               ],
@@ -13545,24 +13545,6 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "UserTaskLink"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  }
-                },
-                {
-                  "onDelete": "restrict",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
                       "taskId"
                     ],
                     "namespaceId": "public",
@@ -13574,6 +13556,24 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Task"
+                  }
+                },
+                {
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserTaskLink"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
                   }
                 }
               ],
@@ -13648,24 +13648,6 @@
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "UserTodoLink"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  }
-                },
-                {
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
                       "todoId"
                     ],
                     "namespaceId": "public",
@@ -13677,6 +13659,24 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Todo"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "UserTodoLink"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
                   }
                 }
               ],
@@ -13816,27 +13816,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_FileToGroup"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "File"
-                  }
-                },
-                {
-                  "index": {
                     "name": "_FileToGroup_B_index"
                   },
                   "onDelete": "cascade",
@@ -13854,6 +13833,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Group"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_FileToGroup"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "File"
                   }
                 }
               ],
@@ -13891,27 +13891,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_FilesTags"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "File"
-                  }
-                },
-                {
-                  "index": {
                     "name": "_FilesTags_B_index"
                   },
                   "onDelete": "cascade",
@@ -13929,6 +13908,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "TagValue"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_FilesTags"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "File"
                   }
                 }
               ],
@@ -13966,27 +13966,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_GroupTags"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Group"
-                  }
-                },
-                {
-                  "index": {
                     "name": "_GroupTags_B_index"
                   },
                   "onDelete": "cascade",
@@ -14004,6 +13983,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "TagValue"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_GroupTags"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Group"
                   }
                 }
               ],
@@ -14041,27 +14041,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_GroupToPost"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Group"
-                  }
-                },
-                {
-                  "index": {
                     "name": "_GroupToPost_B_index"
                   },
                   "onDelete": "cascade",
@@ -14079,6 +14058,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Post"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_GroupToPost"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Group"
                   }
                 }
               ],
@@ -14116,27 +14116,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_GroupToTask"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Group"
-                  }
-                },
-                {
-                  "index": {
                     "name": "_GroupToTask_B_index"
                   },
                   "onDelete": "cascade",
@@ -14154,6 +14133,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Task"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_GroupToTask"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Group"
                   }
                 }
               ],
@@ -14191,27 +14191,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_GroupToTodo"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Group"
-                  }
-                },
-                {
-                  "index": {
                     "name": "_GroupToTodo_B_index"
                   },
                   "onDelete": "cascade",
@@ -14229,6 +14208,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Todo"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_GroupToTodo"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Group"
                   }
                 }
               ],
@@ -14266,27 +14266,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_OrganizationToUser"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Organization"
-                  }
-                },
-                {
-                  "index": {
                     "name": "_OrganizationToUser_B_index"
                   },
                   "onDelete": "cascade",
@@ -14304,6 +14283,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_OrganizationToUser"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Organization"
                   }
                 }
               ],
@@ -14341,27 +14341,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_PostTags"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Post"
-                  }
-                },
-                {
-                  "index": {
                     "name": "_PostTags_B_index"
                   },
                   "onDelete": "cascade",
@@ -14379,6 +14358,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "TagValue"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_PostTags"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Post"
                   }
                 }
               ],
@@ -14416,27 +14416,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_PostsCategory"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Category"
-                  }
-                },
-                {
-                  "index": {
                     "name": "_PostsCategory_B_index"
                   },
                   "onDelete": "cascade",
@@ -14454,6 +14433,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Post"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_PostsCategory"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Category"
                   }
                 }
               ],
@@ -14491,27 +14491,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_TaskTags"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "TagValue"
-                  }
-                },
-                {
-                  "index": {
                     "name": "_TaskTags_B_index"
                   },
                   "onDelete": "cascade",
@@ -14529,6 +14508,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Task"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_TaskTags"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TagValue"
                   }
                 }
               ],
@@ -14566,27 +14566,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_TodoTags"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "TagValue"
-                  }
-                },
-                {
-                  "index": {
                     "name": "_TodoTags_B_index"
                   },
                   "onDelete": "cascade",
@@ -14604,6 +14583,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Todo"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_TodoTags"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TagValue"
                   }
                 }
               ],
@@ -14641,27 +14641,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_UsersProfiles"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Profile"
-                  }
-                },
-                {
-                  "index": {
                     "name": "_UsersProfiles_B_index"
                   },
                   "onDelete": "cascade",
@@ -14679,6 +14658,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_UsersProfiles"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Profile"
                   }
                 }
               ],
@@ -14716,27 +14716,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "primaryKey": true
-                  },
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "A"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "_apikeysscopes"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ApiKey"
-                  }
-                },
-                {
-                  "index": {
                     "name": "_apikeysscopes_B_index"
                   },
                   "onDelete": "cascade",
@@ -14754,6 +14733,27 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Scope"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "A"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "_apikeysscopes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApiKey"
                   }
                 }
               ],
@@ -14884,10 +14884,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4385ad574976787952cb68d7630a9cc81fa7b1b3ebd14a8ae0ae3b0d9af2175a"
+    "storageHash": "93de147bb268c616dee82ec6a6de55fd0d5069113b4d24185a8c443dd090885f"
   },
   "execution": {
-    "executionHash": "6b373189ae81b707efb04c4d8a5570a6da74e901b0f1f0afde0e3ad2d7d3bca0",
+    "executionHash": "ed3539471f857cf3d8cb22ce4b85072a80ea51496cade8b4d7a7b473a2b096c2",
     "mutations": {
       "defaults": [
         {
@@ -16218,37 +16218,28 @@
       ]
     }
   },
-  "capabilities": {
-    "postgres": {
-      "distinctOn": true,
-      "forKeyShare": true,
-      "forNoKeyUpdate": true,
-      "jsonAgg": true,
-      "lateral": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    },
-    "sql": {
-      "checkConstraint": true,
-      "defaultInInsert": true,
-      "enums": true,
-      "forShare": true,
-      "forUpdate": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "jsonAgg": true,
-      "jsonAggWithoutTruncation": true,
-      "lateral": true,
-      "lockNowait": true,
-      "lockOf": true,
-      "lockSkipLocked": true,
-      "outerReferencesInDerivedTables": true,
-      "returning": true,
-      "scalarList": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.scalarList"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {

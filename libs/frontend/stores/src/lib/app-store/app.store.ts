@@ -1,7 +1,7 @@
 import {
     withDevtools,
     withStorageSync,
-} from '@angular-architects/ngrx-toolkit';
+} from '@ngrx-toolkit/core';
 import { User } from '@db/prisma/frontend';
 import { patchState, signalStore, withFeature, withMethods, withState } from '@ngrx/signals';
 import { withAppAuthFeatures } from '../store-features/authentication-features/authentication.features';

@@ -1,4 +1,4 @@
-import { withDevtools, withEntityResources, withMutations, withUndoRedo } from '@angular-architects/ngrx-toolkit';
+import { withDevtools, withEntityResources, withMutations, withUndoRedo } from '@ngrx-toolkit/core';
 import { computed, inject, resource } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Phone } from '@db/prisma/frontend';

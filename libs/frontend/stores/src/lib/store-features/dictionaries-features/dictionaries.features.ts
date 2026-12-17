@@ -1,4 +1,4 @@
-import { withMutations, withResource } from '@angular-architects/ngrx-toolkit';
+import { withMutations, withResource } from '@ngrx-toolkit/core';
 import { httpResource } from '@angular/common/http';
 import { computed, inject } from '@angular/core';
 import { DictionaryApiService, type DictionariesResponse } from '@fe/dictionary-data-access';
