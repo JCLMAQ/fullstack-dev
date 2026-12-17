@@ -1,29 +1,10 @@
+# Gestion du dictionnaire
 
-# Management du dictionnaires de la BD
+La route `/dictionary` ouvre le tableau de gestion des mots et de leurs traductions. Elle est accessible depuis le menu latéral après authentification. La route `/dictionary/list` affiche les traductions en lecture seule.
 
-## Obectif
+Le tableau Angular Material permet de rechercher, trier et paginer les mots. Il permet aussi de créer et modifier les mots et leurs traductions, ainsi que de supprimer définitivement un mot. La suppression virtuelle reste à implémenter.
 
-Créer les ui (et les services nécessaires)pour la gestion du dictionnaire (model Word, Language,Translation, dictionary entry type) en utilisant les data du NGRX dictionary store (dans l'appStore).
+Le tableau utilise les clients HTTP de `@fe/dictionary-data-access`. La liste en lecture seule consomme les signaux de `AppStore` fournis par `withDictionariesFeatures`.
 
-Le desciptifs de la strcture est dans DictionariesREADME.md
-
-l'UI est un composant en tableau liste éditable basé sur Angular Material, avec des tri et recherche et pagination
-Les champs de traduction dans les différentes langues suivent sur la ligne de l'identifiant.
-Chaque ligne disposera d'un bouton de modification, de suppression (definitive et virtuelle ).
-
-## Localisation des fichiers
-
-```text
-libs/frontend/features/dictionary
-```
-
-## Utilisation
-
-L'accès aux ui se fera par le menu d'extrème droite (3 points verticaux du header)
-L'accès devra pouvoir être réservé à un administrateur (isAdmin dans le appStore), mais pour les test isAdmin sera hardCodé à true pour que le menu soit accessible.
-
-## Règles
-
-Dans le service il faudra ajouter le createUpdateMutation, le virtualDeleteMutation etle deleteMutation.
-Dans le store (withDictionariesFeatures), il faudra ajouter le niveau withMutations (de ngrx toolkit) - voir le phone-store comme exemple et pour la doc:
-<https://ngrx-toolkit.angulararchitects.io/docs/mutations>
+- [Accès aux données](data-access/README.md)
+- [Fonctionnement du store des dictionnaires](../../stores/src/lib/store-features/dictionaries-features/Dictionaries_README.md)

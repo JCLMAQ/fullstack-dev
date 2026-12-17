@@ -1,7 +1,15 @@
-# stores
+# Stores frontend
 
-This library was generated with [Nx](https://nx.dev).
+`@fe/stores` expose `AppStore` ainsi que les fonctionnalités d’authentification et de dictionnaire. Le store applicatif assemble ses fonctionnalités avec `@ngrx/signals` et utilise les extensions de `@ngrx-toolkit/core`.
 
-## Running unit tests
+```ts
+import { withMutations, withResource } from '@ngrx-toolkit/core';
+```
 
-Run `nx test stores` to execute the unit tests.
+[Chargement des dictionnaires et signaux exposés par AppStore](src/lib/store-features/dictionaries-features/Dictionaries_README.md)
+
+## Tests unitaires
+
+```sh
+pnpm nx test stores
+```
