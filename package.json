@@ -12,7 +12,7 @@
     "status:portless:all": "echo '=== Portless Routes ===' && pnpm exec portless list && echo '' && echo '=== HTTP Checks (with retry) ===' && curl -k -I --retry 20 --retry-delay 1 --retry-all-errors https://dev.localhost && curl -k -I --retry 20 --retry-delay 1 --retry-all-errors https://api.dev.localhost && echo '' && echo '=== Backend Log (tail) ===' && tail -n 20 /tmp/nest-portless.log 2>/dev/null || true && echo '' && echo '=== Frontend Log (tail) ===' && tail -n 20 /tmp/frontend-portless.log 2>/dev/null || true",
     "cleaning Portless": "pnpm exec portless prune",
     "start:prisma": "pnpm run prisma:generate && pnpm run prisma:contract:emit && pnpm run prisma-migrate",
-    "prisma:studio": "dotenvx run prisma7 studio",
+    "prisma:studio": "dotenvx run -- pnpm exec prisma studio",
     "pnpm-install": "pnpm install --no-frozen-lockfile",
     "pnpm-auto-update": "pnpm update",
     "pnpm-approve-builds-scripts": "pnpm approve-builds",

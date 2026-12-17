@@ -4,21 +4,10 @@
  * Usage: pnpm run sync-images
  */
 
-import { PrismaPg } from '@prisma/adapter-pg';
+import { or } from '@prisma/orm-postgres/orm-client';
 import * as fs from 'fs';
 import * as path from 'path';
-import { PrismaClient } from '../libs/prisma/src/lib/generated/prisma/client';
-
-if (!process.env['DATABASE_URL']) {
-  console.error('❌ DATABASE_URL n\'est pas définie');
-  process.exit(1);
-}
-
-const adapter = new PrismaPg({
-  connectionString: process.env['DATABASE_URL'],
-});
-
-const prisma = new PrismaClient({ adapter });
+import { createPrisma8Client } from '../libs/prisma/src/lib/prisma8-client';
 
 interface ImageMetadata {
   filename: string;
@@ -47,7 +36,7 @@ function getMimeType(filename: string): string {
   return mimeTypes[ext] || 'application/octet-stream';
 }
 
-async function syncImages(): Promise<void> {
+async function syncImages({ Image, User }: Awaited<ReturnType<typeof createPrisma8Client>>['orm']['public']): Promise<void> {
   const uploadsDir = path.join(process.cwd(), 'uploads', 'images');
 
   console.log('🔍 Vérification du répertoire:', uploadsDir);
@@ -76,9 +65,7 @@ async function syncImages(): Promise<void> {
 
     try {
       // Vérifier si l'image existe déjà dans la base de données
-      const existingImage = await prisma.image.findFirst({
-        where: { filename }
-      });
+      const existingImage = await Image.where({ filename }).first();
 
       if (existingImage) {
         console.log(`⏭️  Déjà en base: ${filename}`);
@@ -102,16 +89,11 @@ async function syncImages(): Promise<void> {
       };
 
       // Chercher un utilisateur système ou le premier utilisateur disponible
-      const systemUser = await prisma.user.findFirst({
-        where: {
-          OR: [
-            { email: { contains: 'system' } },
-            { email: { contains: 'admin' } }
-          ]
-        }
-      });
+      const systemUser = await User.where(({ email }) =>
+        or(email.like('%system%'), email.like('%admin%'))
+      ).first();
 
-      const firstUser = systemUser || await prisma.user.findFirst();
+      const firstUser = systemUser ?? await User.first();
 
       if (!firstUser) {
         console.error('❌ Aucun utilisateur trouvé dans la base de données');
@@ -119,14 +101,7 @@ async function syncImages(): Promise<void> {
         return;
       }
 
-      await prisma.image.create({
-        data: {
-          ...imageData,
-          uploadedBy: {
-            connect: { id: firstUser.id }
-          }
-        }
-      });
+      await Image.create({ ...imageData, tags: [], uploadedById: firstUser.id });
 
       console.log(`✅ Synchronisé: ${filename} (${(stats.size / 1024).toFixed(2)} KB)`);
       synced++;
@@ -143,12 +118,19 @@ async function syncImages(): Promise<void> {
   console.log(`  ❌ Erreurs: ${errors}`);
 }
 
-// Exécution du script
-syncImages()
-  .catch((error) => {
-    console.error('❌ Erreur fatale:', error);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+async function main(): Promise<void> {
+  const connectionString = process.env['DATABASE_URL'];
+  if (!connectionString) throw new Error("DATABASE_URL n'est pas définie");
+
+  const db = await createPrisma8Client(connectionString);
+  try {
+    await syncImages(db.orm.public);
+  } finally {
+    await db.close();
+  }
+}
+
+main().catch((error) => {
+  console.error('❌ Erreur fatale:', error);
+  process.exitCode = 1;
+});
