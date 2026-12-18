@@ -154,7 +154,7 @@ export function atOrAfterCursor<Field extends string>(
       const after = typeof value === 'boolean'
         ? value === followingBoolean ? or() : column.eq(followingBoolean)
         : column[direction === 'asc' ? 'gt' : 'lt'](value);
-      alternatives.push(and(...preceding, nulls === 'last' && typeof value !== 'boolean'
+      alternatives.push(and(...preceding, nulls === 'last'
         ? or(after, column.isNull())
         : after));
       preceding.push(column.eq(value));

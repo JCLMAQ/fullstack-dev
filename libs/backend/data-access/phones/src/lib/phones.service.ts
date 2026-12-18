@@ -19,7 +19,7 @@ export class PhonesService {
     include?: Prisma.PhoneInclude;
   } = {}) {
     const { skip, take, cursor, where, orderBy, include } = params;
-    return this.prisma.phone.findMany({
+    return this.prisma.query('Phone').findMany({
       skip,
       take,
       cursor,
@@ -36,7 +36,7 @@ export class PhonesService {
     phoneWhereUniqueInput: Prisma.PhoneWhereUniqueInput,
     include?: Prisma.PhoneInclude
   ): Promise<Phone | null> {
-    return this.prisma.phone.findUnique({
+    return this.prisma.query('Phone').findUnique({
       where: phoneWhereUniqueInput,
       include,
     });
@@ -49,7 +49,7 @@ export class PhonesService {
     where: Prisma.PhoneWhereUniqueInput,
     include: Prisma.PhoneInclude
   ) {
-    return this.prisma.phone.findUnique({
+    return this.prisma.query('Phone').findUnique({
       where,
       include,
     });
@@ -59,24 +59,17 @@ export class PhonesService {
    * Crée un nouveau téléphone
    */
   async create(data: Prisma.PhoneCreateInput): Promise<Phone> {
-    // Si ce téléphone est marqué comme primaire, désactiver les autres téléphones primaires de l'utilisateur
-    if (data.isPrimary) {
-      await this.prisma.phone.updateMany({
-        where: {
-          userId: typeof data.user === 'string' ? data.user : data.user.connect?.id,
-          isPrimary: true,
-        },
-        data: {
-          isPrimary: false,
-        },
-      });
-    }
+    if (!data.isPrimary) return this.prisma.query('Phone').create({ data, include: { user: true } });
 
-    return this.prisma.phone.create({
-      data,
-      include: {
-        user: true,
-      },
+    return this.prisma.transaction(async (query, tx) => {
+      const connected = data.user?.connect;
+      const user = connected ? await query('User').findUnique({ where: connected }) : null;
+      if (user) {
+        await tx.orm.public.User.where({ id: user.id }).forNoKeyUpdate().firstOrThrow();
+        await tx.orm.public.Phone.where({ userId: user.id, isPrimary: true })
+          .updateAndCount({ isPrimary: false });
+      }
+      return query('Phone').create({ data, include: { user: true } });
     });
   }
 
@@ -90,29 +83,22 @@ export class PhonesService {
   }): Promise<Phone> {
     const { where, data, include } = params;
 
-    // Si on marque ce téléphone comme primaire, désactiver les autres
-    if (data.isPrimary === true) {
-      const phone = await this.prisma.phone.findUnique({ where });
-      if (phone) {
-        await this.prisma.phone.updateMany({
-          where: {
-            userId: phone.userId,
-            isPrimary: true,
-            id: { not: phone.id },
-          },
-          data: {
-            isPrimary: false,
-          },
-        });
-      }
+    const options = { where, data, include: include ?? { user: true } };
+    if (data.isPrimary !== true && !(typeof data.isPrimary === 'object' && data.isPrimary.set === true)) {
+      return this.prisma.query('Phone').update(options);
     }
 
-    return this.prisma.phone.update({
-      data,
-      where,
-      include: include || {
-        user: true,
-      },
+    return this.prisma.transaction(async (query, tx) => {
+      const phone = await query('Phone').findUnique({ where });
+      if (!phone) throw new Error('Téléphone non trouvé');
+      const connected = data.user?.connect;
+      const user = connected ? await query('User').findUnique({ where: connected }) : { id: phone.userId };
+      if (!user) throw new Error('Utilisateur non trouvé');
+      await tx.orm.public.User.where({ id: user.id }).forNoKeyUpdate().firstOrThrow();
+      await tx.orm.public.Phone.where({ userId: user.id, isPrimary: true })
+        .where((row) => row.id.neq(phone.id))
+        .updateAndCount({ isPrimary: false });
+      return query('Phone').update(options);
     });
   }
 
@@ -120,7 +106,7 @@ export class PhonesService {
    * Supprime un téléphone
    */
   async delete(where: Prisma.PhoneWhereUniqueInput): Promise<Phone> {
-    return this.prisma.phone.delete({
+    return this.prisma.query('Phone').delete({
       where,
     });
   }
@@ -204,7 +190,7 @@ export class PhonesService {
    * Compte le nombre de téléphones par filtre
    */
   async count(where?: Prisma.PhoneWhereInput): Promise<number> {
-    return this.prisma.phone.count({ where });
+    return this.prisma.query('Phone').count({ where });
   }
 
   /**

@@ -15,7 +15,7 @@ export class PostLikesService {
   // Create a new post like (user likes a post)
   async create(data: Prisma.UserPostLikeLinkCreateInput): Promise<UserPostLikeLink> {
     try {
-      return await this.prisma.userPostLikeLink.create({
+      return await this.prisma.query('UserPostLikeLink').create({
         data,
         include: {
           user: true,
@@ -65,7 +65,7 @@ export class PostLikesService {
   }): Promise<UserPostLikeLink[]> {
     try {
       const { skip, take, cursor, where, orderBy } = params;
-      return await this.prisma.userPostLikeLink.findMany({
+      return await this.prisma.query('UserPostLikeLink').findMany({
         skip,
         take,
         cursor,

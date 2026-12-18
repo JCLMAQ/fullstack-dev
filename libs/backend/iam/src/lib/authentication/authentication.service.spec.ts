@@ -7,7 +7,7 @@ describe('AuthenticationService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [AuthenticationService],
-    }).compile();
+    }).useMocker(() => ({})).compile();
 
     service = module.get<AuthenticationService>(AuthenticationService);
   });

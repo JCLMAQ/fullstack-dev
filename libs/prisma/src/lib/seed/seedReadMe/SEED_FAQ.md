@@ -239,9 +239,9 @@ try {
 
 ### Problème: Le seed s'arrête
 
-**Solution 1**: Réinitialiser la BD
+**Solution 1**: Utiliser une nouvelle base de test, configurée dans `DATABASE_URL`
 ```bash
-pnpm run prisma-reset
+pnpm run start:prisma
 pnpm run seed-complete
 ```
 

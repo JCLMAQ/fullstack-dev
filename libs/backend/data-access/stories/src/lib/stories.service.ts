@@ -15,7 +15,7 @@ export class StoriesService {
   // Create a new story
   async create(data: Prisma.StoryCreateInput): Promise<Story> {
     try {
-      return await this.prisma.story.create({
+      return await this.prisma.query('Story').create({
         data,
         include: {
           user: true,
@@ -36,7 +36,7 @@ export class StoriesService {
   }): Promise<Story[]> {
     try {
       const { skip, take, cursor, where, orderBy } = params;
-      return await this.prisma.story.findMany({
+      return await this.prisma.query('Story').findMany({
         skip,
         take,
         cursor,
@@ -82,7 +82,7 @@ export class StoriesService {
       // Check if story exists and is not deleted
       await this.findOne(id);
 
-      return await this.prisma.story.update({
+      return await this.prisma.query('Story').update({
         where: { id },
         data: {
           ...data,
@@ -103,7 +103,7 @@ export class StoriesService {
       // Check if story exists and is not already deleted
       await this.findOne(id);
 
-      return await this.prisma.story.update({
+      return await this.prisma.query('Story').update({
         where: { id },
         data: {
           isDeleted: 1,

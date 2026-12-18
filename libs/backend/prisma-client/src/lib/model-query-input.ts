@@ -1,41 +1,77 @@
-import { createScalarFilters, scalarUpdateValue, toDate } from '@db/prisma-client';
+import { createScalarFilters } from './scalar-filters';
+import { scalarUpdateValue, toDate } from './scalar-updates';
 import { BadRequestException } from '@nestjs/common';
 import { and, not, or, type Condition } from '@prisma/orm-postgres/orm-client';
-import { Prisma, prisma8Contract } from '@db/prisma/backend';
+import { Prisma } from '@db/prisma';
+import prisma8Contract from '../../../../prisma/src/lib/generated/contract/contract.json';
 
-type Input = Record<string, unknown>;
-type Model = {
+export type Input = Record<string, unknown>;
+export type Model = {
   fields: Record<string, { type: { codecId: string }; many?: unknown }>;
-  relations?: Record<string, { cardinality: string; to: { model: string } }>;
+  relations?: Record<string, { cardinality: string; to: { model: string }; on: { localFields: string[]; targetFields: string[] } }>;
 };
 
-const models: Record<string, Model> = prisma8Contract.domain.namespaces.public.models;
+export const models: Record<string, Model> = prisma8Contract.domain.namespaces.public.models;
+
+type StorageTable = {
+  primaryKey?: { columns: string[] };
+  indexes?: { columns?: string[]; unique?: boolean }[];
+  uniques?: { columns: string[] }[];
+};
+const tables: Record<string, StorageTable> = prisma8Contract.storage.namespaces.public.entries.table;
+
+export function primaryFields(model: string): string[] {
+  return tables[model]?.primaryKey?.columns ?? [];
+}
+
+function uniqueKeys(model: string): string[][] {
+  const table = tables[model];
+  return [
+    primaryFields(model),
+    ...(table.uniques ?? []).map((key) => key.columns),
+    ...(table.indexes ?? []).filter((index) => index.unique).map((index) => index.columns ?? []),
+  ].filter((fields) => fields.length);
+}
+
+export function uniqueCriteria(model: string, value: unknown): Input {
+  const criteria = asInput(value);
+  for (const fields of uniqueKeys(model)) {
+    const compound = fields.length > 1 ? criteria[fields.join('_')] : undefined;
+    const source = compound ? asInput(compound) : criteria;
+    if (fields.every((field) => source[field] != null && typeof source[field] !== 'object')) {
+      return Object.fromEntries(fields.map((field) => [field, source[field]]));
+    }
+  }
+  return invalid(`${model} requires a unique key`);
+}
+
 const scalarKinds = new Map<string, 'string' | 'number' | 'boolean' | 'date'>([
   ['pg/text@1', 'string'],
   ['pg/enum@1', 'string'],
   ['pg/int4@1', 'number'],
+  ['pg/int2@1', 'number'],
   ['pg/bool@1', 'boolean'],
   ['pg/timestamp-date@1', 'date'],
 ] as const);
 
-function own<T>(record: Record<string, T> | undefined, key: string): T | undefined {
+export function own<T>(record: Record<string, T> | undefined, key: string): T | undefined {
   return record && Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
 }
 
-function entries(input: Input) {
+export function entries(input: Input) {
   return Object.entries(input).filter(([, value]) => value !== undefined);
 }
 
-function invalid(field: string): never {
-  throw new BadRequestException(`Unsupported user query input: ${field}`);
+export function invalid(field: string): never {
+  throw new BadRequestException(`Unsupported query input: ${field}`);
 }
 
-function asInput(value: unknown): Input {
+export function asInput(value: unknown): Input {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) invalid('expected an object');
   return value as Input;
 }
 
-function list(value: unknown): unknown[] {
+export function list(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [value];
 }
 
@@ -78,6 +114,13 @@ export function modelFilters(model: string, row: unknown, where: Input): Conditi
     }
 
     const field = own(shape.fields, key);
+    if (!field && value && typeof value === 'object' && !Array.isArray(value)) {
+      const nested = entries(asInput(value));
+      if (uniqueKeys(model).some((fields) => fields.length > 1 && fields.join('_') === key
+          && nested.length === fields.length && nested.every(([name]) => fields.includes(name)))) {
+        return modelFilters(model, row, asInput(value));
+      }
+    }
     const kind = field && !field.many && scalarKinds.get(field.type.codecId);
     if (!kind) return invalid(`${model}.${key}`);
     return createScalarFilters({ [key]: kind }).filters(row, { [key]: value });
@@ -182,6 +225,20 @@ export function modelWrite(model: string, input: Input, update = false): Input {
     const relation = own(shape.relations, key);
     if (!relation) invalid(`${model}.${key}`);
     const target = relation.to.model;
+    // A direct foreign-key connection needs no nested relation operation.
+    if (relation.cardinality === 'N:1') {
+      const specification = asInput(value);
+      if (Object.keys(specification).length === 1 && specification['connect']) {
+        const criteria = asInput(specification['connect']);
+        if (Object.keys(criteria).length === relation.on.targetFields.length &&
+            relation.on.targetFields.every((name) => criteria[name] !== undefined)) {
+          relation.on.localFields.forEach((name, index) => {
+            data[name] = criteria[relation.on.targetFields[index]];
+          });
+          continue;
+        }
+      }
+    }
     const many = relation.cardinality === '1:N' || relation.cardinality === 'N:M';
     const operations = entries(asInput(value));
     if (update === false && operations.some(([operation]) =>

@@ -1,5 +1,5 @@
 import type { SeedOrm } from '../seed-orm';
-import type { TagCategories } from '../../generated/prisma/client';
+import type { TagCategories } from '../../generated/prisma/browser';
 
 type TagSeedOptions = {
   perCategory?: number;

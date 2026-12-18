@@ -1,7 +1,7 @@
 import { Prisma, TagCategories, TagWithRelations } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { CreateTagDto, TagListItem, TagTranslationDto, UpdateTagDto } from './dto/tag.dto';
+import { CreateTagDto, TagListItem, UpdateTagDto } from './dto/tag.dto';
 
 const TAG_INCLUDE = {
 	tagCategories: true,
@@ -56,7 +56,7 @@ export class TagsService {
 	constructor(private readonly prisma: PrismaClientService) {}
 
 	async listTags(args: Prisma.TagValueFindManyArgs): Promise<TagListItem[]> {
-		const tags = (await this.prisma.tagValue.findMany({
+		const tags = (await this.prisma.query('TagValue').findMany({
 			...args,
 			include: TAG_LIST_INCLUDE,
 		})) as Prisma.TagValueGetPayload<{ include: typeof TAG_LIST_INCLUDE }>[];
@@ -66,7 +66,7 @@ export class TagsService {
 
 	async listTagCategories(args?: Prisma.TagCategoriesFindManyArgs): Promise<TagCategories[]> {
 		const where = { isDeleted: 0, ...(args?.where ?? {}) };
-		return this.prisma.tagCategories.findMany({
+		return this.prisma.query('TagCategories').findMany({
 			...args,
 			where,
 			orderBy: args?.orderBy ?? { modelName: 'asc' },
@@ -74,11 +74,11 @@ export class TagsService {
 	}
 
 	async countTags(where: Prisma.TagValueWhereInput): Promise<number> {
-		return this.prisma.tagValue.count({ where });
+		return this.prisma.query('TagValue').count({ where });
 	}
 
 	async getTagById(id: number, includeDeleted = false): Promise<TagWithRelations> {
-		const tag = await this.prisma.tagValue.findUnique({
+		const tag = await this.prisma.query('TagValue').findUnique({
 			where: { id },
 			include: TAG_INCLUDE,
 		});
@@ -97,7 +97,7 @@ export class TagsService {
 	async createTag(payload: CreateTagDto): Promise<TagWithRelations> {
 		const { translations, ...data } = payload;
 
-		return this.prisma.tagValue.create({
+		return this.prisma.query('TagValue').create({
 			data: {
 				...data,
 				tagTranslates: translations?.length
@@ -115,18 +115,29 @@ export class TagsService {
 
 		const { translations, ...data } = payload;
 
-		const tag = await this.prisma.tagValue.update({
-			where: { id },
-			data,
-			include: TAG_INCLUDE,
+		return this.prisma.transaction(async (query, tx) => {
+			const tag = await query('TagValue').update({
+				where: { id },
+				data,
+				include: TAG_INCLUDE,
+			});
+
+			if (translations === undefined) return tag;
+
+			const tagTranslations = tx.orm.public.TagTranslate;
+			await tagTranslations.where({ tagId: id }).deleteAndCount();
+			if (translations.length) {
+				await tagTranslations.createAndCount(translations.map(({ languageId, translation, description }) => ({
+					tagId: id,
+					languageId,
+					translation,
+					description,
+				})));
+			}
+			const updated = await query('TagValue').findUnique({ where: { id }, include: TAG_INCLUDE });
+			if (!updated) throw new NotFoundException(`Tag ${id} introuvable`);
+			return updated;
 		});
-
-		if (translations !== undefined) {
-			await this.replaceTranslations(id, translations);
-			return this.getTagById(id, true);
-		}
-
-		return tag;
 	}
 
 	async softDeleteTag(id: number): Promise<TagWithRelations> {
@@ -136,7 +147,7 @@ export class TagsService {
 			throw new BadRequestException(`Le tag ${id} est déjà supprimé`);
 		}
 
-		return this.prisma.tagValue.update({
+		return this.prisma.query('TagValue').update({
 			where: { id },
 			data: {
 				isDeleted: 1,
@@ -153,7 +164,7 @@ export class TagsService {
 			throw new BadRequestException(`Le tag ${id} n'est pas supprimé`);
 		}
 
-		return this.prisma.tagValue.update({
+		return this.prisma.query('TagValue').update({
 			where: { id },
 			data: {
 				isDeleted: 0,
@@ -165,27 +176,9 @@ export class TagsService {
 
 	async deleteTag(id: number): Promise<TagWithRelations> {
 		await this.getTagById(id, true);
-		return this.prisma.tagValue.delete({
+		return this.prisma.query('TagValue').delete({
 			where: { id },
 			include: TAG_INCLUDE,
-		});
-	}
-
-	private async replaceTranslations(tagId: number, translations: TagTranslationDto[]): Promise<void> {
-		const db = await this.prisma.getPrisma8();
-		await db.transaction(async (tx) => {
-			const tagTranslations = tx.orm.public.TagTranslate;
-			await tagTranslations.where({ tagId }).deleteAndCount();
-			if (translations.length) {
-				await tagTranslations.createAndCount(
-					translations.map(({ languageId, translation, description }) => ({
-						tagId,
-						languageId,
-						translation,
-						description,
-					}))
-				);
-			}
 		});
 	}
 

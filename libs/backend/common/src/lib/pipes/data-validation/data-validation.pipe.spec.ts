@@ -1,7 +1,8 @@
-import { DataValidationPipe } from './data-validation.pipe';
+import { z } from 'zod';
+import { ZodValidationPipe } from './data-validation.pipe';
 
-describe('DataValidationPipe', () => {
+describe('ZodValidationPipe', () => {
   it('should be defined', () => {
-    expect(new DataValidationPipe()).toBeDefined();
+    expect(new ZodValidationPipe(z.string())).toBeDefined();
   });
 });

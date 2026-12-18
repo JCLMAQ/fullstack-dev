@@ -13,7 +13,7 @@ export class TranslationsService {
 
   async create(data: Prisma.TranslationCreateInput): Promise<Translation> {
     try {
-      return await this.prisma.translation.create({
+      return await this.prisma.query('Translation').create({
         data,
         include: {
           language: true,
@@ -33,7 +33,7 @@ export class TranslationsService {
   }): Promise<Translation[]> {
     try {
       const { skip, take, where, orderBy } = params;
-      return await this.prisma.translation.findMany({
+      return await this.prisma.query('Translation').findMany({
         skip,
         take,
         where,
@@ -70,7 +70,7 @@ export class TranslationsService {
   async update(id: number, data: Prisma.TranslationUpdateInput): Promise<Translation> {
     try {
       await this.findOne(id);
-      return await this.prisma.translation.update({
+      return await this.prisma.query('Translation').update({
         where: { id },
         data,
         include: {

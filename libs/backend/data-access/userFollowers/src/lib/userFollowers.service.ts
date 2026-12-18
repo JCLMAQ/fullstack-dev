@@ -51,7 +51,7 @@ export class UserFollowersService {
           });
       }
 
-      return await this.prisma.userFollowerLink.create({
+      return await this.prisma.query('UserFollowerLink').create({
         data,
         include: {
           user: true,
@@ -107,7 +107,7 @@ export class UserFollowersService {
       const { skip, take, cursor, where, orderBy } = params;
       if (hasRelationFilter(where ?? {}) || (cursor && hasRelationFilter(cursor)) ||
           orderBy?.user || orderBy?.follower) {
-        return await this.prisma.userFollowerLink.findMany({
+        return await this.prisma.query('UserFollowerLink').findMany({
           ...params,
           orderBy: orderBy ?? { createdAt: 'desc' },
           include: { user: true, follower: true },

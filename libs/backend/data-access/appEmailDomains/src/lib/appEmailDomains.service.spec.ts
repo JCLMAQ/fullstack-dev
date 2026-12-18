@@ -7,7 +7,7 @@ describe('AppEmailDomainsService', () => {
   beforeEach(async () => {
     const module = await Test.createTestingModule({
       providers: [AppEmailDomainsService],
-    }).compile();
+    }).useMocker(() => ({})).compile();
 
     service = module.get(AppEmailDomainsService);
   });

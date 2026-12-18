@@ -1,4 +1,4 @@
-import type { User } from '../../generated/prisma/client';
+import type { User } from '../../generated/prisma/browser';
 
 // alternatively can make both as optional, and create new relations if absent
 export const dataUserFollower = (

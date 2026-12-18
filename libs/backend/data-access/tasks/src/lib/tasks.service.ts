@@ -16,7 +16,7 @@ export class TasksService {
   // Create a new task
   async create(data: Prisma.TaskCreateInput): Promise<Task> {
     try {
-      return await this.prisma.task.create({
+      return await this.prisma.query('Task').create({
         data,
         include: {
           owner: true,
@@ -48,7 +48,7 @@ export class TasksService {
     const { skip, take, where, orderBy, include } = params || {};
 
     try {
-      return await this.prisma.task.findMany({
+      return await this.prisma.query('Task').findMany({
         skip,
         take,
         where,
@@ -114,7 +114,7 @@ export class TasksService {
         throw new NotFoundException(`Task with ID ${id} not found`);
       }
 
-      return await this.prisma.task.update({
+      return await this.prisma.query('Task').update({
         where: { id },
         data,
         include: {

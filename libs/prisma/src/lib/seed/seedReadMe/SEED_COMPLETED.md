@@ -57,8 +57,8 @@
 ## 🚀 Commandes utiles
 
 ```bash
-# Réinitialiser la BD complètement
-pnpm run prisma-reset
+# Sur une base de test vide configurée dans DATABASE_URL
+pnpm run start:prisma
 
 # Exécuter le seed complet
 pnpm run seed-complete

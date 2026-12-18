@@ -106,11 +106,11 @@ pnpm run seed-faker
 pnpm run seed-complete
 ```
 
-### Reset et reseed
+### Préparer une nouvelle base de test
 
 ```bash
-# Réinitialiser complètement la BD
-pnpm run prisma-reset
+# Sur une base de test vide configurée dans DATABASE_URL
+pnpm run start:prisma
 
 # Puis refaire les seeds dans l'ordre
 pnpm run seed-param
@@ -172,10 +172,7 @@ Chaque script peut être modifié pour adapter la génération à vos besoins:
 ## 🛠 Troubleshooting
 
 ### Erreur: "User with email already exists"
-La BD contient déjà des utilisateurs. Réinitialiser:
-```bash
-pnpm run prisma-reset
-```
+La BD contient déjà des utilisateurs. Utiliser une base de test vide et appliquer les migrations avec `pnpm run start:prisma` avant un nouveau seed.
 
 ### Erreur de connexion PostgreSQL
 Vérifier que Docker est en cours d'exécution:

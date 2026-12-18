@@ -7,7 +7,7 @@ describe('RefreshTokenIdsStorageService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [RefreshTokenIdsStorageService],
-    }).compile();
+    }).useMocker(() => ({})).compile();
 
     service = module.get<RefreshTokenIdsStorageService>(RefreshTokenIdsStorageService);
   });

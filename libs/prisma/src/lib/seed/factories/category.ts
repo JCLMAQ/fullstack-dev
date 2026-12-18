@@ -1,6 +1,6 @@
 import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import type { Prisma } from '../../generated/prisma/client';
+import type { Prisma } from '../../generated/prisma/browser';
 
 export const dataCategory = (j: number): Prisma.CategoryCreateInput => {
   const orderCategory = faker.number.int(100);

@@ -96,7 +96,8 @@ pnpm run start:frontend:dev   # Terminal 2 → :4000
 
 ### Database Management
 ```bash
-pnpm run prisma:generate      # Génère le client Prisma
+pnpm run prisma:generate      # Régénère les DTO historiques et les schémas Zod
+pnpm run prisma:contract:emit # Émet le contrat Prisma 8
 pnpm run prisma-migrate       # Applique migrations
 pnpm run prisma:studio        # Interface admin → :5555
 pnpm run start:prisma         # Generate + migrate (combiné)

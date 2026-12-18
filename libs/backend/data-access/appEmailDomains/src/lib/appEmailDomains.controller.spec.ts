@@ -9,7 +9,7 @@ describe('AppEmailDomainsController', () => {
     const module = await Test.createTestingModule({
       providers: [AppEmailDomainsService],
       controllers: [AppEmailDomainsController],
-    }).compile();
+    }).useMocker(() => ({})).compile();
 
     controller = module.get(AppEmailDomainsController);
   });

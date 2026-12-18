@@ -287,12 +287,12 @@ console.log("path to delete : ", fullPathDest)
     }
 
     async createOneFileRecord(data: Prisma.FileCreateInput): Promise<File> {
-        return this.prisma.file.create({ data,
+        return this.prisma.query('File').create({ data,
         });
       }
 
     async findUniqueFile(where: Prisma.FileWhereUniqueInput): Promise<File | null> {
-      return this.prisma.file.findUnique({
+      return this.prisma.query('File').findUnique({
         where,
       });
     }
@@ -302,21 +302,21 @@ console.log("path to delete : ", fullPathDest)
       data: Prisma.FileUpdateInput;
     }): Promise<File> {
       const { where, data } = params;
-      return this.prisma.file.update({
+      return this.prisma.query('File').update({
         data,
         where,
       });
     }
 
     async deleteOneFileRecord(where: Prisma.FileWhereUniqueInput): Promise<File> {
-      return this.prisma.file.delete({
+      return this.prisma.query('File').delete({
         where,
       });
     }
 
     async createOrUpdateFile( data: Prisma.FileUpsertArgs): Promise<File> {
       const {where, create, update} = data
-      return this.prisma.file.upsert({
+      return this.prisma.query('File').upsert({
         where,
         create,
         update,

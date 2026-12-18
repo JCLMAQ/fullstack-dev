@@ -1,5 +1,5 @@
 import { OrgDomain, Prisma } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { isUniqueViolation, PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -7,9 +7,7 @@ function getErrorMessage(error: unknown): string {
   return String(error);
 }
 
-function hasErrorCode(error: unknown): error is { code: string } {
-  return typeof error === 'object' && error !== null && 'code' in error;
-}
+
 
 @Injectable()
 export class OrgDomainsService {
@@ -20,14 +18,14 @@ export class OrgDomainsService {
    */
   async create(data: Prisma.OrgDomainCreateInput): Promise<OrgDomain> {
     try {
-      return await this.prisma.orgDomain.create({
+      return await this.prisma.query('OrgDomain').create({
         data,
         include: {
           org: true,
         },
       });
     } catch (error) {
-      if (hasErrorCode(error) && error.code === 'P2002') {
+      if (isUniqueViolation(error)) {
         throw new ConflictException('Domain already exists for this organization');
       }
       throw new BadRequestException(`Failed to create organization domain: ${getErrorMessage(error)}`);
@@ -39,16 +37,18 @@ export class OrgDomainsService {
    */
   async createMany(data: Prisma.OrgDomainCreateInput[]): Promise<OrgDomain[]> {
     try {
-      const results = await this.prisma.$transaction(
-        data.map(domainData =>
-          this.prisma.orgDomain.create({
+      const results = await this.prisma.transaction(async (query) => {
+        const rows = [];
+        for (const domainData of data) {
+          rows.push(await query('OrgDomain').create({
             data: domainData,
             include: {
               org: true,
             },
-          })
-        )
-      );
+          }));
+        }
+        return rows;
+      });
       return results;
     } catch (error) {
       throw new BadRequestException(`Failed to create organization domains: ${getErrorMessage(error)}`);
@@ -72,7 +72,7 @@ export class OrgDomainsService {
       ? where
       : { ...where, isDeleted: 0 };
 
-    return this.prisma.orgDomain.findMany({
+    return this.prisma.query('OrgDomain').findMany({
       skip,
       take,
       cursor,
@@ -164,7 +164,7 @@ export class OrgDomainsService {
     try {
       await this.findOneOrThrow(id);
 
-      return await this.prisma.orgDomain.update({
+      return await this.prisma.query('OrgDomain').update({
         where: { id },
         data: {
           ...data,
@@ -178,7 +178,7 @@ export class OrgDomainsService {
       if (error instanceof NotFoundException) {
         throw error;
       }
-      if (hasErrorCode(error) && error.code === 'P2002') {
+      if (isUniqueViolation(error)) {
         throw new ConflictException('Domain already exists for this organization');
       }
       throw new BadRequestException(`Failed to update organization domain: ${getErrorMessage(error)}`);
@@ -277,7 +277,7 @@ export class OrgDomainsService {
       ? where
       : { ...where, isDeleted: 0 };
 
-    return this.prisma.orgDomain.count({
+    return this.prisma.query('OrgDomain').count({
       where: whereClause,
     });
   }
@@ -385,7 +385,7 @@ export class OrgDomainsService {
     where: Prisma.OrgDomainWhereInput,
     data: Prisma.OrgDomainUpdateInput
   ): Promise<{ count: number }> {
-    const result = await this.prisma.orgDomain.updateMany({
+    const result = await this.prisma.query('OrgDomain').updateMany({
       where: { ...where, isDeleted: 0 },
       data: {
         ...data,
@@ -400,7 +400,7 @@ export class OrgDomainsService {
    * Bulk soft delete organization domains
    */
   async bulkDelete(where: Prisma.OrgDomainWhereInput): Promise<{ count: number }> {
-    const result = await this.prisma.orgDomain.updateMany({
+    const result = await this.prisma.query('OrgDomain').updateMany({
       where: { ...where, isDeleted: 0 },
       data: {
         isDeleted: 1,

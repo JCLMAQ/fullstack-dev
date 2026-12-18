@@ -3,7 +3,7 @@ import { jest } from '@jest/globals';
 import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { and } from '@prisma/orm-postgres/orm-client';
-import { modelFilters, modelIncludes, modelWrite, type IncludeCollection } from './user-query-input';
+import { modelFilters, modelIncludes, modelWrite, type IncludeCollection } from '@db/prisma-client';
 import { UsersService } from './users.service';
 
 describe('UsersService', () => {

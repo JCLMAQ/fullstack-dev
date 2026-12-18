@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { OrgEmail, Prisma } from '../../generated/prisma/client';
+import type { OrgEmail, Prisma } from '../../generated/prisma/browser';
 
 export const dataOrgEmailUseTo = (emailOrg: OrgEmail): Prisma.OrgEmailUseToCreateInput => {
   const useTo = faker.lorem.sentence(5);

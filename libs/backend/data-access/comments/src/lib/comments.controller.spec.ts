@@ -1,3 +1,4 @@
+import { PrismaClientService } from '@db/prisma-client';
 import { Test } from '@nestjs/testing';
 import { CommentsController } from './comments.controller';
 import { CommentsService } from './comments.service';
@@ -7,7 +8,7 @@ describe('CommentsController', () => {
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
-      providers: [CommentsService],
+      providers: [CommentsService, { provide: PrismaClientService, useValue: {} }],
       controllers: [CommentsController],
     }).compile();
 

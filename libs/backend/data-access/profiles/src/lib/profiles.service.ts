@@ -15,7 +15,7 @@ export class ProfilesService {
   // Create a new profile
   async create(data: Prisma.ProfileCreateInput): Promise<Profile> {
     try {
-      return await this.prisma.profile.create({
+      return await this.prisma.query('Profile').create({
         data,
         include: {
           Users: true,
@@ -36,7 +36,7 @@ export class ProfilesService {
   }): Promise<Profile[]> {
     try {
       const { skip, take, cursor, where, orderBy } = params;
-      return await this.prisma.profile.findMany({
+      return await this.prisma.query('Profile').findMany({
         skip,
         take,
         cursor,
@@ -82,7 +82,7 @@ export class ProfilesService {
       // Check if profile exists and is not deleted
       await this.findOne(id);
 
-      return await this.prisma.profile.update({
+      return await this.prisma.query('Profile').update({
         where: { id },
         data: {
           ...data,
@@ -103,7 +103,7 @@ export class ProfilesService {
       // Check if profile exists and is not already deleted
       await this.findOne(id);
 
-      return await this.prisma.profile.update({
+      return await this.prisma.query('Profile').update({
         where: { id },
         data: {
           isDeleted: 1,
@@ -187,7 +187,7 @@ export class ProfilesService {
   // Get profiles with users count
   async findProfilesWithUsersCount(): Promise<(Profile & { _count: { Users: number } })[]> {
     try {
-      return await this.prisma.profile.findMany({
+      return await this.prisma.query('Profile').findMany({
         where: {
           isDeleted: 0,
         },

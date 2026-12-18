@@ -44,7 +44,7 @@ export class CommentsService {
   }
 
   async createComment(data: Prisma.CommentCreateInput): Promise<Comment> {
-    return this.prisma.comment.create({
+    return this.prisma.query('Comment').create({
       data,
     });
   }
@@ -54,7 +54,7 @@ export class CommentsService {
     data: Prisma.CommentUpdateInput;
   }): Promise<Comment> {
     const { data, where } = params;
-    return this.prisma.comment.update({
+    return this.prisma.query('Comment').update({
       data,
       where,
     });

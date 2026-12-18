@@ -50,7 +50,9 @@ export class CrudMiddleware implements NestMiddleware {
     user?: { id: string; role: string }
   ) {
     try {
-      const model = (this.prismaService as unknown as Record<string, CrudModel | undefined>)[modelName];
+      const models = { user: 'User', task: 'Task', organization: 'Organization' } as const;
+      const name = models[modelName.toLowerCase() as keyof typeof models];
+      const model = name ? this.prismaService.query(name) as unknown as CrudModel : undefined;
       if (!model) {
         return res.status(404).json({ error: 'Model not found' });
       }

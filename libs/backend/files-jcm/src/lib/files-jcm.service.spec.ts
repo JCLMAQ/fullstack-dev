@@ -7,7 +7,7 @@ describe('FilesJcmService', () => {
   beforeEach(async () => {
     const module = await Test.createTestingModule({
       providers: [FilesJcmService],
-    }).compile();
+    }).useMocker(() => ({})).compile();
 
     service = module.get(FilesJcmService);
   });

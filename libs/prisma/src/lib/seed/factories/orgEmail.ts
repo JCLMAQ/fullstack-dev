@@ -1,6 +1,6 @@
+import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import type { Organization, PrismaClient } from '../../generated/prisma/client';
-import { dataOrgEmailUseTo } from './orgEmailUseTo';
+import type { Organization } from '../../generated/prisma/browser';
 
 export const dataOrgEmail = (orgId: string, orgEmail: string) => {
   const email = faker.internet.email();
@@ -18,23 +18,21 @@ export const createOrgEmail = async (
   i: number,
   iOrg: number,
   org: Organization,
-  prisma: PrismaClient,
+  orm: SeedOrm,
 ) => {
   console.log('Org. Domain: ', i.toString() + '/ Org: ' + iOrg.toString());
 
   const email = faker.internet.email();
   const description = faker.lorem.paragraph();
 
-  const orgEmail = await prisma.orgEmail.create({
-    data: {
-      email,
-      description,
-      org: { connect: { id: org.id } },
-    },
-  });
-  // Email use to
-  await prisma.orgEmailUseTo.create({
-    data: dataOrgEmailUseTo(orgEmail),
+  const orgEmail = await orm.OrgEmail.create({
+    email,
+    description,
+    orgId: org.id,
+    OrgEmailUseTos: (rows) => rows.create({
+      useTo: faker.lorem.sentence(5),
+      isActiv: faker.datatype.boolean(),
+    }),
   });
 
   return orgEmail;

@@ -1,5 +1,6 @@
+import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import { Post, Prisma, PrismaClient, User } from '../../generated/prisma/client';
+import type { Post, Prisma, User } from '../../generated/prisma/browser';
 
 // alternatively can make both as optional, and create new relations if absent
 export const dataComment = (
@@ -19,16 +20,13 @@ export const dataComment = (
 
 }
 
-export const createComment = async (iOrg: number, iUser: number, iPost: number, i: number, user: User, post: Post, prisma: PrismaClient) => {
+export const createComment = async (iOrg: number, iUser: number, iPost: number, i: number, user: User, post: Post, orm: SeedOrm) => {
     console.log("Comments: ", i, "/Org: ", iOrg,"/User: ", iUser,"/Post: ", iPost,);
-      const comment = await prisma.comment.create({
-        data: {
-          orderComment: faker.number.int(100),
-          content: faker.lorem.paragraph(),
-          published: faker.datatype.boolean(),
-          author: { connect: { id: user.id } },
-          post: { connect: { id: post.id } },
-        }
-      })
-      // console.log("Comment: ", comment)
-    }
+    await orm.Comment.create({
+      orderComment: faker.number.int(100),
+      content: faker.lorem.paragraph(),
+      published: faker.datatype.boolean(),
+      authorId: user.id,
+      postId: post.id,
+    });
+}

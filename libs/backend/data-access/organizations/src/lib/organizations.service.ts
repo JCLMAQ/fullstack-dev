@@ -10,7 +10,7 @@ export class OrganizationsService {
   async organization(
     organizationWhereUniqueInput: Prisma.OrganizationWhereUniqueInput
   ): Promise<Organization | null> {
-    return this.prisma.organization.findUnique({
+    return this.prisma.query('Organization').findUnique({
       where: organizationWhereUniqueInput,
     });
   }
@@ -24,7 +24,7 @@ export class OrganizationsService {
     include?: Prisma.OrganizationInclude;
   }): Promise<Organization[]> {
     const { skip, take, cursor, where, orderBy, include } = params;
-    return this.prisma.organization.findMany({
+    return this.prisma.query('Organization').findMany({
       skip,
       take,
       cursor,
@@ -35,7 +35,7 @@ export class OrganizationsService {
   }
 
   async createOrganization(data: Prisma.OrganizationCreateInput): Promise<Organization> {
-    return this.prisma.organization.create({
+    return this.prisma.query('Organization').create({
       data,
     });
   }
@@ -45,14 +45,14 @@ export class OrganizationsService {
     data: Prisma.OrganizationUpdateInput;
   }): Promise<Organization> {
     const { data, where } = params;
-    return this.prisma.organization.update({
+    return this.prisma.query('Organization').update({
       data,
       where,
     });
   }
 
   async deleteOrganization(where: Prisma.OrganizationWhereUniqueInput): Promise<Organization> {
-    return this.prisma.organization.delete({
+    return this.prisma.query('Organization').delete({
       where,
     });
   }
@@ -87,7 +87,7 @@ export class OrganizationsService {
     if (includeOptions?.subOrganizations) include.OrgEntity = true;
     if (includeOptions?.mainOrganization) include.mainOrg = true;
 
-    return this.prisma.organization.findUnique({
+    return this.prisma.query('Organization').findUnique({
       where: organizationWhereUniqueInput,
       include,
     }) as Promise<Organization | null>;

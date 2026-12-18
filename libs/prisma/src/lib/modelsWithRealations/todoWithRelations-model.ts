@@ -1,6 +1,6 @@
-import {
+import type {
   Prisma
-} from '../generated/prisma/client';
+} from '../generated/prisma/browser';
 
 export type TodoWithRelations = Prisma.TodoGetPayload<{
   include: {

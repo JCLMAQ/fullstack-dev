@@ -19,7 +19,7 @@ export class TodosService {
     include?: Prisma.TodoInclude;
   } = {}) {
     const { skip, take, cursor, where, orderBy, include } = params;
-    return this.prisma.todo.findMany({
+    return this.prisma.query('Todo').findMany({
       skip,
       take,
       cursor,
@@ -36,7 +36,7 @@ export class TodosService {
   //   orderBy?: Prisma.TodoOrderByWithRelationInput;
   // }): Promise<TodoWithRelations[]> {
   //   const { skip, take, where, orderBy } = params;
-  //   return this.prisma.todo.findMany({
+  //   return this.prisma.query('Todo').findMany({
   //     skip,
   //     take,
   //     where,
@@ -51,7 +51,7 @@ export class TodosService {
     todoWhereUniqueInput: Prisma.TodoWhereUniqueInput,
     include?: Prisma.TodoInclude
   ): Promise<Todo | null> {
-    return this.prisma.todo.findUnique({
+    return this.prisma.query('Todo').findUnique({
       where: todoWhereUniqueInput,
       include,
     });
@@ -64,7 +64,7 @@ export class TodosService {
     where: Prisma.TodoWhereUniqueInput,
     include: Prisma.TodoInclude
   ) {
-    return this.prisma.todo.findUnique({
+    return this.prisma.query('Todo').findUnique({
       where,
       include,
     });
@@ -74,7 +74,7 @@ export class TodosService {
    * Crée un nouveau todo
    */
   async create(data: Prisma.TodoCreateInput): Promise<Todo> {
-    return this.prisma.todo.create({
+    return this.prisma.query('Todo').create({
       data,
       include: {
         owner: true,
@@ -127,7 +127,7 @@ export class TodosService {
     include?: Prisma.TodoInclude;
   }): Promise<Todo> {
     const { where, data, include } = params;
-    return this.prisma.todo.update({
+    return this.prisma.query('Todo').update({
       data,
       where,
       include: include || {
@@ -143,7 +143,7 @@ export class TodosService {
    * Suppression logique d'un todo
    */
   async remove(where: Prisma.TodoWhereUniqueInput): Promise<Todo> {
-    return this.prisma.todo.update({
+    return this.prisma.query('Todo').update({
       where,
       data: {
         isDeleted: 1,
@@ -156,7 +156,7 @@ export class TodosService {
    * Suppression définitive d'un todo
    */
   async deletePermanently(where: Prisma.TodoWhereUniqueInput): Promise<Todo> {
-    return this.prisma.todo.delete({
+    return this.prisma.query('Todo').delete({
       where,
     });
   }
@@ -189,7 +189,7 @@ export class TodosService {
       where.orgId = orgId;
     }
 
-    return this.prisma.todo.findMany({
+    return this.prisma.query('Todo').findMany({
       where,
       include: {
         owner: true,
@@ -210,7 +210,7 @@ export class TodosService {
    * Récupère les todos assignés à un utilisateur
    */
   async findByUser(userId: string) {
-    return this.prisma.todo.findMany({
+    return this.prisma.query('Todo').findMany({
       where: {
         Users: {
           some: {
@@ -291,11 +291,11 @@ export class TodosService {
    * Compte le nombre de todos par filtre
    */
   async count(where?: Prisma.TodoWhereInput): Promise<number> {
-    return this.prisma.todo.count({ where });
+    return this.prisma.query('Todo').count({ where });
   }
 
   async countTodos(where: Prisma.TodoWhereInput): Promise<number> {
-    return this.prisma.todo.count({ where });
+    return this.prisma.query('Todo').count({ where });
   }
 
 }

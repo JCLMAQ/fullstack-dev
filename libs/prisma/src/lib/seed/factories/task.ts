@@ -5,7 +5,7 @@ import type {
   Prisma,
   Todo,
   User,
-} from '../../generated/prisma/client';
+} from '../../generated/prisma/browser';
 
 export const dataTask = (
   i: number,

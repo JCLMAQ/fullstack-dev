@@ -1,4 +1,4 @@
-import type { Post, User } from '../../generated/prisma/client';
+import type { Post, User } from '../../generated/prisma/browser';
 
 // alternatively can make both as optional, and create new relations if absent
 export const dataPostLike = (

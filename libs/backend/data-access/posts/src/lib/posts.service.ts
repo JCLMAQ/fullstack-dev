@@ -44,7 +44,7 @@ export class PostsService {
   }
 
   async createPost(data: Prisma.PostCreateInput): Promise<Post> {
-    return this.prisma.post.create({
+    return this.prisma.query('Post').create({
       data,
     });
   }
@@ -54,7 +54,7 @@ export class PostsService {
     data: Prisma.PostUpdateInput;
   }): Promise<Post> {
     const { data, where } = params;
-    return this.prisma.post.update({
+    return this.prisma.query('Post').update({
       data,
       where,
     });

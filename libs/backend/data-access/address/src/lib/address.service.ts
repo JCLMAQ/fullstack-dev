@@ -21,7 +21,7 @@ export class AddressService {
         await this.unsetPrimaryAddresses(data.user.connect?.id as string);
       }
 
-      return await this.prisma.address.create({
+      return await this.prisma.query('Address').create({
         data,
         include: {
           user: true,
@@ -43,7 +43,7 @@ export class AddressService {
     const { skip, take, where, orderBy, include } = params || {};
 
     try {
-      return await this.prisma.address.findMany({
+      return await this.prisma.query('Address').findMany({
         skip,
         take,
         where,
@@ -92,7 +92,7 @@ export class AddressService {
         await this.unsetPrimaryAddresses(existingAddress.userId);
       }
 
-      return await this.prisma.address.update({
+      return await this.prisma.query('Address').update({
         where: { id },
         data,
         include: {

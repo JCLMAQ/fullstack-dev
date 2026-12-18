@@ -15,7 +15,7 @@ export class GroupsService {
   // Create a new group
   async create(data: Prisma.GroupCreateInput): Promise<Group> {
     try {
-      return await this.prisma.group.create({
+      return await this.prisma.query('Group').create({
         data,
         include: {
           org: true,
@@ -42,7 +42,7 @@ export class GroupsService {
     const { skip, take, where, orderBy, include } = params || {};
 
     try {
-      return await this.prisma.group.findMany({
+      return await this.prisma.query('Group').findMany({
         skip,
         take,
         where,
@@ -103,7 +103,7 @@ export class GroupsService {
         throw new NotFoundException(`Group with ID ${id} not found`);
       }
 
-      return await this.prisma.group.update({
+      return await this.prisma.query('Group').update({
         where: { id },
         data,
         include: {
@@ -133,7 +133,7 @@ export class GroupsService {
         throw new NotFoundException(`Group with ID ${id} not found`);
       }
 
-      return await this.prisma.group.update({
+      return await this.prisma.query('Group').update({
         where: { id },
         data: {
           isDeleted: 1,
@@ -160,7 +160,7 @@ export class GroupsService {
   // Find groups by organization
   async findByOrganization(orgId: string): Promise<Group[]> {
     try {
-      return await this.prisma.group.findMany({
+      return await this.prisma.query('Group').findMany({
         where: {
           orgId,
           isDeleted: 0,
@@ -188,7 +188,7 @@ export class GroupsService {
   // Find public groups
   async findPublicGroups(): Promise<Group[]> {
     try {
-      return await this.prisma.group.findMany({
+      return await this.prisma.query('Group').findMany({
         where: {
           isPublic: true,
           published: true,
@@ -238,7 +238,7 @@ export class GroupsService {
         throw new BadRequestException(`User is already a member of this group`);
       }
 
-      return await this.prisma.group.update({
+      return await this.prisma.query('Group').update({
         where: { id: groupId },
         data: {
           Members: {
@@ -281,7 +281,7 @@ export class GroupsService {
         throw new BadRequestException(`User is not a member of this group`);
       }
 
-      return await this.prisma.group.update({
+      return await this.prisma.query('Group').update({
         where: { id: groupId },
         data: {
           Members: {
@@ -308,7 +308,7 @@ export class GroupsService {
   // Search groups by name or description
   async searchGroups(searchTerm: string): Promise<Group[]> {
     try {
-      return await this.prisma.group.findMany({
+      return await this.prisma.query('Group').findMany({
         where: {
           AND: [
             { isDeleted: 0 },
@@ -350,7 +350,7 @@ export class GroupsService {
         throw new NotFoundException(`Group with ID ${id} not found`);
       }
 
-      return await this.prisma.group.update({
+      return await this.prisma.query('Group').update({
         where: { id },
         data: { orderGroup: newOrder },
         include: {

@@ -1,6 +1,6 @@
 /**
  * Re-export browser-safe types only for universal use
- * For backend, import PrismaClient separately from @db/prisma-client
+ * For backend, import PrismaClientService from @db/prisma-client
  */
 export * from './lib/generated/prisma/browser';
 export * from './lib/generated/prisma/commonInputTypes';

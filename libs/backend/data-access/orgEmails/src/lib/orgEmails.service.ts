@@ -1,5 +1,5 @@
 import { OrgEmail, Prisma } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { isUniqueViolation, PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -7,9 +7,7 @@ function getErrorMessage(error: unknown): string {
   return String(error);
 }
 
-function hasErrorCode(error: unknown): error is { code: string } {
-  return typeof error === 'object' && error !== null && 'code' in error;
-}
+
 
 @Injectable()
 export class OrgEmailsService {
@@ -20,7 +18,7 @@ export class OrgEmailsService {
    */
   async create(data: Prisma.OrgEmailCreateInput): Promise<OrgEmail> {
     try {
-      return await this.prisma.orgEmail.create({
+      return await this.prisma.query('OrgEmail').create({
         data,
         include: {
           org: true,
@@ -28,7 +26,7 @@ export class OrgEmailsService {
         },
       });
     } catch (error) {
-      if (hasErrorCode(error) && error.code === 'P2002') {
+      if (isUniqueViolation(error)) {
         throw new ConflictException('Email already exists for this organization');
       }
       throw new BadRequestException(`Failed to create organization email: ${getErrorMessage(error)}`);
@@ -40,17 +38,19 @@ export class OrgEmailsService {
    */
   async createMany(data: Prisma.OrgEmailCreateInput[]): Promise<OrgEmail[]> {
     try {
-      const results = await this.prisma.$transaction(
-        data.map(emailData =>
-          this.prisma.orgEmail.create({
+      const results = await this.prisma.transaction(async (query) => {
+        const rows = [];
+        for (const emailData of data) {
+          rows.push(await query('OrgEmail').create({
             data: emailData,
             include: {
               org: true,
               OrgEmailUseTos: true,
             },
-          })
-        )
-      );
+          }));
+        }
+        return rows;
+      });
       return results;
     } catch (error) {
       throw new BadRequestException(`Failed to create organization emails: ${getErrorMessage(error)}`);
@@ -74,7 +74,7 @@ export class OrgEmailsService {
       ? where
       : { ...where, isDeleted: 0 };
 
-    return this.prisma.orgEmail.findMany({
+    return this.prisma.query('OrgEmail').findMany({
       skip,
       take,
       cursor,
@@ -141,7 +141,7 @@ export class OrgEmailsService {
     try {
       await this.findOneOrThrow(id);
 
-      return await this.prisma.orgEmail.update({
+      return await this.prisma.query('OrgEmail').update({
         where: { id },
         data: {
           ...data,
@@ -156,7 +156,7 @@ export class OrgEmailsService {
       if (error instanceof NotFoundException) {
         throw error;
       }
-      if (hasErrorCode(error) && error.code === 'P2002') {
+      if (isUniqueViolation(error)) {
         throw new ConflictException('Email already exists for this organization');
       }
       throw new BadRequestException(`Failed to update organization email: ${getErrorMessage(error)}`);
@@ -259,7 +259,7 @@ export class OrgEmailsService {
       ? where
       : { ...where, isDeleted: 0 };
 
-    return this.prisma.orgEmail.count({
+    return this.prisma.query('OrgEmail').count({
       where: whereClause,
     });
   }
@@ -332,7 +332,7 @@ export class OrgEmailsService {
     where: Prisma.OrgEmailWhereInput,
     data: Prisma.OrgEmailUpdateInput
   ): Promise<{ count: number }> {
-    const result = await this.prisma.orgEmail.updateMany({
+    const result = await this.prisma.query('OrgEmail').updateMany({
       where: { ...where, isDeleted: 0 },
       data: {
         ...data,
@@ -347,7 +347,7 @@ export class OrgEmailsService {
    * Bulk soft delete organization emails
    */
   async bulkDelete(where: Prisma.OrgEmailWhereInput): Promise<{ count: number }> {
-    const result = await this.prisma.orgEmail.updateMany({
+    const result = await this.prisma.query('OrgEmail').updateMany({
       where: { ...where, isDeleted: 0 },
       data: {
         isDeleted: 1,

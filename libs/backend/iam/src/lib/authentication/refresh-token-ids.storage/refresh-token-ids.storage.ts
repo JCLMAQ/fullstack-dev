@@ -1,6 +1,5 @@
-import { Prisma } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InvalidatedRefreshTokenError } from './invalid-refresh-token.error';
 
 @Injectable()
@@ -11,22 +10,18 @@ export class RefreshTokenIdsStorage {
   ) {}
 
   async insert(userId: string, tokenId: string): Promise<void> {
-    const data: Prisma.RefreshTokenCreateInput = {
-      userId: this.getKey(userId),
-      tokenId: tokenId,
-    };
-    // await this.prismaService.refreshToken.create({ data });
-    await this.prismaService.refreshToken.upsert({
-      where: { userId: data.userId },
-      update: { tokenId: data.tokenId },
-      create: { userId: data.userId, tokenId: data.tokenId },
-    });
+    const db = await this.prismaService.getPrisma8();
+    const key = this.getKey(userId);
+    await db.execute(db.raw.sql`
+      INSERT INTO "public"."RefreshToken" ("userId", "tokenId")
+      VALUES (${key}, ${tokenId})
+      ON CONFLICT ("userId") DO UPDATE SET "tokenId" = EXCLUDED."tokenId", "updatedAt" = CURRENT_TIMESTAMP
+    `.affectedCount().build());
   }
 
   async validate(userId: string, tokenId: string): Promise<boolean> {
-    const token = await this.prismaService.refreshToken.findFirst({
-      where: { userId: this.getKey(userId) },
-    });
+    const db = await this.prismaService.getPrisma8();
+    const token = await db.orm.public.RefreshToken.where({ userId: this.getKey(userId) }).first();
 
     if (token?.tokenId !== tokenId) {
       throw new InvalidatedRefreshTokenError();
@@ -35,9 +30,9 @@ export class RefreshTokenIdsStorage {
   }
 
   async invalidate(userId: string): Promise<void> {
-    await this.prismaService.refreshToken.delete({
-      where: { userId: this.getKey(userId) },
-    });
+    const db = await this.prismaService.getPrisma8();
+    const deleted = await db.orm.public.RefreshToken.where({ userId: this.getKey(userId) }).delete();
+    if (!deleted) throw new NotFoundException('Refresh token not found');
   }
 
   private getKey(userId: string): string {

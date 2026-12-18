@@ -1,4 +1,5 @@
-import { Prisma, PrismaClient } from '../../generated/prisma/client';
+import type { SeedOrm } from '../seed-orm';
+import type { Prisma } from '../../generated/prisma/browser';
 
 export const dataTranslation = (
   wordId: number,
@@ -23,18 +24,7 @@ export const createTranslation = async (
   languageId: number,
   text: string,
   definition: string | undefined,
-  prisma: PrismaClient
+  orm: SeedOrm
 ) => {
-  return await prisma.translation.create({
-    data: {
-      text,
-      definition,
-      word: {
-        connect: { id: wordId },
-      },
-      language: {
-        connect: { id: languageId },
-      },
-    },
-  });
+  return orm.Translation.create({ text, definition, wordId, languageId });
 };

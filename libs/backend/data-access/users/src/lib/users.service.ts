@@ -2,7 +2,7 @@ import { Address, Organization, Prisma, User, UserWithBasicRelations, UserWithRe
 import { atOrAfterCursor, createScalarFilters, PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { and } from '@prisma/orm-postgres/orm-client';
-import { modelFilters, modelIncludes, modelWrite, type IncludeCollection } from './user-query-input';
+import { modelFilters, modelIncludes, modelWrite, type IncludeCollection } from '@db/prisma-client';
 
 type UserCollection = Awaited<ReturnType<PrismaClientService['getPrisma8']>>['orm']['public']['User'];
 

@@ -13,7 +13,7 @@ export class LanguagesService {
 
   async create(data: Prisma.LanguageCreateInput): Promise<Language> {
     try {
-      return await this.prisma.language.create({
+      return await this.prisma.query('Language').create({
         data,
       });
     } catch (error) {
@@ -29,7 +29,7 @@ export class LanguagesService {
   }): Promise<Language[]> {
     try {
       const { skip, take, where, orderBy } = params;
-      return await this.prisma.language.findMany({
+      return await this.prisma.query('Language').findMany({
         skip,
         take,
         where,
@@ -58,7 +58,7 @@ export class LanguagesService {
   async update(id: number, data: Prisma.LanguageUpdateInput): Promise<Language> {
     try {
       await this.findOne(id);
-      return await this.prisma.language.update({
+      return await this.prisma.query('Language').update({
         where: { id },
         data,
       });

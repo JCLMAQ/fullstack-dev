@@ -1,5 +1,5 @@
 import { AppEmailDomain, Prisma } from '@db/prisma';
-import { atOrAfterCursor, createScalarFilters, integerUpdateValue, PrismaClientService, scalarUpdateValue } from '@db/prisma-client';
+import { atOrAfterCursor, createScalarFilters, integerUpdateValue, isUniqueViolation, PrismaClientService, scalarUpdateValue } from '@db/prisma-client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { and, orderByField } from '@prisma/orm-postgres/orm-client';
@@ -30,12 +30,7 @@ function normalizeUpdate(data: Prisma.AppEmailDomainUpdateInput) {
   };
 }
 
-function isUniqueViolation(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) return false;
-  return ('code' in error && error.code === 'P2002') ||
-    ('sqlState' in error && error.sqlState === '23505') ||
-    ('cause' in error && error.cause !== error && isUniqueViolation(error.cause));
-}
+
 
 function normalizeCreate(data: Prisma.AppEmailDomainCreateInput) {
   const { createdAt, updatedAt, isDeletedDT, ...values } = data;

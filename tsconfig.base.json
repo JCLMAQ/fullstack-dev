@@ -19,7 +19,7 @@
       "@fe/shop": ["libs/frontend/features/shop/src/index.ts"],
       "@db/prisma": ["libs/prisma/src/index.ts"],
       "@db/prisma/browser": ["libs/prisma/src/browserFrontend.ts"],
-      "@db/prisma/client": ["libs/prisma/src/lib/generated/prisma/client.ts"],
+      "@db/prisma/client": ["libs/prisma/src/clientBackend.ts"],
       "@db/prisma-client": ["libs/backend/prisma-client/src/index.ts"],
       "@db/prisma/backend": ["libs/prisma/src/clientBackend.ts"],
       "@db/prisma/frontend": ["libs/prisma/src/browserFrontend.ts"],

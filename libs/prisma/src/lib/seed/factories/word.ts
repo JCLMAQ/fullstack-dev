@@ -1,4 +1,6 @@
-import { DictioEntryType, Prisma, PrismaClient } from '../../generated/prisma/client';
+import type { SeedOrm } from '../seed-orm';
+import { DictioEntryType } from '../../generated/prisma/enums';
+import type { Prisma } from '../../generated/prisma/browser';
 
 export const dataWord = (
   slug: string,
@@ -13,12 +15,7 @@ export const dataWord = (
 export const createWord = async (
   slug: string,
   type: DictioEntryType,
-  prisma: PrismaClient
+  orm: SeedOrm
 ) => {
-  return await prisma.word.create({
-    data: {
-      slug,
-      type,
-    },
-  });
+  return orm.Word.create({ slug, type });
 };

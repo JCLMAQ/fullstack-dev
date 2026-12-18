@@ -15,7 +15,7 @@ export class CategoriesService {
   // Create a new category
   async create(data: Prisma.CategoryCreateInput): Promise<Category> {
     try {
-      return await this.prisma.category.create({
+      return await this.prisma.query('Category').create({
         data,
         include: {
           Posts: true,
@@ -36,7 +36,7 @@ export class CategoriesService {
   }): Promise<Category[]> {
     try {
       const { skip, take, cursor, where, orderBy } = params;
-      return await this.prisma.category.findMany({
+      return await this.prisma.query('Category').findMany({
         skip,
         take,
         cursor,
@@ -82,7 +82,7 @@ export class CategoriesService {
       // Check if category exists and is not deleted
       await this.findOne(id);
 
-      return await this.prisma.category.update({
+      return await this.prisma.query('Category').update({
         where: { id },
         data: {
           ...data,

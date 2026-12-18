@@ -9,7 +9,7 @@ describe('FilesJcmController', () => {
     const module = await Test.createTestingModule({
       providers: [FilesJcmService],
       controllers: [FilesJcmController],
-    }).compile();
+    }).useMocker(() => ({})).compile();
 
     controller = module.get(FilesJcmController);
   });
