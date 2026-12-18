@@ -68,7 +68,7 @@ minimumReleaseAgeExclude:
   - '@angular-eslint/utils@22.8.0'
   - angular-eslint@22.8.0
   - '@types/node@26.6.11'
-  - prisma@8.0.0-rc.36
+  - prisma@8.0.0-rc.36 || 8.0.0-rc.45
   - '@prisma/studio-core@0.39.0'
   - flag-icons@7.9.0
   - webpack-dev-server@6.4.1
