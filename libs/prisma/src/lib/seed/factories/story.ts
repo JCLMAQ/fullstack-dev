@@ -1,6 +1,6 @@
 import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import type { Prisma, User } from '../../generated/prisma/browser';
+import type { Prisma, User } from '../../../index';
 
 export const dataStory = (user: Pick<User, 'id'>): Prisma.StoryCreateInput => {
   const caption = faker.lorem.paragraph();

@@ -1,9 +1,7 @@
-import type {
-  Prisma
-} from '../generated/prisma/browser';
+import type { ModelPayload } from '../contract-types';
 
 
-export type UserWithRelations = Prisma.UserGetPayload<{
+export type UserWithRelations = ModelPayload<'User', {
   include: {
     manager: true;
     Team: true;
@@ -41,7 +39,7 @@ export type UserWithRelations = Prisma.UserGetPayload<{
   };
 }>;
 
-export type UserWithBasicRelations = Prisma.UserGetPayload<{
+export type UserWithBasicRelations = ModelPayload<'User', {
   include: {
     Address: true;
     Orgs: true;

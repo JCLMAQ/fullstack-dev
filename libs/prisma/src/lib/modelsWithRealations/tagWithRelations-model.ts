@@ -1,6 +1,6 @@
-import type { Prisma } from '../generated/prisma/browser';
+import type { ModelPayload } from '../contract-types';
 
-export type TagWithRelations = Prisma.TagValueGetPayload<{
+export type TagWithRelations = ModelPayload<'TagValue', {
   include: {
     tagCategories: true;
     tagTranslates: {

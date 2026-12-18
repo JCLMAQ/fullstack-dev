@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import type { Prisma, User } from '../../generated/prisma/browser';
+import type { Prisma, User } from '../../../index';
 
 
 export const dataProfile = (user: User): Prisma.ProfileCreateInput => {

@@ -1,8 +1,0 @@
-import * as z from 'zod';
-import { PostWhereInputObjectSchema as PostWhereInputObjectSchema } from './PostWhereInput.schema'
-
-const makeSchema = () => z.object({
-  where: z.lazy(() => PostWhereInputObjectSchema).optional()
-}).strict();
-export const OrganizationCountOutputTypeCountPostsArgsObjectSchema = makeSchema();
-export const OrganizationCountOutputTypeCountPostsArgsObjectZodSchema = makeSchema();

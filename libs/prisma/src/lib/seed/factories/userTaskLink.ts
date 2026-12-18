@@ -1,6 +1,6 @@
 import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import type { Prisma, Task, User } from '../../generated/prisma/browser';
+import type { Prisma, Task, User } from '../../../index';
 
 // alternatively can make both as optional, and create new relations if absent
 const comment= faker.lorem.paragraph();

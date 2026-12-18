@@ -111,6 +111,5 @@ for (let todoIdx = 0; todoIdx < 10; todoIdx++) { ... }
 ## 🔗 Dépendances
 
 - `@faker-js/faker`: Génération de données réalistes
-- `@prisma/client`: Client Prisma
-- `@prisma/adapter-pg`: Adaptateur PostgreSQL
+- `@prisma/orm-postgres`: Runtime Prisma 8 pour PostgreSQL
 - `crypto`: Hashing des mots de passe

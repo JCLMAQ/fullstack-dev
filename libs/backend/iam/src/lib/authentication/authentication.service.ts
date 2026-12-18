@@ -226,7 +226,7 @@ export class AuthenticationService {
 
   async generateTokens(
     user: Pick<User, 'id' | 'email'> & {
-      Roles: readonly (User['Roles'][number] | null)[] | null;
+      Roles: readonly (Role | null)[] | null;
     },
   ) {
     const refreshTokenId = randomUUID();

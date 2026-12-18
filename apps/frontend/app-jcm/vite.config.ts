@@ -13,10 +13,10 @@ export default defineConfig({
     proxy: proxyConfig,
   },
   ssr: {
-    external: ['@prisma/client', '@db/prisma', 'node:url', 'node:path', 'node:process', 'node:fs'],
+    external: ['@db/prisma', 'node:url', 'node:path', 'node:process', 'node:fs'],
     noExternal: [],
   },
   optimizeDeps: {
-    exclude: ['@prisma/client', '@db/prisma'],
+    exclude: ['@db/prisma'],
   },
 });

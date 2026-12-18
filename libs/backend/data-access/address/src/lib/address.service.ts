@@ -18,7 +18,9 @@ export class AddressService {
     try {
       // If this address is set as primary, unset other primary addresses for the same user
       if (data.isPrimary) {
-        await this.unsetPrimaryAddresses(data.user.connect?.id as string);
+        const connected = data.user?.connect;
+        const userId = data.userId ?? (connected ? (await this.prisma.query('User').findUnique({ where: connected, select: { id: true } }))?.id : undefined);
+        if (userId) await this.unsetPrimaryAddresses(userId);
       }
 
       return await this.prisma.query('Address').create({

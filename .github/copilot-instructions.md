@@ -96,7 +96,7 @@ pnpm run start:frontend:dev   # Terminal 2 → :4000
 
 ### Database Management
 ```bash
-pnpm run prisma:generate      # Régénère les DTO historiques et les schémas Zod
+pnpm run prisma:generate      # Régénère le contrat et les types Prisma 8
 pnpm run prisma:contract:emit # Émet le contrat Prisma 8
 pnpm run prisma-migrate       # Applique migrations
 pnpm run prisma:studio        # Interface admin → :5555
@@ -161,7 +161,7 @@ export class UsersController {
 
 **Imports** :
 ```typescript
-// ❌ Frontend: NE JAMAIS importer @prisma/client
+// Frontend: modèles et énumérations issus du contrat Prisma 8
 import { User, Task, Role } from '@db/prisma/frontend';
 
 // ✅ Backend: Client Prisma + types
@@ -173,7 +173,7 @@ export class UsersService {
   constructor(private prisma: PrismaClientService) {}
   
   async users(options: { where?: Prisma.UserWhereInput }): Promise<User[]> {
-    return this.prisma.user.findMany({
+    return this.prisma.query('User').findMany({
       ...options,
       include: { Address: true, Orgs: true }
     });
@@ -304,7 +304,7 @@ export class FilesJcmService {
 2. ❌ Utiliser `@Input/@Output` decorators → `input()/output()`
 3. ❌ Utiliser `*ngIf/*ngFor` → `@if/@for`
 4. ❌ Constructor injection → `inject()`
-5. ❌ Importer `@prisma/client` côté frontend → `@db/prisma/frontend`
+5. Importer les modèles et énumérations Prisma 8 côté frontend depuis `@db/prisma/frontend`
 6. ❌ Lancer frontend sans scripts de config
 7. ❌ Oublier `changeDetection: OnPush`
 

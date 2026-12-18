@@ -1,8 +1,6 @@
-import type {
-  Prisma
-} from '../generated/prisma/browser';
+import type { ModelPayload } from '../contract-types';
 
-export type TodoWithRelations = Prisma.TodoGetPayload<{
+export type TodoWithRelations = ModelPayload<'Todo', {
   include: {
     groups: true;
     owner: true;

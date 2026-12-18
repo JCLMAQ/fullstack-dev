@@ -1,6 +1,6 @@
 import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import type { Post, Prisma, User } from '../../generated/prisma/browser';
+import type { Post, Prisma, User } from '../../../index';
 
 // alternatively can make both as optional, and create new relations if absent
 export const dataComment = (

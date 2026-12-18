@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '../../../../prisma/src/lib/generated/prisma/client';
+import type { OperationArgs, OperationResult } from '../../../../prisma/src/lib/contract-types';
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { createPrisma8Client } from '../../../../prisma/src/lib/prisma8-client';
 import { modelQueries, type Database, type ModelName } from './model-queries';
@@ -7,12 +7,11 @@ const connectionString = process.env['DATABASE_URL'] || 'postgresql://postgres:p
 
 // Preserve the DTO/result inference of existing HTTP endpoints during the type migration.
 type Operation = keyof ReturnType<typeof modelQueries>;
-type Delegate<M extends ModelName> = PrismaClient[Uncapitalize<M> & keyof PrismaClient];
 type OptionalArguments = 'findMany' | 'findFirst' | 'count';
 export type ModelQueries<M extends ModelName> = {
   [O in Operation]: O extends OptionalArguments
-    ? <A extends Prisma.Args<Delegate<M>, O> = Prisma.Args<Delegate<M>, O>>(args?: A) => Promise<Prisma.Result<Delegate<M>, A, O>>
-    : <A extends Prisma.Args<Delegate<M>, O>>(args: A) => Promise<Prisma.Result<Delegate<M>, A, O>>;
+    ? <const A extends OperationArgs<M, O> = OperationArgs<M, O>>(args?: A) => Promise<OperationResult<M, A, O>>
+    : <const A extends OperationArgs<M, O>>(args: A) => Promise<OperationResult<M, A, O>>;
 };
 type QueryModel = <M extends ModelName>(model: M) => ModelQueries<M>;
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];

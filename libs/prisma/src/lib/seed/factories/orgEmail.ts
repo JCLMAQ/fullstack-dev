@@ -1,6 +1,6 @@
 import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import type { Organization } from '../../generated/prisma/browser';
+import type { Organization } from '../../../index';
 
 export const dataOrgEmail = (orgId: string, orgEmail: string) => {
   const email = faker.internet.email();

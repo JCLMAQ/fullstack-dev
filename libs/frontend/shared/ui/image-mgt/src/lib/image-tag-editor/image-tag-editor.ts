@@ -95,7 +95,7 @@ export class ImageTagEditorComponent {
   readonly dialogRef = inject(MatDialogRef<ImageTagEditorComponent>);
   readonly data = inject<ImageTagEditorData>(MAT_DIALOG_DATA);
 
-  readonly tags = signal<string[]>([...(this.data.image.tags || [])]);
+  readonly tags = signal<string[]>((this.data.image.tags ?? []).filter((tag) => tag !== null));
   readonly isPublic = signal<boolean>(this.data.image.isPublic ?? true);
   readonly separatorKeysCodes: number[] = [ENTER, COMMA];
 

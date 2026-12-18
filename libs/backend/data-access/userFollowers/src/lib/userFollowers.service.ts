@@ -16,9 +16,9 @@ function hasRelationFilter(where: Prisma.UserFollowerLinkWhereInput): boolean {
     (Array.isArray(value) ? value : value ? [value] : []).some(hasRelationFilter));
 }
 
-function simpleConnect(input: { connect?: Prisma.UserWhereUniqueInput }): string | undefined {
-  const connect = input.connect;
-  if (Object.keys(input).length === 1 && connect && Object.keys(connect).length === 1) {
+function simpleConnect(input?: { connect?: Prisma.UserWhereUniqueInput }): string | undefined {
+  const connect = input?.connect;
+  if (input && Object.keys(input).length === 1 && connect && Object.keys(connect).length === 1 && typeof connect.id === 'string') {
     return connect.id;
   }
   return undefined;

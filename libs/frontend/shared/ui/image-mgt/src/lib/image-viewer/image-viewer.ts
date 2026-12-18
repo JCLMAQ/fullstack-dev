@@ -160,13 +160,13 @@ export interface ImageViewerData {
           }
 
           <!-- Tags -->
-          @if (currentImage().tags && currentImage().tags.length > 0) {
+          @if ((currentImage().tags?.length ?? 0) > 0) {
             <div class="metadata-item">
               <strong>{{ 'IMAGE_VIEWER.TAGS' | translate }}:</strong>
               <div class="tags-container">
                 <mat-chip-set>
-                  @for (tag of currentImage().tags; track tag) {
-                    <mat-chip>{{ tag }}</mat-chip>
+                  @for (tag of currentImage().tags ?? []; track $index) {
+                    @if (tag !== null) { <mat-chip>{{ tag }}</mat-chip> }
                   }
                 </mat-chip-set>
               </div>

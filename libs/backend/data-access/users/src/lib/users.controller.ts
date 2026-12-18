@@ -382,6 +382,7 @@ async getUserAddresses(@Param('id') id: string): Promise<Address[]> {
         });
       }
 
+      if (!email) throw new HttpException('L\'email est requis', HttpStatus.BAD_REQUEST);
       const existingUser = await this.usersService.user({ email });
       if (existingUser) {
         const sanitizedData = this.sanitizeUserUpdate(userData as Prisma.UserUpdateInput);

@@ -1,10 +1,6 @@
-/**
- * Re-export browser-safe types only for universal use
- * For backend, import PrismaClientService from @db/prisma-client
- */
-export * from './lib/generated/prisma/browser';
-export * from './lib/generated/prisma/commonInputTypes';
-export * from './lib/generated/prisma/enums';
-export * from './lib/generated/prisma/models';
-export * from './lib/modelsWithRealations/index';
-
+export * from './lib/contract-models';
+export * from './lib/contract-enums';
+export type * from './lib/contract-types';
+export * from './lib/contract-dtos';
+export * as Prisma from './lib/contract-dtos';
+export * from './lib/modelsWithRealations';

@@ -51,86 +51,61 @@
 
 ### 3. Migrations
 
-* **Descriptive names**: `npx prisma migrate dev --name add-order-totals`
-* **Idempotent steps**: avoid imperative SQL in migrations.
-* **Shadow database**: enable in CI to catch drift.
-* **Never edit** migration SQL after it’s applied to any environment.
+* Emit the contract with `pnpm run prisma:contract:emit`.
+* Plan with `pnpm run prisma:migration:plan`, review the planned migration and apply it with `pnpm run prisma-migrate`.
+* Verify the deployed schema with `pnpm run prisma:db:verify`.
 
-### 4. Client Instantiation & Connection Management
+### 4. Client and connection management
 
-* **Singleton pattern**
+Inject `PrismaClientService` from `@db/prisma-client` in backend services.
+Use `getPrisma8()` for native contract-backed queries.
 
-  ```ts
-  // prisma.ts
-  import { PrismaClient } from '../prisma/generated/client';
-  export const prisma = global.prisma || new PrismaClient();
-  if (process.env.NODE_ENV !== 'production') global.prisma = prisma;
-  /```
+### 5. Transactions and batch operations
 
-### 5. Transactions & Batch Operations
+Group dependent writes in a transaction:
 
-* **Multi-step atomicity**:
+```ts
+const db = await this.prisma.getPrisma8();
+await db.transaction(async (tx) => {
+  await tx.orm.public.User.where({ id }).update({ firstName });
+});
+```
 
-  ```ts
-  const result = await prisma.$transaction([
-    prisma.user.create({ data: { /*…*/ } }),
-    prisma.order.create({ data: { /*…*/ } }),
-  ]);
-  /```
-* **Interactive transactions** for long-running flows.
-* **Bulk writes**: chunk large inserts/updates to avoid timeouts.
+Use bulk mutations and limit batch sizes when appropriate.
 
-### 6. Precise Queries & Performance
+### 6. Queries and performance
 
-* **Select only needed fields**:
+Select only needed fields and filter through the contract:
 
-  ```ts
-  await prisma.user.findUnique({
-    where: { id },
-    select: { id: true, email: true },
-  });
-  /```
-* **Avoid N+1**: use `include` or batch `findMany` with `where: { id: { in: [...] } }` or use database joins in prisma.
-* Use **Cursor-based pagination**
+```ts
+const db = await this.prisma.getPrisma8();
+const user = await db.orm.public.User.where({ id }).select('id', 'email').first();
+```
 
-### 7. Raw Queries & Client Extensions
+For request DTOs with dynamic options, use the shared
+`PrismaClientService.query('User')` method. Keep relation projections and
+pagination in the database.
 
-* **Raw SQL** when necessary, safely:
+### 7. Raw queries
 
-  ```ts
-  const users = await prisma.$queryRaw`SELECT * FROM "User" WHERE email = ${email}`;
-  /```
-* **Sanitize inputs** with `Prisma.sql` for complex interpolations.
-* **Client extensions**: use preview feature `clientExtensions` to add common helper methods.
+Use parameterized tagged SQL through `db.raw.sql` when needed. Never concatenate
+request input into SQL.
 
-### 8. Error Handling
+### 8. Error handling
 
-* **Catch specific errors**:
-
-  ```ts
-  try {
-    // …
-  } catch (e) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError) {
-      // P2002: Unique constraint
-    }
-  }
-  /```
-* **Wrap in service-level errors** to add context before bubbling up.
+Use error codes and SQL states from the Prisma 8 driver. The shared
+`isUniqueViolation` helper detects PostgreSQL uniqueness errors. Preserve
+service-level context when propagating errors.
 
 ### 9. Testing
 
-* **In-memory DB** (SQLite) or **Testcontainers** for integration tests.
-* **Mock Prisma Client** for pure unit tests via `jest.mock()` or similar.
+Mock the injected service for unit tests. Use PostgreSQL integration tests for
+schema-specific queries and transaction behavior.
 
-### 10. Logging, Monitoring & Metrics
+### 10. Monitoring
 
-* **Enable query logging** in dev:
-
-  ```ts
-  new PrismaClient({ log: ['query', 'warn', 'error'] });
-  /```
-* **APM integration** (Datadog, Sentry) – capture latency, errors.
+Capture query latency and errors through the Prisma 8 runtime and application
+logging.
 
 ### 11. Security & Best Practices
 
@@ -142,11 +117,4 @@
 ### 12. Environment & Configuration
 
 * **Centralize `DATABASE_URL`** and connection settings in `.env`.
-* **Pin preview features** in `schema.prisma`:
-
-  ```prisma
-  generator client {
-    previewFeatures = ["clientExtensions", "interactiveTransactions"]
-  }
-  /```
-* **Version pinning**: match CLI and client versions in `package.json`.
+* Keep Prisma 8 runtime and CLI versions pinned in `package.json`.

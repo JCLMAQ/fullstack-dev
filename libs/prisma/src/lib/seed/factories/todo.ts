@@ -1,6 +1,6 @@
 import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import type { Organization, Prisma, User } from '../../generated/prisma/browser';
+import type { Organization, Prisma, User } from '../../../index';
 
 export const dataTodo = (
   i: number,

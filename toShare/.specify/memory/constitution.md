@@ -66,7 +66,7 @@ Aucun test unitaire, d’intégration ou E2E ne doit être écrit, maintenu ou e
 - **Validation et sécurité** : forms validés, inputs typés et validés
 - **Soft delete** sur les entités (`isDeleted`, `isDeletedDT`)
 - **Email validation** avec tokens
-- **Import Prisma** : `@db/prisma` pour le service, `@prisma/client` pour les types
+- **Import Prisma** : `@db/prisma-client` pour le service, `@db/prisma` pour les types du contrat Prisma 8
 - **Variables critiques** dans `.env` : `DATABASE_URL`, `API_*`, `NEST_SERVER_*`
 
 ---

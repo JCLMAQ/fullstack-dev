@@ -1,18 +1,11 @@
-import type {
-  Prisma
-} from '../generated/prisma/browser';
+import type { ModelPayload } from '../contract-types';
 
-export type PostWithRelations = Prisma.PostGetPayload<{
+export type PostWithRelations = ModelPayload<'Post', {
   include: {
     groups: true;
     owner: true;
     org: true;
 
-    Users: {
-      include: {
-        user: true,
-      },
-    },
     LikedBys: {
       include: {
         user: true,

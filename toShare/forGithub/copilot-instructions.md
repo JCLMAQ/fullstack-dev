@@ -105,7 +105,7 @@ Headers requis : `x-user-id`, `x-user-role` -->
 ### Services Prisma
 - `PrismaService` : Service de base
 - `EnhancedPrismaService` : Avec politiques ZenStack (recommandé)
-- Import : `@db/prisma` pour le service, `@prisma/client` pour les types
+- Import : `@db/prisma-client` pour le service, `@db/prisma` pour les types du contrat Prisma 8
 
 ### Configuration Environment
 Variables critiques à définir dans `.env` :

@@ -15,7 +15,6 @@ node -p "'Architecture Node: ' + process.arch"
 nx --version
 
 echo "🎯 Régénération Prisma..."
-pnpm run prisma:generate
 pnpm run prisma:contract:emit
 
 echo "🐳 Redémarrage Docker..."

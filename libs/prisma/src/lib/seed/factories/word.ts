@@ -1,6 +1,6 @@
 import type { SeedOrm } from '../seed-orm';
-import { DictioEntryType } from '../../generated/prisma/enums';
-import type { Prisma } from '../../generated/prisma/browser';
+import { DictioEntryType } from '../../contract-enums';
+import type { Prisma } from '../../../index';
 
 export const dataWord = (
   slug: string,

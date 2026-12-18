@@ -1,6 +1,6 @@
 import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import type { Post, User } from '../../generated/prisma/browser';
+import type { Post, User } from '../../../index';
 
 export const createCommentsForPost = async (
   post: Pick<Post, 'id' | 'ownerId'>,

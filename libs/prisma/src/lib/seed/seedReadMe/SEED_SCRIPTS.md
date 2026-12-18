@@ -180,8 +180,8 @@ Vérifier que Docker est en cours d'exécution:
 pnpm run db:docker:up
 ```
 
-### Erreur: "Prisma client not generated"
-Générer le client Prisma:
+### Contrat Prisma obsolète
+Régénérer le contrat et les types Prisma 8:
 ```bash
 pnpm run prisma:generate
 ```

@@ -260,7 +260,7 @@ export class ImageGalleryComponent {
 
   toggleCarouselTag(image: Image, event: Event): void {
     event.stopPropagation();
-    const tags = image.tags || [];
+    const tags = (image.tags ?? []).filter((tag) => tag !== null);
     const hasCarouselTag = tags.includes('carousel');
 
     const updatedTags = hasCarouselTag

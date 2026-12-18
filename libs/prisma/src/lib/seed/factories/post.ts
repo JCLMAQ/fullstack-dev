@@ -1,6 +1,6 @@
 import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import type { Category, Organization, User } from '../../generated/prisma/browser';
+import type { Category, Organization, User } from '../../../index';
 
 export const createPost = async (
   iOrg: number,

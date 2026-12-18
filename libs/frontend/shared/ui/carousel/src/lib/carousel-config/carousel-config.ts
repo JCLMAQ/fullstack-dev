@@ -183,7 +183,7 @@ export class CarouselConfig {
     try {
       // Pour chaque image sélectionnée, retirer le tag carousel
       const updatePromises = selected.map(image => {
-        const tags = (image.tags || []).filter(tag => tag !== 'carousel');
+        const tags = (image.tags ?? []).filter((tag): tag is string => tag !== null && tag !== 'carousel');
         return this.imageService.updateImage(image.id, { tags });
       });
 
@@ -217,7 +217,7 @@ export class CarouselConfig {
     try {
       // Pour chaque image sélectionnée, toggler le tag carousel
       const updatePromises = selected.map(image => {
-        const currentTags = image.tags || [];
+        const currentTags = (image.tags ?? []).filter((tag) => tag !== null);
         const hasCarouselTag = currentTags.includes('carousel');
 
         const tags = hasCarouselTag

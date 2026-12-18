@@ -1,6 +1,6 @@
 import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import type { Prisma } from '../../generated/prisma/browser';
+import type { Prisma } from '../../../index';
 
 export const dataAppEmailDomain = (): Prisma.AppEmailDomainCreateInput => ({
   domain: faker.internet.domainName(),

@@ -1,6 +1,5 @@
 allowBuilds:
   '@parcel/watcher': false
-  '@prisma/engines': true
   '@scarf/scarf': false
   '@swc/core': true
   bcrypt: true
@@ -10,7 +9,6 @@ allowBuilds:
   msgpackr-extract: false
   nx: true
   prisma: true
-  prisma-zod-generator: true
   unrs-resolver: false
   workerd: true
 minimumReleaseAgeExclude:

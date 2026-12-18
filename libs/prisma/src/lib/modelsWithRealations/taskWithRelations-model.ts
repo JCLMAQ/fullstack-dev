@@ -1,8 +1,8 @@
-import type { Prisma } from '../generated/prisma/browser';
+import type { ModelPayload } from '../contract-types';
 
-export type TaskWithRelations = Prisma.TaskGetPayload<{
+export type TaskWithRelations = ModelPayload<'Task', {
   include: {
-    Todo: true;
+    todo: true;
     owner: true;
     org: true;
     groups: true;

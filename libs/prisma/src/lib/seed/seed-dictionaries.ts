@@ -1,4 +1,4 @@
-import { DictioEntryType } from '../generated/prisma/enums';
+import { DictioEntryType } from '../contract-enums';
 import { createPrisma8Client } from '../prisma8-client';
 
 const connectionString =

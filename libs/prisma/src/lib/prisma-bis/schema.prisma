@@ -1,17 +1,3 @@
 datasource db {
   provider = "postgresql"
 }
-
-generator client {
-  provider               = "prisma-client"
-  output                 = "./generated/prisma"
-  generatedFileExtension = "ts"
-  importFileExtension    = "ts"
-}
-
-generator zod {
-  provider               = "prisma-zod-generator"
-  output                 = "./generated/zod"
-  generatedFileExtension = "ts"
-  importFileExtension    = "ts"
-}
