@@ -92,7 +92,7 @@
       </mat-menu>
 
       <!-- Pages selection menu -->
-      <button class="menu-button" mat-icon-button [matMenuTriggerFor]="submenu">
+      <button class="menu-button" mat-icon-button aria-label="Menu" [matMenuTriggerFor]="submenu">
         <mat-icon>more_vert</mat-icon>
       </button>
 
@@ -127,6 +127,13 @@
             <mat-icon>tune</mat-icon>
             <span>{{"ToolBarMenu.Choices" | translate}}</span>
           </button>
+        @if (canOpenStudio()) {
+          <mat-divider></mat-divider>
+          <a mat-menu-item routerLink="/prisma-studio">
+            <mat-icon>storage</mat-icon>
+            <span>Prisma Studio</span>
+          </a>
+        }
       </mat-menu>
 
 </mat-toolbar>

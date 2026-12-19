@@ -1,4 +1,4 @@
-import { Component, inject, viewChild } from '@angular/core';
+import { Component, computed, inject, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDivider } from '@angular/material/divider';
 import { MatIcon } from '@angular/material/icon';
@@ -6,7 +6,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenav } from '@angular/material/sidenav';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AppStore } from '@fe/stores';
 import { UserAvatar } from '@fe/user-avatar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -18,6 +18,7 @@ import { ThemeService } from '../../services/themes/theme-service';
   selector: 'lib-header',
   imports: [
     MatToolbar,
+    RouterLink,
     MatIcon,
     MatButtonModule,
     MatMenuModule,
@@ -35,6 +36,13 @@ export class Header {
 
   appStore = inject(AppStore);
   router = inject(Router);
+
+  protected readonly canOpenStudio = computed(() => {
+    const user = this.appStore.user();
+    // Le profil IAM expose Role, le modèle Prisma expose Roles.
+    const roles = user && 'Role' in user ? user.Role : user?.Roles;
+    return Array.isArray(roles) && roles.includes('SUPERADMIN');
+  });
 
   // dictionaryStore = inject(DictionaryStore);
   ngxtranslateService = inject(TranslateService);
