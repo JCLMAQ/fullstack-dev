@@ -1,12 +1,10 @@
 import { UnsupportedMediaTypeException } from '@nestjs/common';
-import 'multer';
+import type { MulterOptions } from '@nestjs/platform-express/multer/interfaces/multer-options.interface';
 
-export function fileMimetypeFilter(...mimetypes: string[]) {
-  return (
-    req: any,
-    file: Express.Multer.File,
-    callback: (error: Error | null, acceptFile: boolean) => void,
-  ) => {
+export function fileMimetypeFilter(
+  ...mimetypes: string[]
+): NonNullable<MulterOptions['fileFilter']> {
+  return (_req, file, callback) => {
     if (mimetypes.some((m) => file.mimetype.includes(m))) {
       callback(null, true);
     } else {

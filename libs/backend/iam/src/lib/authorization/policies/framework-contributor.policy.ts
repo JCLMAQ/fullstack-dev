@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ActiveUserData } from '../../interfaces/active-user-data.interface';
+import type { ActiveUserData } from '@be/common';
 import { PolicyHandler } from './interfaces/policy-handler.interface';
 import { Policy } from './interfaces/policy.interface';
 import { PolicyHandlerStorage } from './policy-handlers.storage';

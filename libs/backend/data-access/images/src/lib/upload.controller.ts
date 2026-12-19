@@ -11,6 +11,7 @@ import {
     UseInterceptors
 } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
+import type { MulterOptions } from '@nestjs/platform-express/multer/interfaces/multer-options.interface';
 import { IsOptional, IsString } from 'class-validator';
 import { existsSync, mkdirSync } from 'fs';
 import { diskStorage } from 'multer';
@@ -18,7 +19,7 @@ import { extname, join } from 'path';
 import { v4 as uuidv4 } from 'uuid';
 import { ImagesService } from './images.service';
 // Configuration Multer
-const multerConfig = {
+const multerConfig: MulterOptions = {
   storage: diskStorage({
     destination: (req: unknown, file: Express.Multer.File, cb: (error: Error | null, destination: string) => void) => {
       // Stockage direct dans uploads/images
@@ -42,7 +43,7 @@ const multerConfig = {
     fileSize: 10 * 1024 * 1024, // 10MB max
     files: 10 // Maximum 10 fichiers simultanés
   },
-  fileFilter: (req: unknown, file: Express.Multer.File, cb: (error: Error | null, acceptFile: boolean) => void) => {
+  fileFilter: (_req, file, cb) => {
     // Types d'images autorisés
     const allowedMimeTypes = [
       'image/jpeg',
@@ -60,6 +61,22 @@ const multerConfig = {
     }
   }
 };
+
+function storedImage(file: Express.Multer.File) {
+  if (!file.filename || !file.path) {
+    throw new BadRequestException('Nom ou chemin du fichier stocké manquant');
+  }
+
+  return {
+    filename: file.filename,
+    originalName: file.originalname,
+    mimeType: file.mimetype,
+    fileSize: file.size,
+    storageType: 'local',
+    storagePath: file.path,
+    storageUrl: `/uploads/images/${file.filename}`,
+  };
+}
 
 // DTO pour les métadonnées d'upload
 export class UploadMetadataDto {
@@ -135,22 +152,13 @@ export class UploadController {
     const uploadedById = metadata.uploadedById || 'system';
     console.log('Using uploadedById:', uploadedById);
 
+    const stored = storedImage(file);
     try {
       // Parse des tags si fournis comme string
       const tags = metadata.tags ? metadata.tags.split(',').map(tag => tag.trim()) : [];
 
-      // Extraire le chemin relatif depuis uploads/
-      const relativePath = file.path.split('uploads')[1].replace(/\\/g, '/');
-
-      // Création de l'enregistrement image avec métadonnées
       const imageData = {
-        filename: file.filename,
-        originalName: file.originalname,
-        mimeType: file.mimetype,
-        fileSize: file.size,
-        storageType: 'local',
-        storagePath: file.path,
-        storageUrl: `/uploads${relativePath}`, // URL avec année/mois pour accès public
+        ...stored,
         uploadedById: uploadedById,
         altText: metadata.altText,
         description: metadata.description,
@@ -197,23 +205,15 @@ export class UploadController {
     // Utiliser 'system' comme valeur par défaut si uploadedById n'est pas fourni
     const uploadedById = metadata.uploadedById || 'system';
 
+    const storedFiles = files.map(storedImage);
     try {
       const tags = metadata.tags ? metadata.tags.split(',').map(tag => tag.trim()) : [];
       const uploadedImages: Image[] = [];
 
       // Upload de chaque fichier
-      for (const [index, file] of files.entries()) {
-        // Extraire le chemin relatif depuis uploads/
-        const relativePath = file.path.split('uploads')[1].replace(/\\/g, '/');
-
+      for (const [index, stored] of storedFiles.entries()) {
         const imageData = {
-          filename: file.filename,
-          originalName: file.originalname,
-          mimeType: file.mimetype,
-          fileSize: file.size,
-          storageType: 'local',
-          storagePath: file.path,
-          storageUrl: `/uploads${relativePath}`,
+          ...stored,
           uploadedById: uploadedById,
           altText: metadata.altText,
           description: metadata.description,
@@ -264,18 +264,10 @@ export class UploadController {
       throw new BadRequestException('uploadedById et profileUserId sont requis');
     }
 
+    const stored = storedImage(file);
     try {
-      // Extraire le chemin relatif depuis uploads/
-      const relativePath = file.path.split('uploads')[1].replace(/\\/g, '/');
-
       const imageData = {
-        filename: file.filename,
-        originalName: file.originalname,
-        mimeType: file.mimetype,
-        fileSize: file.size,
-        storageType: 'local',
-        storagePath: file.path,
-        storageUrl: `/uploads${relativePath}`,
+        ...stored,
         uploadedById: metadata.uploadedById,
         profileUserId: metadata.profileUserId,
         associatedId: metadata.profileUserId,

@@ -5,10 +5,6 @@ import {
   MulterOptions
 } from '@nestjs/platform-express/multer/interfaces/multer-options.interface';
 import { ApiBody, ApiConsumes } from '@nestjs/swagger';
-import {
-  ReferenceObject,
-  SchemaObject
-} from '@nestjs/swagger/dist/interfaces/open-api-spec.interface';
 
 export type UploadFields = MulterField & { required?: boolean };
 
@@ -16,13 +12,9 @@ export function ApiFileFields(
   uploadFields: UploadFields[],
   localOptions?: MulterOptions,
 ) {
-  const bodyProperties: Record<string, SchemaObject | ReferenceObject> =
-    Object.assign(
-      {},
-      ...uploadFields.map((field) => {
-        return { [field.name]: { type: 'string', format: 'binary' } };
-      }),
-    );
+  const bodyProperties = Object.fromEntries(
+    uploadFields.map(({ name }) => [name, { type: 'string', format: 'binary' } as const]),
+  );
   const apiBody = ApiBody({
     schema: {
       type: 'object',

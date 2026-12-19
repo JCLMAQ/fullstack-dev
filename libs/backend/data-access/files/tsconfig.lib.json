@@ -3,7 +3,10 @@
   "compilerOptions": {
     "outDir": "../../../../dist/out-tsc",
     "declaration": true,
-    "types": ["node"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "resolveJsonModule": true,
+    "types": ["node", "multer"],
     "target": "es2021",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,

@@ -5,7 +5,7 @@ import { Directive, ElementRef, HostListener, Input } from '@angular/core';
   selector: '[appMinLength]',
 })
 export class MinLengthDirective {
-  @Input('appMinLength') minLength: number;
+  @Input('appMinLength') minLength = 0;
   constructor(private el: ElementRef) {}
   @HostListener('input') onInput() {
     const inputValue: string = this.el.nativeElement.value;
