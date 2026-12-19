@@ -31,7 +31,7 @@ export class RefreshTokenIdsStorage {
 
   async invalidate(userId: string): Promise<void> {
     const db = await this.prismaService.getPrisma8();
-    const deleted = await db.orm.public.RefreshToken.where({ userId: this.getKey(userId) }).delete();
+    const deleted = await db.orm.public.RefreshToken.where({ userId: this.getKey(userId) }).deleteFirst();
     if (!deleted) throw new NotFoundException('Refresh token not found');
   }
 

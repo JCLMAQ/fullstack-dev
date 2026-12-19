@@ -1,7 +1,8 @@
 import { DatePipe } from '@angular/common';
-import type { HttpResourceRef } from '@angular/common/http';
+import { Apollo } from 'apollo-angular';
+import { map } from 'rxjs';
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { apply, disabled, form, FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -25,7 +26,7 @@ import { UserOrganizationsService } from '@fe/services';
 import { baseTextSchema, baseTextSchemRequired, FieldError } from '@fe/signalform-utilities';
 import { AppStore } from '@fe/stores';
 import { TranslatePipe } from '@ngx-translate/core';
-import { PostService } from '../services/post-service';
+import { PostDetailDocument } from '../services/posts.generated';
 import { PostStore } from '../store/post-store';
 
 type PostFormData = {
@@ -84,7 +85,7 @@ const defaultPostData: PostFormData = {
 export class PostDetail {
   protected readonly store = inject(PostStore);
   private readonly appStore = inject(AppStore);
-  private readonly postService = inject(PostService);
+  private readonly apollo = inject(Apollo);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -99,8 +100,17 @@ export class PostDetail {
 
   protected readonly mode = signal<'view' | 'edit' | 'add'>('view');
   protected readonly postId = signal<string | null>(null);
-  private readonly loadedPost = signal<PostWithRelations | null>(null);
-  private readonly postResourceRef = signal<HttpResourceRef<PostWithRelations | null> | null>(null);
+  protected readonly detail = rxResource({
+    params: () => this.postId() ?? undefined,
+    stream: ({ params: id }) => this.apollo.query({
+      query: PostDetailDocument,
+      variables: { id },
+      fetchPolicy: 'no-cache',
+    }).pipe(map(({ data }) => {
+      const post = data?.post;
+      return post ? { ...post, createdAt: new Date(post.createdAt), updatedAt: new Date(post.updatedAt) } : null;
+    })),
+  });
 
   protected readonly postData = signal<PostFormData>(defaultPostData);
 
@@ -118,7 +128,7 @@ export class PostDetail {
   });
 
   private readonly organizations = inject(UserOrganizationsService)
-    .getResource(() => this.appStore.user()?.id);
+    .viewerOrganizations(() => this.appStore.user()?.id);
   protected readonly orgIdOptions = computed(() =>
     this.organizations.hasValue() ? this.organizations.value() : [],
   );
@@ -128,18 +138,16 @@ export class PostDetail {
   protected readonly currentPost = computed(() => {
     const id = this.postId();
     if (!id) return null;
-    const storeItem = this.store.posts().find((p) => p.id === id);
-    if (storeItem) return storeItem;
-    return this.loadedPost();
+    return this.store.posts().find(p => p.id === id) ?? (this.detail.hasValue() ? this.detail.value() : null);
   });
 
-  protected readonly tagsCount = computed(() => this.currentPost()?.Tags?.length ?? 0);
-  protected readonly categoriesCount = computed(() => this.currentPost()?.Categories?.length ?? 0);
-  protected readonly commentsCount = computed(() => this.currentPost()?.Comments?.length ?? 0);
-  protected readonly likesCount = computed(() => this.currentPost()?.LikedBys?.length ?? 0);
-  protected readonly groupsCount = computed(() => this.currentPost()?.groups?.length ?? 0);
-  protected readonly imagesCount = computed(() => this.currentPost()?.Images?.length ?? 0);
-  protected readonly filesCount = computed(() => this.currentPost()?.Files?.length ?? 0);
+  protected readonly tagsCount = computed(() => this.detail.value()?.tagsCount ?? '–');
+  protected readonly categoriesCount = computed(() => this.detail.value()?.categoriesCount ?? '–');
+  protected readonly commentsCount = computed(() => this.detail.value()?.commentsCount ?? '–');
+  protected readonly likesCount = computed(() => this.detail.value()?.likesCount ?? '–');
+  protected readonly groupsCount = computed(() => this.detail.value()?.groupsCount ?? '–');
+  protected readonly imagesCount = computed(() => this.detail.value()?.imagesCount ?? '–');
+  protected readonly filesCount = computed(() => this.detail.value()?.filesCount ?? '–');
 
   constructor() {
     effect(() => {
@@ -176,31 +184,6 @@ export class PostDetail {
       if (Number.isInteger(tabIndex) && tabIndex >= 0) {
         this.store.setSelectedTabIndex(tabIndex);
       }
-    });
-
-    effect(() => {
-      const id = this.postId();
-      if (!id) {
-        this.loadedPost.set(null);
-        return;
-      }
-
-      const existsInStore = this.store.posts().find((p) => p.id === id);
-      if (existsInStore) {
-        this.loadedPost.set(null);
-        return;
-      }
-
-      this.postResourceRef.set(this.postService.getPostByIdResource(id));
-    });
-
-    effect(() => {
-      const resourceRef = this.postResourceRef();
-      if (!resourceRef) {
-        this.loadedPost.set(null);
-        return;
-      }
-      this.loadedPost.set(resourceRef.value());
     });
 
     effect(() => {
@@ -242,13 +225,10 @@ export class PostDetail {
     return this.orgIdOptions().find((org) => org.id === orgId)?.name ?? orgId;
   }
 
-  protected ownerDisplayName(post: PostWithRelations | null): string {
-    if (!post) return '';
-    const owner = (post as any).owner;
-    if (!owner) return post.ownerId ?? '';
-    const name = `${owner.firstName ?? ''} ${owner.lastName ?? ''}`.trim();
-    return name || owner.email || post.ownerId ?? '';
-  }
+  protected readonly ownerDisplayName = computed(() => {
+    const owner = this.detail.value()?.owner;
+    return [owner?.firstName, owner?.lastName].filter(Boolean).join(' ') || this.currentPost()?.ownerId || '';
+  });
 
   protected save(): void {
     if (!this.postForm().valid()) {

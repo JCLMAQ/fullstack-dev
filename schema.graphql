@@ -1,0 +1,97 @@
+type DictionaryLanguage {
+  id: Int!
+  code: String!
+  name: String!
+}
+
+type DictionaryTranslation {
+  id: Int!
+  languageId: Int!
+  text: String!
+  definition: String
+  language: DictionaryLanguage!
+}
+
+type DictionaryWord {
+  id: Int!
+  slug: String!
+  type: DictionaryEntryType!
+  createdAt: DateTime!
+  translations: [DictionaryTranslation!]!
+}
+
+enum DictionaryEntryType {
+  WORD
+  PHRASE
+  SENTENCE
+  IDIOM
+  TAG
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type ViewerOrganization {
+  id: ID!
+  name: String!
+  description: String
+}
+
+type Viewer {
+  id: ID!
+  firstName: String
+  lastName: String
+  nickName: String
+  organizations: [ViewerOrganization!]!
+}
+
+type PostOwner {
+  id: ID!
+  firstName: String
+  lastName: String
+}
+
+type PostLabel {
+  id: ID!
+  name: String!
+}
+
+type PostSummary {
+  id: ID!
+  title: String!
+  createdAt: DateTime!
+}
+
+type Post {
+  id: ID!
+  title: String!
+  createdAt: DateTime!
+  numSeq: Int!
+  updatedAt: DateTime!
+  content: String
+  orderPost: Int
+  orgId: ID
+  ownerId: ID!
+  isPublic: Boolean!
+  published: Boolean!
+  owner: PostOwner!
+  tags: [PostLabel!]!
+  categories: [PostLabel!]!
+  tagsCount: Int!
+  categoriesCount: Int!
+  commentsCount: Int!
+  groupsCount: Int!
+  imagesCount: Int!
+  filesCount: Int!
+  likesCount: Int!
+}
+
+type Query {
+  posts(take: Int! = 20, skip: Int! = 0): [PostSummary!]!
+  post(id: ID!): Post
+  dictionaryLanguages: [DictionaryLanguage!]!
+  dictionaryWords(afterId: Int! = 0, take: Int! = 100): [DictionaryWord!]!
+  viewer: Viewer
+}

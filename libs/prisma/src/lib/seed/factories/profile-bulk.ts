@@ -26,7 +26,7 @@ export const assignProfilesToUsers = async (
 ): Promise<void> => {
   for (const user of users) {
     const randomProfile = faker.helpers.arrayElement(profiles);
-    await orm.User.where({ id: user.id }).update({
+    await orm.User.where({ id: user.id }).updateFirst({
       Profiles: (relation) => relation.connect({ id: randomProfile.id }),
     });
   }

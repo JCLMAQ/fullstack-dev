@@ -1,0 +1,23 @@
+query PostDetail($id: ID!) {
+  post(id: $id) {
+    id
+    title
+    content
+    numSeq
+    orderPost
+    createdAt
+    updatedAt
+    ownerId
+    orgId
+    published
+    isPublic
+    owner { firstName lastName }
+    tagsCount
+    categoriesCount
+    commentsCount
+    groupsCount
+    imagesCount
+    filesCount
+    likesCount
+  }
+}

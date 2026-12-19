@@ -97,7 +97,7 @@ export class AccountValidationService {
         if (!consumed) return false;
 
         const user = await tx.orm.public.User.where({ id: tokenRecord.userId })
-          .update({ isValidated: new Date() });
+          .updateFirst({ isValidated: new Date() });
         if (!user) throw new Error('User not found');
         return true;
       });

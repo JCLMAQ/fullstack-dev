@@ -1,6 +1,11 @@
 import { PrismaClientService } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
+// File-backed avatars use the profile relation, independently of User.photoUrl.
+function activeAvatar(userId: string) {
+  return { ownerId: userId, profileUserId: userId, category: 'avatar', isDeleted: 0 };
+}
+
 @Injectable()
 export class AvatarService {
   constructor(private prisma: PrismaClientService) {}
@@ -26,7 +31,11 @@ export class AvatarService {
       if (!user) throw new Error('Utilisateur non trouvé');
 
       const files = tx.orm.public.File;
+      const current = await files.where(activeAvatar(userId)).select('id').first();
       const fields = {
+        originalName: fileName,
+        mimeType,
+        fileSize,
         name: fileName,
         storageName: `avatar_${userId}_${Date.now()}`,
         type: mimeType,
@@ -34,8 +43,8 @@ export class AvatarService {
         size: fileSize,
       };
 
-      if (user.avatarFileId) {
-        const avatar = await files.where({ id: user.avatarFileId }).update(fields);
+      if (current) {
+        const avatar = await files.where({ id: current.id, ...activeAvatar(userId) }).updateFirst(fields);
         if (!avatar) throw new Error('Fichier avatar non trouvé');
         return avatar.id;
       }
@@ -43,16 +52,10 @@ export class AvatarService {
       const avatar = await files.create({
         ...fields,
         filename: fields.storageName,
-        originalName: fileName,
-        mimeType,
-        fileSize,
-        ownerId: userId,
-        orgId: user.orgId || 'default-org-id',
+        ...activeAvatar(userId),
         published: true,
         isPublic: false,
-        isDeleted: 0,
       });
-      await users.update({ avatarFileId: avatar.id });
       return avatar.id;
     });
   }
@@ -62,9 +65,8 @@ export class AvatarService {
    */
   async getAvatarBase64(userId: string): Promise<string | null> {
     const db = await this.prisma.getPrisma8();
-    const user = await db.orm.public.User.where({ id: userId }).include('avatarFile').first();
-
-    return user?.avatarFile?.data || null;
+    const avatar = await db.orm.public.File.where(activeAvatar(userId)).select('data').first();
+    return avatar?.data ?? null;
   }
 
   /**
@@ -75,11 +77,9 @@ export class AvatarService {
     await db.transaction(async (tx) => {
       const users = tx.orm.public.User.where({ id: userId });
       const user = await users.forNoKeyUpdate().first();
-      if (!user?.avatarFileId) return;
-
-      await tx.orm.public.File.where({ id: user.avatarFileId })
-        .updateAndCount({ isDeleted: 1, isDeletedDT: new Date() });
-      await users.update({ avatarFileId: null });
+      if (!user) return;
+      await tx.orm.public.File.where(activeAvatar(userId))
+        .updateFirst({ isDeleted: 1, isDeletedDT: new Date() });
     });
   }
 }

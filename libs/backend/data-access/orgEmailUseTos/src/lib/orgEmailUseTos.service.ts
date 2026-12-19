@@ -213,7 +213,7 @@ export class OrgEmailUseTosService {
     const db = await this.prisma.getPrisma8();
     const updated = await db.orm.public.OrgEmailUseTo.where({ id, isDeleted: 0 })
       .include('emailOrg', (email) => email.include('org'))
-      .update({
+      .updateFirst({
         isDeleted: 1,
         isDeletedDT: new Date(),
         updatedAt: new Date(),
@@ -238,7 +238,7 @@ export class OrgEmailUseTosService {
     const db = await this.prisma.getPrisma8();
     const updated = await db.orm.public.OrgEmailUseTo.where({ id, isDeleted: orgEmailUseTo.isDeleted })
       .include('emailOrg', (email) => email.include('org'))
-      .update({
+      .updateFirst({
         isDeleted: 0,
         isDeletedDT: null,
         updatedAt: new Date(),
@@ -252,7 +252,7 @@ export class OrgEmailUseTosService {
    */
   async hardDelete(id: number): Promise<void> {
     const db = await this.prisma.getPrisma8();
-    const deleted = await db.orm.public.OrgEmailUseTo.where({ id }).delete();
+    const deleted = await db.orm.public.OrgEmailUseTo.where({ id }).deleteFirst();
     if (!deleted) throw new NotFoundException(`Organization email use to with ID ${id} not found`);
   }
 
@@ -265,7 +265,7 @@ export class OrgEmailUseTosService {
     const db = await this.prisma.getPrisma8();
     const updated = await db.orm.public.OrgEmailUseTo.where({ id, isDeleted: 0 })
       .include('emailOrg', (email) => email.include('org'))
-      .update({
+      .updateFirst({
         published: !orgEmailUseTo.published,
         updatedAt: new Date(),
       });
@@ -282,7 +282,7 @@ export class OrgEmailUseTosService {
     const db = await this.prisma.getPrisma8();
     const updated = await db.orm.public.OrgEmailUseTo.where({ id, isDeleted: 0 })
       .include('emailOrg', (email) => email.include('org'))
-      .update({
+      .updateFirst({
         isPublic: !orgEmailUseTo.isPublic,
         updatedAt: new Date(),
       });
@@ -299,7 +299,7 @@ export class OrgEmailUseTosService {
     const db = await this.prisma.getPrisma8();
     const updated = await db.orm.public.OrgEmailUseTo.where({ id, isDeleted: 0 })
       .include('emailOrg', (email) => email.include('org'))
-      .update({
+      .updateFirst({
         isActiv: !orgEmailUseTo.isActiv,
         updatedAt: new Date(),
       });

@@ -1,4 +1,7 @@
-import { and, not, or, type Condition } from '@prisma/orm-postgres/orm-client';
+import { and, not, or, type Condition as SqlCondition } from '@prisma/orm-postgres/orm-client';
+import type { Contract } from '../../../../prisma/src/lib/generated/contract/contract.d';
+
+export type Condition = SqlCondition<Contract>;
 
 type Scalar = string | number | boolean | Date | null;
 type ScalarType = 'string' | 'number' | 'boolean' | 'date';

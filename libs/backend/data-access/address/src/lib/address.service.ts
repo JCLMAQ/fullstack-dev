@@ -113,7 +113,7 @@ export class AddressService {
   async remove(id: number): Promise<Address> {
     try {
       const db = await this.prisma.getPrisma8();
-      const deleted = await db.orm.public.Address.where({ id }).delete();
+      const deleted = await db.orm.public.Address.where({ id }).deleteFirst();
       if (!deleted) throw new NotFoundException(`Address with ID ${id} not found`);
       return deleted;
     } catch (error) {
@@ -183,7 +183,7 @@ export class AddressService {
           .updateAndCount({ isPrimary: false });
         const updated = await addresses.where({ id, userId: address.userId })
           .include('user')
-          .update({ isPrimary: true });
+          .updateFirst({ isPrimary: true });
         if (!updated) throw new NotFoundException(`Address with ID ${id} not found`);
         return updated;
       });

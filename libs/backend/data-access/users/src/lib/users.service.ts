@@ -1,4 +1,4 @@
-import { Address, Organization, Prisma, User, UserWithBasicRelations, UserWithRelations } from '@db/prisma';
+import { Address, Organization, Prisma, type SelectDto, User, UserWithBasicRelations, UserWithRelations } from '@db/prisma';
 import { atOrAfterCursor, createScalarFilters, PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { and } from '@prisma/orm-postgres/orm-client';
@@ -98,6 +98,16 @@ function userWrite(data: Prisma.UserCreateInput | Prisma.UserUpdateInput, update
 export class UsersService {
   constructor(private readonly prisma: PrismaClientService) {}
 
+  async viewer(id: string, select: SelectDto<'User'>) {
+    const row = await this.prisma.query('User').findFirst({
+      where: { id, isDeleted: 0, isSuspended: null },
+      select,
+    });
+    if (!row) return null;
+    const { Orgs, ...user } = row;
+    return { ...user, organizations: Orgs };
+  }
+
   async user(where: Prisma.UserWhereUniqueInput): Promise<User | null> {
     return this.getOneUserByUnique(where);
   }
@@ -158,14 +168,14 @@ export class UsersService {
     const db = await this.prisma.getPrisma8();
     const user = await db.orm.public.User
       .where((row) => and(...userFilters(row, uniqueFilter(where))))
-      .update({ ...fields, updatedAt: (fields['updatedAt'] as Date | undefined) ?? new Date() });
+      .updateFirst({ ...fields, updatedAt: (fields['updatedAt'] as Date | undefined) ?? new Date() });
     if (!user) throw new NotFoundException('User not found');
     return user as User;
   }
 
   async deleteUser(where: Prisma.UserWhereUniqueInput): Promise<User> {
     const db = await this.prisma.getPrisma8();
-    const user = await db.orm.public.User.where((row) => and(...userFilters(row, uniqueFilter(where)))).delete();
+    const user = await db.orm.public.User.where((row) => and(...userFilters(row, uniqueFilter(where)))).deleteFirst();
     if (!user) throw new NotFoundException('User not found');
     return user as User;
   }

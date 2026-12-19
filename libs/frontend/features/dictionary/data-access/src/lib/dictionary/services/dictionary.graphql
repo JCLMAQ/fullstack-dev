@@ -1,0 +1,18 @@
+query DictionaryPage($afterId: Int!, $take: Int!, $withLanguages: Boolean!) {
+  dictionaryLanguages @include(if: $withLanguages) {
+    id
+    code
+    name
+  }
+  dictionaryWords(afterId: $afterId, take: $take) {
+    id
+    slug
+    type
+    createdAt
+    translations {
+      id
+      languageId
+      text
+    }
+  }
+}

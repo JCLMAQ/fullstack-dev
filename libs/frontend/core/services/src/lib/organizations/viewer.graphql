@@ -1,0 +1,9 @@
+query ViewerOrganizations {
+  viewer {
+    id
+    organizations {
+      id
+      name
+    }
+  }
+}

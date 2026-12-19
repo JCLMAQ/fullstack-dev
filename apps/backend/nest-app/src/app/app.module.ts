@@ -1,3 +1,5 @@
+import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { GraphQLModule } from '@nestjs/graphql';
 import { AddressModule } from '@be/address';
 import { AppEmailDomainsModule } from '@be/appEmailDomains';
 import { CategoriesModule } from '@be/categories';
@@ -45,6 +47,14 @@ import { AppService } from './app.service';
 
 @Module({
   imports: [
+    GraphQLModule.forRoot<ApolloDriverConfig>({
+      driver: ApolloDriver,
+      autoSchemaFile: true,
+      useGlobalPrefix: true,
+      playground: false,
+      introspection: process.env.NODE_ENV !== 'production',
+      includeStacktraceInErrorResponses: false,
+    }),
     PrismaClientModule,
     DbConfigModule,
     ExceptionFilterModule,

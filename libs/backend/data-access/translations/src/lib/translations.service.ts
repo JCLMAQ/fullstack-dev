@@ -89,7 +89,7 @@ export class TranslationsService {
       const deleted = await db.orm.public.Translation.where({ id })
         .include('language')
         .include('word')
-        .delete();
+        .deleteFirst();
       if (!deleted) throw new Error(`Translation with ID ${id} not found`);
       return deleted;
     } catch (error) {

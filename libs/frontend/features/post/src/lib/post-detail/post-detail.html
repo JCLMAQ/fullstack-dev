@@ -1,5 +1,5 @@
 <div class="container">
-	@if (store.isLoading()) {
+	@if (store.isLoading() || detail.isLoading()) {
 		<div class="loading-spinner">
 			<mat-spinner></mat-spinner>
 		</div>
@@ -10,7 +10,11 @@
 		<div class="post-id-muted">{{ postForm().value().id }}</div>
 	</div>
 
-	<div class="content">
+	@if (detail.error() || (detail.hasValue() && !detail.value())) {
+    <p role="alert">Post indisponible.</p>
+    <button mat-button type="button" (click)="detail.reload()">Réessayer</button>
+  } @else if (!postId() || detail.hasValue()) {
+  <div class="content">
 		<mat-card class="form-card">
 			<mat-card-content>
 				<form class="form-container">
@@ -191,7 +195,7 @@
 
 										<mat-form-field appearance="outline">
 											<mat-label>Owner</mat-label>
-											<input matInput [value]="ownerDisplayName(currentPost())" readonly />
+											<input matInput [value]="ownerDisplayName()" readonly />
 										</mat-form-field>
 
 										<mat-form-field appearance="outline">
@@ -273,4 +277,5 @@
 			<mat-icon>exit_to_app</mat-icon>
 		</button>
 	</mat-toolbar>
+  }
 </div>

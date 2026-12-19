@@ -24,7 +24,7 @@ export class AvatarBase64Service {
 
     // Sauvegarder directement dans photoUrl
     const db = await this.prisma.getPrisma8();
-    const user = await db.orm.public.User.where({ id: userId }).update({
+    const user = await db.orm.public.User.where({ id: userId }).updateFirst({
       photoUrl: base64Data,
     });
     if (!user) throw new Error('User not found');
@@ -53,7 +53,7 @@ export class AvatarBase64Service {
    */
   async deleteAvatar(userId: string): Promise<void> {
     const db = await this.prisma.getPrisma8();
-    const user = await db.orm.public.User.where({ id: userId }).update({
+    const user = await db.orm.public.User.where({ id: userId }).updateFirst({
       photoUrl: null,
     });
     if (!user) throw new Error('User not found');

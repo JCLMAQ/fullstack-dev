@@ -90,7 +90,7 @@ export class UserProfileService {
       const db = await this.prisma.getPrisma8();
       const updatedUser = await db.orm.public.User.where({ id: userId })
         .select('photoUrl')
-        .update({ photoUrl });
+        .updateFirst({ photoUrl });
       if (!updatedUser) throw new Error('User not found');
 
       return {

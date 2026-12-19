@@ -171,7 +171,7 @@ export class OrgEmailsService {
     const updated = await db.orm.public.OrgEmail.where({ id, isDeleted: 0 })
       .include('org')
       .include('OrgEmailUseTos')
-      .update({
+      .updateFirst({
         isDeleted: 1,
         isDeletedDT: new Date(),
         updatedAt: new Date(),
@@ -197,7 +197,7 @@ export class OrgEmailsService {
     const updated = await db.orm.public.OrgEmail.where({ id, isDeleted: orgEmail.isDeleted })
       .include('org')
       .include('OrgEmailUseTos')
-      .update({
+      .updateFirst({
         isDeleted: 0,
         isDeletedDT: null,
         updatedAt: new Date(),
@@ -211,7 +211,7 @@ export class OrgEmailsService {
    */
   async hardDelete(id: number): Promise<void> {
     const db = await this.prisma.getPrisma8();
-    const deleted = await db.orm.public.OrgEmail.where({ id }).delete();
+    const deleted = await db.orm.public.OrgEmail.where({ id }).deleteFirst();
     if (!deleted) throw new NotFoundException(`Organization email with ID ${id} not found`);
   }
 
@@ -225,7 +225,7 @@ export class OrgEmailsService {
     const updated = await db.orm.public.OrgEmail.where({ id, isDeleted: 0 })
       .include('org')
       .include('OrgEmailUseTos')
-      .update({
+      .updateFirst({
         published: !orgEmail.published,
         updatedAt: new Date(),
       });
@@ -243,7 +243,7 @@ export class OrgEmailsService {
     const updated = await db.orm.public.OrgEmail.where({ id, isDeleted: 0 })
       .include('org')
       .include('OrgEmailUseTos')
-      .update({
+      .updateFirst({
         isPublic: !orgEmail.isPublic,
         updatedAt: new Date(),
       });

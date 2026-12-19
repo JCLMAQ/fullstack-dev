@@ -113,7 +113,7 @@ export class TodosService {
       return todos.upsert({ create: { ...payload, id }, update: payload });
     }
 
-    const updated = await todos.where({ id }).update(payload);
+    const updated = await todos.where({ id }).updateFirst(payload);
     if (!updated) throw new NotFoundException(`Todo with ID ${id} not found`);
     return updated;
   }
@@ -261,7 +261,7 @@ export class TodosService {
       .include('owner')
       .include('org')
       .include('Users', (link) => link.include('user'))
-      .update({ todoState: newState });
+      .updateFirst({ todoState: newState });
     if (!updated) throw new NotFoundException(`Todo with ID ${todoId} not found`);
     return updated;
   }
@@ -282,7 +282,7 @@ export class TodosService {
    */
   async unassignUser(todoId: string, userId: string) {
     const db = await this.prisma.getPrisma8();
-    const deleted = await db.orm.public.UserTodoLink.where({ userId, todoId }).delete();
+    const deleted = await db.orm.public.UserTodoLink.where({ userId, todoId }).deleteFirst();
     if (!deleted) throw new NotFoundException('User is not assigned to this todo');
     return deleted;
   }

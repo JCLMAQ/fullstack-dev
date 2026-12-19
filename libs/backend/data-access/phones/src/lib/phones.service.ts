@@ -168,7 +168,7 @@ export class PhonesService {
         .updateAndCount({ isPrimary: false });
       const updated = await phones.where({ id: phoneId, userId: phone.userId })
         .include('user')
-        .update({ isPrimary: true });
+        .updateFirst({ isPrimary: true });
       if (!updated) throw new Error('Téléphone non trouvé');
       return updated;
     });

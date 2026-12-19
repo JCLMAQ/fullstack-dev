@@ -192,7 +192,7 @@ export class OrgDomainsService {
     const db = await this.prisma.getPrisma8();
     const updated = await db.orm.public.OrgDomain.where({ id, isDeleted: 0 })
       .include('org')
-      .update({
+      .updateFirst({
         isDeleted: 1,
         isDeletedDT: new Date(),
         updatedAt: new Date(),
@@ -217,7 +217,7 @@ export class OrgDomainsService {
     const db = await this.prisma.getPrisma8();
     const updated = await db.orm.public.OrgDomain.where({ id, isDeleted: orgDomain.isDeleted })
       .include('org')
-      .update({
+      .updateFirst({
         isDeleted: 0,
         isDeletedDT: null,
         updatedAt: new Date(),
@@ -231,7 +231,7 @@ export class OrgDomainsService {
    */
   async hardDelete(id: number): Promise<void> {
     const db = await this.prisma.getPrisma8();
-    const deleted = await db.orm.public.OrgDomain.where({ id }).delete();
+    const deleted = await db.orm.public.OrgDomain.where({ id }).deleteFirst();
     if (!deleted) throw new NotFoundException(`Organization domain with ID ${id} not found`);
   }
 
@@ -244,7 +244,7 @@ export class OrgDomainsService {
     const db = await this.prisma.getPrisma8();
     const updated = await db.orm.public.OrgDomain.where({ id, isDeleted: 0 })
       .include('org')
-      .update({
+      .updateFirst({
         published: !orgDomain.published,
         updatedAt: new Date(),
       });
@@ -261,7 +261,7 @@ export class OrgDomainsService {
     const db = await this.prisma.getPrisma8();
     const updated = await db.orm.public.OrgDomain.where({ id, isDeleted: 0 })
       .include('org')
-      .update({
+      .updateFirst({
         isPublic: !orgDomain.isPublic,
         updatedAt: new Date(),
       });

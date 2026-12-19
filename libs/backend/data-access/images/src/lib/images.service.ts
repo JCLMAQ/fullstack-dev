@@ -242,7 +242,7 @@ export class ImagesService {
       const cleanedData = this.cleanUpdateData(data);
       const db = await this.prisma.getPrisma8();
       const image = await db.orm.public.Image.where({ id })
-        .update({ ...cleanedData, updatedAt: new Date() });
+        .updateFirst({ ...cleanedData, updatedAt: new Date() });
       if (!image) throw new Error(`Image with ID ${id} not found`);
       return normalizeImage(image);
     } catch {
@@ -270,7 +270,7 @@ export class ImagesService {
         await this.deletePhysicalFile(image);
 
         // Supprimer l'entrée de la base de données
-        const deleted = await db.orm.public.Image.where({ id }).delete();
+        const deleted = await db.orm.public.Image.where({ id }).deleteFirst();
         if (!deleted) throw new Error(`Image with ID ${id} not found`);
         return normalizeImage(deleted);
       } catch (error) {

@@ -351,7 +351,7 @@ console.log('🔍 [SERVICE] Lang:', lang);
 
       // Update password (using email as userId per schema)
       const updated = await db.orm.public.UserSecret.where({ userId: user.email })
-        .update({ pwdHash: hashedPassword });
+        .updateFirst({ pwdHash: hashedPassword });
       if (!updated) throw new Error('User secret not found');
 
       console.log('✅ changePassword - Password updated successfully');

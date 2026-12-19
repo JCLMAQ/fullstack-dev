@@ -62,7 +62,7 @@ export class CommentsService {
 
   async deleteComment(where: { id: string }): Promise<Comment> {
     const db = await this.prisma.getPrisma8();
-    const deleted = await db.orm.public.Comment.where(where).delete();
+    const deleted = await db.orm.public.Comment.where(where).deleteFirst();
     if (!deleted) throw new NotFoundException();
     return deleted;
   }

@@ -8,6 +8,7 @@ export enum DictioEntryType {
   PHRASE = 'PHRASE',
   SENTENCE = 'SENTENCE',
   IDIOM = 'IDIOM',
+  TAG = 'TAG',
 }
 
 /**

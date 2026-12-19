@@ -1,5 +1,8 @@
+import { InMemoryCache } from '@apollo/client/core';
+import { provideApollo } from 'apollo-angular';
+import { HttpLink } from 'apollo-angular/http';
 import {
-    ApplicationConfig,
+    ApplicationConfig, inject,
     provideBrowserGlobalErrorListeners,
     provideZonelessChangeDetection
 } from '@angular/core';
@@ -75,6 +78,13 @@ export function HttpLoaderFactory(http: HttpClient): TranslateLoader {
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideApollo(() => {
+      const prefix = (inject(ENVIRONMENT_TOKEN).API_BACKEND_PREFIX ?? 'api').replace(/^\/|\/$/g, '');
+      return {
+        link: inject(HttpLink).create({ uri: '/' + (prefix ? prefix + '/' : '') + 'graphql' }),
+        cache: new InMemoryCache(),
+      };
+    }),
     provideZonelessChangeDetection(),
     provideBrowserGlobalErrorListeners(),
     provideRouter(

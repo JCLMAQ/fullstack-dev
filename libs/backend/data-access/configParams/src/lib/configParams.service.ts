@@ -132,7 +132,7 @@ export class ConfigParamsService {
   async update(id: number, data: Prisma.ConfigParamUpdateInput): Promise<ConfigParam> {
     try {
       const db = await this.prisma.getPrisma8();
-      const updated = await db.orm.public.ConfigParam.where({ id, isDeleted: 0 }).update({
+      const updated = await db.orm.public.ConfigParam.where({ id, isDeleted: 0 }).updateFirst({
         name: scalarUpdateValue<string>(data.name),
         value: scalarUpdateValue<string>(data.value),
         utility: scalarUpdateValue<string>(data.utility),
@@ -157,7 +157,7 @@ export class ConfigParamsService {
       const timestamp = new Date();
       const parameter = await db.orm.public.ConfigParam
         .where({ id, isDeleted: 0 })
-        .update({ isDeleted: 1, isDeletedDT: timestamp, updatedAt: timestamp });
+        .updateFirst({ isDeleted: 1, isDeletedDT: timestamp, updatedAt: timestamp });
       if (!parameter) {
         throw new Error('Config parameter not found or already deleted');
       }
@@ -171,7 +171,7 @@ export class ConfigParamsService {
   async hardDelete(id: number): Promise<ConfigParam> {
     try {
       const db = await this.prisma.getPrisma8();
-      const parameter = await db.orm.public.ConfigParam.where({ id }).delete();
+      const parameter = await db.orm.public.ConfigParam.where({ id }).deleteFirst();
       if (!parameter) {
         throw new Error('Config parameter not found');
       }
@@ -196,7 +196,7 @@ export class ConfigParamsService {
       const db = await this.prisma.getPrisma8();
       const parameter = await db.orm.public.ConfigParam
         .where({ id, isDeleted: existing.isDeleted })
-        .update({ isDeleted: 0, isDeletedDT: null, updatedAt: new Date() });
+        .updateFirst({ isDeleted: 0, isDeletedDT: null, updatedAt: new Date() });
       if (!parameter) {
         throw new Error('Config parameter no longer has the expected deletion status');
       }

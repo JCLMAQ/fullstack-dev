@@ -1,10 +1,11 @@
+import { GqlExecutionContext } from '@nestjs/graphql';
 import jwtConfig from '@be/jwtconfig';
 import {
-    CanActivate,
-    ExecutionContext,
-    Inject,
-    Injectable,
-    UnauthorizedException
+  CanActivate,
+  ExecutionContext,
+  Inject,
+  Injectable,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigType } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
@@ -21,26 +22,22 @@ export class AccessTokenGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    // 💡 NOTE: For GraphQL applications, you’d have to use the
-    // wrapper GqlExecutionContext here instead.
-    const request = context.switchToHttp().getRequest();
+    const request =
+      context.getType<string>() === 'graphql'
+        ? GqlExecutionContext.create(context).getContext().req
+        : context.switchToHttp().getRequest();
     const token = this.extractTokenFromHeader(request);
     if (!token) {
-      console.error('❌ AccessTokenGuard: No token found in Authorization header');
-      throw new UnauthorizedException("No token found (or empty token)");
+      throw new UnauthorizedException('No token found (or empty token)');
     }
-    console.log('🔍 AccessTokenGuard: Token found, attempting verification...');
     try {
       const payload = await this.jwtService.verifyAsync(
         token,
         this.jwtConfiguration,
       );
       request[REQUEST_USER_KEY] = payload;
-      console.log('✅ AccessTokenGuard: Token verified successfully. Payload:', payload);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      console.error('❌ AccessTokenGuard: Token verification failed:', message);
-      throw new UnauthorizedException("Token management error");
+    } catch {
+      throw new UnauthorizedException('Token management error');
     }
     return true;
   }

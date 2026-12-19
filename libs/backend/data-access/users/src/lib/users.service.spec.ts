@@ -9,9 +9,9 @@ import { UsersService } from './users.service';
 describe('UsersService', () => {
   let service: UsersService;
   const first = jest.fn<() => Promise<object | null>>();
-  const update = jest.fn<() => Promise<object | null>>();
+  const updateFirst = jest.fn<() => Promise<object | null>>();
   const create = jest.fn<() => Promise<object>>();
-  const where = jest.fn(() => ({ first, update }));
+  const where = jest.fn(() => ({ first, updateFirst }));
   const getPrisma8 = jest.fn(async () => ({
     orm: { public: { User: { where, create } } },
   }));
@@ -58,13 +58,13 @@ describe('UsersService', () => {
   });
 
   it('reports an update when the user no longer exists', async () => {
-    update.mockResolvedValue(null);
+    updateFirst.mockResolvedValue(null);
 
     await expect(service.updateUser({
       where: { id: 'user-id' },
       data: { firstName: { set: 'Alex' } },
     })).rejects.toBeInstanceOf(NotFoundException);
-    expect(update).toHaveBeenCalledWith({
+    expect(updateFirst).toHaveBeenCalledWith({
       firstName: 'Alex',
       updatedAt: expect.any(Date),
     });

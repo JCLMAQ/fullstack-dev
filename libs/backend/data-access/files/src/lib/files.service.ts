@@ -207,7 +207,7 @@ export class FilesService {
       .include('owner', (owner) => owner.select('id', 'firstName', 'lastName', 'email'))
       .include('uploadedBy', (user) => user.select('id', 'firstName', 'lastName', 'email'))
       .include('org', (org) => org.select('id', 'name'))
-      .update(updateData);
+      .updateFirst(updateData);
     if (!file) throw new NotFoundException(`File with ID ${id} not found`);
     return normalizeFile(file);
   }
@@ -271,7 +271,7 @@ export class FilesService {
         .include('owner', (owner) => owner.select('id', 'firstName', 'lastName', 'email'))
         .include('uploadedBy', (user) => user.select('id', 'firstName', 'lastName', 'email'))
         .include('org', (org) => org.select('id', 'name'))
-        .update({ downloadCount: file.downloadCount + 1, lastAccessedAt: new Date() });
+        .updateFirst({ downloadCount: file.downloadCount + 1, lastAccessedAt: new Date() });
       if (!updated) throw new NotFoundException(`File with ID ${id} not found`);
       return normalizeFile(updated);
     });

@@ -152,7 +152,7 @@ export class TasksService {
       .include('SubTasks')
       .include('Users', (link) => link.include('user'))
       .include('todo')
-      .update(data);
+      .updateFirst(data);
     if (!updated) throw new NotFoundException(`Task with ID ${id} not found`);
     return updated;
   }
@@ -301,7 +301,7 @@ export class TasksService {
       }
 
       // Remove user-task link
-      const deleted = await db.orm.public.UserTaskLink.where({ userId, taskId }).delete();
+      const deleted = await db.orm.public.UserTaskLink.where({ userId, taskId }).deleteFirst();
       if (!deleted) throw new BadRequestException('User is not assigned to this task');
 
       return await this.findOne(taskId);

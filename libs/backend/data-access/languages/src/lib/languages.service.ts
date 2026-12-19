@@ -70,7 +70,7 @@ export class LanguagesService {
   async remove(id: number): Promise<Language> {
     try {
       const db = await this.prisma.getPrisma8();
-      const language = await db.orm.public.Language.where({ id }).delete();
+      const language = await db.orm.public.Language.where({ id }).deleteFirst();
       if (!language) {
         throw new Error(`Failed to fetch language: Language with ID ${id} not found`);
       }

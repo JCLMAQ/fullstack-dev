@@ -462,7 +462,7 @@ export class AppEmailDomainsService {
     try {
       const db = await this.prisma.getPrisma8();
       const updated = await db.orm.public.AppEmailDomain.where({ id, isDeleted: 0 })
-        .update(normalizeUpdate(updateAppEmailDomainDto));
+        .updateFirst(normalizeUpdate(updateAppEmailDomainDto));
       if (!updated) throw new NotFoundException(`App email domain with ID ${id} not found`);
       return updated;
     } catch (error) {
@@ -532,7 +532,7 @@ export class AppEmailDomainsService {
   async remove(id: number): Promise<AppEmailDomain> {
     const db = await this.prisma.getPrisma8();
     const removed = await db.orm.public.AppEmailDomain.where({ id, isDeleted: 0 })
-      .update({ isDeleted: 1, isDeletedDT: new Date(), updatedAt: new Date() });
+      .updateFirst({ isDeleted: 1, isDeletedDT: new Date(), updatedAt: new Date() });
     if (!removed) throw new NotFoundException(`App email domain with ID ${id} not found`);
     return removed;
   }
@@ -552,7 +552,7 @@ export class AppEmailDomainsService {
 
     const db = await this.prisma.getPrisma8();
     const restored = await db.orm.public.AppEmailDomain.where({ id, isDeleted: domain.isDeleted })
-      .update({ isDeleted: 0, isDeletedDT: null, updatedAt: new Date() });
+      .updateFirst({ isDeleted: 0, isDeletedDT: null, updatedAt: new Date() });
     if (!restored) throw new NotFoundException(`App email domain with ID ${id} not found`);
     return restored;
   }
@@ -562,7 +562,7 @@ export class AppEmailDomainsService {
    */
   async hardDelete(id: number): Promise<void> {
     const db = await this.prisma.getPrisma8();
-    const deleted = await db.orm.public.AppEmailDomain.where({ id }).delete();
+    const deleted = await db.orm.public.AppEmailDomain.where({ id }).deleteFirst();
     if (!deleted) throw new NotFoundException(`App email domain with ID ${id} not found`);
   }
 

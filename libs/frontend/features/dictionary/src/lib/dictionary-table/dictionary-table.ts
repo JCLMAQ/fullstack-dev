@@ -96,9 +96,7 @@ export class DictionaryTable {
   // Type context for template
   element!: WordWithTranslations;
 
-  // Resources - initialized in field initializer context
-  private readonly wordsResource = this.wordApiService.getAll();
-  private readonly translationsResource = this.translationApiService.getAllResource();
+  protected readonly dictionary = this.wordApiService.tableResource();
 
   // Computed properties
   readonly displayedColumns = computed(() => {
@@ -112,22 +110,16 @@ export class DictionaryTable {
   });
 
   readonly wordsWithTranslations = computed(() => {
-    const wordsArray = this.words();
-    const translationsArray = this.translations();
-
-    return wordsArray.map((word) => {
-      const translationsByLanguage = new Map<number, Translation>();
-      translationsArray
-        .filter((t) => t.wordId === word.id)
-        .forEach((t) => {
-          translationsByLanguage.set(t.languageId, t);
-        });
-
-      return {
-        word,
-        translationsByLanguage,
-      };
-    });
+    const index = new Map<number, Map<number, Translation>>();
+    for (const translation of this.translations()) {
+      const row = index.get(translation.wordId) ?? new Map<number, Translation>();
+      row.set(translation.languageId, translation);
+      index.set(translation.wordId, row);
+    }
+    return this.words().map(word => ({
+      word,
+      translationsByLanguage: index.get(word.id) ?? new Map<number, Translation>(),
+    }));
   });
 
   readonly filteredWords = computed(() => {
@@ -144,38 +136,12 @@ export class DictionaryTable {
   });
 
   constructor() {
-    // Setup effect to sync resource data to signals
     effect(() => {
-      const wordsData = this.wordsResource.value();
-      if (wordsData) {
-        this.words.set(wordsData);
-      }
-    });
-
-    effect(() => {
-      const translationsData = this.translationsResource.value();
-      if (translationsData) {
-        this.translations.set(translationsData);
-      }
-    });
-
-    // Extract unique languages when translations change
-    effect(() => {
-      const translationsData = this.translations();
-      if (translationsData.length > 0) {
-        // Extract unique languages from translations
-        const uniqueLangs = new Map<number, Language>();
-        translationsData.forEach((t) => {
-          if (t.language && !uniqueLangs.has(t.language.id)) {
-            uniqueLangs.set(t.language.id, t.language);
-          }
-        });
-        this.languages.set(
-          Array.from(uniqueLangs.values()).sort((a, b) =>
-            a.code.localeCompare(b.code)
-          )
-        );
-      }
+      if (!this.dictionary.hasValue()) return;
+      const { words, translations, languages } = this.dictionary.value();
+      this.words.set(words);
+      this.translations.set(translations);
+      this.languages.set(languages);
     });
 
     // Sync search state to filter

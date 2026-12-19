@@ -109,7 +109,7 @@ export class WordsService {
       const db = await this.prisma.getPrisma8();
       const deleted = await db.orm.public.Word.where({ id })
         .include('translations', (rows) => rows.include('language'))
-        .delete();
+        .deleteFirst();
       if (!deleted) throw new Error(`Word with ID ${id} not found`);
       return deleted;
     } catch (error) {

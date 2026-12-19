@@ -1,8 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { and } from '@prisma/orm-postgres/orm-client';
-import type { Condition } from '@prisma/orm-postgres/orm-client';
 import type { createPrisma8Client } from '../../../../prisma/src/lib/prisma8-client';
-import { atOrAfterCursor } from './scalar-filters';
+import { atOrAfterCursor, type Condition } from './scalar-filters';
 import { integerUpdateValue } from './scalar-updates';
 import { isUniqueViolation } from './query-errors';
 import { asInput, entries, invalid, list, modelFilters, modelWrite, models, own, primaryFields, uniqueCriteria, type Input } from './model-query-input';
@@ -37,8 +36,8 @@ interface Query {
   all(): PromiseLike<Input[]>;
   aggregate(select: (row: { count(): unknown }) => Input): Promise<{ total: number }>;
   create(data: Input): Promise<Input>;
-  update(data: Input): Promise<Input | null>;
-  delete(): Promise<Input | null>;
+  updateFirst(data: Input): Promise<Input | null>;
+  deleteFirst(): Promise<Input | null>;
   updateAndCount(data: Input | ((row: QueryRow, context: QueryContext) => Input)): Promise<number>;
   forNoKeyUpdate(): Query;
 }
@@ -304,7 +303,7 @@ export function modelQueries(model: ModelName, getDatabase: () => Promise<Databa
         const query = filter(model, collection(orm, model), options['where']);
         const current = required(await query.forNoKeyUpdate().first(), model);
         const values = await applyRelationSets(model, orm, query, asInput(options['data']));
-        const row = required(await project(model, query, options).update(write(model, values, current)), model);
+        const row = required(await project(model, query, options).updateFirst(write(model, values, current)), model);
         return response(model, row, options);
       };
       return transactionOrm ? perform(transactionOrm) : db.transaction((tx) => perform(tx.orm.public as Database['orm']['public']));
@@ -343,7 +342,7 @@ export function modelQueries(model: ModelName, getDatabase: () => Promise<Databa
     async delete(options: Input) {
       uniqueCriteria(model, options['where']);
       const root = await getCollection();
-      const row = required(await project(model, filter(model, root, options['where']), options).delete(), model);
+      const row = required(await project(model, filter(model, root, options['where']), options).deleteFirst(), model);
       return response(model, row, options);
     },
     async upsert(options: Input) {
@@ -354,7 +353,7 @@ export function modelQueries(model: ModelName, getDatabase: () => Promise<Databa
         const query = filter(model, root, options['where']);
         const current = await query.forNoKeyUpdate().first();
         const row = current
-          ? required(await project(model, query, options).update(write(model, await applyRelationSets(model, orm, query, asInput(options['update'])), current)), model)
+          ? required(await project(model, query, options).updateFirst(write(model, await applyRelationSets(model, orm, query, asInput(options['update'])), current)), model)
           : await project(model, root, options).create(write(model, asInput(options['create'])));
         return response(model, row, options);
       };

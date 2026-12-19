@@ -16,6 +16,42 @@ interface PostListOptions {
 export class PostsService {
   constructor(private prisma: PrismaClientService) {}
 
+  postSummaries(
+    ownerId: string,
+    take: number,
+    skip: number,
+    select: Prisma.SelectDto<'Post'> = { id: true, title: true, createdAt: true },
+  ) {
+    return this.prisma.query('Post').findMany({
+      where: { ownerId, isDeleted: 0 },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      select,
+      take,
+      skip,
+    });
+  }
+
+  async postDetail(ownerId: string, id: string, select: Prisma.SelectDto<'Post'>) {
+    const row = await this.prisma.query('Post').findFirst({
+      where: { id, ownerId, isDeleted: 0 },
+      select,
+    });
+    if (!row) return null;
+    const { Tags, Categories, _count, ...post } = row;
+    return {
+      ...post,
+      tags: Tags,
+      categories: Categories,
+      tagsCount: _count?.Tags,
+      categoriesCount: _count?.Categories,
+      groupsCount: _count?.groups,
+      imagesCount: _count?.Images,
+      filesCount: _count?.Files,
+      commentsCount: _count?.Comments,
+      likesCount: _count?.LikedBys,
+    };
+  }
+
   async post(where: { id: string }): Promise<Post | null> {
     const db = await this.prisma.getPrisma8();
     return db.orm.public.Post.where(where).first();
@@ -62,7 +98,7 @@ export class PostsService {
 
   async deletePost(where: { id: string }): Promise<Post> {
     const db = await this.prisma.getPrisma8();
-    const deleted = await db.orm.public.Post.where(where).delete();
+    const deleted = await db.orm.public.Post.where(where).deleteFirst();
     if (!deleted) throw new NotFoundException();
     return deleted;
   }

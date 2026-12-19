@@ -47,7 +47,7 @@ export class PostLikesService {
         .where({ user_id: userId, post_id: postId })
         .include('user')
         .include('post')
-        .delete();
+        .deleteFirst();
       if (!like) throw new Error('Like not found');
       return like;
     } catch (error) {

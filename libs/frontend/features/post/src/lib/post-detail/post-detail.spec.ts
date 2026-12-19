@@ -1,6 +1,17 @@
+import { inject } from '@angular/core';
+import { InMemoryCache } from '@apollo/client/core';
+import { provideApollo } from 'apollo-angular';
+import { HttpLink } from 'apollo-angular/http';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { ENVIRONMENT_TOKEN, IAM_AUTH_TOKEN, LOCALSTORAGE_CLEANER_TOKEN } from '@fe/tokens';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import {
+  ENVIRONMENT_TOKEN,
+  IAM_AUTH_TOKEN,
+  LOCALSTORAGE_CLEANER_TOKEN,
+} from '@fe/tokens';
 import { provideRouter } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { PostStore } from '../store/post-store';
@@ -14,6 +25,10 @@ describe('PostDetail', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [
+        provideApollo(() => ({
+          cache: new InMemoryCache(),
+          link: inject(HttpLink).create({ uri: '/api/graphql' }),
+        })),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: ENVIRONMENT_TOKEN, useValue: { API_BACKEND_PREFIX: 'api' } },
@@ -33,5 +48,25 @@ describe('PostDetail', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    TestBed.inject(HttpTestingController).expectNone('/api/graphql');
+  });
+
+  it('loads the selected post with the generated document and handles a missing post', async () => {
+    component['postId'].set('p');
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const request = http.expectOne('/api/graphql');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toMatchObject({
+      operationName: 'PostDetail',
+      variables: { id: 'p' },
+    });
+    request.flush({ data: { post: null } });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[role=alert]').textContent,
+    ).toContain('indisponible');
   });
 });

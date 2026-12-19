@@ -122,7 +122,7 @@ export class TodoDetail {
 
   protected readonly todoStateOptions = Object.values(TodoState);
   private readonly organizations = inject(UserOrganizationsService)
-    .getResource(() => this.appStore.user()?.id);
+    .viewerOrganizations(() => this.appStore.user()?.id);
   protected readonly orgIdOptions = computed(() =>
     this.organizations.hasValue() ? this.organizations.value() : [],
   );

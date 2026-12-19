@@ -1,16 +1,24 @@
-  /**
-   * Adapter pour compatibilité store: getAllResource
-   */
-
-import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Apollo } from 'apollo-angular';
+import { EMPTY, expand, map, reduce, type Observable } from 'rxjs';
+import {
+  DictionaryPageDocument,
+  type DictionaryPageQuery,
+} from './dictionary.generated';
+import {
+  HttpClient,
+  httpResource,
+  HttpResourceRef,
+} from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ENVIRONMENT_TOKEN } from '@fe/tokens';
-import { Observable } from 'rxjs';
-import type {
-  CreateWordDto,
+import {
   DictioEntryType,
-  UpdateWordDto,
-  Word,
+  type Language,
+  type Translation,
+  type CreateWordDto,
+  type UpdateWordDto,
+  type Word,
 } from '../models';
 
 /**
@@ -32,16 +40,58 @@ export class WordApiService {
     return `${normalizedPrefix}/words${path}`;
   }
 
-  /*product = httpResource<Product>(() => ({
-  url: 'https://api.example.com/products/search',
-  method: 'POST',
-  body: { query: 'laptop' },
-  headers: { 'X-Custom-Header': 'MyValue' },
-  params: { limit: '10' }
-}));
+  // Keep the full dataset for local search and sorting. Languages are fetched once.
+  tableResource() {
+    const apollo = inject(Apollo);
+    const take = 500;
+    const page = (afterId: number) =>
+      apollo
+        .query({
+          query: DictionaryPageDocument,
+          variables: { afterId, take, withLanguages: afterId === 0 },
+          fetchPolicy: 'no-cache',
+        })
+        .pipe(
+          map(({ data }) => {
+            if (!data) throw new Error('Missing dictionary data');
+            return data;
+          }),
+        );
 
+    type Table = {
+      words: Word[];
+      translations: Translation[];
+      languages: Language[];
+    };
+    return rxResource({
+      stream: () =>
+        page(0).pipe(
+          expand(({ dictionaryWords }: DictionaryPageQuery) =>
+            dictionaryWords.length === take
+              ? page(dictionaryWords[take - 1].id)
+              : EMPTY,
+          ),
+          reduce(
+            (table: Table, { dictionaryWords, dictionaryLanguages }) => {
+              if (dictionaryLanguages) table.languages = dictionaryLanguages;
+              for (const { translations, ...word } of dictionaryWords) {
+                table.words.push({ ...word, type: DictioEntryType[word.type] });
+                for (const translation of translations) {
+                  table.translations.push({ ...translation, wordId: word.id });
+                }
+              }
+              return table;
+            },
+            { words: [], translations: [], languages: [] } as Table,
+          ),
+          map((table) => {
+            table.words.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+            return table;
+          }),
+        ),
+    });
+  }
 
-  */
   getAllResource(params?: {
     skip?: number;
     take?: number;
@@ -112,6 +162,4 @@ export class WordApiService {
     const endpoint = this.#buildEndpoint(`/${id}`);
     return this.#http.delete<Word>(endpoint);
   }
-
-
 }

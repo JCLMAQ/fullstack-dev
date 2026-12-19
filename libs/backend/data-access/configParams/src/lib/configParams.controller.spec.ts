@@ -7,7 +7,7 @@ describe('ConfigParamsController', () => {
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
-      providers: [ConfigParamsService],
+      providers: [{ provide: ConfigParamsService, useValue: {} }],
       controllers: [ConfigParamsController],
     }).compile();
 

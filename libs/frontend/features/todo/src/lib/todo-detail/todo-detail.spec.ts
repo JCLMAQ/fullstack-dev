@@ -1,3 +1,4 @@
+import { Apollo } from 'apollo-angular';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ENVIRONMENT_TOKEN, IAM_AUTH_TOKEN, LOCALSTORAGE_CLEANER_TOKEN } from '@fe/tokens';
@@ -14,6 +15,7 @@ describe('TodoDetail', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       providers: [
+        { provide: Apollo, useValue: {} },
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: ENVIRONMENT_TOKEN, useValue: { API_BACKEND_PREFIX: 'api' } },

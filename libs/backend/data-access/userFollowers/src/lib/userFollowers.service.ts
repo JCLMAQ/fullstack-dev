@@ -87,7 +87,7 @@ export class UserFollowersService {
         .where({ user_id: userId, follower_id: followerId })
         .include('user')
         .include('follower')
-        .delete();
+        .deleteFirst();
       if (!follow) throw new Error('Follow relationship not found');
       return follow;
     } catch (error) {

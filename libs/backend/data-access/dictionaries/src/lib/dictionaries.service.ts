@@ -1,3 +1,4 @@
+import type { SelectDto } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
@@ -8,6 +9,18 @@ import { Injectable } from '@nestjs/common';
 @Injectable()
 export class DictionariesService {
   constructor(private readonly prisma: PrismaClientService) {}
+
+  dictionaryWords(afterId: number, take: number, select: SelectDto<'Word'>) {
+    return this.prisma.query('Word').findMany({
+      where: { isDeleted: 0, id: { gt: afterId } },
+      orderBy: { id: 'asc' },
+      take, select,
+    });
+  }
+
+  dictionaryLanguages(select: SelectDto<'Language'>) {
+    return this.prisma.query('Language').findMany({ orderBy: { code: 'asc' }, select });
+  }
 
   /**
    * Get all dictionaries grouped by language code

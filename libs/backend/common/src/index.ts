@@ -21,3 +21,4 @@ export * from './lib/scalars/date.scalar/date.scalar';
 export * from './lib/utilities/arrayToObject';
 export * from './lib/utilities/string-utilities';
 
+export * from './lib/graphql-selection';

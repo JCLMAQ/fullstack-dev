@@ -103,7 +103,7 @@ export class CategoriesService {
       const db = await this.prisma.getPrisma8();
       const category = await db.orm.public.Category.where({ id, isDeleted: 0 })
         .include('Posts')
-        .update({ isDeleted: 1, isDeletedDT: new Date(), updatedAt: new Date() });
+        .updateFirst({ isDeleted: 1, isDeletedDT: new Date(), updatedAt: new Date() });
       if (!category) throw new Error(`Category with ID ${id} not found`);
       return category;
     } catch (error) {

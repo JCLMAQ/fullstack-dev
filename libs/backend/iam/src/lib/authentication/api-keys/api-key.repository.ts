@@ -21,7 +21,7 @@ export class ApiKeysRepository {
 
   async deleteOneApiKey(userId: string, apiKeyId: number): Promise<boolean> {
     const db = await this.prisma.getPrisma8();
-    const deleted = await db.orm.public.ApiKey.where({ userId, id: apiKeyId }).delete();
+    const deleted = await db.orm.public.ApiKey.where({ userId, id: apiKeyId }).deleteFirst();
     if (!deleted) throw new Error('API key not found for user');
     return false;
   }

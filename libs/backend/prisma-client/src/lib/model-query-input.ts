@@ -1,7 +1,7 @@
-import { createScalarFilters } from './scalar-filters';
+import { createScalarFilters, type Condition } from './scalar-filters';
 import { scalarUpdateValue, toDate } from './scalar-updates';
 import { BadRequestException } from '@nestjs/common';
-import { and, not, or, type Condition } from '@prisma/orm-postgres/orm-client';
+import { and, not, or } from '@prisma/orm-postgres/orm-client';
 import { Prisma } from '@db/prisma';
 import prisma8Contract from '../../../../prisma/src/lib/generated/contract/contract.json';
 
@@ -195,9 +195,9 @@ interface RelationMutator {
   connect(criteria: Input | Input[]): unknown;
   disconnect(criteria?: Input | Input[]): unknown;
   where(filter: (row: unknown) => Condition): {
-    update(data: Input): unknown;
+    updateFirst(data: Input): unknown;
     updateAll(data: Input): unknown;
-    delete(): unknown;
+    deleteFirst(): unknown;
     deleteAll(): unknown;
   };
 }
@@ -285,9 +285,16 @@ export function modelWrite(model: string, input: Input, update = false): Input {
               const spec = item === true ? {} : asInput(item);
               const writes = operation === 'update' || operation === 'updateMany';
               const filter = writes || !many ? asInput(spec['where'] ?? {}) : spec;
+              // Prisma 8 exposes *First only for to-one relations. A single
+              // mutation on a collection must still target a unique record.
+              if (many && (operation === 'update' || operation === 'delete')) {
+                uniqueCriteria(target, filter);
+              }
+              if (!many && (operation === 'updateMany' || operation === 'deleteMany')) {
+                invalid(`${key}.${operation} requires a collection`);
+              }
               const selected = mutator.where((row) => and(...modelFilters(target, row, filter)));
-              if (operation === 'delete') return [selected.delete()];
-              if (operation === 'deleteMany') return [selected.deleteAll()];
+              if (!writes) return [many ? selected.deleteAll() : selected.deleteFirst()];
               const changes = modelWrite(target, asInput(spec['data'] ?? spec), true);
               if (Object.values(changes).some((value) => typeof value === 'function')) {
                 invalid(`${key}.${operation} with nested relations`);
@@ -295,7 +302,7 @@ export function modelWrite(model: string, input: Input, update = false): Input {
               if (models[target].fields['updatedAt'] && changes['updatedAt'] === undefined) {
                 changes['updatedAt'] = new Date();
               }
-              return [operation === 'update' ? selected.update(changes) : selected.updateAll(changes)];
+              return [many ? selected.updateAll(changes) : selected.updateFirst(changes)];
             });
           default:
             return invalid(`${key}.${operation}`);

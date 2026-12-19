@@ -1,4 +1,10 @@
 <div class="dictionary-table-container">
+  @if (dictionary.error()) {
+    <p role="alert">Chargement du dictionnaire impossible.</p>
+    <button mat-button type="button" (click)="dictionary.reload()">Réessayer</button>
+  } @else if (dictionary.isLoading()) {
+    <p role="status">Chargement du dictionnaire…</p>
+  }
   <!-- Header with search and add button -->
   <div class="table-header">
     <mat-form-field class="search-field">
@@ -16,7 +22,7 @@
       }
       <mat-icon matSuffix>search</mat-icon>
     </mat-form-field>
-    <button mat-raised-button color="primary" (click)="onAdd()">
+    <button mat-raised-button color="primary" [disabled]="!dictionary.hasValue()" (click)="onAdd()">
       <mat-icon>add</mat-icon>
       Ajouter une entrée
     </button>
@@ -37,6 +43,7 @@
             <option value="PHRASE">Phrase</option>
             <option value="SENTENCE">Sentence</option>
             <option value="IDIOM">Idiom</option>
+            <option value="TAG">Tag</option>
           </select>
         </mat-form-field>
         @for (lang of languages(); track lang.id) {
@@ -104,6 +111,7 @@
                 <option value="PHRASE">Phrase</option>
                 <option value="SENTENCE">Sentence</option>
                 <option value="IDIOM">Idiom</option>
+                <option value="TAG">Tag</option>
               </select>
             } @else {
               {{ element?.word?.type }}
