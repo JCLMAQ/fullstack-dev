@@ -2,31 +2,32 @@ import { UnauthorizedException } from '@nestjs/common';
 import {
   getNamedType,
   isObjectType,
-  type FieldNode,
   type GraphQLResolveInfo,
   type GraphQLOutputType,
 } from 'graphql';
-import { collectSubfields } from 'graphql/execution/collectFields';
+import { collectSubfields, type FieldDetails, type FieldDetailsList, type FragmentDetails } from 'graphql/execution/collectFields';
 
 // GraphQL merges repeated selections by response key. Regroup aliases by
 // schema name so all their subfields are loaded in a single Prisma query.
 function fieldsOf(
   info: GraphQLResolveInfo,
   output: GraphQLOutputType,
-  nodes: readonly FieldNode[],
+  nodes: FieldDetailsList,
+  fragments: Record<string, FragmentDetails>,
 ) {
   const type = getNamedType(output);
   if (!isObjectType(type)) throw new Error('Expected an object selection');
-  const fields = new Map<string, FieldNode[]>();
-  const groups = collectSubfields(
+  const fields = new Map<string, FieldDetails[]>();
+  const { groupedFieldSet } = collectSubfields(
     info.schema,
-    info.fragments,
+    fragments,
     info.variableValues,
     type,
     nodes,
+    false, // hideSuggestions
   );
-  for (const group of groups.values()) {
-    const name = group[0].name.value;
+  for (const group of groupedFieldSet.values()) {
+    const name = group[0].node.name.value;
     const existing = fields.get(name);
     if (existing) existing.push(...group);
     else fields.set(name, [...group]);
@@ -49,13 +50,25 @@ export function selection(
   output = info.returnType,
   nodes = info.fieldNodes,
 ): FieldSelection {
-  const { type, fields } = fieldsOf(info, output, nodes);
+  const fragments = Object.fromEntries(
+    Object.entries(info.fragments).map(([name, definition]) => [name, { definition }]),
+  );
+  return selectFields(info, output, nodes.map((node) => ({ node })), fragments);
+}
+
+function selectFields(
+  info: GraphQLResolveInfo,
+  output: GraphQLOutputType,
+  nodes: FieldDetailsList,
+  fragments: Record<string, FragmentDetails>,
+): FieldSelection {
+  const { type, fields } = fieldsOf(info, output, nodes, fragments);
   return {
     has: (name) => fields.has(name),
     scalars: <K extends string>(names: readonly K[]) => scalars(names, fields),
     child(name: string): FieldSelection | undefined {
       const group = fields.get(name);
-      return group && selection(info, type.getFields()[name].type, group);
+      return group && selectFields(info, type.getFields()[name].type, group, fragments);
     },
   };
 }
