@@ -5,7 +5,7 @@
       "name": "Angular - VS Code Browser",
       "type": "node-terminal",
       "request": "launch",
-      "command": "pnpm exec dotenvx run -- sh -c 'url=http://localhost:${API_FRONTEND_PORT:-4200}; if curl -fs --max-time 3 \"$url/\" | grep -q \"<title>frontend/app-jcm</title>\"; then echo \"Local: $url\"; else exec pnpm run start:frontend:dev; fi'",
+      "command": "pnpm exec dotenvx run -- sh -c 'url=http://localhost:$API_FRONTEND_PORT; if curl -fs --max-time 3 \"$url/\" | grep -q \"<title>frontend/app-jcm</title>\"; then echo \"Local: $url\"; else exec pnpm run start:frontend:dev; fi'",
       "env": {
         "NX_TUI": "false",
         "NO_COLOR": "1"
