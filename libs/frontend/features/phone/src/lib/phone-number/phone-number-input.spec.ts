@@ -301,7 +301,7 @@ describe('PhoneNumber', () => {
     await search.focus();
     await search.clear();
     await search.enterText('France');
-    await search.selectOption({ text: /France/i });
+    await search.selectOption({ text: /France \(\+33\)/i });
     expect(component['selectedPrefix']()?.iso2).toBe('fr');
     expect(await search.getValue()).toBe('+33');
     expect(component['searchFilter']()).toBe('');

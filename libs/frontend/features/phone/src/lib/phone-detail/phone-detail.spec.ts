@@ -29,6 +29,25 @@ describe('PhoneDetail', () => {
     fixture.detectChanges();
   });
 
+  it('prefills the national number and country after loading a record', async () => {
+    component.isLoading.set(true);
+    fixture.detectChanges();
+    component.phoneState.update(state => ({
+      ...state, id: 1, countryIso: 'FR', countryCode: '+33', number: '0612345678',
+    }));
+    component.isLoading.set(false);
+    fixture.detectChanges();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type="tel"]');
+    expect(input.value).toBe('06 12 34 56 78');
+    const prefix: HTMLInputElement = fixture.nativeElement.querySelector('.prefix-form-field input');
+    expect(prefix.value).toBe('+33');
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });

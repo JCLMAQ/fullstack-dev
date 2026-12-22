@@ -115,7 +115,10 @@
 					</div>
           <mat-divider></mat-divider>
           <div>
- <lib-phone-include></lib-phone-include>
+            <lib-phone-include
+              [phoneValue]="phoneState().number"
+              [countryIso]="phoneState().countryIso"
+            />
         </div>
 				</mat-card-content>
 

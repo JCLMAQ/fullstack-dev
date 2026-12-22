@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -34,7 +34,8 @@ export class PhoneInclude {
 
   private translate = inject(TranslateService);
   // Signals pour l'état du formulaire
-  phoneValue = signal<string>('');
+  readonly phoneValue = model('');
+  readonly countryIso = input('');
   setPhoneInputValue = signal<string>('');
   currentPhoneValue = signal<string>('');
   currentCountryCode = signal<string>('');

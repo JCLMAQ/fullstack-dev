@@ -475,7 +475,10 @@ export class PhoneNumberInput
       }
     } else {
       try {
-        const parsedNumber = this.phoneNumberUtil.parse(this.initialValue());
+        const parsedNumber = this.phoneNumberUtil.parse(
+          this.initialValue(),
+          this.autoSelectedCountry().toUpperCase() || undefined
+        );
         const countryCode = parsedNumber.getCountryCode();
         const country = this.allCountries?.find((c) => {
           if (c.dialCode === countryCode?.toString()) {
