@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ENVIRONMENT_TOKEN, IAM_AUTH_TOKEN, LOCALSTORAGE_CLEANER_TOKEN } from '@fe/tokens';
 import { By } from '@angular/platform-browser';
-import { provideRouter, RouterLink } from '@angular/router';
+import { provideRouter, Router, RouterLink } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PhoneStore } from '../store/phone-store';
@@ -49,6 +49,30 @@ describe('PhoneDetail', () => {
     expect(input.value).toBe('06 12 34 56 78');
     const prefix: HTMLInputElement = fixture.nativeElement.querySelector('.prefix-form-field input');
     expect(prefix.value).toBe('+33');
+  });
+
+  it('keeps the original profile when browsing other phones', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/?fromUser=first&mode=edit');
+    component.phoneState.update(state => ({ ...state, id: 3, userId: 'other' }));
+    fixture.detectChanges();
+    const urls = fixture.debugElement.queryAll(By.directive(RouterLink))
+      .map(link => link.injector.get(RouterLink).urlTree?.toString());
+    expect(urls).toEqual([
+      '/users/detail/first?tab=phones&mode=edit',
+      '/phones/detail/8?fromUser=first&mode=edit',
+      '/phones/detail/21?fromUser=first&mode=edit',
+    ]);
+  });
+
+  it('returns to the personal profile or the phone owner for a direct visit', async () => {
+    component.phoneState.update(state => ({ ...state, id: 3, userId: 'owner' }));
+    fixture.detectChanges();
+    const back = () => fixture.nativeElement.querySelector('a[mat-button]').getAttribute('href');
+    expect(back()).toBe('/users/detail/owner?tab=phones&mode=view');
+    await TestBed.inject(Router).navigateByUrl('/?fromProfile=true');
+    fixture.detectChanges();
+    expect(back()).toBe('/users/userprofile?tab=phones');
   });
 
   it('disables the arrows at the ends of the list in display order', () => {

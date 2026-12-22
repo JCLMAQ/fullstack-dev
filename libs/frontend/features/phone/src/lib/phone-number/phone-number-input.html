@@ -1,5 +1,5 @@
 <section>
-  @if (mainLabel() || translatedLabels().mainLabel) {
+  @if (!readOnly() && (mainLabel() || translatedLabels().mainLabel)) {
     <mat-label class="main-label">{{
       mainLabel() || translatedLabels().mainLabel
     }}</mat-label>
@@ -27,8 +27,10 @@
           #countryInput
           matInput
           [matAutocomplete]="countryPanel"
+          [matAutocompleteDisabled]="readOnly()"
+          [readonly]="readOnly()"
           [value]="displayPrefix(selectedPrefix())"
-          [attr.aria-label]="translatedLabels().searchPlaceholderLabel"
+          [attr.aria-label]="readOnly() ? selectedPrefix()?.name : translatedLabels().searchPlaceholderLabel"
           [placeholder]="translatedLabels().codePlaceholder || ''"
           [required]="required()"
           [disabled]="disabled()"
@@ -119,6 +121,7 @@
       <input
         matInput
         type="tel"
+        [readonly]="readOnly()"
         [ngModel]="phoneNumber()"
         (ngModelChange)="onNumberChange($event)"
         [placeholder]="selectedPrefix()?.placeHolder || ''"
@@ -152,7 +155,7 @@
     </mat-form-field>
   </div>
 
-  @if (translatedLabels().hintLabel) {
+  @if (!readOnly() && translatedLabels().hintLabel) {
     <mat-hint>{{ translatedLabels().hintLabel }}</mat-hint>
   }
   @if (

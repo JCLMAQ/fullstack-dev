@@ -195,6 +195,7 @@ export class PhoneNumberInput
   // Inputs
   required = model<boolean>(false);
   disabled = model<boolean>(false);
+  readonly readOnly = input(false);
   appearance = input<MatFormFieldAppearance>('outline');
   enablePlaceholder = input<boolean>(true);
   autoIpLookup = input<boolean>(true);
@@ -277,7 +278,7 @@ export class PhoneNumberInput
     // Effect pour gérer le focus quand le préfixe change
     effect(() => {
       const prefix = this.selectedPrefix();
-      if (prefix && !this.isLoading()) {
+      if (prefix && !this.isLoading() && !this.readOnly()) {
         setTimeout(() => {
           this.numberInput()?.nativeElement?.focus();
         });
@@ -480,7 +481,10 @@ export class PhoneNumberInput
           this.autoSelectedCountry().toUpperCase() || undefined
         );
         const countryCode = parsedNumber.getCountryCode();
-        const country = this.allCountries?.find((c) => {
+        const preferred = this.allCountries.find(c =>
+          c.iso2 === this.autoSelectedCountry().toLowerCase() && c.dialCode === String(countryCode)
+        );
+        const country = preferred ?? this.allCountries?.find((c) => {
           if (c.dialCode === countryCode?.toString()) {
             if (c.areaCodes) {
               return c.areaCodes?.find((ac) =>

@@ -85,6 +85,21 @@
     "addAddress": "Adresse hinzufügen",
     "editAddress": "Adresse bearbeiten",
     "deleteAddress": "Adresse löschen",
+    "phones": {
+      "back": "Zurück zu den Telefonnummern im Profil",
+      "title": "Telefonnummern",
+      "loading": "Telefonnummern werden geladen…",
+      "error": "Telefonnummern konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "extension": "Durchwahl",
+      "primary": "Hauptnummer",
+      "empty": "Keine Telefonnummern gespeichert.",
+      "Mobile": "Mobil",
+      "Home": "Privat",
+      "Work": "Geschäftlich",
+      "Organisation": "Organisation",
+      "Other": "Sonstige"
+    },
     "addressSection": "Adressen"
   },
   "todos": {

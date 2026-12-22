@@ -85,6 +85,21 @@
   "addAddress": "Adres toevoegen",
   "editAddress": "Adres bewerken",
   "deleteAddress": "Adres verwijderen",
+  "phones": {
+    "back": "Terug naar telefoonnummers van het profiel",
+    "title": "Telefoonnummers",
+    "loading": "Telefoonnummers laden…",
+    "error": "Kan telefoonnummers niet laden.",
+    "retry": "Opnieuw proberen",
+    "extension": "Toestel",
+    "primary": "Primair",
+    "empty": "Geen telefoonnummers opgeslagen.",
+    "Mobile": "Mobiel",
+    "Home": "Thuis",
+    "Work": "Werk",
+    "Organisation": "Organisatie",
+    "Other": "Overig"
+  },
   "addressSection": "Adressen"
 },
 "todos": {

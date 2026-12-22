@@ -26,7 +26,7 @@
       <mat-card class="form-card">
         <mat-card-content>
           <form class="form-container">
-            <mat-tab-group [preserveContent]="true">
+            <mat-tab-group [selectedIndex]="initialTab" [preserveContent]="true">
               <!-- Onglet Informations de base -->
               <mat-tab label="{{ 'userProfile.basicInfoSection' | translate }}">
                 <section class="form-section">
@@ -172,6 +172,11 @@
                     </div>
                   </section>
 
+              </mat-tab>
+              <mat-tab [label]="'userProfile.phones.title' | translate">
+                <ng-template matTabContent>
+                  <lib-user-phones [origin]="mode()" [userId]="userForm().value().id" />
+                </ng-template>
               </mat-tab>
 
               <!-- Onglet Informations additionnelles -->

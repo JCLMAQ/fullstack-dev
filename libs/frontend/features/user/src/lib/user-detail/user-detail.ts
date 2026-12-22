@@ -1,3 +1,4 @@
+import { UserPhones } from '@fe/phone';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { apply, applyEach, disabled, form, FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
@@ -87,6 +88,7 @@ function createAddressModel(): Address {
     MatIconModule,
     MatToolbarModule,
     MatTabsModule,
+    UserPhones,
     MatCardModule,
     MatProgressSpinnerModule,
     MatTooltipModule,
@@ -110,6 +112,7 @@ function createAddressModel(): Address {
 export class UserDetail {
   protected readonly store = inject(UserStore);
   private readonly route = inject(ActivatedRoute);
+  protected readonly initialTab = this.route.snapshot.queryParamMap.get('tab') === 'phones' ? 2 : 0;
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
   private readonly confirmDialog = inject(ConfirmDialogService);

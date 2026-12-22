@@ -85,6 +85,21 @@
       "addAddress": "Ajouter une Adresse",
       "editAddress": "Modifier l'Adresse",
       "deleteAddress": "Supprimer l'Adresse",
+      "phones": {
+        "back": "Retour aux téléphones du profil",
+        "title": "Téléphones",
+        "loading": "Chargement des numéros…",
+        "error": "Impossible de charger les numéros.",
+        "retry": "Réessayer",
+        "extension": "Poste",
+        "primary": "Principal",
+        "empty": "Aucun téléphone enregistré.",
+        "Mobile": "Mobile",
+        "Home": "Domicile",
+        "Work": "Travail",
+        "Organisation": "Organisation",
+        "Other": "Autre"
+      },
       "addressSection": "Adresses"
     },
     "todos": {

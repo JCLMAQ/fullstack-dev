@@ -85,6 +85,21 @@
     "addAddress": "Add Address",
     "editAddress": "Edit Address",
     "deleteAddress": "Delete Address",
+    "phones": {
+      "back": "Back to profile phones",
+      "title": "Phones",
+      "loading": "Loading phone numbers…",
+      "error": "Could not load phone numbers.",
+      "retry": "Retry",
+      "extension": "Ext.",
+      "primary": "Primary",
+      "empty": "No phone numbers saved.",
+      "Mobile": "Mobile",
+      "Home": "Home",
+      "Work": "Work",
+      "Organisation": "Organisation",
+      "Other": "Other"
+    },
     "addressSection": "Addresses"
   },
     "todos": {

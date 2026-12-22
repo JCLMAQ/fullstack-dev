@@ -7,3 +7,4 @@ export * from './lib/phone-number/services/country-data/country-data.service';
 export * from './lib/phone-number/services/country-display-name/country-display-name.service';
 export * from './lib/phone-number/services/geo-ip/geo-ip.service';
 
+export * from './lib/user-phones';

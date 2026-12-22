@@ -1,5 +1,11 @@
 <div class="phone-detail">
 	<mat-card class="detail-card">
+		@if (returnLink(); as back) {
+			<a mat-button style="align-self: flex-start" [routerLink]="back.path" [queryParams]="back.params">
+				<mat-icon>arrow_back</mat-icon>
+				{{ 'userProfile.phones.back' | translate }}
+			</a>
+		}
 		<div class="card-header">
 			<div class="title-block">
 				<h2>Phone detail</h2>
@@ -11,13 +17,13 @@
 			</div>
 			@if (navigation(); as nav) {
 				<nav class="record-navigation" aria-label="Navigation entre les téléphones">
-					<button mat-icon-button type="button" aria-label="Téléphone précédent"
+					<button mat-icon-button type="button" queryParamsHandling="preserve" aria-label="Téléphone précédent"
 						[disabled]="nav.previous == null"
 						[routerLink]="nav.previous == null ? null : ['/phones/detail', nav.previous]">
 						<mat-icon>chevron_left</mat-icon>
 					</button>
 					<span>{{ nav.position }} / {{ nav.total }}</span>
-					<button mat-icon-button type="button" aria-label="Téléphone suivant"
+					<button mat-icon-button type="button" queryParamsHandling="preserve" aria-label="Téléphone suivant"
 						[disabled]="nav.next == null"
 						[routerLink]="nav.next == null ? null : ['/phones/detail', nav.next]">
 						<mat-icon>chevron_right</mat-icon>

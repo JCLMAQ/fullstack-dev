@@ -13,6 +13,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Phone, PhoneType } from '@db/prisma';
+import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 import { PhoneInclude } from '../phone-include/phone-include';
 import { PhoneService } from '../services/phone-service';
@@ -45,6 +46,7 @@ const phoneSchema = schema<PhoneFormModel>((f) => {
   selector: 'lib-phone-detail',
   imports: [
     JsonPipe,
+    TranslatePipe,
     FormField,
     MatCardModule,
     MatFormFieldModule,
@@ -73,6 +75,20 @@ export class PhoneDetail {
   );
 
   readonly phoneState = signal<PhoneFormModel>(this.createEmptyPhone());
+  private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
+  protected readonly returnLink = computed(() => {
+    const query = this.query();
+    if (query.get('fromProfile') === 'true') {
+      return { path: ['/users/userprofile'], params: { tab: 'phones' } };
+    }
+    const id = query.get('fromUser') || this.phoneState().userId;
+    if (!id) return null;
+    return {
+      path: ['/users/detail', id],
+      params: { tab: 'phones', mode: query.get('mode') === 'edit' ? 'edit' : 'view' },
+    };
+  });
+
   readonly phoneForm = form(this.phoneState, phoneSchema);
 
   readonly phoneTypeOptions = Object.values(PhoneType);
