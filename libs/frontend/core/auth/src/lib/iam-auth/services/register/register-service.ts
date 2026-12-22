@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 import { firstValueFrom, timeout } from 'rxjs';
@@ -56,40 +56,27 @@ export class RegisterService {
     // Déterminer la langue: paramètre > navigateur > défaut 'en'
     const userLanguage = languageCode || this.getBrowserLanguage();
 
-    const payload = {
-      email,
-      password,
-      verifyPassword: confirmPassword,
-      languageCode: userLanguage,
-    };
-
-    console.log('📝 Registering User (IAM):', { url: pathUrl, payload });
-
-    try {
-      const register$ = this.httpClient.post<IRegisterResponse>(
-        `${pathUrl}`,
-        payload,
-      ).pipe(
-        timeout({ each: 30000, with: () => {
-          throw new Error('Registration request timeout (30s)');
-        }})
+    const credentials = { email, password, verifyPassword: confirmPassword };
+    const send = (body: typeof credentials & { languageCode?: string }) =>
+      firstValueFrom(
+        this.httpClient.post<IRegisterResponse>(pathUrl, body).pipe(
+          timeout({ each: 30000, with: () => {
+            throw new Error('Registration request timeout (30s)');
+          }}),
+        ),
       );
 
-      console.log('🔄 Waiting for registration response...');
-      const response = await firstValueFrom(register$);
-      console.log('📦 Response received:', response);
-
-      console.log('✅ Registration successful (IAM) - register-service:', response);
-
-      return response;
+    try {
+      return await send({ ...credentials, languageCode: userLanguage });
     } catch (error) {
-      console.error('❌ Registration failed (IAM) - register-service:', {
-        error,
-        message: error instanceof Error ? error.message : 'Unknown error',
-        status: (error as any)?.status,
-        statusText: (error as any)?.statusText,
-        body: (error as any)?.error
-      });
+      // Nest rejects an unknown optional language before creating the account.
+      const messages = error instanceof HttpErrorResponse && error.status === 400
+        ? error.error?.message
+        : undefined;
+      if (Array.isArray(messages) && messages.length === 1 &&
+          messages[0] === 'Language code must exist in the database') {
+        return send(credentials);
+      }
       throw error;
     }
   }

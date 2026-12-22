@@ -151,7 +151,7 @@
       "emailRequired": "L'adresse email est requise",
       "emailInvalid": "L'adresse email n'est pas valide",
       "passwordRequired": "Le mot de passe est requis",
-      "passwordMinLength": "Le mot de passe doit contenir au moins 8 caractères",
+      "passwordMinLength": "Le mot de passe doit contenir au moins 10 caractères",
       "confirmPasswordLabel": "Confirmer le Mot de Passe",
       "confirmPasswordPlaceholder": "Veuillez confirmer votre mot de passe",
       "confirmPasswordRequired": "La confirmation du mot de passe est requise",

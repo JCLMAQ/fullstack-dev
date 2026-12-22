@@ -151,7 +151,7 @@
   "emailRequired": "E-mailadres is verplicht",
   "emailInvalid": "E-mailadres is niet geldig",
   "passwordRequired": "Wachtwoord is verplicht",
-  "passwordMinLength": "Wachtwoord moet minimaal 8 tekens bevatten",
+  "passwordMinLength": "Wachtwoord moet minimaal 10 tekens bevatten",
   "confirmPasswordLabel": "Bevestig wachtwoord",
   "confirmPasswordRequired": "Bevestiging van wachtwoord is verplicht",
   "confirmPasswordPlaceholder": "Bevestig uw wachtwoord",

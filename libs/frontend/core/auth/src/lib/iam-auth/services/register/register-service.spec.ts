@@ -44,6 +44,32 @@ describe('RegisterService', () => {
   });
 
   describe('register', () => {
+    it('retries once without the optional language when it alone fails validation', async () => {
+      const url = '/api/authentication/register-extended';
+      const result = service.register('new@example.com', 'Valid1234!', 'Valid1234!', 'fr');
+      const first = httpMock.expectOne(url);
+      expect(first.request.body.languageCode).toBe('fr');
+      first.flush({ message: ['Language code must exist in the database'] },
+        { status: 400, statusText: 'Bad Request' });
+      await Promise.resolve();
+      const retry = httpMock.expectOne(url);
+      expect(retry.request.body).toEqual({
+        email: 'new@example.com', password: 'Valid1234!', verifyPassword: 'Valid1234!',
+      });
+      retry.flush(mockRegisterResponse);
+      await expect(result).resolves.toEqual(mockRegisterResponse);
+    });
+
+    it('does not retry when other fields also fail validation', async () => {
+      const result = service.register('invalid', 'short', 'short', 'fr');
+      httpMock.expectOne('/api/authentication/register-extended').flush(
+        { message: ['Language code must exist in the database', 'Please provide a valid email address'] },
+        { status: 400, statusText: 'Bad Request' },
+      );
+      await expect(result).rejects.toMatchObject({ status: 400 });
+    });
+
+
     it('should register a new user successfully', async () => {
       const email = 'newuser@example.com';
       const password = 'password123';

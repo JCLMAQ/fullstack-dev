@@ -1,19 +1,15 @@
 
-import { JsonPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, resource, signal, untracked } from '@angular/core';
+import { Component, effect, inject, resource, signal, untracked } from '@angular/core';
 import { apply, ChildFieldContext, debounce, email as emailValidator, form, FormField, required, schema, submit, validateAsync } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
-// import { IamAuth } from '@fe/auth'
 import { IAM_AUTH_TOKEN } from '@fe/auth';
-import { FieldError, passwordDifferentFromEmail, PasswordMatch, PasswordStrength, passwordWithConfirmSchema } from '@fe/signalform-utilities';
-import { AppStore } from '@fe/stores';
+import { FieldError, passwordDifferentFromEmail, PasswordMatch, PasswordStrength, registrationPasswordSchema } from '@fe/signalform-utilities';
 import { TranslatePipe } from '@ngx-translate/core';
 
 // Register Credentials model
@@ -34,10 +30,7 @@ export interface RegisterFormModel {
     FieldError,
     PasswordStrength,
     PasswordMatch,
-    MatCardModule,
     TranslatePipe,
-    JsonPipe,
-    // MatFormFieldStatusDirective
   ],
   templateUrl: './register.html',
   styleUrl: './register.scss'
@@ -45,46 +38,19 @@ export interface RegisterFormModel {
 export class Register {
 
   _authService = inject(IAM_AUTH_TOKEN);
-  _appStore = inject(AppStore);
-  // private registerService = inject(RegisterService);
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
 
   // Signal d'état UI
   hidePassword = signal(true);
   hideConfirmPassword = signal(true);
-  isSubmitting = signal(false);
+  registrationFailed = signal(false);
 
   // Signal Forms: état du modèle
   registerCredentials = signal<RegisterFormModel>({
     email: '',
     password: '',
     confirmPassword: ''
-  });
-
-  private emailForCheck = signal('');
-
-  private emailCheckResource = resource({
-    loader: async ({ abortSignal }) => {
-      const email = this.emailForCheck();
-
-      if (!email || !email.includes('@')) {
-        return false;
-      }
-
-      if (abortSignal?.aborted) {
-        return false;
-      }
-
-      try {
-        return await this._authService.emailCheck(email);
-      } catch (error) {
-        if (abortSignal?.aborted) {
-          return false;
-        }
-        throw error;
-      }
-    }
   });
 
   // Schéma de validation avec accès au service
@@ -95,13 +61,16 @@ export class Register {
     // Validation: le mot de passe ne doit pas être identique à l'email
     apply(path, passwordDifferentFromEmail);
 
-    apply(path, passwordWithConfirmSchema);
+    apply(path, registrationPasswordSchema);
 
     debounce(path.email, 500); // 0.5 seconde de debounce avant validation asynchrone
 
     validateAsync(path.email, {
       params: (email: ChildFieldContext<string>) => email.value(),
-      factory: () => this.emailCheckResource,
+      factory: (params) => resource({
+        params,
+        loader: ({ params: email }) => this._authService.emailCheck(email),
+      }),
         onSuccess: (isRegistered: boolean) =>
           isRegistered
             ? {
@@ -133,42 +102,8 @@ export class Register {
   // registerForm = form(this.registerCredentials, this.registerSchema);
   registerForm = form<RegisterFormModel>(this.registerCredentials, this.registerSchema);
 
-  // Résumé d'état du formulaire
-  formSummary = computed(() => {
-    const form = this.registerForm();
-    return {
-      isValid: untracked(() => form.valid()),
-      hasErrors: untracked(() => form.invalid()),
-      emailValid: untracked(() => this.registerForm.email().valid()),
-      canSubmit: untracked(() => form.valid())
-    };
-  });
-
-  // Informations de débogage du formulaire
-  debugInfo = computed(() => ({
-    formStatus: this.registerForm().valid() ? 'VALID' : 'INVALID',
-    formValue: this.registerCredentials(),
-    emailValue: this.registerForm.email().value(),
-    passwordValue: (this.registerForm.password().value() || '').replace(/./g, '*'),
-    confirmPasswordValue: (this.registerForm.confirmPassword().value() || '').replace(/./g, '*'),
-    isValid: this.registerForm().valid(),
-    errors: {
-      email: this.registerForm.email().errors(),
-      password: this.registerForm.password().errors(),
-      confirmPassword: this.registerForm.confirmPassword().errors()
-    }
-  }));
-
   constructor() {
     this.loadDraft();
-
-    effect(() => {
-      const email = this.registerForm.email().value();
-      this.emailForCheck.set(email);
-      if (email && email.includes('@')) {
-        this.emailCheckResource.reload();
-      }
-    });
 
     // Sauvegarde automatique du brouillon quand l'email change
     effect(() => {
@@ -179,57 +114,24 @@ export class Register {
     });
   }
 
-submitForm() { // Register the user
-  console.log('🎯 [submitForm] Fonction appelée');
-  submit(this.registerForm, async (form) => {
-    console.log('🔵 [submitForm] Inside submit callback');
-    try {
-      // The form() gives you the latest value
+  submitForm() {
+    return submit(this.registerForm, async (form) => {
+      this.registrationFailed.set(false);
       const { email, password, confirmPassword } = form().value();
+      const result = await this._authService
+        .registerIamAuth(email, password, confirmPassword)
+        .catch(() => undefined);
 
-      // Détection de la langue du navigateur avec fallback 'en'
-      const browserLang = typeof navigator !== 'undefined' ? navigator.language?.split('-')[0] : undefined;
-      const supportedLangs = ['en', 'fr', 'de', 'nl'];
-      const languageCode = browserLang && supportedLangs.includes(browserLang) ? browserLang : 'en';
-
-      console.log('📤 [Submit] Envoi de la requête d\'inscription pour:', email, 'avec langue:', languageCode);
-
-      const result = await this._authService.registerIamAuth(email, password, confirmPassword, languageCode);
-
-      console.log('📤 [Submit] Inscription réussie pour:', email, 'Result:', result);
+      if (!result?.success) {
+        this.registrationFailed.set(true);
+        return;
+      }
 
       localStorage.removeItem('register-draft');
-
-      // Afficher le message de succès
-      this.snackBar.open(
-        result.message || 'Inscription réussie ! Vous pouvez maintenant vous connecter.',
-        'Fermer',
-        {
-          duration: 5000,
-          verticalPosition: 'top',
-          horizontalPosition: 'right',
-        }
-      );
-
-      // Rediriger vers la page de login après un court délai
-      setTimeout(() => {
-        this.router.navigate(['/auth/login']);
-      }, 1500);
-
-      console.log('✅ [submitForm] Retour undefined (succès)');
-      return undefined;
-    } catch (serverError) {
-        console.error('❌ [Submit] Échec de l\'inscription:', serverError);
-        // On failure, return a ValidationError to be displayed on the form
-        return {
-          kind: 'server_error',
-          message: 'REGISTER.registrationFailed',
-          field: form.email
-        };
-    }
-  });
-  console.log('🎯 [submitForm] Après submit()');
-}
+      this.snackBar.open(result.message, undefined, { duration: 5000 });
+      await this.router.navigate(['/auth/login']);
+    });
+  }
 
   login() {
     this.router.navigate(['auth/login']);
@@ -240,6 +142,7 @@ submitForm() { // Register the user
   }
 
   resetForm() {
+    this.registrationFailed.set(false);
     // Réinitialise tous les champs du formulaire d'un coup
     this.registerCredentials.set({
       email: '',

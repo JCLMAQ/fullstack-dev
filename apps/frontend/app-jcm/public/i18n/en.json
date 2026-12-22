@@ -151,7 +151,7 @@
       "emailRequired": "Email is required",
       "emailInvalid": "Email is not valid",
       "passwordRequired": "Password is required",
-      "passwordMinLength": "Password must be at least 8 characters",
+      "passwordMinLength": "Password must be at least 10 characters",
       "confirmPasswordLabel": "Confirm Password",
       "confirmPasswordRequired": "Password confirmation is required",
       "confirmPasswordPlaceholder": "Please confirm your password",

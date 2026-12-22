@@ -58,9 +58,9 @@ export const strongPasswordSchema = schema<string>((path) => [
 ]);
 
 // Password with Confirm Password schema
-export const passwordWithConfirmSchema = schema<{ password: string; confirmPassword: string }>((path) => [
+const confirmedPassword = (length: number, message: string) => schema<{ password: string; confirmPassword: string }>((path) => [
   required(path.password, { message: 'signalFormError.passwordRequired' }),
-  minLength(path.password, 8, { message: 'signalFormError.passwordMinLength' }), // 'Password must be at least 8 characters'
+  minLength(path.password, length, { message }),
   pattern(path.password, /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, {
       // pattern(path.password, /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)/, {
     message: 'signalFormError.passwordPattern' // 'Password must contain uppercase, lowercase, and number'
@@ -79,6 +79,8 @@ export const passwordWithConfirmSchema = schema<{ password: string; confirmPassw
     return null;
   }),
 ]);
+export const passwordWithConfirmSchema = confirmedPassword(8, 'signalFormError.passwordMinLength');
+export const registrationPasswordSchema = confirmedPassword(10, 'REGISTER.passwordMinLength');
 /*
 * End of Password Schemas
 */
