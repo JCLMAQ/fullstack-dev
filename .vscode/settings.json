@@ -53,6 +53,7 @@
     "window.autoDetectColorScheme": false,
     "workbench.colorTheme": "Dark Modern",
     "workbench.browser.openLocalhostLinks": true,
+    "vs-browser.url": "http://localhost:4000",
     "chat.mcp.serverSampling": {
         "fullstack-dev/.vscode/mcp.json: chrome-devtools": {
             "allowedModels": [
