@@ -73,4 +73,4 @@ minimumReleaseAgeExclude:
   - '@prisma/studio-core@0.39.0'
   - flag-icons@7.9.0
   - webpack-dev-server@6.4.1
-  - nodemailer@10.6.11
+  - nodemailer@10.6.11 || 11.0.1
