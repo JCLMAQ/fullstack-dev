@@ -1,7 +1,7 @@
 <lib-header />
-<mat-sidenav-container (backdropClick)="backDrop()">
+<mat-sidenav-container (backdropClick)="closeMobileMenu()">
   <mat-sidenav
-    (keydown.escape)="backDrop()"
+    (keydown.escape)="closeMobileMenu()"
     [mode]="responsiveService.modeSideNav()"
     [opened]="responsiveService.sideNavOpen()"
     [style.width]="responsiveService.sideNavWidth()"
@@ -14,7 +14,7 @@
     [style.margin-left]="responsiveService.styleMarginLeft()"
   >
     <!-- <app-messages /> -->
-    <router-outlet></router-outlet>
+    <router-outlet (activate)="closeMobileMenu()"></router-outlet>
 
     <!-- Bouton flottant pour ouvrir le drawer de gestion des images (visible uniquement si connecté) -->
     <!-- @if (isLoggedIn()) {

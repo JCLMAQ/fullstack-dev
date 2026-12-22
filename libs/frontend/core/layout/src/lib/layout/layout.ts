@@ -37,11 +37,9 @@ export class Layout {
   isRightDrawerOpen = signal(false);
   // readonly isLoggedIn = computed(() => this.authService.isLoggedIn());
 
-  backDrop() {
+  closeMobileMenu() {
     if (this.responsiveService.isMobile()) {
-      this.responsiveService.isMenuBarOpen.set(
-        !this.responsiveService.isMenuBarOpen(),
-      );
+      this.responsiveService.isMenuBarOpen.set(false);
     }
   }
 

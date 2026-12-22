@@ -12,52 +12,17 @@
   margin-bottom: 2rem;
 }
 
-.container {
-  min-height: 100vh;
-  padding: 3rem 1rem;
-  display: flex;
-  gap: 1.5rem;
-  justify-content: center;
-  align-items: flex-start;
-
-  @media (max-width: 1200px) {
-    flex-direction: column;
-    align-items: center;
-  }
-}
-
-.content {
-  display: flex;
-  gap: 1.5rem;
-  justify-content: center;
-  align-items: flex-start;
-
-  @media (max-width: 1200px) {
-    flex-direction: column;
-    align-items: center;
-  }
-}
-
-.content-around {
-  display: flex;
-  gap: 1.5rem;
-  justify-content: center;
-  align-items: flex-start;
-
-  @media (max-width: 1200px) {
-    flex-direction: column;
-    align-items: center;
-  }
-}
-
 .bottom-toolbar {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
+  height: auto;
   gap: 8px;
+  padding: 8px;
   margin-bottom: 2rem;
 
- mat-icon {
+  mat-icon {
     color: var(--mat-sys-primary);
   }
   button[disabled] {
@@ -67,29 +32,52 @@
   }
 }
 
-  h1 {
-    margin-bottom: 0.5rem;
-  }
+h1 {
+  margin-bottom: 0.5rem;
+}
 
-  p {
-    color: var(--mat-sys-on-surface-variant);
-  }
+p {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+:host {
+  display: block;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
 
 .content {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   gap: 1.5rem;
-  justify-content: center;
-  align-items: flex-start;
+  max-width: 840px;
+  margin-inline: auto;
+}
 
-  @media (max-width: 1200px) {
-    flex-direction: column;
-    align-items: center;
+@container (min-width: 1080px) {
+  .content {
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+    max-width: 1400px;
   }
 }
 
-.form-card {
+.dessous, .form-card, .form-container, mat-tab-group, .tab-content {
+  min-width: 0;
   width: 100%;
-  max-width: 600px;
+}
+
+@container (max-width: 550px) {
+  .header {
+    margin-bottom: 0;
+    h1 { font-size: 1.5rem; }
+  }
+
+  .bottom-toolbar {
+    gap: 2px;
+    padding-inline: 6px;
+    mat-divider { display: none; }
+  }
 }
 
 .form-container {
@@ -99,10 +87,6 @@
 }
 
 // Ensure tab content is visible and properly styled
-::ng-deep .mat-mdc-tab-body-content {
-  overflow: visible !important;
-}
-
 .tab-content {
   padding: 1.5rem 0;
   display: block;
@@ -120,14 +104,14 @@
 }
 
 .fields-row {
-  display: flex !important;
+  display: flex;
   flex-wrap: wrap;
-  gap: 1rem !important;
+  gap: 1rem;
   margin-bottom: 1rem;
 
   mat-form-field {
     flex: 1 1 250px;
-    min-width: 250px;
+    min-width: 0;
   }
 }
 

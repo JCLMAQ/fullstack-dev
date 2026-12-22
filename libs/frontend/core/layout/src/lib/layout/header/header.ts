@@ -60,6 +60,11 @@ export class Header {
   }
 
   toggleMenu() {
+    if (this.responsiveService.isMobile()) {
+      this.collapsed.set(false);
+      this.barOpen.update(open => !open);
+      return;
+    }
     if (!this.barOpen()) {
       this.barOpen.set(!this.barOpen());
     } else {

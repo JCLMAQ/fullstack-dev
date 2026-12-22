@@ -44,3 +44,19 @@ mat-toolbar {
 // .flex-stretch {
 //   flex: 1 0 auto;
 // }
+
+mat-toolbar h1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  mat-toolbar {
+    padding-inline: 4px;
+  }
+  mat-toolbar h1 {
+    font-size: 1rem;
+  }
+}

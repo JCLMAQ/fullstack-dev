@@ -1,4 +1,29 @@
+.login-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: 24px;
+  max-width: 824px;
+  margin-inline: auto;
+  padding-block: 24px;
+}
+
+.login-panel,
+.debug-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  min-width: 0;
+}
+
+.debug-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .login-panel {
+  padding: clamp(16px, 5vw, 40px);
   background-color: var(--mat-sys-surface-container);
   background-color: color-mix(
     in srgb,

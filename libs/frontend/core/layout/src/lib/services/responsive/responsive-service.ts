@@ -14,7 +14,7 @@ import { MatDrawerMode } from '@angular/material/sidenav';
 })
 export class ResponsiveService {
   private readonly extraSmall = '(max-width: 299px)';
-  private readonly small = '(min-width: 300px) and(max-width: 599px)';
+  private readonly small = '(min-width: 300px) and (max-width: 599px)';
   private readonly medium = '(min-width: 600px) and (max-width: 999px)';
   private readonly large = '(min-width: 1000px)';
   private readonly mobileLimit = '(max-width: 800px)';
@@ -46,12 +46,7 @@ export class ResponsiveService {
 
   isCollapsed = signal(false); // Menu Bar open with large or small:
 
-  // isMenuBarOpen = linkedSignal({
-  //   source: this.isMobile,
-  //   computation: () => (this.isMobile() ? false : true)
-  // }); // Menu Bar open :
-
-  isMenuBarOpen = signal(true);
+  isMenuBarOpen = linkedSignal(() => !this.isMobile());
 
   modeSideNav = computed(() => (this.isMobile() ? 'over' : 'side'));
   sideNavMode = this.modeSideNav() as MatDrawerMode;

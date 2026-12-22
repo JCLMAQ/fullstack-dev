@@ -4,7 +4,10 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
   coverageDirectory:
     '../../../../../coverage/libs/frontend/features/authenticate/login',
-  moduleNameMapper: { '^tslib$': 'tslib/tslib.es6.js' },
+  moduleNameMapper: {
+    '^tslib$': 'tslib/tslib.es6.js',
+    '^graphql$': '<rootDir>/../../../../../node_modules/graphql/index.js',
+  },
   transform: {
     '^.+\\.(ts|mjs|js|html)$': [
       'jest-preset-angular',

@@ -3,7 +3,10 @@ export default {
   preset: '../../../../jest.preset.js',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
   coverageDirectory: '../../../../coverage/libs/frontend/core/layout',
-  moduleNameMapper: { '^tslib$': 'tslib/tslib.es6.js' },
+  moduleNameMapper: {
+    '^tslib$': 'tslib/tslib.es6.js',
+    '^graphql$': '<rootDir>/../../../../node_modules/graphql/index.js',
+  },
   transform: {
     '^.+\\.(ts|mjs|js|html)$': [
       'jest-preset-angular',
