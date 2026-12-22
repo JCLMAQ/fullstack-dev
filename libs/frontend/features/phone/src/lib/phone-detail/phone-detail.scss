@@ -15,8 +15,17 @@
 .card-header {
 	display: flex;
 	justify-content: space-between;
-	align-items: flex-start;
+	align-items: center;
+	flex-wrap: wrap;
 	gap: 16px;
+}
+
+.record-navigation {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
 
 .title-block {

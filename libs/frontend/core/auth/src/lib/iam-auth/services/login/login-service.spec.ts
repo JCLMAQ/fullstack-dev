@@ -35,7 +35,7 @@ describe('LoginService', () => {
 
   beforeEach(() => {
     // Create spies for dependencies
-    const tokenStorageSpy = { setToken: jest.fn() };
+    const tokenStorageSpy = { setToken: jest.fn(), setRefreshToken: jest.fn() };
     const userStorageSpy = { setUser: jest.fn() };
     const userFetchServiceSpy = {
       fetchUser: jest.fn<UserFetchService['fetchUser']>(),
@@ -70,6 +70,16 @@ describe('LoginService', () => {
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  it('renews the session through the IAM refresh endpoint', async () => {
+    const result = service.refreshToken('previous');
+    const req = httpMock.expectOne('api/authentication/refresh-tokens');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ refreshToken: 'previous' });
+    req.flush(mockLoginResponse);
+    await result;
+    expect(tokenStorage.setRefreshToken).toHaveBeenCalledWith(mockLoginResponse.refreshToken);
   });
 
   describe('login', () => {

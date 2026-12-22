@@ -9,6 +9,21 @@
 					<span class="identifier muted">Nouveau téléphone</span>
 				}
 			</div>
+			@if (navigation(); as nav) {
+				<nav class="record-navigation" aria-label="Navigation entre les téléphones">
+					<button mat-icon-button type="button" aria-label="Téléphone précédent"
+						[disabled]="nav.previous == null"
+						[routerLink]="nav.previous == null ? null : ['/phones/detail', nav.previous]">
+						<mat-icon>chevron_left</mat-icon>
+					</button>
+					<span>{{ nav.position }} / {{ nav.total }}</span>
+					<button mat-icon-button type="button" aria-label="Téléphone suivant"
+						[disabled]="nav.next == null"
+						[routerLink]="nav.next == null ? null : ['/phones/detail', nav.next]">
+						<mat-icon>chevron_right</mat-icon>
+					</button>
+				</nav>
+			}
 			<div class="meta">
 				@if (phoneState().createdAt) {
 					<span>Créé le {{ phoneState().createdAt }}</span>

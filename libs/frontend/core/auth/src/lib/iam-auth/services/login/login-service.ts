@@ -25,7 +25,7 @@ export class LoginService {
 
     /**
      * 🔄 REFRESH TOKEN avec endpoint IAM
-     * IAM: POST /api/authentication/refresh-token ✅
+     * IAM: POST /api/authentication/refresh-tokens ✅
      *
      * interface ILoginResponse {
      *   accessToken: string;
@@ -36,7 +36,7 @@ export class LoginService {
       const apiPrefix = this.environment.API_BACKEND_PREFIX
         ?.replace(/^\//, '')
         .replace(/\/$/, '');
-      const pathUrl = `${apiPrefix}/authentication/refresh-token`;
+      const pathUrl = `${apiPrefix}/authentication/refresh-tokens`;
       console.log('🔄 Attempting refreshToken...');
 
         // Todo  refactor with httpResource

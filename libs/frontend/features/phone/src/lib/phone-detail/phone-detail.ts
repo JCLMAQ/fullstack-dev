@@ -7,14 +7,16 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Phone, PhoneType } from '@db/prisma';
 import { map } from 'rxjs';
 import { PhoneInclude } from '../phone-include/phone-include';
 import { PhoneService } from '../services/phone-service';
+import { PhoneStore } from '../store/phone-store';
 
 interface PhoneFormModel {
   id: number | null;
@@ -47,6 +49,8 @@ const phoneSchema = schema<PhoneFormModel>((f) => {
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
+    MatIconModule,
+    RouterLink,
     MatSelectModule,
     MatCheckboxModule,
     MatButtonModule,
@@ -59,6 +63,7 @@ const phoneSchema = schema<PhoneFormModel>((f) => {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PhoneDetail {
+  private readonly store = inject(PhoneStore);
   private readonly route = inject(ActivatedRoute);
   private readonly phoneService = inject(PhoneService);
 
@@ -77,6 +82,20 @@ export class PhoneDetail {
   readonly submittedPhone = signal<PhoneFormModel | null>(null);
 
   readonly hasExistingId = computed(() => !!this.phoneState().id);
+
+  protected readonly navigation = computed(() => {
+    const phones = this.store.phoneEntities();
+    const id = this.phoneState().id;
+    const index = phones.findIndex(phone => Number(phone.id) === id);
+    if (index < 0 || this.isLoading()) return null;
+
+    return {
+      position: index + 1,
+      total: phones.length,
+      previous: phones[index - 1]?.id,
+      next: phones[index + 1]?.id,
+    };
+  });
 
   constructor() {
     effect(() => {

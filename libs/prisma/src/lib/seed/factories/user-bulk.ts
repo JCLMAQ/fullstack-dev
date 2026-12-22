@@ -1,6 +1,7 @@
 import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
 import { hash } from 'bcrypt';
+import { generatePhone } from './phone';
 
 interface BulkUserOptions {
   count: number;
@@ -78,19 +79,20 @@ export const createBulkUsers = async (
         ),
       Phones: (relation) =>
         relation.create(
-          Array.from({ length: phonesPerUser }).map(() => ({
-            countryCode: faker.location.countryCode(),
-            countryIso: faker.location.countryCode('alpha-2'),
-            number: faker.phone.number(),
-            phoneType: faker.helpers.arrayElement([
+          Array.from({ length: phonesPerUser }, () => {
+            const phoneType = faker.helpers.arrayElement([
               'Mobile',
               'Home',
               'Work',
               'Organisation',
               'Other',
-            ]),
-            isPrimary: Math.random() < 0.3,
-          })),
+            ] as const);
+            return {
+              ...generatePhone(phoneType === 'Mobile'),
+              phoneType,
+              isPrimary: Math.random() < 0.3,
+            };
+          }),
         ),
       userSecret: (secret) =>
         secret.create({

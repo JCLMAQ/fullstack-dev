@@ -50,7 +50,7 @@ export class Login {
 
 // TODO : to delete it's just for easy testing
   constructor() {
-      this.loginUser.set({ email: 'user1@test.be', password: 'Pwd!123456' });
+      this.loginUser.set({ email: 'user1@test.be', password: 'Pwd!1234567890' });
   }
 
   hidePassword = signal(true);

@@ -15,7 +15,8 @@ export const iamAuthInterceptorFn: HttpInterceptorFn = (req: HttpRequest<unknown
   }
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && !authReq.url.endsWith('/auth/refresh-tokens')) {
+      if (error.status === 401 && !authReq.url.endsWith('/authentication/refresh-tokens') &&
+          !authReq.url.endsWith('/authentication/logout')) {
         return from(iamAuth.refreshToken()).pipe(
           switchMap(tokens => {
             const newAccessToken = tokens.accessToken;
