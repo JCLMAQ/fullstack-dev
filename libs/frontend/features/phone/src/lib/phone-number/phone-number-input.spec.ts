@@ -1,3 +1,5 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
 import { jest } from '@jest/globals';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -219,17 +221,6 @@ describe('PhoneNumber', () => {
     });
   });
 
-  describe('ngAfterViewInit', () => {
-    it('should call setInitialPrefixValue', () => {
-      const setInitialPrefixValueSpy = jest.spyOn(
-        component as any,
-        'setInitialPrefixValue'
-      );
-      component.ngAfterViewInit();
-      expect(setInitialPrefixValueSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('ngOnDestroy', () => {
     it('should use DestroyRef for cleanup', () => {
       // Le composant utilise maintenant DestroyRef d'Angular
@@ -304,31 +295,37 @@ describe('PhoneNumber', () => {
     });
   });
 
-  describe('setInitialPrefixValue', () => {
-    beforeEach(() => {
-      component.singleSelect = jest.fn().mockReturnValue({
-        compareWith: null
-      }) as any;
-    });
+  it('selects a country from the filtered options', async () => {
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const search = await loader.getHarness(MatAutocompleteHarness);
+    await search.focus();
+    await search.clear();
+    await search.enterText('France');
+    await search.selectOption({ text: /France/i });
+    expect(component['selectedPrefix']()?.iso2).toBe('fr');
+    expect(await search.getValue()).toBe('+33');
+    expect(component['searchFilter']()).toBe('');
+  });
 
-    it('should set compareWith function for singleSelect', () => {
-      component['setInitialPrefixValue']();
-      const singleSelectInstance = component.singleSelect();
-      if (singleSelectInstance) {
-        expect(singleSelectInstance.compareWith).toBeDefined();
+  it('restores the selected prefix after a cancelled search', () => {
+    const country = component.allCountries.find(c => c.iso2 === 'be');
+    if (!country) throw new Error('Belgium missing from country data');
+    component.onPrefixChange(country);
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('.prefix-form-field input');
+    input.value = 'france';
+    input.dispatchEvent(new Event('input'));
+    expect(component['filteredCountries']().map(c => c.iso2)).toContain('fr');
+    component['resetCountrySearch'](input);
+    expect(input.value).toBe('+32');
+    expect(component['searchFilter']()).toBe('');
+    expect(component['selectedPrefix']()).toBe(country);
+  });
 
-        const country1: Country = { iso2: 'es' } as Country;
-        const country2: Country = { iso2: 'es' } as Country;
-        const country3: Country = { iso2: 'us' } as Country;
-
-        expect(singleSelectInstance.compareWith!(country1, country2)).toBe(
-          true
-        );
-        expect(singleSelectInstance.compareWith!(country1, country3)).toBe(
-          false
-        );
-      }
-    });
+  it('uses a plain select when search is disabled', () => {
+    fixture.componentRef.setInput('enableSearch', false);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('mat-select')).toBeTruthy();
   });
 
   describe('filterCountries', () => {
@@ -799,11 +796,6 @@ describe('PhoneNumber', () => {
     it('should handle null/undefined values gracefully', () => {
       component.allCountries = null as any;
       expect(() => component.filteredCountries()).not.toThrow();
-    });
-
-    it('should handle missing singleSelect element', () => {
-      component.singleSelect = jest.fn().mockReturnValue(null) as any;
-      expect(() => component['setInitialPrefixValue']()).not.toThrow();
     });
 
     it('should handle missing numberInput element', () => {

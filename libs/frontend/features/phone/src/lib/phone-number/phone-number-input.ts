@@ -1,6 +1,5 @@
-import { NgClass } from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 import {
-    AfterViewInit,
     ChangeDetectionStrategy,
     Component,
     DestroyRef,
@@ -23,7 +22,6 @@ import {
 import { MatInputModule } from '@angular/material/input';
 import {
     MAT_SELECT_CONFIG,
-    MatSelect,
     MatSelectModule
 } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -35,7 +33,7 @@ import {
     PhoneNumberType,
     PhoneNumberUtil
 } from 'google-libphonenumber';
-import { NgxMatSelectSearchModule } from 'ngx-mat-select-search';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { CountryCode } from './data/country-code';
 import { CountryISO } from './enums/country-iso.enum';
 import { PhoneIcon } from './phone-icon/phone-icon';
@@ -60,7 +58,8 @@ interface TelFormState {
     // AsyncPipe,
     FormsModule,
     MatSelectModule,
-    NgxMatSelectSearchModule,
+    MatAutocompleteModule,
+    NgTemplateOutlet,
     NgClass,
     MatInputModule,
     MatTooltipModule,
@@ -79,7 +78,7 @@ interface TelFormState {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PhoneNumberInput
-  implements OnInit, AfterViewInit
+  implements OnInit
 {
   private readonly countryCodeData = inject(CountryCode);
   private readonly geoIpService = inject(GeoIpService);
@@ -88,7 +87,6 @@ export class PhoneNumberInput
   private readonly destroyRef = inject(DestroyRef);
 
   // ViewChild references
-  singleSelect = viewChild<MatSelect>('singleSelect');
   numberInput = viewChild<ElementRef>('numberInput');
 
   // État du formulaire avec signals
@@ -305,10 +303,6 @@ export class PhoneNumberInput
     });
   }
 
-  ngAfterViewInit(): void {
-    this.setInitialPrefixValue();
-  }
-
   /**
    * Fetches country data and populates the allCountries array.
    */
@@ -358,15 +352,19 @@ export class PhoneNumberInput
     });
   }
 
-  /**
-   * Sets the initial value after the filteredCountries are loaded initially
-   */
-  protected setInitialPrefixValue(): void {
-    const singleSelectInstance = this.singleSelect();
-    if (singleSelectInstance) {
-      singleSelectInstance.compareWith = (a: Country, b: Country) =>
-        a && b && a.iso2 === b.iso2;
-    }
+  protected readonly sameCountry = (a: Country | null, b: Country | null) =>
+    a?.iso2 === b?.iso2;
+
+  protected readonly displayPrefix = (country: Country | null): string => {
+    if (!country) return '';
+    return this.includeDialCode() || country.iso2 === 'mp'
+      ? country.iso2.toUpperCase()
+      : `+${country.dialCode}`;
+  };
+
+  protected resetCountrySearch(input: HTMLInputElement): void {
+    this.searchFilter.set('');
+    input.value = this.displayPrefix(this.selectedPrefix());
   }
 
   /**

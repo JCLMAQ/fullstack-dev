@@ -146,6 +146,12 @@
           }
         }
         &.prefix-form-field {
+          .country-option-flag {
+            display: inline-block;
+          }
+          .flag-emoji {
+            font-size: 22px;
+          }
           min-width: 106px;
           width: 106px;
 
@@ -226,6 +232,10 @@
 
 ::ng-deep .tel-mat-select-pane {
   width: 240px !important;
+}
+
+::ng-deep .tel-country-panel,
+::ng-deep .tel-mat-select-pane {
   .mat-mdc-select-panel {
     box-shadow: none !important;
     border-radius: var(--mat-sys-corner-small) !important;

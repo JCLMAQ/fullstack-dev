@@ -13,91 +13,103 @@
       class="prefix-form-field"
       matTooltip="{{ selectedPrefix()?.name }}"
     >
-      <mat-select
-        [ngModel]="selectedPrefix()"
-        (ngModelChange)="onPrefixChange($event)"
-        [placeholder]="(!isLoading() && translatedLabels().codePlaceholder) || ''"
-        #singleSelect
-        panelClass="tel-mat-select-panel"
-        [required]="required()"
-        [disabled]="disabled()"
-      >
-        <mat-select-trigger>
-          <div class="country-option">
-            <div class="country-option-flag-container">
-              @if (emojiFlags()) {
-                <div>
-                  <span class="flag-emoji">{{
-                    selectedPrefix()?.emojiFlag
-                  }}</span>
-                </div>
-              } @else {
-                <div
-                  class="country-option-flag"
-                  [ngClass]="selectedPrefix()?.flagClass"
-                ></div>
-              }
-            </div>
-            @if (includeDialCode() || selectedPrefix()?.iso2 === 'mp') {
-              <div>{{ selectedPrefix()?.iso2?.toUpperCase() || '' }}</div>
-            } @else {
-              <div>+{{ selectedPrefix()?.dialCode || '' }}</div>
-            }
-          </div>
-        </mat-select-trigger>
-
-        @if (enableSearch()) {
-          <mat-option>
-            <ngx-mat-select-search
-              [ngModel]="searchFilter()"
-              (ngModelChange)="onSearchChange($event)"
-              [placeholderLabel]="translatedLabels().searchPlaceholderLabel || ''"
-              [noEntriesFoundLabel]="translatedLabels().noEntriesFoundLabel || ''"
-            >
-              <svg
-                ngxMatSelectSearchClear
-                xmlns="http://www.w3.org/2000/svg"
-                class="icon icon-tabler icon-tabler-x"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-                fill="none"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                <path d="M18 6l-12 12" />
-                <path d="M6 6l12 12" />
-              </svg>
-            </ngx-mat-select-search>
-          </mat-option>
-        }
-
-        @for (country of filteredCountries(); track country.iso2) {
-          <mat-option [value]="country">
-            <div
-              class="country-option"
-              style="display: flex; align-items: center; font-size: 14px"
-            >
+      @if (enableSearch()) {
+        <span matTextPrefix class="country-option-flag-container" aria-hidden="true">
+          @if (emojiFlags()) {
+            <span class="flag-emoji">{{ selectedPrefix()?.emojiFlag }}</span>
+          } @else {
+            <span class="country-option-flag" [ngClass]="selectedPrefix()?.flagClass"></span>
+          }
+        </span>
+      }
+      @if (enableSearch()) {
+        <input
+          #countryInput
+          matInput
+          [matAutocomplete]="countryPanel"
+          [value]="displayPrefix(selectedPrefix())"
+          [attr.aria-label]="translatedLabels().searchPlaceholderLabel"
+          [placeholder]="translatedLabels().codePlaceholder || ''"
+          [required]="required()"
+          [disabled]="disabled()"
+          (focus)="countryInput.select()"
+          (input)="onSearchChange(countryInput.value)"
+        />
+        <mat-autocomplete
+          #countryPanel="matAutocomplete"
+          class="tel-country-panel"
+          panelWidth="240px"
+          [displayWith]="displayPrefix"
+          [requireSelection]="true"
+          (optionSelected)="onPrefixChange($event.option.value)"
+          (closed)="resetCountrySearch(countryInput)"
+        >
+          @for (country of filteredCountries(); track country.iso2) {
+            <mat-option [value]="country">
+              <ng-container [ngTemplateOutlet]="countryLabel" [ngTemplateOutletContext]="{ $implicit: country }" />
+            </mat-option>
+          } @empty {
+            <mat-option disabled>{{ translatedLabels().noEntriesFoundLabel }}</mat-option>
+          }
+        </mat-autocomplete>
+      } @else {
+        <mat-select
+          [ngModel]="selectedPrefix()"
+          (ngModelChange)="onPrefixChange($event)"
+          [placeholder]="(!isLoading() && translatedLabels().codePlaceholder) || ''"
+          [compareWith]="sameCountry"
+          panelClass="tel-mat-select-panel"
+          [required]="required()"
+          [disabled]="disabled()"
+        >
+          <mat-select-trigger>
+            <div class="country-option">
               <div class="country-option-flag-container">
                 @if (emojiFlags()) {
                   <div>
-                    <span class="flag-emoji">{{ country.emojiFlag }}</span>
+                    <span class="flag-emoji">{{
+                      selectedPrefix()?.emojiFlag
+                    }}</span>
                   </div>
                 } @else {
                   <div
                     class="country-option-flag"
-                    [ngClass]="country.flagClass"
+                    [ngClass]="selectedPrefix()?.flagClass"
                   ></div>
                 }
               </div>
-              <div>{{ country.name }}</div>
+              <div>{{ displayPrefix(selectedPrefix()) }}</div>
             </div>
-          </mat-option>
-        }
-      </mat-select>
+          </mat-select-trigger>
+          @for (country of filteredCountries(); track country.iso2) {
+            <mat-option [value]="country">
+              <ng-container [ngTemplateOutlet]="countryLabel" [ngTemplateOutletContext]="{ $implicit: country }" />
+            </mat-option>
+          } @empty {
+            <mat-option disabled>{{ translatedLabels().noEntriesFoundLabel }}</mat-option>
+          }
+        </mat-select>
+      }
+      <ng-template #countryLabel let-country>
+        <div
+          class="country-option"
+          style="display: flex; align-items: center; font-size: 14px"
+        >
+          <div class="country-option-flag-container">
+            @if (emojiFlags()) {
+              <div>
+                <span class="flag-emoji">{{ country.emojiFlag }}</span>
+              </div>
+            } @else {
+              <div
+                class="country-option-flag"
+                [ngClass]="country.flagClass"
+              ></div>
+            }
+          </div>
+          <div>{{ country.name }}</div>
+        </div>
+      </ng-template>
     </mat-form-field>
 
     <mat-form-field [appearance]="appearance()" class="number-form-field">
