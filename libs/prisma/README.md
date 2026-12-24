@@ -1,7 +1,7 @@
 # prisma
 
 Le contrat PostgreSQL commun réunit `src/lib/prisma/schema.prisma` (schéma
-`public`) et `src/lib/prisma/<domaine>/*.prisma` ([Risk-Mgt](./risk-mgt/README.md)).
+`public`) et `src/lib/prisma/<domaine>/*.prisma` ([Risk-Mgt](./RISK-MGT.md)).
 La configuration racine charge ces fichiers ensemble au format Prisma 8.
 
 - `pnpm run prisma:generate` est un alias de `pnpm run prisma:contract:emit`.

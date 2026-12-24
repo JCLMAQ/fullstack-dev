@@ -2,7 +2,7 @@
 
 Risk-Mgt partage le contrat Prisma 8, la connexion et les migrations du serveur.
 Les neuf domaines de la [structure de gestion entreprise](https://chatgpt.com/share/6b2cea60-ede4-83eb-b9c9-b48a48c6adab)
-ont chacun un répertoire sous [src/lib/prisma](../src/lib/prisma), à côté du
+ont chacun un répertoire sous [src/lib/prisma](./src/lib/prisma), à côté du
 fichier commun `schema.prisma`. Chaque fichier d’un domaine déclare un modèle.
 Conserver la directive `// use prisma-8` en première ligne. Les énumérations
 se déclarent avant le bloc `namespace`.

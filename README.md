@@ -67,7 +67,7 @@ PostgreSQL 18 puis restaurer la sauvegarde dans PostgreSQL 19 avant de lancer
 les migrations du projet.
 
 Le serveur utilise un contrat commun pour `libs/prisma/src/lib/prisma/schema.prisma`
-et les neuf domaines [Risk-Mgt](libs/prisma/risk-mgt/README.md).
+et les neuf domaines [Risk-Mgt](libs/prisma/RISK-MGT.md).
 Les versions de la CLI et de `@prisma/orm-postgres` sont épinglées dans
 `package.json`. Elles ont des numéros de préversion distincts.
 

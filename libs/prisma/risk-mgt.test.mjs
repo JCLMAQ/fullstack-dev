@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 const contract = JSON.parse(
   readFileSync(
-    new URL('../src/lib/generated/contract/contract.json', import.meta.url),
+    new URL('./src/lib/generated/contract/contract.json', import.meta.url),
     'utf8',
   ),
 );
