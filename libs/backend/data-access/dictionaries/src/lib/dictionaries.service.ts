@@ -1,5 +1,5 @@
 import type { SelectDto } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { PrismaClientService, projectFields } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 /**
@@ -11,15 +11,17 @@ export class DictionariesService {
   constructor(private readonly prisma: PrismaClientService) {}
 
   dictionaryWords(afterId: number, take: number, select: SelectDto<'Word'>) {
-    return this.prisma.query('Word').findMany({
-      where: { isDeleted: 0, id: { gt: afterId } },
-      orderBy: { id: 'asc' },
-      take, select,
-    });
+    const words = this.prisma.db.orm.public.Word
+      .where({ isDeleted: 0 })
+      .where((row) => row.id.gt(afterId))
+      .orderBy((row) => row.id.asc())
+      .limit(take);
+    return projectFields('Word', words, { select }).all();
   }
 
   dictionaryLanguages(select: SelectDto<'Language'>) {
-    return this.prisma.query('Language').findMany({ orderBy: { code: 'asc' }, select });
+    const languages = this.prisma.db.orm.public.Language.orderBy((row) => row.code.asc());
+    return projectFields('Language', languages, { select }).all();
   }
 
   /**

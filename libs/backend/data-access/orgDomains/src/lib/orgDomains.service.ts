@@ -1,5 +1,13 @@
 import { OrgDomain, Prisma } from '@db/prisma';
-import { createData, whereDto, isUniqueViolation, PrismaClientService, readPage } from '@db/prisma-client';
+import {
+  bulkData,
+  createData,
+  whereDto,
+  isUniqueViolation,
+  PrismaClientService,
+  readPage,
+  updateRow,
+} from '@db/prisma-client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -152,18 +160,12 @@ export class OrgDomainsService {
    */
   async update(id: number, data: Prisma.OrgDomainUpdateInput): Promise<OrgDomain> {
     try {
-      await this.findOneOrThrow(id);
-
-      return await this.prisma.query('OrgDomain').update({
-        where: { id },
-        data: {
-          ...data,
-          updatedAt: new Date(),
-        },
-        include: {
-          org: true,
-        },
-      });
+      return await updateRow(this.prisma.db, 'OrgDomain', { id, isDeleted: 0 }, { ...data, updatedAt: new Date() },
+        (query, values) => query
+          .include('org')
+          .updateFirst(values),
+        `Organization domain with ID ${id} not found`,
+      );
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
@@ -376,15 +378,10 @@ export class OrgDomainsService {
     where: Prisma.OrgDomainWhereInput,
     data: Prisma.OrgDomainUpdateInput
   ): Promise<{ count: number }> {
-    const result = await this.prisma.query('OrgDomain').updateMany({
-      where: { ...where, isDeleted: 0 },
-      data: {
-        ...data,
-        updatedAt: new Date(),
-      },
-    });
-
-    return { count: result.count };
+    const count = await this.prisma.db.orm.public.OrgDomain
+      .where(whereDto('OrgDomain', { ...where, isDeleted: 0 }))
+      .updateAndCount(bulkData('OrgDomain', { ...data, updatedAt: new Date() }));
+    return { count };
   }
 
   /**

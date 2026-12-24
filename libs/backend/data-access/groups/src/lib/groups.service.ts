@@ -1,5 +1,5 @@
 import { Group, Prisma } from '@db/prisma';
-import { createData, PrismaClientService, whereDto } from '@db/prisma-client';
+import { createData, PrismaClientService, whereDto, updateRow, projectFields, readPage } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 // Helper function for type-safe error handling
@@ -41,11 +41,9 @@ export class GroupsService {
     const { skip, take, where, orderBy, include } = params || {};
 
     try {
-      return await this.prisma.query('Group').findMany({
-        skip,
-        take,
-        where,
-        orderBy: orderBy || { orderGroup: 'asc' },
+      return await readPage(this.prisma.db, 'Group', {
+        skip, take, where, orderBy: orderBy || { orderGroup: 'asc' },
+      }, (query) => projectFields('Group', query, {
         include: include || {
           org: true,
           Members: true,
@@ -59,7 +57,7 @@ export class GroupsService {
             },
           },
         },
-      });
+      }).all());
     } catch (error) {
       throw new BadRequestException(`Failed to fetch groups: ${getErrorMessage(error)}`);
     }
@@ -82,25 +80,17 @@ export class GroupsService {
   // Update group
   async update(id: number, data: Prisma.GroupUpdateInput): Promise<Group> {
     try {
-      const db = this.prisma.db;
-      const existingGroup = await db.orm.public.Group.where({ id }).first();
-
-      if (!existingGroup) {
-        throw new NotFoundException(`Group with ID ${id} not found`);
-      }
-
-      return await this.prisma.query('Group').update({
-        where: { id },
-        data,
-        include: {
-          org: true,
-          Members: true,
-          Tasks: true,
-          Todos: true,
-          Posts: true,
-          Files: true,
-        },
-      });
+      return await updateRow(this.prisma.db, 'Group', { id }, data,
+        (query, values) => query
+          .include('org')
+          .include('Members')
+          .include('Tasks')
+          .include('Todos')
+          .include('Posts')
+          .include('Files')
+          .updateFirst(values),
+        `Group with ID ${id} not found`,
+      );
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;

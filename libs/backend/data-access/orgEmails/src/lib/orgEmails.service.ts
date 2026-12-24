@@ -1,5 +1,13 @@
 import { OrgEmail, Prisma } from '@db/prisma';
-import { createData, whereDto, isUniqueViolation, PrismaClientService, readPage } from '@db/prisma-client';
+import {
+  bulkData,
+  createData,
+  whereDto,
+  isUniqueViolation,
+  PrismaClientService,
+  readPage,
+  updateRow,
+} from '@db/prisma-client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -128,19 +136,13 @@ export class OrgEmailsService {
    */
   async update(id: number, data: Prisma.OrgEmailUpdateInput): Promise<OrgEmail> {
     try {
-      await this.findOneOrThrow(id);
-
-      return await this.prisma.query('OrgEmail').update({
-        where: { id },
-        data: {
-          ...data,
-          updatedAt: new Date(),
-        },
-        include: {
-          org: true,
-          OrgEmailUseTos: true,
-        },
-      });
+      return await updateRow(this.prisma.db, 'OrgEmail', { id, isDeleted: 0 }, { ...data, updatedAt: new Date() },
+        (query, values) => query
+          .include('org')
+          .include('OrgEmailUseTos')
+          .updateFirst(values),
+        `Organization email with ID ${id} not found`,
+      );
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
@@ -322,15 +324,10 @@ export class OrgEmailsService {
     where: Prisma.OrgEmailWhereInput,
     data: Prisma.OrgEmailUpdateInput
   ): Promise<{ count: number }> {
-    const result = await this.prisma.query('OrgEmail').updateMany({
-      where: { ...where, isDeleted: 0 },
-      data: {
-        ...data,
-        updatedAt: new Date(),
-      },
-    });
-
-    return { count: result.count };
+    const count = await this.prisma.db.orm.public.OrgEmail
+      .where(whereDto('OrgEmail', { ...where, isDeleted: 0 }))
+      .updateAndCount(bulkData('OrgEmail', { ...data, updatedAt: new Date() }));
+    return { count };
   }
 
   /**

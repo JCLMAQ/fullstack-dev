@@ -165,18 +165,17 @@ export class UsersController {
 import { User, Task, Role } from '@db/prisma/frontend';
 
 // ✅ Backend: Client Prisma + types
-import { User, Prisma } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import type { Prisma } from '@db/prisma';
+import { PrismaClientService, readPage } from '@db/prisma-client';
 
 @Injectable()
 export class UsersService {
   constructor(private prisma: PrismaClientService) {}
   
-  async users(options: { where?: Prisma.UserWhereInput }): Promise<User[]> {
-    return this.prisma.query('User').findMany({
-      ...options,
-      include: { Address: true, Orgs: true }
-    });
+  async users(options: { where?: Prisma.UserWhereInput }) {
+    return readPage(this.prisma.db, 'User', options, (query) =>
+      query.include('Address').include('Orgs').all(),
+    );
   }
 }
 ```

@@ -1,5 +1,5 @@
 import { Prisma, Task, TaskState } from '@db/prisma';
-import { createData, PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService, updateRow, projectFields, readPage } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { or } from '@prisma/orm-postgres/orm-client';
 
@@ -41,11 +41,9 @@ export class TasksService {
     const { skip, take, where, orderBy, include } = params || {};
 
     try {
-      return await this.prisma.query('Task').findMany({
-        skip,
-        take,
-        where,
-        orderBy: orderBy || { orderTask: 'asc' },
+      return await readPage(this.prisma.db, 'Task', {
+        skip, take, where, orderBy: orderBy || { orderTask: 'asc' },
+      }, (query) => projectFields('Task', query, {
         include: include || {
           owner: true,
           org: true,
@@ -63,7 +61,7 @@ export class TasksService {
             },
           },
         },
-      });
+      }).all());
     } catch (error) {
       throw new BadRequestException(`Failed to fetch tasks: ${getErrorMessage(error)}`);
     }
@@ -100,30 +98,18 @@ export class TasksService {
   // Update task
   async update(id: string, data: Prisma.TaskUpdateInput): Promise<Task> {
     try {
-      const db = this.prisma.db;
-      const existingTask = await db.orm.public.Task.where({ id }).first();
-
-      if (!existingTask) {
-        throw new NotFoundException(`Task with ID ${id} not found`);
-      }
-
-      return await this.prisma.query('Task').update({
-        where: { id },
-        data,
-        include: {
-          owner: true,
-          org: true,
-          groups: true,
-          mainTask: true,
-          SubTasks: true,
-          Users: {
-            include: {
-              user: true,
-            },
-          },
-          todo: true,
-        },
-      });
+      return await updateRow(this.prisma.db, 'Task', { id }, data,
+        (query, values) => query
+          .include('owner')
+          .include('org')
+          .include('groups')
+          .include('mainTask')
+          .include('SubTasks')
+          .include('Users', (rows) => rows.include('user'))
+          .include('todo')
+          .updateFirst(values),
+        `Task with ID ${id} not found`,
+      );
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;

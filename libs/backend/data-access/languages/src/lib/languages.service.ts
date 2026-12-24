@@ -1,5 +1,5 @@
 import { Language, Prisma } from '@db/prisma';
-import { createData, PrismaClientService, readPage } from '@db/prisma-client';
+import { createData, PrismaClientService, readPage, updateRow } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -55,11 +55,10 @@ export class LanguagesService {
 
   async update(id: number, data: Prisma.LanguageUpdateInput): Promise<Language> {
     try {
-      await this.findOne(id);
-      return await this.prisma.query('Language').update({
-        where: { id },
-        data,
-      });
+      return await updateRow(this.prisma.db, 'Language', { id }, data,
+        (query, values) => query.updateFirst(values),
+        `Language with ID ${id} not found`,
+      );
     } catch (error) {
       throw new Error(`Failed to update language: ${getErrorMessage(error)}`);
     }

@@ -1,5 +1,5 @@
 import { Category, Prisma } from '@db/prisma';
-import { createData, PrismaClientService, readPage } from '@db/prisma-client';
+import { createData, PrismaClientService, readPage, updateRow } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 // Helper function for type-safe error handling
@@ -73,19 +73,12 @@ export class CategoriesService {
   // Update a category
   async update(id: string, data: Prisma.CategoryUpdateInput): Promise<Category> {
     try {
-      // Check if category exists and is not deleted
-      await this.findOne(id);
-
-      return await this.prisma.query('Category').update({
-        where: { id },
-        data: {
-          ...data,
-          updatedAt: new Date(),
-        },
-        include: {
-          Posts: true,
-        },
-      });
+      return await updateRow(this.prisma.db, 'Category', { id, isDeleted: 0 }, { ...data, updatedAt: new Date() },
+        (query, values) => query
+          .include('Posts')
+          .updateFirst(values),
+        `Category with ID ${id} not found`,
+      );
     } catch (error) {
       throw new Error(`Failed to update category: ${getErrorMessage(error)}`);
     }

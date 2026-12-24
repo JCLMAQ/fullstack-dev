@@ -1,6 +1,6 @@
 import * as Prisma from '@db/prisma';
 import { Comment } from '@db/prisma';
-import { createData, PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService, updateRow } from '@db/prisma-client';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { orderByField } from '@prisma/orm-postgres/orm-client';
 
@@ -52,10 +52,9 @@ export class CommentsService {
     data: Prisma.CommentUpdateInput;
   }): Promise<Comment> {
     const { data, where } = params;
-    return this.prisma.query('Comment').update({
-      data,
-      where,
-    });
+    return updateRow(this.prisma.db, 'Comment', where, data,
+      (query, values) => query.updateFirst(values),
+    );
   }
 
   async deleteComment(where: { id: string }): Promise<Comment> {

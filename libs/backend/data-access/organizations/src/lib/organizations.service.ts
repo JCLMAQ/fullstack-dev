@@ -1,6 +1,13 @@
 import * as Prisma from '@db/prisma';
 import { Organization } from '@db/prisma';
-import { createData, uniqueWhere, PrismaClientService } from '@db/prisma-client';
+import {
+  createData,
+  uniqueWhere,
+  PrismaClientService,
+  updateRow,
+  projectFields,
+  readPage,
+} from '@db/prisma-client';
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 function organizationDto(row: Omit<Organization, 'address'> & { address: unknown }): Organization {
@@ -28,14 +35,8 @@ export class OrganizationsService {
     include?: Prisma.OrganizationInclude;
   }): Promise<Organization[]> {
     const { skip, take, cursor, where, orderBy, include } = params;
-    return this.prisma.query('Organization').findMany({
-      skip,
-      take,
-      cursor,
-      where,
-      orderBy,
-      include,
-    }) as Promise<Organization[]>;
+    return readPage(this.prisma.db, 'Organization', { skip, take, cursor, where, orderBy },
+      (query) => projectFields('Organization', query, { include }).all());
   }
 
   async createOrganization(data: Prisma.OrganizationCreateInput): Promise<Organization> {
@@ -47,10 +48,9 @@ export class OrganizationsService {
     data: Prisma.OrganizationUpdateInput;
   }): Promise<Organization> {
     const { data, where } = params;
-    return this.prisma.query('Organization').update({
-      data,
-      where,
-    });
+    return organizationDto(await updateRow(this.prisma.db, 'Organization', where, data,
+      (query, values) => query.updateFirst(values),
+    ));
   }
 
   async deleteOrganization(where: Prisma.OrganizationWhereUniqueInput): Promise<Organization> {
@@ -89,10 +89,8 @@ export class OrganizationsService {
     if (includeOptions?.subOrganizations) include.OrgEntity = true;
     if (includeOptions?.mainOrganization) include.mainOrg = true;
 
-    return this.prisma.query('Organization').findUnique({
-      where: organizationWhereUniqueInput,
-      include,
-    }) as Promise<Organization | null>;
+    const query = this.prisma.db.orm.public.Organization.where(uniqueWhere('Organization', organizationWhereUniqueInput));
+    return projectFields('Organization', query, { include }).first();
   }
 
   async getSubOrganizations(parentOrgId: string): Promise<Organization[]> {

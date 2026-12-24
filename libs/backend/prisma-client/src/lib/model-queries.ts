@@ -1,10 +1,37 @@
 import { NotFoundException } from '@nestjs/common';
-import { and } from '@prisma/orm-postgres/orm-client';
-import type { createPrisma8Client, ListOptions } from '@db/prisma/client';
+import {
+  and,
+  type Filtered,
+  type ModelAccessor,
+  type ModelCallbackTools,
+  type MutationUpdateInput,
+  type ScalarUpdateValues,
+} from '@prisma/orm-postgres/orm-client';
+import type {
+  Contract,
+  createPrisma8Client,
+  IncludeDto,
+  ListOptions,
+  ModelPayload,
+  SelectDto,
+  UpdateDto,
+  WhereUniqueDto,
+} from '@db/prisma/client';
 import { atOrAfterCursor, type Condition } from './scalar-filters';
 import { integerUpdateValue } from './scalar-updates';
-import { isUniqueViolation } from './query-errors';
-import { asInput, entries, invalid, list, modelFilters, modelWrite, models, own, primaryFields, uniqueCriteria, type Input } from './model-query-input';
+import {
+  asInput,
+  entries,
+  invalid,
+  list,
+  modelFilters,
+  modelWrite,
+  models,
+  own,
+  primaryFields,
+  uniqueCriteria,
+  type Input,
+} from './model-query-input';
 
 type Database = Awaited<ReturnType<typeof createPrisma8Client>>;
 type ModelName = keyof Database['orm']['public'];
@@ -38,7 +65,6 @@ interface Query {
   create(data: Input): Promise<Input>;
   updateFirst(data: Input): Promise<Input | null>;
   deleteFirst(): Promise<Input | null>;
-  updateAndCount(data: Input | ((row: QueryRow, context: QueryContext) => Input)): Promise<number>;
   forNoKeyUpdate(): Query;
 }
 
@@ -277,21 +303,145 @@ async function runPage<Row>(
 }
 
 type PageOptions<M extends ModelName> = Omit<ListOptions<M>, 'select' | 'include' | 'omit'>;
-type PageQuery<M extends ModelName> = Database['orm']['public'][M];
+type ModelCollection<M extends ModelName> = Database['orm']['public'][M];
 
 // Only filtering and pagination are dynamic. Keep each service's projection typed by Prisma.
 export function readPage<M extends ModelName, Row>(
   db: Database,
   model: M,
   options: PageOptions<NoInfer<M>>,
-  read: (query: PageQuery<M>) => PromiseLike<Row[]>,
+  read: (query: ModelCollection<M>) => PromiseLike<Row[]>,
 ): Promise<Row[]> {
-  return runPage(model, collection(db.orm.public, model), options, (query) => read(query as unknown as PageQuery<M>));
+  return runPage(model, collection(db.orm.public, model), options, (query) => read(query as unknown as ModelCollection<M>));
 }
 
-export function modelQueries(model: ModelName, db: Database, transactionOrm?: Database['orm']['public']) {
+// Scope the native query before applying a GraphQL selection or dynamic HTTP includes.
+export function projectFields<M extends ModelName, const A extends { select: SelectDto<M> } | { include?: IncludeDto<M> }>(
+  model: M,
+  scoped: Pick<ModelCollection<NoInfer<M>>, 'select' | 'include'>,
+  options: A,
+) {
+  const query = project(model, scoped as unknown as Query, options);
+  const mapRow = (row: Input) => response(model, row, options) as ModelPayload<M, A>;
+  return {
+    async first() {
+      const row = await query.first();
+      return row && mapRow(row);
+    },
+    async all() {
+      return (await query.all()).map(mapRow);
+    },
+  };
+}
+
+async function lockedUpdate<Row>(
+  model: ModelName,
+  orm: Database['orm']['public'],
+  where: unknown,
+  data: unknown,
+  apply: (query: Query, values: Input) => PromiseLike<Row | null>,
+  missing: string | (() => Promise<Row>) = `${model} not found`,
+): Promise<Row> {
+  const query = filter(model, collection(orm, model), where);
+  const current = await query.forNoKeyUpdate().first();
+  if (!current) {
+    if (typeof missing === 'function') return missing();
+    throw new NotFoundException(missing);
+  }
+  const values = await applyRelationSets(model, orm, query, asInput(data));
+  const row = await apply(query, write(model, values, current));
+  if (row === null) throw new NotFoundException(typeof missing === 'string' ? missing : `${model} not found`);
+  return row;
+}
+
+type UpdateAction<M extends ModelName, Row> = (
+  query: Filtered<ModelCollection<M>>,
+  values: MutationUpdateInput<Contract, M, 'public'>,
+) => PromiseLike<Row | null>;
+
+export function updateWithRelations<M extends ModelName, const I extends IncludeDto<M>>(
+  model: M, include: I,
+): UpdateAction<M, ModelPayload<M, { include: I }>> {
+  return async (query, values) => {
+    const options = { include };
+    const scoped = project(model, query as unknown as Query, options);
+    const row = await scoped.updateFirst(values as Input);
+    return row && response(model, row, options) as ModelPayload<M, typeof options>;
+  };
+}
+
+type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
+
+// Convert HTTP arithmetic and relation operations under the same lock as the write.
+export function updateInTransaction<M extends ModelName, Row>(
+  tx: Transaction,
+  model: M,
+  where: WhereUniqueDto<NoInfer<M>>,
+  data: UpdateDto<NoInfer<M>>,
+  apply: UpdateAction<M, Row>,
+  missing?: string | (() => Promise<Row>),
+): Promise<Row> {
+  uniqueCriteria(model, where);
+  return lockedUpdate(model, tx.orm.public, where, data,
+    (query, values) => apply(
+      query as unknown as Filtered<ModelCollection<M>>,
+      values as MutationUpdateInput<Contract, M, 'public'>,
+    ), missing);
+}
+
+export function updateRow<M extends ModelName, Row>(
+  db: Database,
+  model: M,
+  where: WhereUniqueDto<NoInfer<M>>,
+  data: UpdateDto<NoInfer<M>>,
+  apply: UpdateAction<M, Row>,
+  missing?: string,
+): Promise<Row> {
+  return db.transaction((tx) => updateInTransaction(tx, model, where, data, apply, missing));
+}
+
+function bulkValues(model: ModelName, input: unknown) {
+  const values = { ...asInput(input) };
+  const arithmetic: Record<string, { operator: string; operand: number }> = {};
+  for (const [field, value] of entries(values)) {
+    if (own(models[model].fields, field)?.type.codecId !== 'pg/int4@1' || !value || typeof value !== 'object') continue;
+    const changes = entries(asInput(value));
+    const [operator, operand] = changes[0] ?? [];
+    if (changes.length !== 1 || !['increment', 'decrement', 'multiply', 'divide'].includes(operator)) continue;
+    if (typeof operand !== 'number' || !Number.isSafeInteger(operand) || (operator === 'divide' && operand === 0)) invalid(field);
+    arithmetic[field] = { operator, operand };
+    delete values[field];
+  }
+  const data = modelWrite(model, values, true);
+  if (Object.values(data).some((value) => typeof value === 'function')) invalid('updateMany relations');
+  if (!Object.keys(arithmetic).length) return data;
+  return (row: QueryRow, { fns }: QueryContext) => {
+    const result = { ...data };
+    for (const [field, { operator, operand }] of Object.entries(arithmetic)) {
+      const column = row[field];
+      switch (operator) {
+        case 'increment': result[field] = fns.raw`${column} + ${operand}`.returns('pg/int4@1'); break;
+        case 'decrement': result[field] = fns.raw`${column} - ${operand}`.returns('pg/int4@1'); break;
+        case 'multiply': result[field] = fns.raw`${column} * ${operand}`.returns('pg/int4@1'); break;
+        case 'divide': result[field] = fns.raw`${column} / CAST(${operand} AS integer)`.returns('pg/int4@1'); break;
+      }
+    }
+    return result;
+  };
+}
+
+type BulkInput<M extends ModelName> = ScalarUpdateValues<Contract, M, 'public'> |
+  ((row: ModelAccessor<Contract, M, 'public'>, tools: ModelCallbackTools<Contract, M, 'public'>) =>
+    ScalarUpdateValues<Contract, M, 'public'>);
+
+export function bulkData<M extends ModelName>(model: M, data: UpdateDto<NoInfer<M>>) {
+  return bulkValues(model, data) as BulkInput<M>;
+}
+
+// The generic CRUD route resolves its model at runtime.
+export function modelQueries(model: ModelName, db: Database) {
   function getCollection() {
-    return collection(transactionOrm ?? db.orm.public, model);
+    return collection(db.orm.public, model);
   }
 
   return {
@@ -305,10 +455,6 @@ export function modelQueries(model: ModelName, db: Database, transactionOrm?: Da
       const row = await project(model, filter(model, root, options['where']), options).first();
       return row && response(model, row, options);
     },
-    async findFirst(options: Input = {}) {
-      const rows = await this.findMany({ ...options, take: 1 });
-      return rows[0] ?? null;
-    },
     async count(options: Input = {}) {
       const root = getCollection();
       return (await filter(model, root, options['where']).aggregate((row) => ({ total: row.count() }))).total;
@@ -320,45 +466,11 @@ export function modelQueries(model: ModelName, db: Database, transactionOrm?: Da
     },
     async update(options: Input) {
       uniqueCriteria(model, options['where']);
-      const perform = async (orm: Database['orm']['public']) => {
-        const query = filter(model, collection(orm, model), options['where']);
-        const current = required(await query.forNoKeyUpdate().first(), model);
-        const values = await applyRelationSets(model, orm, query, asInput(options['data']));
-        const row = required(await project(model, query, options).updateFirst(write(model, values, current)), model);
-        return response(model, row, options);
-      };
-      return transactionOrm ? perform(transactionOrm) : db.transaction((tx) => perform(tx.orm.public as Database['orm']['public']));
-    },
-    async updateMany(options: Input) {
-      const root = getCollection();
-      const values = { ...asInput(options['data']) };
-      const arithmetic: Record<string, { operator: string; operand: number }> = {};
-      for (const [field, value] of entries(values)) {
-        if (own(models[model].fields, field)?.type.codecId !== 'pg/int4@1' || !value || typeof value !== 'object') continue;
-        const changes = entries(asInput(value));
-        const [operator, operand] = changes[0] ?? [];
-        if (changes.length !== 1 || !['increment', 'decrement', 'multiply', 'divide'].includes(operator)) continue;
-        if (typeof operand !== 'number' || !Number.isSafeInteger(operand) || (operator === 'divide' && operand === 0)) invalid(field);
-        arithmetic[field] = { operator, operand };
-        delete values[field];
-      }
-      const data = modelWrite(model, values, true);
-      if (Object.values(data).some((value) => typeof value === 'function')) invalid('updateMany relations');
-      const query = filter(model, root, options['where']);
-      if (!Object.keys(arithmetic).length) return { count: await query.updateAndCount(data) };
-      const count = await query.updateAndCount((row, { fns }) => {
-        for (const [field, { operator, operand }] of Object.entries(arithmetic)) {
-          const column = row[field];
-          switch (operator) {
-            case 'increment': data[field] = fns.raw`${column} + ${operand}`.returns('pg/int4@1'); break;
-            case 'decrement': data[field] = fns.raw`${column} - ${operand}`.returns('pg/int4@1'); break;
-            case 'multiply': data[field] = fns.raw`${column} * ${operand}`.returns('pg/int4@1'); break;
-            case 'divide': data[field] = fns.raw`${column} / CAST(${operand} AS integer)`.returns('pg/int4@1'); break;
-          }
-        }
-        return data;
-      });
-      return { count };
+      const row = await db.transaction((tx) => lockedUpdate(
+        model, tx.orm.public, options['where'], options['data'],
+        (query, values) => project(model, query, options).updateFirst(values),
+      ));
+      return response(model, row, options);
     },
     async delete(options: Input) {
       uniqueCriteria(model, options['where']);
@@ -366,31 +478,7 @@ export function modelQueries(model: ModelName, db: Database, transactionOrm?: Da
       const row = required(await project(model, filter(model, root, options['where']), options).deleteFirst(), model);
       return response(model, row, options);
     },
-    async upsert(options: Input) {
-      uniqueCriteria(model, options['where']);
-      const perform = async (orm: Database['orm']['public']) => {
-        const root = collection(orm, model);
-        const query = filter(model, root, options['where']);
-        const current = await query.forNoKeyUpdate().first();
-        const row = current
-          ? required(await project(model, query, options).updateFirst(write(model, await applyRelationSets(model, orm, query, asInput(options['update'])), current)), model)
-          : await project(model, root, options).create(write(model, asInput(options['create'])));
-        return response(model, row, options);
-      };
-      if (transactionOrm) return perform(transactionOrm);
-      const run = () => db.transaction((tx) => perform(tx.orm.public as Database['orm']['public']));
-      try {
-        return await run();
-      } catch (error) {
-        if (!isUniqueViolation(error)) throw error;
-        // A concurrent insert can win between the lookup and insert. Retry only
-        // once, and only if the requested unique record now exists.
-        const root = getCollection();
-        if (!await filter(model, root, options['where']).first()) throw error;
-        return run();
-      }
-    },
   };
 }
 
-export type { Database, ModelName };
+export type { Database };

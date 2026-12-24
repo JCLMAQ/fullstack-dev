@@ -24,8 +24,8 @@ import { PrismaClientService } from '@db/prisma-client';
 ```
 
 For native queries, obtain the runtime through `PrismaClientService.db`.
-For HTTP DTO query options, use `PrismaClientService.query('User')`; its
-arguments and results derive from the Prisma 8 contract.
+Use `readPage` for HTTP pagination and `projectFields` for dynamic projections.
+Scope the query to the authorized records before selecting fields.
 
 ## File structure
 

@@ -1,17 +1,10 @@
 // crud.middleware.ts
 
-import { PrismaClientService } from '@db/prisma-client';
+import { modelQueries, PrismaClientService } from '@db/prisma-client';
 import { Injectable, NestMiddleware } from '@nestjs/common';
 import { NextFunction, Request, Response } from 'express';
 
-type CrudModel = {
-  findUnique: (args: unknown) => Promise<unknown>;
-  findMany: (args: unknown) => Promise<unknown[]>;
-  count: (args: unknown) => Promise<number>;
-  create: (args: unknown) => Promise<unknown>;
-  update: (args: unknown) => Promise<unknown>;
-  delete: (args: unknown) => Promise<unknown>;
-};
+type CrudModel = ReturnType<typeof modelQueries>;
 
 @Injectable()
 export class CrudMiddleware implements NestMiddleware {
@@ -52,7 +45,7 @@ export class CrudMiddleware implements NestMiddleware {
     try {
       const models = { user: 'User', task: 'Task', organization: 'Organization' } as const;
       const name = models[modelName.toLowerCase() as keyof typeof models];
-      const model = name ? this.prismaService.query(name) as unknown as CrudModel : undefined;
+      const model = name ? modelQueries(name, this.prismaService.db) : undefined;
       if (!model) {
         return res.status(404).json({ error: 'Model not found' });
       }
@@ -76,7 +69,7 @@ export class CrudMiddleware implements NestMiddleware {
     }
   }
 
-  private async handleGet(req: Request, res: Response, model: any, user?: any) {
+  private async handleGet(req: Request, res: Response, model: CrudModel, user?: any) {
     const { id } = req.params;
     const { page = 1, limit = 10, ...filters } = req.query;
 
@@ -113,7 +106,7 @@ export class CrudMiddleware implements NestMiddleware {
     }
   }
 
-  private async handlePost(req: Request, res: Response, model: any, user?: any) {
+  private async handlePost(req: Request, res: Response, model: CrudModel, user?: any) {
     const data = {
       ...req.body,
       ...this.addUserToData(user)
@@ -123,7 +116,7 @@ export class CrudMiddleware implements NestMiddleware {
     return res.status(201).json(record);
   }
 
-  private async handleUpdate(req: Request, res: Response, model: any, user?: any) {
+  private async handleUpdate(req: Request, res: Response, model: CrudModel, user?: any) {
     const { id } = req.params;
     const data = req.body;
 
@@ -138,7 +131,7 @@ export class CrudMiddleware implements NestMiddleware {
     return res.json(record);
   }
 
-  private async handleDelete(req: Request, res: Response, model: any, user?: any) {
+  private async handleDelete(req: Request, res: Response, model: CrudModel, user?: any) {
     const { id } = req.params;
 
     await model.delete({

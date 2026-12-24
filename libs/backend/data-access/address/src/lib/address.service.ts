@@ -1,5 +1,13 @@
 import { Address, AddressType, Prisma } from '@db/prisma';
-import { createData, uniqueWhere, PrismaClientService } from '@db/prisma-client';
+import {
+  createData,
+  uniqueWhere,
+  PrismaClientService,
+  scalarUpdateValue,
+  updateInTransaction,
+  projectFields,
+  readPage,
+} from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { or } from '@prisma/orm-postgres/orm-client';
 
@@ -48,15 +56,13 @@ export class AddressService {
     const { skip, take, where, orderBy, include } = params || {};
 
     try {
-      return await this.prisma.query('Address').findMany({
-        skip,
-        take,
-        where,
-        orderBy: orderBy || { createdAt: 'desc' },
+      return await readPage(this.prisma.db, 'Address', {
+        skip, take, where, orderBy: orderBy || { createdAt: 'desc' },
+      }, (query) => projectFields('Address', query, {
         include: include || {
           user: true,
         },
-      });
+      }).all());
     } catch (error) {
       throw new BadRequestException(`Failed to fetch addresses: ${getErrorMessage(error)}`);
     }
@@ -85,24 +91,25 @@ export class AddressService {
   // Update address
   async update(id: number, data: Prisma.AddressUpdateInput): Promise<Address> {
     try {
-      const db = this.prisma.db;
-      const existingAddress = await db.orm.public.Address.where({ id }).first();
-
-      if (!existingAddress) {
-        throw new NotFoundException(`Address with ID ${id} not found`);
-      }
-
-      // If this address is being set as primary, unset other primary addresses for the same user
-      if (data.isPrimary === true) {
-        await this.unsetPrimaryAddresses(existingAddress.userId);
-      }
-
-      return await this.prisma.query('Address').update({
-        where: { id },
-        data,
-        include: {
-          user: true,
-        },
+      const missing = `Address with ID ${id} not found`;
+      return await this.prisma.db.transaction(async (tx) => {
+        const { Address, User } = tx.orm.public;
+        const where: { id: number; userId?: string } = { id };
+        if (scalarUpdateValue(data.isPrimary) === true) {
+          const address = await Address.where({ id }).select('userId').first();
+          if (!address) throw new NotFoundException(missing);
+          where.userId = address.userId;
+          const connected = data.user?.connect;
+          const owner = connected
+            ? await User.where(uniqueWhere('User', connected)).select('id').firstOrThrow()
+            : { id: scalarUpdateValue(data.userId) ?? address.userId };
+          await User.where({ id: owner.id }).forNoKeyUpdate().firstOrThrow();
+          await Address.where({ userId: owner.id, isPrimary: true })
+            .where((row) => row.id.neq(id))
+            .updateAndCount({ isPrimary: false });
+        }
+        return updateInTransaction(tx, 'Address', where, data,
+          (query, values) => query.include('user').updateFirst(values), missing);
       });
     } catch (error) {
       if (error instanceof NotFoundException) {
@@ -241,12 +248,5 @@ export class AddressService {
     } catch (error) {
       throw new BadRequestException(`Failed to fetch addresses by country: ${getErrorMessage(error)}`);
     }
-  }
-
-  // Private helper method to unset primary addresses for a user
-  private async unsetPrimaryAddresses(userId: string): Promise<void> {
-    const db = this.prisma.db;
-    await db.orm.public.Address.where({ userId, isPrimary: true })
-      .updateAndCount({ isPrimary: false });
   }
 }

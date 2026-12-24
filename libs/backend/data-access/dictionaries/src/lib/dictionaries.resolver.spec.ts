@@ -9,8 +9,44 @@ import { DictionariesResolver } from './dictionaries.resolver';
 import { DictionariesService } from './dictionaries.service';
 
 describe('DictionariesResolver', () => {
-  const findMany = jest.fn<(args: unknown) => Promise<unknown>>();
-  const prisma = { query: () => ({ findMany }) };
+  const findMany = jest.fn<() => Promise<object[]>>();
+  const asc = jest.fn();
+  const gt = jest.fn();
+  const language = { select: jest.fn().mockReturnThis() };
+  const translations = {
+    where: jest.fn().mockReturnThis(),
+    select: jest.fn().mockReturnThis(),
+    include: jest.fn(function (this: unknown, _key: string, refine: (q: unknown) => unknown) {
+      refine({ ...language, where: jest.fn().mockReturnThis() });
+      return this;
+    }),
+  };
+  const Word = {
+    where: jest.fn(function (this: unknown, filter: unknown) {
+      if (typeof filter === 'function') filter({ id: { gt } });
+      return this;
+    }),
+    orderBy(order: (row: unknown) => unknown) {
+      order({ id: { asc } });
+      return this;
+    },
+    limit: jest.fn().mockReturnThis(),
+    select: jest.fn().mockReturnThis(),
+    include: jest.fn(function (this: unknown, _key: string, refine: (q: unknown) => unknown) {
+      refine(translations);
+      return this;
+    }),
+    all: findMany,
+  };
+  const Language = {
+    orderBy(order: (row: unknown) => unknown) {
+      order({ code: { asc } });
+      return this;
+    },
+    select: jest.fn().mockReturnThis(),
+    all: findMany,
+  };
+  const prisma = { db: { orm: { public: { Word, Language } } } };
   let app: INestApplication;
 
   beforeAll(async () => {
@@ -57,17 +93,15 @@ describe('DictionariesResolver', () => {
       ],
     });
     expect(findMany).toHaveBeenCalledTimes(1);
-    expect(findMany).toHaveBeenCalledWith({
-      where: { isDeleted: 0, id: { gt: 4 } },
-      orderBy: { id: 'asc' },
-      take: 2,
-      select: {
-        slug: true,
-        translations: {
-          select: { id: true, language: { select: { code: true } } },
-        },
-      },
-    });
+    expect(Word.where).toHaveBeenCalledWith({ isDeleted: 0 });
+    expect(gt).toHaveBeenCalledWith(4);
+    expect(asc).toHaveBeenCalledTimes(1);
+    expect(Word.limit).toHaveBeenCalledWith(2);
+    expect(Word.select).toHaveBeenCalledWith('slug');
+    expect(Word.include).toHaveBeenCalledWith('translations', expect.any(Function));
+    expect(translations.select).toHaveBeenCalledWith('id');
+    expect(translations.include).toHaveBeenCalledWith('language', expect.any(Function));
+    expect(language.select).toHaveBeenCalledWith('code');
   });
   it('supports independent languages and words without translations', async () => {
     findMany.mockResolvedValue([]);
@@ -75,13 +109,10 @@ describe('DictionariesResolver', () => {
       '{dictionaryLanguages {code} dictionaryWords {slug}}',
     );
     expect(result.errors).toBeUndefined();
-    expect(findMany).toHaveBeenCalledWith({
-      select: { code: true },
-      orderBy: { code: 'asc' },
-    });
-    expect(findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ select: { slug: true } }),
-    );
+    expect(Language.select).toHaveBeenCalledWith('code');
+    expect(Word.select).toHaveBeenCalledWith('slug');
+    expect(Word.include).not.toHaveBeenCalled();
+    expect(asc).toHaveBeenCalledTimes(2);
   });
   it('rejects invalid pages and anonymous reads', async () => {
     for (const args of ['take:501', 'take:0', 'afterId:-1']) {

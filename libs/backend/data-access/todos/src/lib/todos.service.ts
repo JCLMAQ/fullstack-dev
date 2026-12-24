@@ -1,5 +1,14 @@
 import { Prisma, Todo, TodoState } from '@db/prisma';
-import { createData, whereDto, uniqueWhere, PrismaClientService } from '@db/prisma-client';
+import {
+  createData,
+  whereDto,
+  uniqueWhere,
+  PrismaClientService,
+  projectFields,
+  readPage,
+  updateWithRelations,
+  updateRow,
+} from '@db/prisma-client';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { SaveTodoDto } from './todo.dto';
 
@@ -19,14 +28,8 @@ export class TodosService {
     include?: Prisma.TodoInclude;
   } = {}) {
     const { skip, take, cursor, where, orderBy, include } = params;
-    return this.prisma.query('Todo').findMany({
-      skip,
-      take,
-      cursor,
-      where,
-      orderBy,
-      include,
-    });
+    return readPage(this.prisma.db, 'Todo', { skip, take, cursor, where, orderBy },
+      (query) => projectFields('Todo', query, { include }).all());
   }
 
   /**
@@ -36,10 +39,8 @@ export class TodosService {
     todoWhereUniqueInput: Prisma.TodoWhereUniqueInput,
     include?: Prisma.TodoInclude
   ): Promise<Todo | null> {
-    return this.prisma.query('Todo').findUnique({
-      where: todoWhereUniqueInput,
-      include,
-    });
+    const query = this.prisma.db.orm.public.Todo.where(uniqueWhere('Todo', todoWhereUniqueInput));
+    return projectFields('Todo', query, { include }).first();
   }
 
   /**
@@ -49,10 +50,7 @@ export class TodosService {
     where: Prisma.TodoWhereUniqueInput,
     include: Prisma.TodoInclude
   ) {
-    return this.prisma.query('Todo').findUnique({
-      where,
-      include,
-    });
+    return this.findOne(where, include);
   }
 
   /**
@@ -109,16 +107,11 @@ export class TodosService {
     include?: Prisma.TodoInclude;
   }): Promise<Todo> {
     const { where, data, include } = params;
-    return this.prisma.query('Todo').update({
-      data,
-      where,
-      include: include || {
-        owner: true,
-        org: true,
-        mainTodo: true,
-        SubTodos: true,
-      },
-    });
+    return updateRow(this.prisma.db, 'Todo', where, data,
+      updateWithRelations('Todo', include || {
+        owner: true, org: true, mainTodo: true, SubTodos: true,
+      }),
+    );
   }
 
   /**

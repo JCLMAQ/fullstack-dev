@@ -1,5 +1,12 @@
 import { Prisma, TagCategories, TagWithRelations } from '@db/prisma';
-import { createData, PrismaClientService, readPage, uniqueWhere, whereDto } from '@db/prisma-client';
+import {
+  createData,
+  PrismaClientService,
+  readPage,
+  uniqueWhere,
+  updateInTransaction,
+  whereDto,
+} from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateTagDto, TagListItem, UpdateTagDto } from './dto/tag.dto';
 
@@ -85,10 +92,17 @@ export class TagsService {
   }
 
   async updateTag(id: number, { translations, ...data }: UpdateTagDto): Promise<TagWithRelations> {
-    return this.prisma.transaction(async (query, tx) => {
-      const current = await tx.orm.public.TagValue.where(uniqueWhere('TagValue', { id })).forNoKeyUpdate().first();
-      if (!current || current.isDeleted) throw new NotFoundException(`Tag ${id} introuvable`);
-      if (Object.keys(data).length) await query('TagValue').update({ where: { id }, data });
+    return this.prisma.db.transaction(async (tx) => {
+      const where = { id, isDeleted: 0 };
+      const missing = `Tag ${id} introuvable`;
+      if (Object.keys(data).length) {
+        await updateInTransaction(tx, 'TagValue', where, data,
+          (query, values) => query.updateFirst(values), missing);
+      } else {
+        const current = await tx.orm.public.TagValue.where(uniqueWhere('TagValue', where))
+          .forNoKeyUpdate().first();
+        if (!current) throw new NotFoundException(missing);
+      }
 
       if (translations !== undefined) {
         const tagTranslations = tx.orm.public.TagTranslate;

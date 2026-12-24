@@ -1,5 +1,5 @@
 import { Prisma, Story } from '@db/prisma';
-import { createData, PrismaClientService, readPage } from '@db/prisma-client';
+import { createData, PrismaClientService, readPage, updateRow } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 // Helper function for type-safe error handling
@@ -73,19 +73,12 @@ export class StoriesService {
   // Update a story
   async update(id: string, data: Prisma.StoryUpdateInput): Promise<Story> {
     try {
-      // Check if story exists and is not deleted
-      await this.findOne(id);
-
-      return await this.prisma.query('Story').update({
-        where: { id },
-        data: {
-          ...data,
-          updatedAt: new Date(),
-        },
-        include: {
-          user: true,
-        },
-      });
+      return await updateRow(this.prisma.db, 'Story', { id, isDeleted: 0 }, { ...data, updatedAt: new Date() },
+        (query, values) => query
+          .include('user')
+          .updateFirst(values),
+        `Story with ID ${id} not found`,
+      );
     } catch (error) {
       throw new Error(`Failed to update story: ${getErrorMessage(error)}`);
     }

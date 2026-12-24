@@ -1,5 +1,5 @@
 import { Prisma, Profile } from '@db/prisma';
-import { createData, PrismaClientService, readPage } from '@db/prisma-client';
+import { createData, PrismaClientService, readPage, updateRow } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 // Helper function for type-safe error handling
@@ -73,19 +73,12 @@ export class ProfilesService {
   // Update a profile
   async update(id: number, data: Prisma.ProfileUpdateInput): Promise<Profile> {
     try {
-      // Check if profile exists and is not deleted
-      await this.findOne(id);
-
-      return await this.prisma.query('Profile').update({
-        where: { id },
-        data: {
-          ...data,
-          updatedAt: new Date(),
-        },
-        include: {
-          Users: true,
-        },
-      });
+      return await updateRow(this.prisma.db, 'Profile', { id, isDeleted: 0 }, { ...data, updatedAt: new Date() },
+        (query, values) => query
+          .include('Users')
+          .updateFirst(values),
+        `Profile with ID ${id} not found`,
+      );
     } catch (error) {
       throw new Error(`Failed to update profile: ${getErrorMessage(error)}`);
     }

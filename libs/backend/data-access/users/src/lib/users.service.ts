@@ -1,8 +1,16 @@
 import { Address, Organization, Prisma, type SelectDto, User, UserWithBasicRelations, UserWithRelations } from '@db/prisma';
-import { atOrAfterCursor, createScalarFilters, PrismaClientService } from '@db/prisma-client';
+import {
+  atOrAfterCursor,
+  createScalarFilters,
+  PrismaClientService,
+  projectFields,
+  modelFilters,
+  modelIncludes,
+  modelWrite,
+  type IncludeCollection,
+} from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { and } from '@prisma/orm-postgres/orm-client';
-import { modelFilters, modelIncludes, modelWrite, type IncludeCollection } from '@db/prisma-client';
 
 type UserCollection = PrismaClientService['db']['orm']['public']['User'];
 
@@ -99,10 +107,8 @@ export class UsersService {
   constructor(private readonly prisma: PrismaClientService) {}
 
   async viewer(id: string, select: SelectDto<'User'>) {
-    const row = await this.prisma.query('User').findFirst({
-      where: { id, isDeleted: 0, isSuspended: null },
-      select,
-    });
+    const viewer = this.prisma.db.orm.public.User.where({ id, isDeleted: 0, isSuspended: null });
+    const row = await projectFields('User', viewer, { select }).first();
     if (!row) return null;
     const { Orgs, ...user } = row;
     return { ...user, organizations: Orgs };

@@ -1,6 +1,6 @@
 import * as Prisma from '@db/prisma';
 import { Post } from '@db/prisma';
-import { createData, PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService, updateRow, projectFields } from '@db/prisma-client';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { or, orderByField } from '@prisma/orm-postgres/orm-client';
 
@@ -22,20 +22,18 @@ export class PostsService {
     skip: number,
     select: Prisma.SelectDto<'Post'> = { id: true, title: true, createdAt: true },
   ) {
-    return this.prisma.query('Post').findMany({
-      where: { ownerId, isDeleted: 0 },
-      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-      select,
-      take,
-      skip,
-    });
+    const posts = this.prisma.db.orm.public.Post
+      .where({ ownerId, isDeleted: 0 })
+      .orderBy((row) => row.createdAt.desc())
+      .orderBy((row) => row.id.asc())
+      .offset(skip)
+      .limit(take);
+    return projectFields('Post', posts, { select }).all();
   }
 
   async postDetail(ownerId: string, id: string, select: Prisma.SelectDto<'Post'>) {
-    const row = await this.prisma.query('Post').findFirst({
-      where: { id, ownerId, isDeleted: 0 },
-      select,
-    });
+    const postQuery = this.prisma.db.orm.public.Post.where({ id, ownerId, isDeleted: 0 });
+    const row = await projectFields('Post', postQuery, { select }).first();
     if (!row) return null;
     const { Tags, Categories, _count, ...post } = row;
     return {
@@ -88,10 +86,9 @@ export class PostsService {
     data: Prisma.PostUpdateInput;
   }): Promise<Post> {
     const { data, where } = params;
-    return this.prisma.query('Post').update({
-      data,
-      where,
-    });
+    return updateRow(this.prisma.db, 'Post', where, data,
+      (query, values) => query.updateFirst(values),
+    );
   }
 
   async deletePost(where: { id: string }): Promise<Post> {

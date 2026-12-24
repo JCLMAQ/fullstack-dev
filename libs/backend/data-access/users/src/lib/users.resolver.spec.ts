@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals';
+import { and } from '@prisma/orm-postgres/orm-client';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { GraphQLModule, GraphQLSchemaHost } from '@nestjs/graphql';
 import { Test } from '@nestjs/testing';
@@ -9,8 +10,30 @@ import { UsersResolver } from './users.resolver';
 import { UsersService } from './users.service';
 
 describe('UsersResolver', () => {
-  const findFirst = jest.fn<(args: unknown) => Promise<unknown>>();
-  const prisma = { query: () => ({ findFirst }) };
+  const findFirst = jest.fn<() => Promise<object | null>>();
+  const active = jest.fn(() => and());
+  const asc = jest.fn();
+  const orgs = {
+    where(predicate: (row: unknown) => unknown) {
+      predicate({ isDeleted: { eq: active } });
+      return this;
+    },
+    orderBy(order: (row: unknown, context: object) => unknown) {
+      order({ name: { asc } }, {});
+      return this;
+    },
+    select: jest.fn().mockReturnThis(),
+  };
+  const User = {
+    where: jest.fn().mockReturnThis(),
+    select: jest.fn().mockReturnThis(),
+    include: jest.fn(function (this: unknown, _key: string, refine: (q: unknown) => unknown) {
+      refine(orgs);
+      return this;
+    }),
+    first: findFirst,
+  };
+  const prisma = { db: { orm: { public: { User } } } };
   let app: INestApplication;
 
   beforeAll(async () => {
@@ -53,25 +76,19 @@ describe('UsersResolver', () => {
     expect(result.data).toEqual({
       viewer: { id: 'current', organizations: [{ label: 'Example' }] },
     });
-    expect(findFirst).toHaveBeenCalledWith({
-      where: { id: 'current', isDeleted: 0, isSuspended: null },
-      select: {
-        id: true,
-        Orgs: {
-          where: { isDeleted: 0 },
-          orderBy: { name: 'asc' },
-          select: { name: true },
-        },
-      },
-    });
+    expect(User.where).toHaveBeenCalledWith({ id: 'current', isDeleted: 0, isSuspended: null });
+    expect(User.select).toHaveBeenCalledWith('id');
+    expect(User.include).toHaveBeenCalledWith('Orgs', expect.any(Function));
+    expect(active).toHaveBeenCalledWith(0);
+    expect(asc).toHaveBeenCalledWith({ nulls: 'last' });
+    expect(orgs.select).toHaveBeenCalledWith('name');
   });
   it('does not load organizations for a profile-only query', async () => {
     findFirst.mockResolvedValueOnce(null);
     const result = await execute('{viewer {nickName}}');
     expect(result.data).toEqual({ viewer: null });
-    expect(findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ select: { nickName: true } }),
-    );
+    expect(User.select).toHaveBeenCalledWith('nickName');
+    expect(User.include).not.toHaveBeenCalled();
   });
   it('rejects anonymous access, arbitrary ids and private fields', async () => {
     for (const source of [

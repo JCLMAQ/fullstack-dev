@@ -1,5 +1,5 @@
 import { Prisma, Word } from '@db/prisma';
-import { createData, PrismaClientService, readPage } from '@db/prisma-client';
+import { createData, PrismaClientService, readPage, updateRow } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -73,18 +73,12 @@ export class WordsService {
 
   async update(id: number, data: Prisma.WordUpdateInput): Promise<Word> {
     try {
-      await this.findOne(id);
-      return await this.prisma.query('Word').update({
-        where: { id },
-        data,
-        include: {
-          translations: {
-            include: {
-              language: true,
-            },
-          },
-        },
-      });
+      return await updateRow(this.prisma.db, 'Word', { id }, data,
+        (query, values) => query
+          .include('translations', (rows) => rows.include('language'))
+          .updateFirst(values),
+        `Word with ID ${id} not found`,
+      );
     } catch (error) {
       throw new Error(`Failed to update word: ${getErrorMessage(error)}`);
     }

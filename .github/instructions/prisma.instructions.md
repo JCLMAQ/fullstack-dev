@@ -67,7 +67,7 @@ Group dependent writes in a transaction:
 ```ts
 const db = this.prisma.db;
 await db.transaction(async (tx) => {
-  await tx.orm.public.User.where({ id }).update({ firstName });
+  await tx.orm.public.User.where({ id }).updateFirst({ firstName });
 });
 ```
 
@@ -82,9 +82,9 @@ const db = this.prisma.db;
 const user = await db.orm.public.User.where({ id }).select('id', 'email').first();
 ```
 
-For request DTOs with dynamic options, use the shared
-`PrismaClientService.query('User')` method. Keep relation projections and
-pagination in the database.
+Use `readPage` for pagination and `projectFields` for dynamic projections.
+Use `updateRow` for HTTP update DTOs or `updateInTransaction` inside a native
+transaction. Keep `modelQueries` limited to the generic CRUD middleware.
 
 ### 7. Raw queries
 

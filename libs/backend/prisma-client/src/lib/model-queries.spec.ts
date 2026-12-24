@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import { BadRequestException } from '@nestjs/common';
 import { modelWrite } from './model-query-input';
-import { modelQueries, readPage, type Database } from './model-queries';
+import { bulkData, modelQueries, readPage, updateRow, type Database } from './model-queries';
 
 describe('Prisma 8 dynamic model queries', () => {
   it('loads relation rows and counts while retaining the existing response DTO', async () => {
@@ -36,7 +36,7 @@ describe('Prisma 8 dynamic model queries', () => {
     expect(getOrm).not.toHaveBeenCalled();
   });
 
-  it('uses the single-row terminals for update, existing upsert and delete', async () => {
+  it('uses the single-row terminals for update and delete', async () => {
     const where = { id: 7 };
     const data = { slug: 'new' };
     const row = { ...where, ...data };
@@ -47,13 +47,13 @@ describe('Prisma 8 dynamic model queries', () => {
       updateFirst: jest.fn(async () => row),
       deleteFirst: jest.fn(async () => row),
     };
-    const db = { orm: { public: { Word: root } } } as unknown as Database;
-    const words = modelQueries('Word', db, db.orm.public);
+    const orm = { public: { Word: root } };
+    const db = { orm, transaction: (run: (tx: object) => unknown) => run({ orm }) } as unknown as Database;
+    const words = modelQueries('Word', db);
 
     await expect(words.update({ where, data })).resolves.toEqual(row);
-    await expect(words.upsert({ where, update: data, create: row })).resolves.toEqual(row);
     await expect(words.delete({ where })).resolves.toEqual(row);
-    expect(root.updateFirst).toHaveBeenCalledTimes(2);
+    expect(root.updateFirst).toHaveBeenCalledTimes(1);
     expect(root.updateFirst).toHaveBeenCalledWith(data);
     expect(root.deleteFirst).toHaveBeenCalledTimes(1);
   });
@@ -120,5 +120,53 @@ describe('readPage', () => {
     expect(Word.offset).toHaveBeenCalledWith(1);
     expect(Word.limit).toHaveBeenCalledWith(2);
     expect(rows).toEqual([{ id: 1 }, { id: 2 }]);
+  });
+});
+
+describe('Prisma 8 HTTP updates', () => {
+  it('converts scalar set operations and rejects division by zero for bulk writes', () => {
+    expect(bulkData('OrgDomain', { published: { set: false } })).toEqual({ published: false });
+    expect(() => bulkData('OrgDomain', { isDeleted: { divide: 0 } })).toThrow(BadRequestException);
+  });
+
+  it('rejects nested writes when updating multiple records', () => {
+    expect(() => bulkData('OrgDomain', { org: { update: { name: 'changed' } } }))
+      .toThrow(BadRequestException);
+  });
+
+  it('never applies an update without a unique key', async () => {
+    const apply = jest.fn(async () => ({}));
+    const db = { transaction: async (run: (tx: object) => unknown) => run({}) } as unknown as Database;
+    await expect(updateRow(db, 'Word', {} as never, { slug: 'changed' }, apply))
+      .rejects.toBeInstanceOf(BadRequestException);
+    expect(apply).not.toHaveBeenCalled();
+  });
+
+  it('resolves a relation set against the locked row before applying its delta', async () => {
+    const members = [{ id: 'keep' }, { id: 'remove' }];
+    const Group = {
+      where: jest.fn().mockReturnThis(),
+      forNoKeyUpdate: jest.fn().mockReturnThis(),
+      include: jest.fn().mockReturnThis(),
+      first: jest.fn(async () => ({ id: 1, Members: members })),
+    };
+    const User = {
+      where: jest.fn().mockReturnThis(),
+      first: jest.fn<() => Promise<object>>().mockResolvedValueOnce({ id: 'keep' }).mockResolvedValueOnce({ id: 'add' }),
+    };
+    const tx = { orm: { public: { Group, User } } };
+    const db = { transaction: (run: (tx: object) => unknown) => run(tx) } as unknown as Database;
+    const connect = jest.fn();
+    const disconnect = jest.fn();
+    await updateRow(db, 'Group', { id: 1 }, { Members: { set: [{ id: 'keep' }, { id: 'add' }] } },
+      async (_query, values) => {
+        const mutate = values.Members;
+        if (typeof mutate !== 'function') throw new Error('Expected a relation mutation');
+        mutate({ connect, disconnect } as never);
+        return { id: 1 };
+      });
+    expect(Group.forNoKeyUpdate).toHaveBeenCalledTimes(1);
+    expect(connect).toHaveBeenCalledWith([{ id: 'add' }]);
+    expect(disconnect).toHaveBeenCalledWith([{ id: 'remove' }]);
   });
 });

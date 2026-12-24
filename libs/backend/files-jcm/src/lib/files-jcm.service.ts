@@ -1,7 +1,14 @@
 
 import { DbConfigService } from '@be/db-config';
 import { File, Prisma } from '@db/prisma';
-import { createData, uniqueWhere, PrismaClientService } from '@db/prisma-client';
+import {
+  createData,
+  isUniqueViolation,
+  uniqueWhere,
+  PrismaClientService,
+  updateInTransaction,
+  updateRow,
+} from '@db/prisma-client';
 import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as fse from 'fs-extra';
@@ -304,10 +311,9 @@ console.log("path to delete : ", fullPathDest)
       data: Prisma.FileUpdateInput;
     }): Promise<File> {
       const { where, data } = params;
-      return this.prisma.query('File').update({
-        data,
-        where,
-      });
+      return fileDto(await updateRow(this.prisma.db, 'File', where, data,
+        (query, values) => query.updateFirst(values),
+      ));
     }
 
     async deleteOneFileRecord(where: Prisma.FileWhereUniqueInput): Promise<File> {
@@ -316,12 +322,27 @@ console.log("path to delete : ", fullPathDest)
       return fileDto(deleted);
     }
 
-    async createOrUpdateFile( data: Prisma.FileUpsertArgs): Promise<File> {
-      const {where, create, update} = data
-      return this.prisma.query('File').upsert({
-        where,
-        create,
-        update,
-        })
+    async createOrUpdateFile({ where, create, update }: Prisma.FileUpsertArgs): Promise<File> {
+      // DTOs may include extra predicates, nested writes or arithmetic, beyond a scalar ON CONFLICT.
+      const db = this.prisma.db;
+      let inserting = false;
+      try {
+        const row = await db.transaction((tx) => updateInTransaction(tx, 'File', where, update,
+          (query, values) => query.updateFirst(values),
+          () => {
+            inserting = true;
+            return tx.orm.public.File.create(createData('File', create));
+          },
+        ));
+        return fileDto(row);
+      } catch (error) {
+        if (!inserting || !isUniqueViolation(error)) throw error;
+        // A concurrent insert may have won. Retry only the update, with the original predicates.
+        const row = await db.transaction((tx) => updateInTransaction(tx, 'File', where, update,
+          (query, values) => query.updateFirst(values),
+          async () => { throw error; },
+        ));
+        return fileDto(row);
+      }
     }
 }

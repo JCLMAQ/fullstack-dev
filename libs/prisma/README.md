@@ -49,9 +49,26 @@ return readPage(this.prisma.db, 'Word', { where, orderBy, skip, take }, (query) 
 );
 ```
 
-Conserver `PrismaClientService.query()` pour les projections dynamiques
-(`select`, `include`, `omit`) et les mutations qui nécessitent encore
-la conversion des DTO dans `libs/backend/prisma-client/src/lib/model-queries.ts`.
+Pour les projections dynamiques, appliquer les filtres d’accès sur la collection
+avant de passer la requête à `projectFields`. Cette fonction traduit les champs
+GraphQL autorisés ou les relations HTTP demandées et restitue les compteurs
+sous `_count`.
+
+```ts
+const posts = this.prisma.db.orm.public.Post.where({ ownerId, isDeleted: 0 });
+return projectFields('Post', posts, { select }).all();
+```
+
+Pour modifier une ligne à partir d’un DTO, `updateRow` valide la clé unique et
+verrouille la ligne avant de calculer les opérations arithmétiques et les
+remplacements de relations. Dans une transaction ouverte par `db.transaction`,
+utiliser `updateInTransaction(tx, …)`. Les mutations en lot passent par
+`bulkData` et `updateAndCount`.
+
+Le service NestJS expose `db` et gère le cycle de vie du client. Les anciennes
+méthodes `query()` et `transaction()` du service ont été retirées. Seul le
+middleware CRUD choisit le modèle à l’exécution avec `modelQueries`.
+
 Les modèles, énumérations et types de DTO sont dérivés du contrat Prisma 8.
 Les types des options HTTP dynamiques sont définis dans `src/lib/contract-types.ts`.
 Les validations Zod sont écrites manuellement.
