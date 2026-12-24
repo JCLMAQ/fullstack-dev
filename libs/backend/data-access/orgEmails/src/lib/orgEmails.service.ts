@@ -91,7 +91,7 @@ export class OrgEmailsService {
    * Finds organization emails by organization ID
    */
   async findByOrganization(orgId: string, includeDeleted = false): Promise<OrgEmail[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgEmail.where({ orgId, ...(includeDeleted ? {} : { isDeleted: 0 }) })
       .orderBy((row) => row.createdAt.desc())
       .include('org')
@@ -103,7 +103,7 @@ export class OrgEmailsService {
    * Finds organization emails by email pattern (search)
    */
   async findByEmailPattern(pattern: string, includeDeleted = false): Promise<OrgEmail[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgEmail.where(includeDeleted ? {} : { isDeleted: 0 })
       .where((row) => row.email.ilike(`%${pattern}%`))
       .orderBy((row) => row.email.asc())
@@ -116,7 +116,7 @@ export class OrgEmailsService {
    * Finds a unique organization email by ID
    */
   async findOne(id: number, includeDeleted = false): Promise<OrgEmail | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgEmail.where({ id, ...(includeDeleted ? {} : { isDeleted: 0 }) })
       .include('org')
       .include('OrgEmailUseTos')
@@ -167,7 +167,7 @@ export class OrgEmailsService {
    * Soft deletes an organization email
    */
   async remove(id: number): Promise<OrgEmail> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.OrgEmail.where({ id, isDeleted: 0 })
       .include('org')
       .include('OrgEmailUseTos')
@@ -193,7 +193,7 @@ export class OrgEmailsService {
       throw new BadRequestException('Organization email is not deleted');
     }
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.OrgEmail.where({ id, isDeleted: orgEmail.isDeleted })
       .include('org')
       .include('OrgEmailUseTos')
@@ -210,7 +210,7 @@ export class OrgEmailsService {
    * Permanently deletes an organization email
    */
   async hardDelete(id: number): Promise<void> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const deleted = await db.orm.public.OrgEmail.where({ id }).deleteFirst();
     if (!deleted) throw new NotFoundException(`Organization email with ID ${id} not found`);
   }
@@ -221,7 +221,7 @@ export class OrgEmailsService {
   async togglePublished(id: number): Promise<OrgEmail> {
     const orgEmail = await this.findOneOrThrow(id);
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.OrgEmail.where({ id, isDeleted: 0 })
       .include('org')
       .include('OrgEmailUseTos')
@@ -239,7 +239,7 @@ export class OrgEmailsService {
   async togglePublic(id: number): Promise<OrgEmail> {
     const orgEmail = await this.findOneOrThrow(id);
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.OrgEmail.where({ id, isDeleted: 0 })
       .include('org')
       .include('OrgEmailUseTos')
@@ -275,7 +275,7 @@ export class OrgEmailsService {
     private: number;
     byOrganization: Array<{ orgId: string; count: number; orgName?: string }>;
   }> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const [total, published, deleted, publicEmails, privateEmails, byOrganization] =
       await Promise.all([
         db.orm.public.OrgEmail.aggregate((row) => ({ total: row.count() })).then(
@@ -363,7 +363,7 @@ export class OrgEmailsService {
    * Gets published organization emails for a specific organization
    */
   async getPublishedByOrganization(orgId: string): Promise<OrgEmail[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgEmail.where({
       orgId,
       published: true,
@@ -379,7 +379,7 @@ export class OrgEmailsService {
    * Gets public organization emails
    */
   async getPublicEmails(): Promise<OrgEmail[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgEmail.where({
       isPublic: true,
       published: true,
@@ -404,7 +404,7 @@ export class OrgEmailsService {
     }
 
     // Check if organization exists
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const orgExists =
       (await db.orm.public.Organization.where({ id: orgId, isDeleted: 0 }).first()) ?? null;
 

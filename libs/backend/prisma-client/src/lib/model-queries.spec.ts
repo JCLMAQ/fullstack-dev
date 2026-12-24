@@ -20,7 +20,7 @@ describe('Prisma 8 dynamic model queries', () => {
     };
     const db = { orm: { public: { Group: root } } } as unknown as Database;
 
-    const groups = await modelQueries('Group', async () => db).findMany({
+    const groups = await modelQueries('Group', db).findMany({
       include: { Members: true, _count: { select: { Members: true } } },
     });
 
@@ -29,11 +29,11 @@ describe('Prisma 8 dynamic model queries', () => {
   });
 
   it('rejects a mutation without a unique key before accessing the database', async () => {
-    const getDatabase = jest.fn<() => Promise<Database>>();
-    const query = modelQueries('Phone', getDatabase);
+    const getOrm = jest.fn<() => Database['orm']>();
+    const query = modelQueries('Phone', { get orm() { return getOrm(); } } as Database);
 
     await expect(query.delete({ where: {} })).rejects.toBeInstanceOf(BadRequestException);
-    expect(getDatabase).not.toHaveBeenCalled();
+    expect(getOrm).not.toHaveBeenCalled();
   });
 
   it('uses the single-row terminals for update, existing upsert and delete', async () => {
@@ -48,7 +48,7 @@ describe('Prisma 8 dynamic model queries', () => {
       deleteFirst: jest.fn(async () => row),
     };
     const db = { orm: { public: { Word: root } } } as unknown as Database;
-    const words = modelQueries('Word', async () => db, db.orm.public);
+    const words = modelQueries('Word', db, db.orm.public);
 
     await expect(words.update({ where, data })).resolves.toEqual(row);
     await expect(words.upsert({ where, update: data, create: row })).resolves.toEqual(row);

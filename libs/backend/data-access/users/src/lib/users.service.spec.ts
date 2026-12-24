@@ -12,14 +12,14 @@ describe('UsersService', () => {
   const updateFirst = jest.fn<() => Promise<object | null>>();
   const create = jest.fn<() => Promise<object>>();
   const where = jest.fn(() => ({ first, updateFirst }));
-  const getPrisma8 = jest.fn(async () => ({
+  const getDb = jest.fn(() => ({
     orm: { public: { User: { where, create } } },
   }));
 
   beforeEach(async () => {
     jest.clearAllMocks();
     const module = await Test.createTestingModule({
-      providers: [UsersService, { provide: PrismaClientService, useValue: { getPrisma8 } }],
+      providers: [UsersService, { provide: PrismaClientService, useValue: { get db() { return getDb(); } } }],
     }).compile();
 
     service = module.get(UsersService);
@@ -30,7 +30,7 @@ describe('UsersService', () => {
     first.mockResolvedValue(user);
 
     await expect(service.userStillActive(user.email)).resolves.toEqual(user);
-    expect(getPrisma8).toHaveBeenCalledTimes(1);
+    expect(getDb).toHaveBeenCalledTimes(1);
     expect(where).toHaveBeenCalledTimes(1);
   });
 

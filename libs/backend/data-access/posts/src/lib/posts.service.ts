@@ -53,13 +53,13 @@ export class PostsService {
   }
 
   async post(where: { id: string }): Promise<Post | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.Post.where(where).first();
   }
 
   async posts(params: PostListOptions): Promise<Post[]> {
     const { skip, take, search, where, orderBy } = params;
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const collection = db.orm.public.Post;
     let rows = collection.where(where ?? {});
     if (search) {
@@ -97,7 +97,7 @@ export class PostsService {
   }
 
   async deletePost(where: { id: string }): Promise<Post> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const deleted = await db.orm.public.Post.where(where).deleteFirst();
     if (!deleted) throw new NotFoundException();
     return deleted;

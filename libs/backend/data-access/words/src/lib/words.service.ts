@@ -56,7 +56,7 @@ export class WordsService {
 
   async findOne(id: number): Promise<Word> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const word =
         (await db.orm.public.Word.where({ id })
           .include('translations', (relation) => relation.include('language'))
@@ -74,7 +74,7 @@ export class WordsService {
 
   async findBySlug(slug: string): Promise<Word | null> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       return (
         (await db.orm.public.Word.where({ slug })
           .include('translations', (relation) => relation.include('language'))
@@ -106,7 +106,7 @@ export class WordsService {
 
   async remove(id: number): Promise<Word> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const deleted = await db.orm.public.Word.where({ id })
         .include('translations', (rows) => rows.include('language'))
         .deleteFirst();

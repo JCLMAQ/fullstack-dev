@@ -100,7 +100,7 @@ export class OrgEmailUseTosService {
    * Finds organization email use tos by email organization ID
    */
   async findByEmailOrg(emailOrgId: number, includeDeleted = false): Promise<OrgEmailUseTo[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgEmailUseTo.where({ emailOrgId, ...(includeDeleted ? {} : { isDeleted: 0 }) })
       .orderBy((row) => row.useTo.asc())
       .include('emailOrg', (email) => email.include('org'))
@@ -111,7 +111,7 @@ export class OrgEmailUseTosService {
    * Finds organization email use tos by use to pattern (search)
    */
   async findByUseToPattern(pattern: string, includeDeleted = false): Promise<OrgEmailUseTo[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgEmailUseTo.where(includeDeleted ? {} : { isDeleted: 0 })
       .where((row) => row.useTo.ilike(`%${pattern}%`))
       .orderBy((row) => row.useTo.asc())
@@ -123,7 +123,7 @@ export class OrgEmailUseTosService {
    * Finds active organization email use tos
    */
   async findActive(includeDeleted = false): Promise<OrgEmailUseTo[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgEmailUseTo.where({ isActiv: true, ...(includeDeleted ? {} : { isDeleted: 0 }) })
       .orderBy((row) => row.useTo.asc())
       .include('emailOrg', (email) => email.include('org'))
@@ -134,7 +134,7 @@ export class OrgEmailUseTosService {
    * Finds inactive organization email use tos
    */
   async findInactive(includeDeleted = false): Promise<OrgEmailUseTo[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgEmailUseTo.where({ isActiv: false, ...(includeDeleted ? {} : { isDeleted: 0 }) })
       .orderBy((row) => row.useTo.asc())
       .include('emailOrg', (email) => email.include('org'))
@@ -145,7 +145,7 @@ export class OrgEmailUseTosService {
    * Finds organization email use tos by organization ID (through email)
    */
   async findByOrganization(orgId: string, includeDeleted = false): Promise<OrgEmailUseTo[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgEmailUseTo.where(includeDeleted ? {} : { isDeleted: 0 })
       .where((row) => row.emailOrg.some((email) => email.orgId.eq(orgId)))
       .orderBy((row) => row.useTo.asc())
@@ -157,7 +157,7 @@ export class OrgEmailUseTosService {
    * Finds a unique organization email use to by ID
    */
   async findOne(id: number, includeDeleted = false): Promise<OrgEmailUseTo | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgEmailUseTo.where({ id, ...(includeDeleted ? {} : { isDeleted: 0 }) })
       .include('emailOrg', (email) => email.include('org'))
       .first();
@@ -210,7 +210,7 @@ export class OrgEmailUseTosService {
    * Soft deletes an organization email use to
    */
   async remove(id: number): Promise<OrgEmailUseTo> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.OrgEmailUseTo.where({ id, isDeleted: 0 })
       .include('emailOrg', (email) => email.include('org'))
       .updateFirst({
@@ -235,7 +235,7 @@ export class OrgEmailUseTosService {
       throw new BadRequestException('Organization email use to is not deleted');
     }
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.OrgEmailUseTo.where({ id, isDeleted: orgEmailUseTo.isDeleted })
       .include('emailOrg', (email) => email.include('org'))
       .updateFirst({
@@ -251,7 +251,7 @@ export class OrgEmailUseTosService {
    * Permanently deletes an organization email use to
    */
   async hardDelete(id: number): Promise<void> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const deleted = await db.orm.public.OrgEmailUseTo.where({ id }).deleteFirst();
     if (!deleted) throw new NotFoundException(`Organization email use to with ID ${id} not found`);
   }
@@ -262,7 +262,7 @@ export class OrgEmailUseTosService {
   async togglePublished(id: number): Promise<OrgEmailUseTo> {
     const orgEmailUseTo = await this.findOneOrThrow(id);
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.OrgEmailUseTo.where({ id, isDeleted: 0 })
       .include('emailOrg', (email) => email.include('org'))
       .updateFirst({
@@ -279,7 +279,7 @@ export class OrgEmailUseTosService {
   async togglePublic(id: number): Promise<OrgEmailUseTo> {
     const orgEmailUseTo = await this.findOneOrThrow(id);
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.OrgEmailUseTo.where({ id, isDeleted: 0 })
       .include('emailOrg', (email) => email.include('org'))
       .updateFirst({
@@ -296,7 +296,7 @@ export class OrgEmailUseTosService {
   async toggleActive(id: number): Promise<OrgEmailUseTo> {
     const orgEmailUseTo = await this.findOneOrThrow(id);
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.OrgEmailUseTo.where({ id, isDeleted: 0 })
       .include('emailOrg', (email) => email.include('org'))
       .updateFirst({
@@ -335,7 +335,7 @@ export class OrgEmailUseTosService {
     byUseTo: Array<{ useTo: string; count: number }>;
     byOrganization: Array<{ orgId: string; count: number; orgName?: string }>;
   }> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const [
       total,
       published,
@@ -499,7 +499,7 @@ export class OrgEmailUseTosService {
    * Gets published organization email use tos for a specific email
    */
   async getPublishedByEmailOrg(emailOrgId: number): Promise<OrgEmailUseTo[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgEmailUseTo.where({
       emailOrgId,
       published: true,
@@ -514,7 +514,7 @@ export class OrgEmailUseTosService {
    * Gets public organization email use tos
    */
   async getPublicUseTos(): Promise<OrgEmailUseTo[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgEmailUseTo.where({
       isPublic: true,
       published: true,
@@ -529,7 +529,7 @@ export class OrgEmailUseTosService {
    * Gets all unique use to values
    */
   async getUniqueUseTos(): Promise<string[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const result = await db.orm.public.OrgEmailUseTo.where({ isDeleted: 0 })
       .select('useTo')
       .orderBy((row) => row.useTo.asc())
@@ -557,7 +557,7 @@ export class OrgEmailUseTosService {
     }
 
     // Check if email organization exists
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const emailOrgExists =
       (await db.orm.public.OrgEmail.where({ id: emailOrgId, isDeleted: 0 }).first()) ?? null;
 

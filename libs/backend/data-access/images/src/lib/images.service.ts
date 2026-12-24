@@ -81,7 +81,7 @@ export class ImagesService {
 
   // Core CRUD Operations
   async createImage(data: ImageCreateData): Promise<Image> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     // Vérifier si l'uploadedById est un ID système générique ou s'il correspond à un utilisateur existant
     const isGenericId = !data.uploadedById || ['system', 'anonymous', 'unknown'].includes(data.uploadedById);
 
@@ -130,7 +130,7 @@ export class ImagesService {
   }
 
   async findImageById(id: string): Promise<Image | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const image = await db.orm.public.Image
       .where({ id })
       .include('uploadedBy', (relation) => relation.select('id', 'email', 'firstName', 'lastName'))
@@ -143,7 +143,7 @@ export class ImagesService {
   }
 
   async findImageByFilename(filename: string): Promise<Pick<Image, 'id' | 'filename' | 'isPublic' | 'uploadedById'> | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return (
       (await db.orm.public.Image.where({
         filename,
@@ -158,7 +158,7 @@ export class ImagesService {
     options: ImageSearchOptions = {},
     pagination?: { skip?: number; take?: number; orderBy?: Prisma.ImageOrderByWithRelationInput }
   ): Promise<Image[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const images = db.orm.public.Image;
     let query = images.where({
       isDeleted: 0,
@@ -240,7 +240,7 @@ export class ImagesService {
   ): Promise<Image> {
     try {
       const cleanedData = this.cleanUpdateData(data);
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const image = await db.orm.public.Image.where({ id })
         .updateFirst({ ...cleanedData, updatedAt: new Date() });
       if (!image) throw new Error(`Image with ID ${id} not found`);
@@ -259,7 +259,7 @@ export class ImagesService {
     } else {
       try {
         // Récupérer l'image avant de la supprimer pour obtenir le chemin du fichier
-        const db = await this.prisma.getPrisma8();
+        const db = this.prisma.db;
         const image = await db.orm.public.Image.where({ id }).select('storagePath', 'thumbnailUrl').first();
 
         if (!image) {
@@ -328,7 +328,7 @@ export class ImagesService {
   async bulkUpdateImages(data: ImageBulkUpdateData): Promise<{ count: number }> {
     if (!data.ids.length) return { count: 0 };
     const cleanedUpdates = this.cleanUpdateData(data.updates);
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const count = await db.orm.public.Image.where({ isDeleted: 0 })
       .where((row) => row.id.in(data.ids))
       .updateAndCount({ ...cleanedUpdates, updatedAt: new Date() });
@@ -337,7 +337,7 @@ export class ImagesService {
 
   async bulkDeleteImages(ids: string[], softDelete = true): Promise<{ count: number }> {
     if (!ids.length) return { count: 0 };
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     if (softDelete) {
       const count = await db.orm.public.Image.where({ isDeleted: 0 })
         .where((image) => image.id.in(ids))
@@ -370,7 +370,7 @@ export class ImagesService {
 
   // Association Management
   async associateWithPost(imageIds: string[], postId: string): Promise<{ count: number }> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const count = await db.orm.public.Image.where({ isDeleted: 0 })
       .where((image) => image.id.in(imageIds))
       .updateAndCount({
@@ -395,7 +395,7 @@ export class ImagesService {
           associationType: 'user'
         };
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const count = await db.orm.public.Image.where({ isDeleted: 0 })
       .where((image) => image.id.in(imageIds))
       .updateAndCount({
@@ -407,7 +407,7 @@ export class ImagesService {
   }
 
   async associateWithOrganization(imageIds: string[], orgId: string): Promise<{ count: number }> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const count = await db.orm.public.Image.where({ isDeleted: 0 })
       .where((image) => image.id.in(imageIds))
       .updateAndCount({
@@ -421,7 +421,7 @@ export class ImagesService {
   }
 
   async associateWithStory(imageIds: string[], storyId: string): Promise<{ count: number }> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const count = await db.orm.public.Image.where({ isDeleted: 0 })
       .where((image) => image.id.in(imageIds))
       .updateAndCount({
@@ -448,7 +448,7 @@ export class ImagesService {
     imageIds: string[],
     update: (tags: string[]) => string[],
   ): Promise<{ count: number }> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     let count = 0;
     for (const id of imageIds) {
       count += await db.transaction(async (tx) => {
@@ -475,7 +475,7 @@ export class ImagesService {
 
   // Analytics and Statistics
   async getImageAnalytics(filters?: ImageSearchOptions): Promise<ImageAnalyticsResult> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     let images = db.orm.public.Image.where({
       isDeleted: 0,
       uploadedById: filters?.uploadedById || undefined,
@@ -539,7 +539,7 @@ export class ImagesService {
     options: ImageSearchOptions = {},
     pagination?: { skip?: number; take?: number }
   ): Promise<Image[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const pattern = `%${query}%`;
     const images = db.orm.public.Image.where({
       isDeleted: 0,
@@ -571,7 +571,7 @@ export class ImagesService {
   ): Promise<Image[]> {
     if (!tags.length) return [];
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const reverse = (pagination?.take ?? 0) < 0;
     let page = db.orm.public.Image.where({
       isDeleted: 0,
@@ -595,7 +595,7 @@ export class ImagesService {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - daysOld);
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const rows = await db.orm.public.Image.where({
       isDeleted: 0,
       postId: null,
@@ -610,7 +610,7 @@ export class ImagesService {
   }
 
   async getDuplicateImages(): Promise<Array<{ originalName: string; fileSize: number; images: Image[] }>> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const duplicates = await db.orm.public.Image.where({ isDeleted: 0 })
       .groupBy('originalName', 'fileSize')
       .having((group) => group.count().gt(1))
@@ -639,7 +639,7 @@ export class ImagesService {
     usedAsProfilePicture: number;
     totalUsage: number;
   }> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const image =
       (await db.orm.public.Image.where({ id: imageId })
         .select('postId', 'storyId', 'profileUserId')
@@ -659,7 +659,7 @@ export class ImagesService {
 
   // Recovery Operations
   async recoverDeletedImages(ids: string[]): Promise<{ count: number }> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const count = await db.orm.public.Image.where({ isDeleted: 1 })
       .where((image) => image.id.in(ids))
       .updateAndCount({
@@ -672,7 +672,7 @@ export class ImagesService {
   }
 
   async getDeletedImages(pagination?: { skip?: number; take?: number }): Promise<Image[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const reverse = (pagination?.take ?? 0) < 0;
     let page = db.orm.public.Image.where({ isDeleted: 1 })
       .orderBy((row) => reverse ? row.isDeletedDT.asc() : row.isDeletedDT.desc())
@@ -688,7 +688,7 @@ export class ImagesService {
     cutoffDate.setDate(cutoffDate.getDate() - daysOld);
 
     // Récupérer les images avant de les supprimer
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const images = await db.orm.public.Image
       .where((row) => row.isDeleted.eq(1))
       .where((row) => row.isDeletedDT.lt(cutoffDate))

@@ -58,14 +58,14 @@
 ### 4. Client and connection management
 
 Inject `PrismaClientService` from `@db/prisma-client` in backend services.
-Use `getPrisma8()` for native contract-backed queries.
+Use `this.prisma.db` for native contract-backed queries.
 
 ### 5. Transactions and batch operations
 
 Group dependent writes in a transaction:
 
 ```ts
-const db = await this.prisma.getPrisma8();
+const db = this.prisma.db;
 await db.transaction(async (tx) => {
   await tx.orm.public.User.where({ id }).update({ firstName });
 });
@@ -78,7 +78,7 @@ Use bulk mutations and limit batch sizes when appropriate.
 Select only needed fields and filter through the contract:
 
 ```ts
-const db = await this.prisma.getPrisma8();
+const db = this.prisma.db;
 const user = await db.orm.public.User.where({ id }).select('id', 'email').first();
 ```
 

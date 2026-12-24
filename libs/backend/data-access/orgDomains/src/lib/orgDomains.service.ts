@@ -88,7 +88,7 @@ export class OrgDomainsService {
    * Finds organization domains by organization ID
    */
   async findByOrganization(orgId: string, includeDeleted = false): Promise<OrgDomain[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgDomain.where({ orgId, ...(includeDeleted ? {} : { isDeleted: 0 }) })
       .orderBy((row) => row.domainName.asc())
       .include('org')
@@ -99,7 +99,7 @@ export class OrgDomainsService {
    * Finds organization domains by domain name pattern (search)
    */
   async findByDomainPattern(pattern: string, includeDeleted = false): Promise<OrgDomain[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgDomain.where(includeDeleted ? {} : { isDeleted: 0 })
       .where((row) => row.domainName.ilike(`%${pattern}%`))
       .orderBy((row) => row.domainName.asc())
@@ -111,7 +111,7 @@ export class OrgDomainsService {
    * Finds organization domains by extension
    */
   async findByExtension(extension: string, includeDeleted = false): Promise<OrgDomain[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgDomain.where({ extension: extension.toLowerCase(), ...(includeDeleted ? {} : { isDeleted: 0 }) })
       .orderBy((row) => row.domainName.asc())
       .include('org')
@@ -122,7 +122,7 @@ export class OrgDomainsService {
    * Finds a unique organization domain by ID
    */
   async findOne(id: number, includeDeleted = false): Promise<OrgDomain | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgDomain.where({ id, ...(includeDeleted ? {} : { isDeleted: 0 }) })
       .include('org')
       .first();
@@ -151,7 +151,7 @@ export class OrgDomainsService {
     const domainName = parts.slice(0, -1).join('.');
     const extension = parts[parts.length - 1];
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgDomain.where({ domainName, extension, ...(includeDeleted ? {} : { isDeleted: 0 }) })
       .include('org')
       .first();
@@ -189,7 +189,7 @@ export class OrgDomainsService {
    * Soft deletes an organization domain
    */
   async remove(id: number): Promise<OrgDomain> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.OrgDomain.where({ id, isDeleted: 0 })
       .include('org')
       .updateFirst({
@@ -214,7 +214,7 @@ export class OrgDomainsService {
       throw new BadRequestException('Organization domain is not deleted');
     }
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.OrgDomain.where({ id, isDeleted: orgDomain.isDeleted })
       .include('org')
       .updateFirst({
@@ -230,7 +230,7 @@ export class OrgDomainsService {
    * Permanently deletes an organization domain
    */
   async hardDelete(id: number): Promise<void> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const deleted = await db.orm.public.OrgDomain.where({ id }).deleteFirst();
     if (!deleted) throw new NotFoundException(`Organization domain with ID ${id} not found`);
   }
@@ -241,7 +241,7 @@ export class OrgDomainsService {
   async togglePublished(id: number): Promise<OrgDomain> {
     const orgDomain = await this.findOneOrThrow(id);
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.OrgDomain.where({ id, isDeleted: 0 })
       .include('org')
       .updateFirst({
@@ -258,7 +258,7 @@ export class OrgDomainsService {
   async togglePublic(id: number): Promise<OrgDomain> {
     const orgDomain = await this.findOneOrThrow(id);
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.OrgDomain.where({ id, isDeleted: 0 })
       .include('org')
       .updateFirst({
@@ -295,7 +295,7 @@ export class OrgDomainsService {
     byExtension: Array<{ extension: string; count: number }>;
     topDomains: Array<{ domainName: string; extension: string; count: number }>;
   }> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const [
       total,
       published,
@@ -416,7 +416,7 @@ export class OrgDomainsService {
    * Gets published organization domains for a specific organization
    */
   async getPublishedByOrganization(orgId: string): Promise<OrgDomain[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgDomain.where({
       orgId,
       published: true,
@@ -431,7 +431,7 @@ export class OrgDomainsService {
    * Gets public organization domains
    */
   async getPublicDomains(): Promise<OrgDomain[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.OrgDomain.where({
       isPublic: true,
       published: true,
@@ -446,7 +446,7 @@ export class OrgDomainsService {
    * Gets all unique extensions used
    */
   async getUniqueExtensions(): Promise<string[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const result = await db.orm.public.OrgDomain.where({ isDeleted: 0 })
       .select('extension')
       .orderBy((row) => row.extension.asc())
@@ -478,7 +478,7 @@ export class OrgDomainsService {
     }
 
     // Check if organization exists
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const orgExists =
       (await db.orm.public.Organization.where({ id: orgId, isDeleted: 0 }).first()) ?? null;
 
@@ -509,7 +509,7 @@ export class OrgDomainsService {
    * Checks if a domain is available (not used by any organization)
    */
   async isDomainAvailable(domainName: string, extension: string): Promise<boolean> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const existing =
       (await db.orm.public.OrgDomain.where({
         domainName,

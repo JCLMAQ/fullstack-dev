@@ -85,7 +85,7 @@ export class AppEmailDomainsService {
   */
 
   async findOneUnique(where: { id: number } | { domain: string }): Promise<AppEmailDomain | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.AppEmailDomain.where(where).first();
   }
 
@@ -113,7 +113,7 @@ export class AppEmailDomainsService {
         throw new BadRequestException('Invalid domain format');
       }
 
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       return await db.orm.public.AppEmailDomain.create(normalizeCreate(createAppEmailDomainDto));
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -134,7 +134,7 @@ export class AppEmailDomainsService {
       }
     }
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const count = await db.orm.public.AppEmailDomain.createAndCount(
       createAppEmailDomainsDto.map(normalizeCreate),
       { onConflict: 'skip' },
@@ -154,7 +154,7 @@ export class AppEmailDomainsService {
     includeDeleted?: boolean;
   } = {}): Promise<AppEmailDomain[]> {
     const { skip, take, cursor, where, orderBy, includeDeleted = false } = params;
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const collection = db.orm.public.AppEmailDomain;
     let domains = collection.where((row) => and(...domainFilters(row, {
       ...where,
@@ -208,7 +208,7 @@ export class AppEmailDomainsService {
    * Find app email domains by domain pattern
    */
   async findByDomainPattern(pattern: string, includeDeleted = false): Promise<AppEmailDomain[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.AppEmailDomain
       .where(includeDeleted ? {} : { isDeleted: 0 })
       .where((row) => row.domain.ilike(`%${pattern}%`))
@@ -241,7 +241,7 @@ export class AppEmailDomainsService {
     status: { allowed: boolean } | { published: boolean },
     includeDeleted: boolean,
   ): Promise<AppEmailDomain[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.AppEmailDomain
       .where({ ...status, ...(includeDeleted ? {} : { isDeleted: 0 }) })
       .orderBy((row) => row.domain.asc())
@@ -252,7 +252,7 @@ export class AppEmailDomainsService {
    * Find public domains
    */
   async findPublic(): Promise<AppEmailDomain[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return await db.orm.public.AppEmailDomain.where({
       isPublic: true,
       published: true,
@@ -266,7 +266,7 @@ export class AppEmailDomainsService {
    * Get unique domain extensions
    */
   async getUniqueExtensions(): Promise<string[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const domains = await db.orm.public.AppEmailDomain.where({ isDeleted: 0 })
       .select('domain')
       .all();
@@ -286,7 +286,7 @@ export class AppEmailDomainsService {
    * Check if domain is allowed
    */
   async isDomainAllowed(domain: string): Promise<boolean> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const result =
       (await db.orm.public.AppEmailDomain.where({
         domain: domain.toLowerCase(),
@@ -302,7 +302,7 @@ export class AppEmailDomainsService {
    * Check if domain exists
    */
   async domainExists(domain: string): Promise<boolean> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const count = await (
       await db.orm.public.AppEmailDomain.where({
         domain: domain.toLowerCase(),
@@ -317,7 +317,7 @@ export class AppEmailDomainsService {
    * Get app email domain statistics
    */
   async getStatistics(): Promise<AppEmailDomainStatistics> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const [total, allowed, blocked, published, publicCount, deleted, domains] =
       await Promise.all([
         db.orm.public.AppEmailDomain.where({ isDeleted: 0 })
@@ -406,7 +406,7 @@ export class AppEmailDomainsService {
    * Count app email domains with optional filtering
    */
   async count(where?: Prisma.AppEmailDomainWhereInput, includeDeleted = false): Promise<number> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const { total } = await db.orm.public.AppEmailDomain
       .where((row) => and(...domainFilters(row, {
         ...where,
@@ -419,7 +419,7 @@ export class AppEmailDomainsService {
    * Find one app email domain by ID
    */
   async findOne(id: number, includeDeleted = false): Promise<AppEmailDomain | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.AppEmailDomain.where({
       id,
       ...(includeDeleted ? {} : { isDeleted: 0 }),
@@ -441,7 +441,7 @@ export class AppEmailDomainsService {
    * Find app email domain by domain
    */
   async findByDomain(domain: string, includeDeleted = false): Promise<AppEmailDomain | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return (await db.orm.public.AppEmailDomain
       .where({
         domain: domain.toLowerCase(),
@@ -460,7 +460,7 @@ export class AppEmailDomainsService {
     }
 
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const updated = await db.orm.public.AppEmailDomain.where({ id, isDeleted: 0 })
         .updateFirst(normalizeUpdate(updateAppEmailDomainDto));
       if (!updated) throw new NotFoundException(`App email domain with ID ${id} not found`);
@@ -480,7 +480,7 @@ export class AppEmailDomainsService {
     where: Prisma.AppEmailDomainWhereInput,
     data: Prisma.AppEmailDomainUpdateInput
   ): Promise<{ count: number }> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const filter = { ...where, isDeleted: 0 };
     const count = await db.orm.public.AppEmailDomain
       .where((row) => and(...domainFilters(row, filter)))
@@ -530,7 +530,7 @@ export class AppEmailDomainsService {
    * Soft delete an app email domain
    */
   async remove(id: number): Promise<AppEmailDomain> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const removed = await db.orm.public.AppEmailDomain.where({ id, isDeleted: 0 })
       .updateFirst({ isDeleted: 1, isDeletedDT: new Date(), updatedAt: new Date() });
     if (!removed) throw new NotFoundException(`App email domain with ID ${id} not found`);
@@ -550,7 +550,7 @@ export class AppEmailDomainsService {
       throw new BadRequestException('App email domain is not deleted');
     }
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const restored = await db.orm.public.AppEmailDomain.where({ id, isDeleted: domain.isDeleted })
       .updateFirst({ isDeleted: 0, isDeletedDT: null, updatedAt: new Date() });
     if (!restored) throw new NotFoundException(`App email domain with ID ${id} not found`);
@@ -561,7 +561,7 @@ export class AppEmailDomainsService {
    * Permanently delete an app email domain
    */
   async hardDelete(id: number): Promise<void> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const deleted = await db.orm.public.AppEmailDomain.where({ id }).deleteFirst();
     if (!deleted) throw new NotFoundException(`App email domain with ID ${id} not found`);
   }

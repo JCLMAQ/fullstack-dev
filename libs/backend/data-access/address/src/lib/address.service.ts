@@ -62,7 +62,7 @@ export class AddressService {
   // Find address by ID
   async findOne(id: number): Promise<Address> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const address =
         (await db.orm.public.Address.where({ id }).include('user').first()) ?? null;
 
@@ -82,7 +82,7 @@ export class AddressService {
   // Update address
   async update(id: number, data: Prisma.AddressUpdateInput): Promise<Address> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const existingAddress = await db.orm.public.Address.where({ id }).first();
 
       if (!existingAddress) {
@@ -112,7 +112,7 @@ export class AddressService {
   // Delete address
   async remove(id: number): Promise<Address> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const deleted = await db.orm.public.Address.where({ id }).deleteFirst();
       if (!deleted) throw new NotFoundException(`Address with ID ${id} not found`);
       return deleted;
@@ -127,7 +127,7 @@ export class AddressService {
   // Find addresses by user
   async findByUser(userId: string): Promise<Address[]> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       return await db.orm.public.Address.where({ userId })
         .include('user')
         .orderBy((row, { fns }) => fns.raw`CAST(${row.isPrimary} AS integer)`.returns('pg/int4@1').desc())
@@ -141,7 +141,7 @@ export class AddressService {
   // Find addresses by type
   async findByType(type: AddressType): Promise<Address[]> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       return await db.orm.public.Address.where({ addressType: type })
         .include('user')
         .orderBy((row) => row.createdAt.desc())
@@ -154,7 +154,7 @@ export class AddressService {
   // Get primary address for user
   async getPrimaryAddress(userId: string): Promise<Address | null> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       return (
         (await db.orm.public.Address.where({
           userId,
@@ -171,7 +171,7 @@ export class AddressService {
   // Set address as primary
   async setPrimary(id: number): Promise<Address> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       return await db.transaction(async (tx) => {
         const addresses = tx.orm.public.Address;
         const address = await addresses.where({ id }).select('userId').first();
@@ -198,7 +198,7 @@ export class AddressService {
   // Search addresses by location
   async searchAddresses(searchTerm: string): Promise<Address[]> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const pattern = `%${searchTerm}%`;
       return await db.orm.public.Address.where((row) => or(
         row.street.ilike(pattern),
@@ -215,7 +215,7 @@ export class AddressService {
   // Find addresses by city
   async findByCity(city: string): Promise<Address[]> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       return await db.orm.public.Address
         .where((row, { fns }) => fns.raw`LOWER(${row.city}) = LOWER(${city})`.returns('pg/bool@1'))
         .include('user')
@@ -229,7 +229,7 @@ export class AddressService {
   // Find addresses by country
   async findByCountry(country: string): Promise<Address[]> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       return await db.orm.public.Address
         .where((row, { fns }) => fns.raw`LOWER(${row.country}) = LOWER(${country})`.returns('pg/bool@1'))
         .include('user')
@@ -242,7 +242,7 @@ export class AddressService {
 
   // Private helper method to unset primary addresses for a user
   private async unsetPrimaryAddresses(userId: string): Promise<void> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     await db.orm.public.Address.where({ userId, isPrimary: true })
       .updateAndCount({ isPrimary: false });
   }

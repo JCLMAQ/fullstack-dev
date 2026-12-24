@@ -4,7 +4,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { and } from '@prisma/orm-postgres/orm-client';
 import { modelFilters, modelIncludes, modelWrite, type IncludeCollection } from '@db/prisma-client';
 
-type UserCollection = Awaited<ReturnType<PrismaClientService['getPrisma8']>>['orm']['public']['User'];
+type UserCollection = PrismaClientService['db']['orm']['public']['User'];
 
 const scalarFields = {
   id: 'string', email: 'string', numSeq: 'number', isDeleted: 'number',
@@ -123,7 +123,7 @@ export class UsersService {
   }
 
   private async userPage({ skip, take, cursor, where, orderBy }: UserListOptions) {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const collection = db.orm.public.User;
     let query = collection.where((row) => and(...userFilters(row, where ?? {})));
     const reverse = take !== undefined && take < 0;
@@ -159,13 +159,13 @@ export class UsersService {
   }
 
   async createUser(data: Prisma.UserCreateInput): Promise<User> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return await db.orm.public.User.create({ ...userWrite(data), email: data.email }) as User;
   }
 
   async updateUser({ where, data }: { where: Prisma.UserWhereUniqueInput; data: Prisma.UserUpdateInput }): Promise<User> {
     const fields = userWrite(data, true);
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const user = await db.orm.public.User
       .where((row) => and(...userFilters(row, uniqueFilter(where))))
       .updateFirst({ ...fields, updatedAt: (fields['updatedAt'] as Date | undefined) ?? new Date() });
@@ -174,7 +174,7 @@ export class UsersService {
   }
 
   async deleteUser(where: Prisma.UserWhereUniqueInput): Promise<User> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const user = await db.orm.public.User.where((row) => and(...userFilters(row, uniqueFilter(where)))).deleteFirst();
     if (!user) throw new NotFoundException('User not found');
     return user as User;
@@ -182,7 +182,7 @@ export class UsersService {
 
   async getUserOrganizations({ id }: { id?: string }): Promise<Organization[]> {
     if (!id) throw new BadRequestException('Either id  must be provided');
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const user = await db.orm.public.User.where({ id }).include('Orgs').first();
     if (!user) throw new NotFoundException('User not found');
     return user.Orgs as Organization[];
@@ -190,17 +190,17 @@ export class UsersService {
 
   async getUserAddresses(userId: string): Promise<Address[]> {
     if (!userId) throw new BadRequestException('userId must be provided');
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.Address.where({ userId }).all();
   }
 
   async getAllUsersWithAllLinks(): Promise<UserWithRelations[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return await withAllLinks(db.orm.public.User).all() as unknown as UserWithRelations[];
   }
 
   async getAllUsersWithBasicLinks(): Promise<UserWithBasicRelations[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return await withBasicLinks(db.orm.public.User)
       .include('Followings', (followings) => followings.include('user').include('follower'))
       .all() as unknown as UserWithBasicRelations[];
@@ -208,7 +208,7 @@ export class UsersService {
 
   async getOneUserByUniqueWithAllLinks(where: Prisma.UserWhereUniqueInput): Promise<UserWithRelations | null> {
     const filter = uniqueFilter(where);
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const user = await withAllLinks(db.orm.public.User)
       .where((row) => and(...userFilters(row, filter)))
       .first();
@@ -217,7 +217,7 @@ export class UsersService {
 
   async getOneUserByUniqueWithBasicLinks(where: Prisma.UserWhereUniqueInput): Promise<UserWithBasicRelations | null> {
     const filter = uniqueFilter(where);
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return await withBasicLinks(db.orm.public.User)
       .include('Followings', (followings) => followings.include('user'))
       .where((row) => and(...userFilters(row, filter)))
@@ -245,7 +245,7 @@ export class UsersService {
   }
 
   async getOneUserByUnique(where: Prisma.UserWhereUniqueInput): Promise<User | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return await db.orm.public.User.where((row) => and(...userFilters(row, uniqueFilter(where)))).first() as User | null;
   }
 

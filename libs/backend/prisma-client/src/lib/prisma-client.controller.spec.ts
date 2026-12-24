@@ -7,7 +7,7 @@ describe('PrismaClientController', () => {
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
-      providers: [PrismaClientService],
+      providers: [{ provide: PrismaClientService, useValue: {} }],
       controllers: [PrismaClientController],
     }).compile();
 

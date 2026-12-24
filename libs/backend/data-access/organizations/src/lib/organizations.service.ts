@@ -94,7 +94,7 @@ export class OrganizationsService {
   }
 
   async getSubOrganizations(parentOrgId: string): Promise<Organization[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const organizations = await db.orm.public.Organization
       .where({ mainOrgId: parentOrgId, isDeleted: 0 })
       .orderBy((row) => row.name.asc())
@@ -103,7 +103,7 @@ export class OrganizationsService {
   }
 
   async getRootOrganizations(): Promise<Organization[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const organizations = await db.orm.public.Organization
       .where({ mainOrgId: null, isDeleted: 0 })
       .orderBy((row) => row.name.asc())

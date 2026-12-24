@@ -1,15 +1,15 @@
 import { Test } from '@nestjs/testing';
-import { ExceptionFilterService } from './exception-filter.service';
+import { AllExceptionsFilter } from './exception-filter.service';
 
-describe('ExceptionFilterService', () => {
-  let service: ExceptionFilterService;
+describe('AllExceptionsFilter', () => {
+  let service: AllExceptionsFilter;
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
-      providers: [ExceptionFilterService],
+      providers: [AllExceptionsFilter],
     }).compile();
 
-    service = module.get(ExceptionFilterService);
+    service = module.get(AllExceptionsFilter);
   });
 
   it('should be defined', () => {

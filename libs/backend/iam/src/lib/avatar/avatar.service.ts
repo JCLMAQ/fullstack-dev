@@ -24,7 +24,7 @@ export class AvatarService {
     const actualBase64 = matches[2];
     const fileSize = Buffer.from(actualBase64, 'base64').length;
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.transaction(async (tx) => {
       const users = tx.orm.public.User.where({ id: userId });
       const user = await users.forNoKeyUpdate().first();
@@ -64,7 +64,7 @@ export class AvatarService {
    * Récupère l'avatar base64 d'un utilisateur
    */
   async getAvatarBase64(userId: string): Promise<string | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const avatar = await db.orm.public.File.where(activeAvatar(userId)).select('data').first();
     return avatar?.data ?? null;
   }
@@ -73,7 +73,7 @@ export class AvatarService {
    * Supprime l'avatar d'un utilisateur
    */
   async deleteAvatar(userId: string): Promise<void> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     await db.transaction(async (tx) => {
       const users = tx.orm.public.User.where({ id: userId });
       const user = await users.forNoKeyUpdate().first();

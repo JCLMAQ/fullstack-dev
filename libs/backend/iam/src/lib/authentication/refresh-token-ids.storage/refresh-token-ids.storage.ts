@@ -10,7 +10,7 @@ export class RefreshTokenIdsStorage {
   ) {}
 
   async insert(userId: string, tokenId: string): Promise<void> {
-    const db = await this.prismaService.getPrisma8();
+    const db = this.prismaService.db;
     const key = this.getKey(userId);
     await db.execute(db.raw.sql`
       INSERT INTO "public"."RefreshToken" ("userId", "tokenId")
@@ -20,7 +20,7 @@ export class RefreshTokenIdsStorage {
   }
 
   async validate(userId: string, tokenId: string): Promise<boolean> {
-    const db = await this.prismaService.getPrisma8();
+    const db = this.prismaService.db;
     const token = await db.orm.public.RefreshToken.where({ userId: this.getKey(userId) }).first();
 
     if (token?.tokenId !== tokenId) {
@@ -30,7 +30,7 @@ export class RefreshTokenIdsStorage {
   }
 
   async invalidate(userId: string): Promise<void> {
-    const db = await this.prismaService.getPrisma8();
+    const db = this.prismaService.db;
     const deleted = await db.orm.public.RefreshToken.where({ userId: this.getKey(userId) }).deleteFirst();
     if (!deleted) throw new NotFoundException('Refresh token not found');
   }

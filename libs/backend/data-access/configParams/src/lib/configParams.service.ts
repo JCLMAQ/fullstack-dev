@@ -23,7 +23,7 @@ export class ConfigParamsService {
   // Create a new config parameter
   async create(data: Prisma.ConfigParamCreateInput): Promise<ConfigParam> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const { createdAt, updatedAt, isDeletedDT, ...fields } = data;
       return await db.orm.public.ConfigParam.create({
         ...fields,
@@ -47,7 +47,7 @@ export class ConfigParamsService {
   }): Promise<ConfigParam[]> {
     try {
       const { skip, take, cursor, where, orderBy, includeDeleted = false } = params;
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const collection = db.orm.public.ConfigParam;
       let parameters = collection.where((row) => and(...configFilters(row, {
         ...where,
@@ -105,7 +105,7 @@ export class ConfigParamsService {
   // Find a config parameter by ID
   async findOne(id: number, includeDeleted = false): Promise<ConfigParam | null> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const parameter = await db.orm.public.ConfigParam
         .where({ id, ...(includeDeleted ? {} : { isDeleted: 0 }) })
         .first();
@@ -118,7 +118,7 @@ export class ConfigParamsService {
   // Find a config parameter by name (unique field)
   async findByName(name: string, includeDeleted = false): Promise<ConfigParam | null> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const parameter = await db.orm.public.ConfigParam
         .where({ name, ...(includeDeleted ? {} : { isDeleted: 0 }) })
         .first();
@@ -131,7 +131,7 @@ export class ConfigParamsService {
   // Update a config parameter
   async update(id: number, data: Prisma.ConfigParamUpdateInput): Promise<ConfigParam> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const updated = await db.orm.public.ConfigParam.where({ id, isDeleted: 0 }).updateFirst({
         name: scalarUpdateValue<string>(data.name),
         value: scalarUpdateValue<string>(data.value),
@@ -153,7 +153,7 @@ export class ConfigParamsService {
   // Soft delete a config parameter
   async remove(id: number): Promise<ConfigParam> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const timestamp = new Date();
       const parameter = await db.orm.public.ConfigParam
         .where({ id, isDeleted: 0 })
@@ -170,7 +170,7 @@ export class ConfigParamsService {
   // Hard delete a config parameter (permanent removal)
   async hardDelete(id: number): Promise<ConfigParam> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const parameter = await db.orm.public.ConfigParam.where({ id }).deleteFirst();
       if (!parameter) {
         throw new Error('Config parameter not found');
@@ -193,7 +193,7 @@ export class ConfigParamsService {
         throw new Error('Config parameter is not deleted');
       }
 
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const parameter = await db.orm.public.ConfigParam
         .where({ id, isDeleted: existing.isDeleted })
         .updateFirst({ isDeleted: 0, isDeletedDT: null, updatedAt: new Date() });
@@ -321,7 +321,7 @@ export class ConfigParamsService {
     utilities: { utility: string; count: number }[];
   }> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const totalsQuery = db.raw.sql`
         SELECT
           COUNT(*) FILTER (WHERE "isDeleted" = 0) AS total,

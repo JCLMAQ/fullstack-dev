@@ -249,14 +249,14 @@ function required(row: Input | null, model: string): Input {
   return row;
 }
 
-export function modelQueries(model: ModelName, getDatabase: () => Promise<Database>, transactionOrm?: Database['orm']['public']) {
-  async function getCollection() {
-    return collection(transactionOrm ?? (await getDatabase()).orm.public, model);
+export function modelQueries(model: ModelName, db: Database, transactionOrm?: Database['orm']['public']) {
+  function getCollection() {
+    return collection(transactionOrm ?? db.orm.public, model);
   }
 
   return {
     async findMany(options: Input = {}) {
-      const root = await getCollection();
+      const root = getCollection();
       let query = filter(model, root, options['where']);
       const take = options['take'] as number | undefined;
       const reverse = take !== undefined && take < 0;
@@ -279,7 +279,7 @@ export function modelQueries(model: ModelName, getDatabase: () => Promise<Databa
     },
     async findUnique(options: Input) {
       uniqueCriteria(model, options['where']);
-      const root = await getCollection();
+      const root = getCollection();
       const row = await project(model, filter(model, root, options['where']), options).first();
       return row && response(model, row, options);
     },
@@ -288,17 +288,16 @@ export function modelQueries(model: ModelName, getDatabase: () => Promise<Databa
       return rows[0] ?? null;
     },
     async count(options: Input = {}) {
-      const root = await getCollection();
+      const root = getCollection();
       return (await filter(model, root, options['where']).aggregate((row) => ({ total: row.count() }))).total;
     },
     async create(options: Input) {
-      const root = await getCollection();
+      const root = getCollection();
       const row = await project(model, root, options).create(write(model, asInput(options['data'])));
       return response(model, row, options);
     },
     async update(options: Input) {
       uniqueCriteria(model, options['where']);
-      const db = await getDatabase();
       const perform = async (orm: Database['orm']['public']) => {
         const query = filter(model, collection(orm, model), options['where']);
         const current = required(await query.forNoKeyUpdate().first(), model);
@@ -309,7 +308,7 @@ export function modelQueries(model: ModelName, getDatabase: () => Promise<Databa
       return transactionOrm ? perform(transactionOrm) : db.transaction((tx) => perform(tx.orm.public as Database['orm']['public']));
     },
     async updateMany(options: Input) {
-      const root = await getCollection();
+      const root = getCollection();
       const values = { ...asInput(options['data']) };
       const arithmetic: Record<string, { operator: string; operand: number }> = {};
       for (const [field, value] of entries(values)) {
@@ -341,13 +340,12 @@ export function modelQueries(model: ModelName, getDatabase: () => Promise<Databa
     },
     async delete(options: Input) {
       uniqueCriteria(model, options['where']);
-      const root = await getCollection();
+      const root = getCollection();
       const row = required(await project(model, filter(model, root, options['where']), options).deleteFirst(), model);
       return response(model, row, options);
     },
     async upsert(options: Input) {
       uniqueCriteria(model, options['where']);
-      const db = await getDatabase();
       const perform = async (orm: Database['orm']['public']) => {
         const root = collection(orm, model);
         const query = filter(model, root, options['where']);
@@ -365,7 +363,7 @@ export function modelQueries(model: ModelName, getDatabase: () => Promise<Databa
         if (!isUniqueViolation(error)) throw error;
         // A concurrent insert can win between the lookup and insert. Retry only
         // once, and only if the requested unique record now exists.
-        const root = await getCollection();
+        const root = getCollection();
         if (!await filter(model, root, options['where']).first()) throw error;
         return run();
       }

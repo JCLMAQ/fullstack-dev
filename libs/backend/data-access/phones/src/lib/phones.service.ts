@@ -115,7 +115,7 @@ export class PhonesService {
    * Récupère les téléphones d'un utilisateur
    */
   async findByUser(userId: string) {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.Phone.where({ userId })
       .include('user')
       .orderBy((row, { fns }) => fns.raw`CAST(${row.isPrimary} AS integer)`.returns('pg/int4@1').desc())
@@ -128,7 +128,7 @@ export class PhonesService {
    * Récupère les téléphones par type
    */
   async findByType(phoneType: PhoneType) {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.Phone.where({
       phoneType,
     })
@@ -141,7 +141,7 @@ export class PhonesService {
    * Récupère le téléphone primaire d'un utilisateur
    */
   async findPrimaryByUser(userId: string): Promise<Phone | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return (
       (await db.orm.public.Phone.where({
         userId,
@@ -156,7 +156,7 @@ export class PhonesService {
    * Définit un téléphone comme primaire
    */
   async setPrimary(phoneId: number): Promise<Phone> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.transaction(async (tx) => {
       const phones = tx.orm.public.Phone;
       const phone = await phones.where({ id: phoneId }).select('userId').first();
@@ -178,7 +178,7 @@ export class PhonesService {
    * Recherche des téléphones par numéro
    */
   async searchByNumber(searchTerm: string) {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const pattern = `%${searchTerm}%`;
     return db.orm.public.Phone.where((row) => or(
       row.number.ilike(pattern),

@@ -15,7 +15,7 @@ export class UserProfileService {
    */
   async getUserByEmail(email: string, lang = 'en'): Promise<UserProfileResponse | AuthResponse> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const user =
         (await db.orm.public.User.where({ email: email.toLowerCase() })
           .include('Language')
@@ -87,7 +87,7 @@ export class UserProfileService {
    */
   async updateUserPhoto(userId: string, photoUrl: string, lang = 'en'): Promise<AuthResponse & { photoUrl?: string }> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const updatedUser = await db.orm.public.User.where({ id: userId })
         .select('photoUrl')
         .updateFirst({ photoUrl });
@@ -112,7 +112,7 @@ export class UserProfileService {
    */
   async isUserActive(email: string): Promise<boolean> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const user =
         (await db.orm.public.User.where({ email: email.toLowerCase() }).first()) ?? null;
 

@@ -32,7 +32,7 @@ export class ApiKeyGuard implements CanActivate {
     }
     const apiKeyEntityId = this.apiKeysService.extractIdFromApiKey(apiKey);
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const apiKeyEntity =
         (await db.orm.public.ApiKey.where({ uuid: apiKeyEntityId })
           .include('user')

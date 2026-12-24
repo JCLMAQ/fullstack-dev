@@ -23,7 +23,7 @@ export class AvatarBase64Service {
     console.log('✅ Validation base64 OK, mise à jour utilisateur...');
 
     // Sauvegarder directement dans photoUrl
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const user = await db.orm.public.User.where({ id: userId }).updateFirst({
       photoUrl: base64Data,
     });
@@ -36,7 +36,7 @@ export class AvatarBase64Service {
    * Récupère l'avatar base64 d'un utilisateur
    */
   async getAvatarBase64(userId: string): Promise<string | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const user =
       (await db.orm.public.User.where({ id: userId }).select('photoUrl').first()) ?? null;
 
@@ -52,7 +52,7 @@ export class AvatarBase64Service {
    * Supprime l'avatar d'un utilisateur
    */
   async deleteAvatar(userId: string): Promise<void> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const user = await db.orm.public.User.where({ id: userId }).updateFirst({
       photoUrl: null,
     });

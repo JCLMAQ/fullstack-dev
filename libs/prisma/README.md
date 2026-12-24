@@ -1,8 +1,8 @@
 # prisma
 
-La configuration racine charge tous les fichiers `src/lib/prisma/**/*.prisma`
-dans un seul contrat Prisma 8. [schema.prisma](src/lib/prisma/schema.prisma)
-déclare les capacités PostgreSQL communes. Les neuf domaines
+La [configuration racine](../../prisma.config.ts) charge tous les fichiers `src/lib/prisma/**/*.prisma`
+dans un seul contrat Prisma 8 et déclare les capacités communes via
+`postgres18` et `postgresDriver`. Les neuf domaines
 [Entreprise-Mgt](./ENTREPRISE-MGT.md) ont chacun leur propre répertoire.
 
 Les modèles du schéma PostgreSQL `public` sont regroupés par domaine dans
@@ -20,16 +20,24 @@ Les modèles du schéma PostgreSQL `public` sont regroupés par domaine dans
 
 ## Commandes
 
-- `pnpm run prisma:generate` est un alias de `pnpm run prisma:contract:emit`.
-- `pnpm run prisma:contract:emit` régénère le contrat Prisma 8 et ses types dans `src/lib/generated/contract`, puis les exports de modèles et énumérations pour les DTO partagés. Inclure ces fichiers générés avec chaque changement du schéma.
-- `pnpm run prisma:migration:plan` planifie les migrations Prisma 8 à partir du contrat émis.
-- `pnpm run prisma-migrate` applique les migrations planifiées dans `migrations/app`.
-- `pnpm run prisma:db:verify` vérifie le marqueur Prisma 8 et le schéma PostgreSQL.
+- `pnpm run db:emit` régénère le contrat, ses types et les exports partagés des modèles et énumérations.
+- `pnpm run db:plan` planifie les migrations à partir du contrat émis.
+- Après revue, `pnpm run db:migrate` applique les migrations et met à jour `migrations/app/refs/db.json` avec `--advance-ref db`.
+- `pnpm run db:verify` vérifie la signature et le schéma PostgreSQL.
+- `pnpm run db:studio` ouvre Prisma Studio.
+
+Les anciennes commandes `prisma:generate`, `prisma:contract:emit`, `prisma:migration:plan`,
+`prisma-migrate`, `prisma:db:verify` et `prisma:studio` restent disponibles.
 
 Le [guide des données de démonstration](src/lib/seed/README.md) détaille
 l’ordre des commandes, les deux scénarios Faker et les vérifications à effectuer.
 
 Tous les services NestJS et les scripts de seed utilisent le runtime **Prisma 8**.
+Dans NestJS, `PrismaClientModule` exige `DATABASE_URL`, crée le client une seule fois
+et le fournit via `PrismaClientService.db`. Le service ouvre la connexion au démarrage
+et la ferme à la destruction du module. Pour les nouvelles requêtes typées, utiliser
+par exemple `this.prisma.db.orm.public.User.where({ id }).first()`.
+
 Les services qui reçoivent des options dynamiques utilisent le convertisseur
 partagé dans `libs/backend/prisma-client/src/lib/model-queries.ts`.
 Les modèles, énumérations et types de DTO sont dérivés du contrat Prisma 8.

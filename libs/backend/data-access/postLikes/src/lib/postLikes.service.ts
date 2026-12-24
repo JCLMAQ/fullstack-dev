@@ -42,7 +42,7 @@ export class PostLikesService {
   // Unlike a post (remove like)
   async unlikePost(userId: string, postId: string): Promise<UserPostLikeLink> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const like = await db.orm.public.UserPostLikeLink
         .where({ user_id: userId, post_id: postId })
         .include('user')
@@ -84,7 +84,7 @@ export class PostLikesService {
   // Find a specific post like by user and post IDs
   async findOne(userId: string, postId: string): Promise<UserPostLikeLink | null> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       return (await db.orm.public.UserPostLikeLink
         .where({ user_id: userId, post_id: postId })
         .include('user')
@@ -132,7 +132,7 @@ export class PostLikesService {
   // Count total likes for a specific post
   async countLikesForPost(postId: string): Promise<number> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const { total } = await db.orm.public.UserPostLikeLink.where({ post_id: postId }).aggregate((row) => ({
           total: row.count(),
         }));
@@ -145,7 +145,7 @@ export class PostLikesService {
   // Count total likes by a specific user
   async countLikesByUser(userId: string): Promise<number> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const { total } = await db.orm.public.UserPostLikeLink.where({ user_id: userId }).aggregate((row) => ({
           total: row.count(),
         }));
@@ -158,7 +158,7 @@ export class PostLikesService {
   // Get most liked posts (posts with most likes)
   async getMostLikedPosts(limit = 10): Promise<{ post_id: string; _count: number }[]> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const rows = await db.query(db.raw.sql`
         SELECT "post_id", COUNT(*) AS "_count"
         FROM "public"."UserPostLikeLink"
@@ -175,7 +175,7 @@ export class PostLikesService {
   // Get most active users (users who like most posts)
   async getMostActiveUsers(limit = 10): Promise<{ user_id: string; _count: number }[]> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const rows = await db.query(db.raw.sql`
         SELECT "user_id", COUNT(*) AS "_count"
         FROM "public"."UserPostLikeLink"

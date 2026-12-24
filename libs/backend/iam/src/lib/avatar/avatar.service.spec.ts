@@ -19,10 +19,10 @@ describe('File-backed avatars', () => {
   };
   const orm = { public: { User: user, File: file } };
   const prisma = {
-    getPrisma8: async () => ({
+    db: {
       orm,
       transaction: (run: (tx: { orm: typeof orm }) => Promise<unknown>) => run({ orm }),
-    }),
+    },
   };
 
   it('creates, replaces, reads and soft deletes only the owner’s profile avatar', async () => {

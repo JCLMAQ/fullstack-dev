@@ -17,13 +17,13 @@ export class CommentsService {
   constructor(private prisma: PrismaClientService) {}
 
   async comment(where: { id: string }): Promise<Comment | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.orm.public.Comment.where(where).first();
   }
 
   async comments(params: CommentListOptions): Promise<Comment[]> {
     const { skip, take, search, where, orderBy } = params;
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const collection = db.orm.public.Comment;
     let rows = collection.where(where ?? {});
     if (search) {
@@ -61,7 +61,7 @@ export class CommentsService {
   }
 
   async deleteComment(where: { id: string }): Promise<Comment> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const deleted = await db.orm.public.Comment.where(where).deleteFirst();
     if (!deleted) throw new NotFoundException();
     return deleted;

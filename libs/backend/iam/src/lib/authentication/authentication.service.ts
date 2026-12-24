@@ -51,7 +51,7 @@ export class AuthenticationService {
   async emailCheck(email: string): Promise<boolean> {
       try {
         console.log('🔎 [AuthService] Recherche email:', email);
-        const db = await this.prisma.getPrisma8();
+        const db = this.prisma.db;
         const user =
           (await db.orm.public.User.where({ email: email.toLowerCase() }).first()) ?? null;
         console.log('👤 [AuthService] User trouvé:', user ? `Oui (id: ${user.id})` : 'Non');
@@ -112,7 +112,7 @@ export class AuthenticationService {
       // Find language by code if provided
       let languageId: number | undefined;
       if (signUpDto.languageCode) {
-        const db = await this.prisma.getPrisma8();
+        const db = this.prisma.db;
         const language =
           (await db.orm.public.Language.where({ code: signUpDto.languageCode }).first()) ??
           null;
@@ -151,7 +151,7 @@ export class AuthenticationService {
     key: string,
     uuid: string,
   ): Promise<Pick<User, 'id'>> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.transaction(async (tx) => {
       const user = await tx.orm.public.User.select('id', 'email').create(fields);
       await tx.orm.public.UserSecret.create({ userId: user.email, pwdHash });
@@ -161,7 +161,7 @@ export class AuthenticationService {
   }
 
   async signIn(signInDto: SignInDto) {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const user =
       (await db.orm.public.User.where({ email: signInDto.email })
         .include('userSecret')
@@ -197,7 +197,7 @@ export class AuthenticationService {
   }
 
   async verifyPassword(signInDto: SignInDto): Promise<boolean> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const user =
       (await db.orm.public.User.where({ email: signInDto.email })
         .include('userSecret')
@@ -256,7 +256,7 @@ export class AuthenticationService {
         audience: this.jwtConfiguration.audience,
         issuer: this.jwtConfiguration.issuer,
       });
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const user = (await db.orm.public.User.where({ id: sub }).first()) ?? null;
       const isValid = await this.refreshTokenIdsStorage.validate(
         user!.id,

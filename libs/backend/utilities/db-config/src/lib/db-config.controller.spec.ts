@@ -7,7 +7,7 @@ describe('DbConfigController', () => {
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
-      providers: [DbConfigService],
+      providers: [{ provide: DbConfigService, useValue: {} }],
       controllers: [DbConfigController],
     }).compile();
 

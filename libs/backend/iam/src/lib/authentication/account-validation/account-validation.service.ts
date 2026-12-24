@@ -20,7 +20,7 @@ export class AccountValidationService {
     lang = 'en',
   ): Promise<AuthResponse> {
     // Find user by email
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const user =
       (await db.orm.public.User.where({ email: email.toLowerCase() }).first()) ?? null;
 
@@ -84,7 +84,7 @@ export class AccountValidationService {
    */
   async validateAccount(token: string, lang = 'en'): Promise<AuthResponse> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const validated = await db.transaction(async (tx) => {
         const eligibleTokens = tx.orm.public.Token
           .where({ tokenId: token, type: TokenType.ACCOUNT, valid: true })

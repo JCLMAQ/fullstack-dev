@@ -34,13 +34,13 @@ Cette application est un **monorepo Nx** avec une architecture fullstack basée 
 ### Structure Clé
 - **Apps** : `apps/backend/nest-app` (NestJS) + `apps/frontend/app-jcm` (Angular)
 - **Libs** : Bibliothèques partagées par domaine (`libs/backend/*`, `libs/frontend/*`)
-- **Prisma** : Schéma de base de données centralisé dans `libs/prisma/src/lib/prisma/schema.prisma`
+- **Prisma** : Schéma de base de données centralisé dans `libs/prisma/src/lib/prisma/**/*.prisma`
 - **Scripts** : Utilitaires de configuration dans `scripts/`
 
 ## Stack Technique Spécifique
 
 ### Prisma (Couche Données)
-- **Schéma principal** : `libs/prisma/src/lib/prisma/schema.prisma`
+- **Schéma principal** : `libs/prisma/src/lib/prisma/**/*.prisma`
 - **Génération** : `pnpm run prisma:generate`
 
 ### NestJS (Backend)
@@ -68,7 +68,7 @@ pnpm run start:frontend:dev
 ```
 
 ### Modifications Schema
-1. Modifier `libs/prisma/src/lib/prisma/schema.prisma`
+1. Modifier `libs/prisma/src/lib/prisma/**/*.prisma`
 2. `pnpm run start:prisma` (génère + migre)
 3. Redémarrer les services
 

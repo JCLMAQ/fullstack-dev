@@ -12,7 +12,7 @@ describe('FilesService', () => {
     include: jest.fn().mockReturnThis(),
     updateFirst,
   };
-  const prisma = { getPrisma8: async () => ({ orm: { public: { File: file } } }) };
+  const prisma = { db: { orm: { public: { File: file } } } };
 
   beforeEach(async () => {
     jest.clearAllMocks();

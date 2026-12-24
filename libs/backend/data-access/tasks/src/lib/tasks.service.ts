@@ -79,7 +79,7 @@ export class TasksService {
   // Find task by ID
   async findOne(id: string): Promise<Task> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const task = await db.orm.public.Task
         .where({ id })
         .include('owner')
@@ -107,7 +107,7 @@ export class TasksService {
   // Update task
   async update(id: string, data: Prisma.TaskUpdateInput): Promise<Task> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const existingTask = await db.orm.public.Task.where({ id }).first();
 
       if (!existingTask) {
@@ -143,7 +143,7 @@ export class TasksService {
     id: string,
     data: Partial<Pick<Task, 'isDeleted' | 'isDeletedDT' | 'published' | 'taskState' | 'orderTask'>>,
   ): Promise<Task> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const updated = await db.orm.public.Task.where({ id })
       .include('owner')
       .include('org')
@@ -174,7 +174,7 @@ export class TasksService {
     options: { includeParent?: boolean; userId?: string; searchTerm?: string } = {},
   ): Promise<Task[]> {
     const { includeParent = true, userId, searchTerm } = options;
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     let tasks = db.orm.public.Task.where({ ...where, isDeleted: 0 });
     if (userId !== undefined) tasks = tasks.where((row) => row.Users.some({ userId }));
     if (searchTerm !== undefined) {
@@ -247,7 +247,7 @@ export class TasksService {
   // Assign user to task
   async assignUserToTask(taskId: string, userId: string, comment = ''): Promise<Task> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const task = await db.orm.public.Task
         .where({ id: taskId })
         .include('Users')
@@ -284,7 +284,7 @@ export class TasksService {
   // Remove user from task
   async removeUserFromTask(taskId: string, userId: string): Promise<Task> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const task = await db.orm.public.Task
         .where({ id: taskId })
         .include('Users')

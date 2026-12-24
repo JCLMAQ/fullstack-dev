@@ -140,7 +140,7 @@ import SMTPTransport = require('nodemailer/lib/smtp-transport');
     async findOneUniqueEmailDomain(
       where: { id: number } | { domain: string },
     ): Promise<AppEmailDomain | null> {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       return (await db.orm.public.AppEmailDomain.where(where).first()) ?? null;
     }
 

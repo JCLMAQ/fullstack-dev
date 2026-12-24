@@ -57,7 +57,7 @@ export class StoriesService {
   // Find a single story by ID
   async findOne(id: string): Promise<Story> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const story =
         (await db.orm.public.Story.where({
           id,
@@ -243,7 +243,7 @@ export class StoriesService {
   // Get stories count by user
   async getStoriesCountByUser(userId: string): Promise<number> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       return await (
         await db.orm.public.Story.where({
           user_id: userId,

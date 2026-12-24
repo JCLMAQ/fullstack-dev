@@ -25,7 +25,7 @@ export class OtpAuthenticationService {
   }
 
   async enableTfaForUser(email: string, secret: string) {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const user = await db.orm.public.User.where({ email }).updateFirst({
       tfaSecret: secret,
       isTfaEnable: true,

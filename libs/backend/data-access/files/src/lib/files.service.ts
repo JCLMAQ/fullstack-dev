@@ -84,7 +84,7 @@ export class FilesService {
 
   async create(data: FileCreateDto): Promise<File> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const file = await db.orm.public.File
         .include('owner', (owner) => owner.select('id', 'firstName', 'lastName', 'email'))
         .include('uploadedBy', (user) => user.select('id', 'firstName', 'lastName', 'email'))
@@ -134,7 +134,7 @@ export class FilesService {
   }
 
   async findById(id: string): Promise<File | null> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const file = await db.orm.public.File
       .where({ id, isDeleted: 0 })
       .include('owner', (owner) => owner.select('id', 'firstName', 'lastName', 'email'))
@@ -148,7 +148,7 @@ export class FilesService {
   }
 
   async findAll(options: FileSearchOptions = {}): Promise<File[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     let files = db.orm.public.File.where({
       isDeleted: 0,
       mimeType: options.mimeType || undefined,
@@ -202,7 +202,7 @@ export class FilesService {
     if (data.storagePath !== undefined) updateData.storagePath = data.storagePath;
     if (data.storageUrl !== undefined) updateData.storageUrl = data.storageUrl;
 
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const file = await db.orm.public.File.where({ id, isDeleted: 0 })
       .include('owner', (owner) => owner.select('id', 'firstName', 'lastName', 'email'))
       .include('uploadedBy', (user) => user.select('id', 'firstName', 'lastName', 'email'))
@@ -213,14 +213,14 @@ export class FilesService {
   }
 
   async remove(id: string): Promise<void> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const count = await db.orm.public.File.where({ id, isDeleted: 0 })
       .updateAndCount({ isDeleted: 1, isDeletedDT: new Date() });
     if (!count) throw new NotFoundException(`File with ID ${id} not found`);
   }
 
   async findByOwner(ownerId: string): Promise<File[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const files = await db.orm.public.File
       .where({ ownerId, isDeleted: 0 })
       .orderBy((row) => row.createdAt.desc())
@@ -231,7 +231,7 @@ export class FilesService {
   }
 
   async findByOrganization(orgId: string): Promise<File[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const files = await db.orm.public.File
       .where({ orgId, isDeleted: 0 })
       .orderBy((row) => row.createdAt.desc())
@@ -242,7 +242,7 @@ export class FilesService {
   }
 
   async findByStorageType(storageType: string): Promise<File[]> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const files = await db.orm.public.File
       .where({ storageType, isDeleted: 0 })
       .orderBy((row) => row.createdAt.desc())
@@ -261,7 +261,7 @@ export class FilesService {
   }
 
   async incrementDownloadCount(id: string): Promise<File> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     return db.transaction(async (tx) => {
       const files = tx.orm.public.File.where({ id, isDeleted: 0 });
       const file = await files.select('downloadCount').forNoKeyUpdate().first();
@@ -283,7 +283,7 @@ export class FilesService {
     storageTypes: Record<string, number>;
     categories: Record<string, number>;
   }> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const files = await db.orm.public.File.where({ isDeleted: 0 })
       .select('fileSize', 'storageType', 'category')
       .all();

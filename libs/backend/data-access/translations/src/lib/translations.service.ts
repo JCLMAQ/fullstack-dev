@@ -50,7 +50,7 @@ export class TranslationsService {
 
   async findOne(id: number): Promise<Translation> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const translation =
         (await db.orm.public.Translation.where({ id })
           .include('language')
@@ -85,7 +85,7 @@ export class TranslationsService {
 
   async remove(id: number): Promise<Translation> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const deleted = await db.orm.public.Translation.where({ id })
         .include('language')
         .include('word')

@@ -29,7 +29,7 @@ export class DictionariesService {
   async getAllDictionaries() {
     const {
       orm: { public: orm },
-    } = await this.prisma.getPrisma8();
+    } = this.prisma.db;
     const [languages, words] = await Promise.all([
       orm.Language.select('code').all(),
       orm.Word.select('slug')
@@ -73,7 +73,7 @@ export class DictionariesService {
    */
   async getDictionaryByLanguage(languageCode: string) {
     // Get language
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const language = await db.orm.public.Language.where({
       code: languageCode,
     }).first();
@@ -105,7 +105,7 @@ export class DictionariesService {
    * Returns format: { slug: "apple", type: "WORD", translations: { en: "apple", fr: "pomme" } }
    */
   async getWordTranslations(slug: string) {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const word = await db.orm.public.Word.where({ slug })
       .select('slug', 'type')
       .include('translations', (translations) =>

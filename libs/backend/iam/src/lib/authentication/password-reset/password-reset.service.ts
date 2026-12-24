@@ -36,7 +36,7 @@ console.log('🔍 [SERVICE] Lang:', lang);
 
   // Find user by email
   console.log('🔍 [SERVICE] Searching for user in database...');
-  const db = await this.prisma.getPrisma8();
+  const db = this.prisma.db;
   const user =
     (await db.orm.public.User.where({ email: email.toLowerCase() }).first()) ?? null;
   console.log('🔍 [SERVICE] User found:', user ? `ID: ${user.id}` : 'NO USER FOUND');
@@ -145,7 +145,7 @@ console.log('🔍 [SERVICE] Lang:', lang);
     lang = 'en',
   ): Promise<{ valid: boolean; userId?: string; message: string }> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const tokenRecord = await db.orm.public.Token
         .where({ tokenId: token, type: TokenType.FORGOT, valid: true })
         .where((record) => record.expiration.gte(new Date()))
@@ -206,7 +206,7 @@ console.log('🔍 [SERVICE] Lang:', lang);
       this.logger.debug(`🔐 Starting password reset for userId: ${tokenVerification.userId}`);
 
       // Get user email (UserSecret.userId references User.email, not User.id)
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const user =
         (await db.orm.public.User.where({ id: tokenVerification.userId })
           .select('email')
@@ -290,7 +290,7 @@ console.log('🔍 [SERVICE] Lang:', lang);
       console.log('🔍 changePassword - Received userId (User.id):', userId);
 
       // Get user email from User.id (UserSecret.userId references User.email)
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const user =
         (await db.orm.public.User.where({ id: userId }).select('email').first()) ?? null;
 

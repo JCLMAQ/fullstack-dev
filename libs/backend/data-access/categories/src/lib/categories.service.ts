@@ -57,7 +57,7 @@ export class CategoriesService {
   // Find a single category by ID
   async findOne(id: string): Promise<Category> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const category =
         (await db.orm.public.Category.where({
           id,
@@ -100,7 +100,7 @@ export class CategoriesService {
   // Soft delete a category
   async remove(id: string): Promise<Category> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const category = await db.orm.public.Category.where({ id, isDeleted: 0 })
         .include('Posts')
         .updateFirst({ isDeleted: 1, isDeletedDT: new Date(), updatedAt: new Date() });
@@ -179,7 +179,7 @@ export class CategoriesService {
   // Get categories with posts count
   async findCategoriesWithPostsCount(): Promise<(Category & { _count: { Posts: number } })[]> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const categories = await db.orm.public.Category.where({ isDeleted: 0 })
         .include('Posts', (posts) => posts.combine({ rows: posts, count: posts.count() }))
         .orderBy((row) => row.orderCategory.asc())
@@ -253,7 +253,7 @@ export class CategoriesService {
   // Find category by name (exact match)
   async findByName(name: string): Promise<Category | null> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       return (
         (await db.orm.public.Category.where({
           name,
@@ -270,7 +270,7 @@ export class CategoriesService {
   // Get most popular categories (by post count)
   async findMostPopularCategories(limit = 10): Promise<(Category & { _count: { Posts: number } })[]> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const reverse = limit < 0;
       const categories = await db.orm.public.Category
         .where({ isDeleted: 0, published: true, isPublic: true })

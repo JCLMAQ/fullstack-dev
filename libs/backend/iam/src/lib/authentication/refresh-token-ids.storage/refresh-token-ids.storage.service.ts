@@ -7,7 +7,7 @@ export class RefreshTokenIdsStorageService {
   constructor(private prisma: PrismaClientService) {}
 
   async create(data: Prisma.RefreshTokenCreateInput): Promise<RefreshToken> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const { createdAt, updatedAt, isDeletedDT, ...fields } = data;
     return db.orm.public.RefreshToken.create({
       ...fields,

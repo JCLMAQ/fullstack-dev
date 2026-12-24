@@ -69,7 +69,7 @@ export class GroupsService {
   // Find group by ID
   async findOne(id: number): Promise<Group> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const group = await db.orm.public.Group
         .where({ id })
         .include('org')
@@ -96,7 +96,7 @@ export class GroupsService {
   // Update group
   async update(id: number, data: Prisma.GroupUpdateInput): Promise<Group> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const existingGroup = await db.orm.public.Group.where({ id }).first();
 
       if (!existingGroup) {
@@ -126,7 +126,7 @@ export class GroupsService {
   // Delete group (soft delete)
   async remove(id: number): Promise<Group> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const existingGroup = await db.orm.public.Group.where({ id }).first();
 
       if (!existingGroup) {
@@ -216,7 +216,7 @@ export class GroupsService {
   // Add user to group
   async addUserToGroup(groupId: number, userId: string): Promise<Group> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const group = await db.orm.public.Group
         .where({ id: groupId })
         .include('Members')
@@ -265,7 +265,7 @@ export class GroupsService {
   // Remove user from group
   async removeUserFromGroup(groupId: number, userId: string): Promise<Group> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const group = await db.orm.public.Group
         .where({ id: groupId })
         .include('Members')
@@ -343,7 +343,7 @@ export class GroupsService {
   // Update group order
   async updateGroupOrder(id: number, newOrder: number): Promise<Group> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const existingGroup = await db.orm.public.Group.where({ id }).first();
 
       if (!existingGroup) {

@@ -8,14 +8,14 @@ describe('UserFollowersService', () => {
   const create = jest.fn<() => Promise<object>>();
   const userIncluded = { include: jest.fn(() => ({ create })) };
   const collection = { include: jest.fn(() => userIncluded) };
-  const getPrisma8 = jest.fn(async () => ({
+  const getDb = jest.fn(() => ({
     orm: { public: { UserFollowerLink: collection } },
   }));
 
   beforeEach(async () => {
     jest.clearAllMocks();
     const module = await Test.createTestingModule({
-      providers: [UserFollowersService, { provide: PrismaClientService, useValue: { getPrisma8 } }],
+      providers: [UserFollowersService, { provide: PrismaClientService, useValue: { get db() { return getDb(); } } }],
     }).compile();
 
     service = module.get(UserFollowersService);
@@ -33,6 +33,6 @@ describe('UserFollowersService', () => {
 
   it('rejects self-follows before requesting a database client', async () => {
     await expect(service.followUser('target', 'target')).rejects.toThrow('Users cannot follow themselves');
-    expect(getPrisma8).not.toHaveBeenCalled();
+    expect(getDb).not.toHaveBeenCalled();
   });
 });

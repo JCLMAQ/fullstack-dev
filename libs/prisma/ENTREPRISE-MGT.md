@@ -2,14 +2,13 @@
 
 Entreprise-Mgt partage le contrat Prisma 8, la connexion et les migrations du serveur.
 Les neuf domaines de la [structure de gestion entreprise](https://chatgpt.com/share/6b2cea60-ede4-83eb-b9c9-b48a48c6adab)
-ont chacun un répertoire sous [src/lib/prisma](./src/lib/prisma), à côté du
-fichier commun `schema.prisma` et du [schéma public](./src/lib/prisma/public).
+ont chacun un répertoire sous [src/lib/prisma](./src/lib/prisma), à côté du [schéma public](./src/lib/prisma/public).
 Chaque fichier d’un domaine Entreprise-Mgt déclare un modèle.
 Conserver la directive `// use prisma-8` en première ligne. Les énumérations
 se déclarent avant le bloc `namespace`.
 
 Depuis la racine, `pnpm run entreprise-mgt:check` régénère le contrat commun et
-lance les tests hors ligne. Dans NestJS, `await prismaClientService.getPrisma8()`
+lance les tests hors ligne. Dans NestJS, `prismaClientService.db`
 donne accès aux collections telles que `db.orm.iam.Membership` et
 `db.orm.organization.Company`. L’adaptateur HTTP générique reste limité à
 `db.orm.public`.

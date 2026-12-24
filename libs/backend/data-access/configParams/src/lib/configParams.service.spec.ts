@@ -9,7 +9,7 @@ describe('ConfigParamsService', () => {
   const updateFirst = jest.fn<() => Promise<object | null>>();
   const deleteFirst = jest.fn<() => Promise<object | null>>();
   const where = jest.fn(() => ({ updateFirst, deleteFirst }));
-  const prisma = { getPrisma8: async () => ({ orm: { public: { ConfigParam: { where } } } }) };
+  const prisma = { db: { orm: { public: { ConfigParam: { where } } } } };
 
   beforeEach(async () => {
     jest.clearAllMocks();

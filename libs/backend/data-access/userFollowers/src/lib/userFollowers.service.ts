@@ -39,7 +39,7 @@ export class UserFollowersService {
       const userId = simpleConnect(data.user);
       const followerId = simpleConnect(data.follower);
       if (userId !== undefined && followerId !== undefined) {
-        const db = await this.prisma.getPrisma8();
+        const db = this.prisma.db;
         return await db.orm.public.UserFollowerLink
           .include('user')
           .include('follower')
@@ -82,7 +82,7 @@ export class UserFollowersService {
   // Unfollow a user (remove follow relationship)
   async unfollowUser(userId: string, followerId: string): Promise<UserFollowerLink> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const follow = await db.orm.public.UserFollowerLink
         .where({ user_id: userId, follower_id: followerId })
         .include('user')
@@ -114,7 +114,7 @@ export class UserFollowersService {
         });
       }
 
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const collection = db.orm.public.UserFollowerLink;
       let query = collection.include('user').include('follower')
         .where((row) => and(...followFilters(row, where ?? {})));
@@ -151,7 +151,7 @@ export class UserFollowersService {
   // Find a specific follow relationship by user and follower IDs
   async findOne(userId: string, followerId: string): Promise<UserFollowerLink | null> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       return (await db.orm.public.UserFollowerLink
         .where({ user_id: userId, follower_id: followerId })
         .include('user')
@@ -199,7 +199,7 @@ export class UserFollowersService {
   // Count followers for a specific user
   async countFollowers(userId: string): Promise<number> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const { total } = await db.orm.public.UserFollowerLink.where({ user_id: userId }).aggregate((row) => ({
           total: row.count(),
         }));
@@ -212,7 +212,7 @@ export class UserFollowersService {
   // Count users that a specific user is following
   async countFollowing(followerId: string): Promise<number> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const { total } = await db.orm.public.UserFollowerLink.where({ follower_id: followerId }).aggregate(
           (row) => ({ total: row.count() }),
         );
@@ -245,7 +245,7 @@ export class UserFollowersService {
   // Get users with most followers
   async getMostFollowedUsers(limit = 10): Promise<{ user_id: string; _count: number }[]> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const rows = await db.query(db.raw.sql`
         SELECT "user_id", COUNT(*) AS "_count"
         FROM "public"."UserFollowerLink"
@@ -262,7 +262,7 @@ export class UserFollowersService {
   // Get users who follow the most users
   async getMostActiveFollowers(limit = 10): Promise<{ follower_id: string; _count: number }[]> {
     try {
-      const db = await this.prisma.getPrisma8();
+      const db = this.prisma.db;
       const rows = await db.query(db.raw.sql`
         SELECT "follower_id", COUNT(*) AS "_count"
         FROM "public"."UserFollowerLink"

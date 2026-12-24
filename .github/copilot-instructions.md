@@ -151,7 +151,7 @@ export class UsersController {
 
 ### 🗄️ Prisma Conventions
 
-**Schema** : `libs/prisma/src/lib/prisma/schema.prisma`
+**Schema** : `libs/prisma/src/lib/prisma/**/*.prisma`
 
 **Standards** :
 - IDs : **UUID 7** (`@id() @default(uuid(7))`)
@@ -182,7 +182,7 @@ export class UsersService {
 ```
 
 **Modifier le schema** :
-1. Éditer `libs/prisma/src/lib/prisma/schema.prisma`
+1. Éditer `libs/prisma/src/lib/prisma/**/*.prisma`
 2. `pnpm run start:prisma`
 3. Redémarrer backend/frontend
 
@@ -319,7 +319,7 @@ export class FilesJcmService {
 
 | Fichier | Rôle |
 |---------|------|
-| `libs/prisma/src/lib/prisma/schema.prisma` | Schema DB centralisé |
+| `libs/prisma/src/lib/prisma/**/*.prisma` | Schema DB centralisé |
 | `libs/frontend/stores/src/lib/app-store/app.store.ts` | Store global (auth, langue) |
 | `libs/backend/iam/src/lib/iam.module.ts` | Module authentification |
 | `apps/backend/nest-app/src/main.ts` | Point d'entrée backend |

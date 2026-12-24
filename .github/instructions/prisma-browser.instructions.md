@@ -23,7 +23,7 @@ import type { User, Prisma } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
 ```
 
-For native queries, obtain the runtime through `PrismaClientService.getPrisma8()`.
+For native queries, obtain the runtime through `PrismaClientService.db`.
 For HTTP DTO query options, use `PrismaClientService.query('User')`; its
 arguments and results derive from the Prisma 8 contract.
 

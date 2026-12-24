@@ -7,7 +7,7 @@ describe('MailsController', () => {
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
-      providers: [MailsService],
+      providers: [{ provide: MailsService, useValue: {} }],
       controllers: [MailsController],
     }).compile();
 

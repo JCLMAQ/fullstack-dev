@@ -231,7 +231,7 @@ export class AuthenticationController {
     @ActiveUser() activeUser: ActiveUserData,
     @I18nLang() lang: string
   ): Promise<UserProfileResponse | AuthResponse> {
-    const db = await this.prisma.getPrisma8();
+    const db = this.prisma.db;
     const user = await db.orm.public.User.where({ id: activeUser.sub })
       .select(
         'id',
