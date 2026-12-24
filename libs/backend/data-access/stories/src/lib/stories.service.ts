@@ -1,5 +1,5 @@
 import { Prisma, Story } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 // Helper function for type-safe error handling
@@ -15,12 +15,9 @@ export class StoriesService {
   // Create a new story
   async create(data: Prisma.StoryCreateInput): Promise<Story> {
     try {
-      return await this.prisma.query('Story').create({
-        data,
-        include: {
-          user: true,
-        },
-      });
+      return await this.prisma.db.orm.public.Story
+        .include('user')
+        .create(createData('Story', data));
     } catch (error) {
       throw new Error(`Failed to create story: ${getErrorMessage(error)}`);
     }
@@ -100,20 +97,11 @@ export class StoriesService {
   // Soft delete a story
   async remove(id: string): Promise<Story> {
     try {
-      // Check if story exists and is not already deleted
-      await this.findOne(id);
-
-      return await this.prisma.query('Story').update({
-        where: { id },
-        data: {
-          isDeleted: 1,
-          isDeletedDT: new Date(),
-          updatedAt: new Date(),
-        },
-        include: {
-          user: true,
-        },
-      });
+      const updated = await this.prisma.db.orm.public.Story.where({ id, isDeleted: 0 })
+        .include('user')
+        .updateFirst({ isDeleted: 1, isDeletedDT: new Date(), updatedAt: new Date() });
+      if (!updated) throw new Error(`Story with ID ${id} not found`);
+      return updated;
     } catch (error) {
       throw new Error(`Failed to delete story: ${getErrorMessage(error)}`);
     }

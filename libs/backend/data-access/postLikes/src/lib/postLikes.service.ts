@@ -1,5 +1,5 @@
 import { Prisma, UserPostLikeLink } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 // Helper function for type-safe error handling
@@ -15,13 +15,10 @@ export class PostLikesService {
   // Create a new post like (user likes a post)
   async create(data: Prisma.UserPostLikeLinkCreateInput): Promise<UserPostLikeLink> {
     try {
-      return await this.prisma.query('UserPostLikeLink').create({
-        data,
-        include: {
-          user: true,
-          post: true,
-        },
-      });
+      return await this.prisma.db.orm.public.UserPostLikeLink
+        .include('user')
+        .include('post')
+        .create(createData('UserPostLikeLink', data));
     } catch (error) {
       throw new Error(`Failed to create post like: ${getErrorMessage(error)}`);
     }

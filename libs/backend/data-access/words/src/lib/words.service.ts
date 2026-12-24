@@ -1,5 +1,5 @@
 import { Prisma, Word } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -13,16 +13,9 @@ export class WordsService {
 
   async create(data: Prisma.WordCreateInput): Promise<Word> {
     try {
-      return await this.prisma.query('Word').create({
-        data,
-        include: {
-          translations: {
-            include: {
-              language: true,
-            },
-          },
-        },
-      });
+      return await this.prisma.db.orm.public.Word
+        .include('translations', (relation) => relation.include('language'))
+        .create(createData('Word', data));
     } catch (error) {
       throw new Error(`Failed to create word: ${getErrorMessage(error)}`);
     }

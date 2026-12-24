@@ -1,6 +1,6 @@
 import { Phone, PhoneType, Prisma } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
-import { Injectable } from '@nestjs/common';
+import { createData, whereDto, uniqueWhere, PrismaClientService } from '@db/prisma-client';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { or } from '@prisma/orm-postgres/orm-client';
 
 @Injectable()
@@ -59,17 +59,21 @@ export class PhonesService {
    * Crée un nouveau téléphone
    */
   async create(data: Prisma.PhoneCreateInput): Promise<Phone> {
-    if (!data.isPrimary) return this.prisma.query('Phone').create({ data, include: { user: true } });
+    if (!data.isPrimary) {
+      return this.prisma.db.orm.public.Phone.include('user').create(createData('Phone', data));
+    }
 
-    return this.prisma.transaction(async (query, tx) => {
+    return this.prisma.db.transaction(async (tx) => {
       const connected = data.user?.connect;
-      const user = connected ? await query('User').findUnique({ where: connected }) : null;
+      const user = data.userId ? { id: data.userId } : connected
+        ? await tx.orm.public.User.where(uniqueWhere('User', connected)).select('id').first()
+        : null;
       if (user) {
         await tx.orm.public.User.where({ id: user.id }).forNoKeyUpdate().firstOrThrow();
         await tx.orm.public.Phone.where({ userId: user.id, isPrimary: true })
           .updateAndCount({ isPrimary: false });
       }
-      return query('Phone').create({ data, include: { user: true } });
+      return tx.orm.public.Phone.include('user').create(createData('Phone', data));
     });
   }
 
@@ -89,10 +93,10 @@ export class PhonesService {
     }
 
     return this.prisma.transaction(async (query, tx) => {
-      const phone = await query('Phone').findUnique({ where });
+      const phone = await tx.orm.public.Phone.where(uniqueWhere('Phone', where)).select('id', 'userId').first();
       if (!phone) throw new Error('Téléphone non trouvé');
       const connected = data.user?.connect;
-      const user = connected ? await query('User').findUnique({ where: connected }) : { id: phone.userId };
+      const user = connected ? await tx.orm.public.User.where(uniqueWhere('User', connected)).select('id').first() : { id: phone.userId };
       if (!user) throw new Error('Utilisateur non trouvé');
       await tx.orm.public.User.where({ id: user.id }).forNoKeyUpdate().firstOrThrow();
       await tx.orm.public.Phone.where({ userId: user.id, isPrimary: true })
@@ -106,9 +110,9 @@ export class PhonesService {
    * Supprime un téléphone
    */
   async delete(where: Prisma.PhoneWhereUniqueInput): Promise<Phone> {
-    return this.prisma.query('Phone').delete({
-      where,
-    });
+    const deleted = await this.prisma.db.orm.public.Phone.where(uniqueWhere('Phone', where)).deleteFirst();
+    if (!deleted) throw new NotFoundException('Phone not found');
+    return deleted;
   }
 
   /**
@@ -190,7 +194,10 @@ export class PhonesService {
    * Compte le nombre de téléphones par filtre
    */
   async count(where?: Prisma.PhoneWhereInput): Promise<number> {
-    return this.prisma.query('Phone').count({ where });
+    const { total } = await this.prisma.db.orm.public.Phone
+      .where(whereDto('Phone', where))
+      .aggregate((row) => ({ total: row.count() }));
+    return total;
   }
 
   /**

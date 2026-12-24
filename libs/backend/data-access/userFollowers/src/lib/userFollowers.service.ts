@@ -1,5 +1,5 @@
 import { Prisma, UserFollowerLink } from '@db/prisma';
-import { atOrAfterCursor, createScalarFilters, PrismaClientService, toDate } from '@db/prisma-client';
+import { createData, atOrAfterCursor, createScalarFilters, PrismaClientService, toDate } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 import { and } from '@prisma/orm-postgres/orm-client';
 
@@ -51,13 +51,10 @@ export class UserFollowersService {
           });
       }
 
-      return await this.prisma.query('UserFollowerLink').create({
-        data,
-        include: {
-          user: true,
-          follower: true,
-        },
-      });
+      return await this.prisma.db.orm.public.UserFollowerLink
+        .include('user')
+        .include('follower')
+        .create(createData('UserFollowerLink', data));
     } catch (error) {
       throw followError('Failed to create user follow relationship', error);
     }

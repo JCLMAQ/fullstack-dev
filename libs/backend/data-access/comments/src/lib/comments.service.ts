@@ -1,6 +1,6 @@
 import * as Prisma from '@db/prisma';
 import { Comment } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService } from '@db/prisma-client';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { orderByField } from '@prisma/orm-postgres/orm-client';
 
@@ -44,9 +44,7 @@ export class CommentsService {
   }
 
   async createComment(data: Prisma.CommentCreateInput): Promise<Comment> {
-    return this.prisma.query('Comment').create({
-      data,
-    });
+    return this.prisma.db.orm.public.Comment.create(createData('Comment', data));
   }
 
   async updateComment(params: {

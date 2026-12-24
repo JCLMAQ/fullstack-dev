@@ -1,5 +1,5 @@
 import { Prisma, TagCategories, TagWithRelations } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { whereDto, PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateTagDto, TagListItem, UpdateTagDto } from './dto/tag.dto';
 
@@ -74,7 +74,10 @@ export class TagsService {
 	}
 
 	async countTags(where: Prisma.TagValueWhereInput): Promise<number> {
-		return this.prisma.query('TagValue').count({ where });
+		const { total } = await this.prisma.db.orm.public.TagValue
+		  .where(whereDto('TagValue', where))
+		  .aggregate((row) => ({ total: row.count() }));
+		return total;
 	}
 
 	async getTagById(id: number, includeDeleted = false): Promise<TagWithRelations> {

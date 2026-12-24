@@ -1,3 +1,5 @@
+import type { Contract, ContractModel, CreateDto, WhereDto, WhereUniqueDto } from '@db/prisma/client';
+import type { CreateInput } from '@prisma/orm-postgres/orm-client';
 import { createScalarFilters, type Condition } from './scalar-filters';
 import { scalarUpdateValue, toDate } from './scalar-updates';
 import { BadRequestException } from '@nestjs/common';
@@ -312,4 +314,20 @@ export function modelWrite(model: string, input: Input, update = false): Input {
     };
   }
   return data;
+}
+
+// Keep HTTP conversions at the boundary, leaving projections and execution to the native ORM.
+export function createData<M extends ContractModel>(model: M, data: CreateDto<M>): CreateInput<Contract, M> {
+  return modelWrite(model, asInput(data)) as CreateInput<Contract, M>;
+}
+
+export function whereDto<M extends ContractModel>(model: M, where: WhereDto<M> = {}) {
+  const criteria = asInput(where);
+  return (row: unknown) => and(...modelFilters(model, row, criteria));
+}
+
+export function uniqueWhere<M extends ContractModel>(model: M, where: WhereUniqueDto<M>) {
+  uniqueCriteria(model, where);
+  // Preserve additional predicates (ownership, soft deletion) alongside the key.
+  return whereDto(model, where);
 }

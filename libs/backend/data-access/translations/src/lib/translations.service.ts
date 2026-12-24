@@ -1,5 +1,5 @@
 import { Prisma, Translation } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -13,13 +13,10 @@ export class TranslationsService {
 
   async create(data: Prisma.TranslationCreateInput): Promise<Translation> {
     try {
-      return await this.prisma.query('Translation').create({
-        data,
-        include: {
-          language: true,
-          word: true,
-        },
-      });
+      return await this.prisma.db.orm.public.Translation
+        .include('language')
+        .include('word')
+        .create(createData('Translation', data));
     } catch (error) {
       throw new Error(`Failed to create translation: ${getErrorMessage(error)}`);
     }

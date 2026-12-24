@@ -1,5 +1,5 @@
 import { Prisma, Profile } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 // Helper function for type-safe error handling
@@ -15,12 +15,9 @@ export class ProfilesService {
   // Create a new profile
   async create(data: Prisma.ProfileCreateInput): Promise<Profile> {
     try {
-      return await this.prisma.query('Profile').create({
-        data,
-        include: {
-          Users: true,
-        },
-      });
+      return await this.prisma.db.orm.public.Profile
+        .include('Users')
+        .create(createData('Profile', data));
     } catch (error) {
       throw new Error(`Failed to create profile: ${getErrorMessage(error)}`);
     }
@@ -100,20 +97,11 @@ export class ProfilesService {
   // Soft delete a profile
   async remove(id: number): Promise<Profile> {
     try {
-      // Check if profile exists and is not already deleted
-      await this.findOne(id);
-
-      return await this.prisma.query('Profile').update({
-        where: { id },
-        data: {
-          isDeleted: 1,
-          isDeletedDT: new Date(),
-          updatedAt: new Date(),
-        },
-        include: {
-          Users: true,
-        },
-      });
+      const updated = await this.prisma.db.orm.public.Profile.where({ id, isDeleted: 0 })
+        .include('Users')
+        .updateFirst({ isDeleted: 1, isDeletedDT: new Date(), updatedAt: new Date() });
+      if (!updated) throw new Error(`Profile with ID ${id} not found`);
+      return updated;
     } catch (error) {
       throw new Error(`Failed to delete profile: ${getErrorMessage(error)}`);
     }

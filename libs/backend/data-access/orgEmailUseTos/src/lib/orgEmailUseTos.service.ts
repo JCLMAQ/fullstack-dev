@@ -1,5 +1,5 @@
 import { OrgEmailUseTo, Prisma } from '@db/prisma';
-import { isUniqueViolation, PrismaClientService } from '@db/prisma-client';
+import { createData, whereDto, isUniqueViolation, PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -18,16 +18,9 @@ export class OrgEmailUseTosService {
    */
   async create(data: Prisma.OrgEmailUseToCreateInput): Promise<OrgEmailUseTo> {
     try {
-      return await this.prisma.query('OrgEmailUseTo').create({
-        data,
-        include: {
-          emailOrg: {
-            include: {
-              org: true,
-            },
-          },
-        },
-      });
+      return await this.prisma.db.orm.public.OrgEmailUseTo
+        .include('emailOrg', (relation) => relation.include('org'))
+        .create(createData('OrgEmailUseTo', data));
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new ConflictException('Use to configuration already exists for this email');
@@ -41,23 +34,15 @@ export class OrgEmailUseTosService {
    */
   async createMany(data: Prisma.OrgEmailUseToCreateInput[]): Promise<OrgEmailUseTo[]> {
     try {
-      const results = await this.prisma.transaction(async (query) => {
+      return await this.prisma.db.transaction(async (tx) => {
+        const collection = tx.orm.public.OrgEmailUseTo
+          .include('emailOrg', (relation) => relation.include('org'));
         const rows = [];
         for (const useToData of data) {
-          rows.push(await query('OrgEmailUseTo').create({
-            data: useToData,
-            include: {
-              emailOrg: {
-                include: {
-                  org: true,
-                },
-              },
-            },
-          }));
+          rows.push(await collection.create(createData('OrgEmailUseTo', useToData)));
         }
         return rows;
       });
-      return results;
     } catch (error) {
       throw new BadRequestException(`Failed to create organization email use tos: ${getErrorMessage(error)}`);
     }
@@ -315,9 +300,10 @@ export class OrgEmailUseTosService {
       ? where
       : { ...where, isDeleted: 0 };
 
-    return this.prisma.query('OrgEmailUseTo').count({
-      where: whereClause,
-    });
+    const { total } = await this.prisma.db.orm.public.OrgEmailUseTo
+      .where(whereDto('OrgEmailUseTo', whereClause))
+      .aggregate((row) => ({ total: row.count() }));
+    return total;
   }
 
   /**
@@ -453,46 +439,40 @@ export class OrgEmailUseTosService {
    * Bulk soft delete organization email use tos
    */
   async bulkDelete(where: Prisma.OrgEmailUseToWhereInput): Promise<{ count: number }> {
-    const result = await this.prisma.query('OrgEmailUseTo').updateMany({
-      where: { ...where, isDeleted: 0 },
-      data: {
+    const count = await this.prisma.db.orm.public.OrgEmailUseTo
+      .where(whereDto('OrgEmailUseTo', { ...where, isDeleted: 0 }))
+      .updateAndCount({
         isDeleted: 1,
         isDeletedDT: new Date(),
         updatedAt: new Date(),
-      },
-    });
-
-    return { count: result.count };
+      });
+    return { count };
   }
 
   /**
    * Bulk activate organization email use tos
    */
   async bulkActivate(where: Prisma.OrgEmailUseToWhereInput): Promise<{ count: number }> {
-    const result = await this.prisma.query('OrgEmailUseTo').updateMany({
-      where: { ...where, isDeleted: 0 },
-      data: {
+    const count = await this.prisma.db.orm.public.OrgEmailUseTo
+      .where(whereDto('OrgEmailUseTo', { ...where, isDeleted: 0 }))
+      .updateAndCount({
         isActiv: true,
         updatedAt: new Date(),
-      },
-    });
-
-    return { count: result.count };
+      });
+    return { count };
   }
 
   /**
    * Bulk deactivate organization email use tos
    */
   async bulkDeactivate(where: Prisma.OrgEmailUseToWhereInput): Promise<{ count: number }> {
-    const result = await this.prisma.query('OrgEmailUseTo').updateMany({
-      where: { ...where, isDeleted: 0 },
-      data: {
+    const count = await this.prisma.db.orm.public.OrgEmailUseTo
+      .where(whereDto('OrgEmailUseTo', { ...where, isDeleted: 0 }))
+      .updateAndCount({
         isActiv: false,
         updatedAt: new Date(),
-      },
-    });
-
-    return { count: result.count };
+      });
+    return { count };
   }
 
   /**

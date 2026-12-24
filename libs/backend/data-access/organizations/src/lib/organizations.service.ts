@@ -1,7 +1,11 @@
 import * as Prisma from '@db/prisma';
 import { Organization } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
-import { Injectable } from '@nestjs/common';
+import { createData, uniqueWhere, PrismaClientService } from '@db/prisma-client';
+import { Injectable, NotFoundException } from '@nestjs/common';
+
+function organizationDto(row: Omit<Organization, 'address'> & { address: unknown }): Organization {
+  return { ...row, address: row.address as Prisma.Prisma.JsonValue };
+}
 
 @Injectable()
 export class OrganizationsService {
@@ -10,9 +14,9 @@ export class OrganizationsService {
   async organization(
     organizationWhereUniqueInput: Prisma.OrganizationWhereUniqueInput
   ): Promise<Organization | null> {
-    return this.prisma.query('Organization').findUnique({
-      where: organizationWhereUniqueInput,
-    });
+    const row = await this.prisma.db.orm.public.Organization
+      .where(uniqueWhere('Organization', organizationWhereUniqueInput)).first();
+    return row && organizationDto(row);
   }
 
   async organizations(params: {
@@ -35,9 +39,7 @@ export class OrganizationsService {
   }
 
   async createOrganization(data: Prisma.OrganizationCreateInput): Promise<Organization> {
-    return this.prisma.query('Organization').create({
-      data,
-    });
+    return organizationDto(await this.prisma.db.orm.public.Organization.create(createData('Organization', data)));
   }
 
   async updateOrganization(params: {
@@ -52,9 +54,9 @@ export class OrganizationsService {
   }
 
   async deleteOrganization(where: Prisma.OrganizationWhereUniqueInput): Promise<Organization> {
-    return this.prisma.query('Organization').delete({
-      where,
-    });
+    const deleted = await this.prisma.db.orm.public.Organization.where(uniqueWhere('Organization', where)).deleteFirst();
+    if (!deleted) throw new NotFoundException('Organization not found');
+    return organizationDto(deleted);
   }
 
   // Méthodes spécifiques aux organisations
@@ -99,7 +101,7 @@ export class OrganizationsService {
       .where({ mainOrgId: parentOrgId, isDeleted: 0 })
       .orderBy((row) => row.name.asc())
       .all();
-    return organizations.map((org) => ({ ...org, address: org.address as Prisma.Prisma.JsonValue }));
+    return organizations.map(organizationDto);
   }
 
   async getRootOrganizations(): Promise<Organization[]> {
@@ -108,6 +110,6 @@ export class OrganizationsService {
       .where({ mainOrgId: null, isDeleted: 0 })
       .orderBy((row) => row.name.asc())
       .all();
-    return organizations.map((org) => ({ ...org, address: org.address as Prisma.Prisma.JsonValue }));
+    return organizations.map(organizationDto);
   }
 }

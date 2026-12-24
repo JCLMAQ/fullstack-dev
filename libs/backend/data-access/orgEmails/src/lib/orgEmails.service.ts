@@ -1,5 +1,5 @@
 import { OrgEmail, Prisma } from '@db/prisma';
-import { isUniqueViolation, PrismaClientService } from '@db/prisma-client';
+import { createData, whereDto, isUniqueViolation, PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -18,13 +18,10 @@ export class OrgEmailsService {
    */
   async create(data: Prisma.OrgEmailCreateInput): Promise<OrgEmail> {
     try {
-      return await this.prisma.query('OrgEmail').create({
-        data,
-        include: {
-          org: true,
-          OrgEmailUseTos: true,
-        },
-      });
+      return await this.prisma.db.orm.public.OrgEmail
+        .include('org')
+        .include('OrgEmailUseTos')
+        .create(createData('OrgEmail', data));
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new ConflictException('Email already exists for this organization');
@@ -38,20 +35,16 @@ export class OrgEmailsService {
    */
   async createMany(data: Prisma.OrgEmailCreateInput[]): Promise<OrgEmail[]> {
     try {
-      const results = await this.prisma.transaction(async (query) => {
+      return await this.prisma.db.transaction(async (tx) => {
+        const collection = tx.orm.public.OrgEmail
+          .include('org')
+          .include('OrgEmailUseTos');
         const rows = [];
         for (const emailData of data) {
-          rows.push(await query('OrgEmail').create({
-            data: emailData,
-            include: {
-              org: true,
-              OrgEmailUseTos: true,
-            },
-          }));
+          rows.push(await collection.create(createData('OrgEmail', emailData)));
         }
         return rows;
       });
-      return results;
     } catch (error) {
       throw new BadRequestException(`Failed to create organization emails: ${getErrorMessage(error)}`);
     }
@@ -259,9 +252,10 @@ export class OrgEmailsService {
       ? where
       : { ...where, isDeleted: 0 };
 
-    return this.prisma.query('OrgEmail').count({
-      where: whereClause,
-    });
+    const { total } = await this.prisma.db.orm.public.OrgEmail
+      .where(whereDto('OrgEmail', whereClause))
+      .aggregate((row) => ({ total: row.count() }));
+    return total;
   }
 
   /**
@@ -347,16 +341,14 @@ export class OrgEmailsService {
    * Bulk soft delete organization emails
    */
   async bulkDelete(where: Prisma.OrgEmailWhereInput): Promise<{ count: number }> {
-    const result = await this.prisma.query('OrgEmail').updateMany({
-      where: { ...where, isDeleted: 0 },
-      data: {
+    const count = await this.prisma.db.orm.public.OrgEmail
+      .where(whereDto('OrgEmail', { ...where, isDeleted: 0 }))
+      .updateAndCount({
         isDeleted: 1,
         isDeletedDT: new Date(),
         updatedAt: new Date(),
-      },
-    });
-
-    return { count: result.count };
+      });
+    return { count };
   }
 
   /**

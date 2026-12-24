@@ -1,5 +1,5 @@
 import { Address, AddressType, Prisma } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { createData, uniqueWhere, PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { or } from '@prisma/orm-postgres/orm-client';
 
@@ -16,18 +16,21 @@ export class AddressService {
   // Create a new address
   async create(data: Prisma.AddressCreateInput & { countryIso: string }): Promise<Address> {
     try {
-      // If this address is set as primary, unset other primary addresses for the same user
-      if (data.isPrimary) {
-        const connected = data.user?.connect;
-        const userId = data.userId ?? (connected ? (await this.prisma.query('User').findUnique({ where: connected, select: { id: true } }))?.id : undefined);
-        if (userId) await this.unsetPrimaryAddresses(userId);
-      }
+      const db = this.prisma.db;
+      const values = createData('Address', data);
+      if (!data.isPrimary) return await db.orm.public.Address.include('user').create(values);
 
-      return await this.prisma.query('Address').create({
-        data,
-        include: {
-          user: true,
-        },
+      return await db.transaction(async (tx) => {
+        const connected = data.user?.connect;
+        const user = data.userId ? { id: data.userId } : connected
+          ? await tx.orm.public.User.where(uniqueWhere('User', connected)).select('id').first()
+          : null;
+        if (user) {
+          await tx.orm.public.User.where({ id: user.id }).forNoKeyUpdate().firstOrThrow();
+          await tx.orm.public.Address.where({ userId: user.id, isPrimary: true })
+            .updateAndCount({ isPrimary: false });
+        }
+        return tx.orm.public.Address.include('user').create(values);
       });
     } catch (error) {
       throw new BadRequestException(`Failed to create address: ${getErrorMessage(error)}`);

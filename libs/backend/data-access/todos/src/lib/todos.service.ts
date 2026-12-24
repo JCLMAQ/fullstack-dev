@@ -1,5 +1,5 @@
 import { Prisma, Todo, TodoState } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { createData, whereDto, uniqueWhere, PrismaClientService } from '@db/prisma-client';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { SaveTodoDto } from './todo.dto';
 
@@ -29,21 +29,6 @@ export class TodosService {
     });
   }
 
-  // async listTodos(params: {
-  //   skip?: number;
-  //   take?: number;
-  //   where?: Prisma.TodoWhereInput;
-  //   orderBy?: Prisma.TodoOrderByWithRelationInput;
-  // }): Promise<TodoWithRelations[]> {
-  //   const { skip, take, where, orderBy } = params;
-  //   return this.prisma.query('Todo').findMany({
-  //     skip,
-  //     take,
-  //     where,
-  //     orderBy,
-  //     include: TODO_INCLUDE,
-  //   });
-  // }
   /**
    * Récupère un todo par ID
    */
@@ -74,14 +59,11 @@ export class TodosService {
    * Crée un nouveau todo
    */
   async create(data: Prisma.TodoCreateInput): Promise<Todo> {
-    return this.prisma.query('Todo').create({
-      data,
-      include: {
-        owner: true,
-        org: true,
-        mainTodo: true,
-      },
-    });
+    return this.prisma.db.orm.public.Todo
+      .include('owner')
+      .include('org')
+      .include('mainTodo')
+      .create(createData('Todo', data));
   }
 
   /**
@@ -143,22 +125,19 @@ export class TodosService {
    * Suppression logique d'un todo
    */
   async remove(where: Prisma.TodoWhereUniqueInput): Promise<Todo> {
-    return this.prisma.query('Todo').update({
-      where,
-      data: {
-        isDeleted: 1,
-        isDeletedDT: new Date(),
-      },
-    });
+    const updated = await this.prisma.db.orm.public.Todo.where(uniqueWhere('Todo', where))
+      .updateFirst({ isDeleted: 1, isDeletedDT: new Date() });
+    if (!updated) throw new NotFoundException('Todo not found');
+    return updated;
   }
 
   /**
    * Suppression définitive d'un todo
    */
   async deletePermanently(where: Prisma.TodoWhereUniqueInput): Promise<Todo> {
-    return this.prisma.query('Todo').delete({
-      where,
-    });
+    const deleted = await this.prisma.db.orm.public.Todo.where(uniqueWhere('Todo', where)).deleteFirst();
+    if (!deleted) throw new NotFoundException('Todo not found');
+    return deleted;
   }
 
   /**
@@ -180,60 +159,28 @@ export class TodosService {
    * Récupère les todos par état
    */
   async findByState(state: TodoState, orgId?: string) {
-    const where: Prisma.TodoWhereInput = {
-      todoState: state,
-      isDeleted: 0,
-    };
-
-    if (orgId) {
-      where.orgId = orgId;
-    }
-
-    return this.prisma.query('Todo').findMany({
-      where,
-      include: {
-        owner: true,
-        org: true,
-        Users: {
-          include: {
-            user: true,
-          },
-        },
-      },
-      orderBy: {
-        orderTodo: 'asc',
-      },
-    });
+    return this.prisma.db.orm.public.Todo
+      .where({ todoState: state, isDeleted: 0, ...(orgId ? { orgId } : {}) })
+      .include('owner')
+      .include('org')
+      .include('Users', (link) => link.include('user'))
+      .orderBy((row) => row.orderTodo.asc())
+      .all();
   }
 
   /**
    * Récupère les todos assignés à un utilisateur
    */
   async findByUser(userId: string) {
-    return this.prisma.query('Todo').findMany({
-      where: {
-        Users: {
-          some: {
-            userId,
-            isAssigned: true,
-          },
-        },
-        isDeleted: 0,
-      },
-      include: {
-        owner: true,
-        org: true,
-        mainTodo: true,
-        Users: {
-          include: {
-            user: true,
-          },
-        },
-      },
-      orderBy: {
-        orderTodo: 'asc',
-      },
-    });
+    return this.prisma.db.orm.public.Todo
+      .where({ isDeleted: 0 })
+      .where((row) => row.Users.some({ userId, isAssigned: true }))
+      .include('owner')
+      .include('org')
+      .include('mainTodo')
+      .include('Users', (link) => link.include('user'))
+      .orderBy((row) => row.orderTodo.asc())
+      .all();
   }
 
   /**
@@ -291,11 +238,13 @@ export class TodosService {
    * Compte le nombre de todos par filtre
    */
   async count(where?: Prisma.TodoWhereInput): Promise<number> {
-    return this.prisma.query('Todo').count({ where });
+    const { total } = await this.prisma.db.orm.public.Todo
+      .where(whereDto('Todo', where))
+      .aggregate((row) => ({ total: row.count() }));
+    return total;
   }
 
   async countTodos(where: Prisma.TodoWhereInput): Promise<number> {
-    return this.prisma.query('Todo').count({ where });
+    return this.count(where);
   }
-
 }

@@ -1,5 +1,5 @@
 import { OrgDomain, Prisma } from '@db/prisma';
-import { isUniqueViolation, PrismaClientService } from '@db/prisma-client';
+import { createData, whereDto, isUniqueViolation, PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -18,12 +18,9 @@ export class OrgDomainsService {
    */
   async create(data: Prisma.OrgDomainCreateInput): Promise<OrgDomain> {
     try {
-      return await this.prisma.query('OrgDomain').create({
-        data,
-        include: {
-          org: true,
-        },
-      });
+      return await this.prisma.db.orm.public.OrgDomain
+        .include('org')
+        .create(createData('OrgDomain', data));
     } catch (error) {
       if (isUniqueViolation(error)) {
         throw new ConflictException('Domain already exists for this organization');
@@ -37,19 +34,15 @@ export class OrgDomainsService {
    */
   async createMany(data: Prisma.OrgDomainCreateInput[]): Promise<OrgDomain[]> {
     try {
-      const results = await this.prisma.transaction(async (query) => {
+      return await this.prisma.db.transaction(async (tx) => {
+        const collection = tx.orm.public.OrgDomain
+          .include('org');
         const rows = [];
         for (const domainData of data) {
-          rows.push(await query('OrgDomain').create({
-            data: domainData,
-            include: {
-              org: true,
-            },
-          }));
+          rows.push(await collection.create(createData('OrgDomain', domainData)));
         }
         return rows;
       });
-      return results;
     } catch (error) {
       throw new BadRequestException(`Failed to create organization domains: ${getErrorMessage(error)}`);
     }
@@ -277,9 +270,10 @@ export class OrgDomainsService {
       ? where
       : { ...where, isDeleted: 0 };
 
-    return this.prisma.query('OrgDomain').count({
-      where: whereClause,
-    });
+    const { total } = await this.prisma.db.orm.public.OrgDomain
+      .where(whereDto('OrgDomain', whereClause))
+      .aggregate((row) => ({ total: row.count() }));
+    return total;
   }
 
   /**
@@ -400,16 +394,14 @@ export class OrgDomainsService {
    * Bulk soft delete organization domains
    */
   async bulkDelete(where: Prisma.OrgDomainWhereInput): Promise<{ count: number }> {
-    const result = await this.prisma.query('OrgDomain').updateMany({
-      where: { ...where, isDeleted: 0 },
-      data: {
+    const count = await this.prisma.db.orm.public.OrgDomain
+      .where(whereDto('OrgDomain', { ...where, isDeleted: 0 }))
+      .updateAndCount({
         isDeleted: 1,
         isDeletedDT: new Date(),
         updatedAt: new Date(),
-      },
-    });
-
-    return { count: result.count };
+      });
+    return { count };
   }
 
   /**

@@ -1,5 +1,5 @@
 import { Prisma, Task, TaskState } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { or } from '@prisma/orm-postgres/orm-client';
 
@@ -16,22 +16,15 @@ export class TasksService {
   // Create a new task
   async create(data: Prisma.TaskCreateInput): Promise<Task> {
     try {
-      return await this.prisma.query('Task').create({
-        data,
-        include: {
-          owner: true,
-          org: true,
-          groups: true,
-          mainTask: true,
-          SubTasks: true,
-          Users: {
-            include: {
-              user: true,
-            },
-          },
-          todo: true,
-        },
-      });
+      return await this.prisma.db.orm.public.Task
+        .include('owner')
+        .include('org')
+        .include('groups')
+        .include('mainTask')
+        .include('SubTasks')
+        .include('Users', (relation) => relation.include('user'))
+        .include('todo')
+        .create(createData('Task', data));
     } catch (error) {
       throw new BadRequestException(`Failed to create task: ${getErrorMessage(error)}`);
     }

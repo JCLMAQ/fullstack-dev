@@ -1,5 +1,5 @@
 import { Group, Prisma } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 // Helper function for type-safe error handling
@@ -12,20 +12,19 @@ function getErrorMessage(error: unknown): string {
 export class GroupsService {
   constructor(private prisma: PrismaClientService) {}
 
-  // Create a new group
+  private groupWithRelations() {
+    return this.prisma.db.orm.public.Group
+      .include('org')
+      .include('Members')
+      .include('Tasks')
+      .include('Todos')
+      .include('Posts')
+      .include('Files');
+  }
+
   async create(data: Prisma.GroupCreateInput): Promise<Group> {
     try {
-      return await this.prisma.query('Group').create({
-        data,
-        include: {
-          org: true,
-          Members: true,
-          Tasks: true,
-          Todos: true,
-          Posts: true,
-          Files: true,
-        },
-      });
+      return await this.groupWithRelations().create(createData('Group', data));
     } catch (error) {
       throw new BadRequestException(`Failed to create group: ${getErrorMessage(error)}`);
     }
@@ -126,29 +125,10 @@ export class GroupsService {
   // Delete group (soft delete)
   async remove(id: number): Promise<Group> {
     try {
-      const db = this.prisma.db;
-      const existingGroup = await db.orm.public.Group.where({ id }).first();
-
-      if (!existingGroup) {
-        throw new NotFoundException(`Group with ID ${id} not found`);
-      }
-
-      return await this.prisma.query('Group').update({
-        where: { id },
-        data: {
-          isDeleted: 1,
-          isDeletedDT: new Date(),
-          published: false,
-        },
-        include: {
-          org: true,
-          Members: true,
-          Tasks: true,
-          Todos: true,
-          Posts: true,
-          Files: true,
-        },
-      });
+      const updated = await this.groupWithRelations().where({ id })
+        .updateFirst({ isDeleted: 1, isDeletedDT: new Date(), published: false });
+      if (!updated) throw new NotFoundException(`Group with ID ${id} not found`);
+      return updated;
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
@@ -343,25 +323,10 @@ export class GroupsService {
   // Update group order
   async updateGroupOrder(id: number, newOrder: number): Promise<Group> {
     try {
-      const db = this.prisma.db;
-      const existingGroup = await db.orm.public.Group.where({ id }).first();
-
-      if (!existingGroup) {
-        throw new NotFoundException(`Group with ID ${id} not found`);
-      }
-
-      return await this.prisma.query('Group').update({
-        where: { id },
-        data: { orderGroup: newOrder },
-        include: {
-          org: true,
-          Members: true,
-          Tasks: true,
-          Todos: true,
-          Posts: true,
-          Files: true,
-        },
-      });
+      const updated = await this.groupWithRelations().where({ id })
+        .updateFirst({ orderGroup: newOrder });
+      if (!updated) throw new NotFoundException(`Group with ID ${id} not found`);
+      return updated;
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;

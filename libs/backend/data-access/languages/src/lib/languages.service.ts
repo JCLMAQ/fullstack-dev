@@ -1,5 +1,5 @@
 import { Language, Prisma } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -13,9 +13,7 @@ export class LanguagesService {
 
   async create(data: Prisma.LanguageCreateInput): Promise<Language> {
     try {
-      return await this.prisma.query('Language').create({
-        data,
-      });
+      return await this.prisma.db.orm.public.Language.create(createData('Language', data));
     } catch (error) {
       throw new Error(`Failed to create language: ${getErrorMessage(error)}`);
     }

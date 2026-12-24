@@ -1,6 +1,6 @@
 import * as Prisma from '@db/prisma';
 import { Post } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService } from '@db/prisma-client';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { or, orderByField } from '@prisma/orm-postgres/orm-client';
 
@@ -80,9 +80,7 @@ export class PostsService {
   }
 
   async createPost(data: Prisma.PostCreateInput): Promise<Post> {
-    return this.prisma.query('Post').create({
-      data,
-    });
+    return this.prisma.db.orm.public.Post.create(createData('Post', data));
   }
 
   async updatePost(params: {

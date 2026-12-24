@@ -1,8 +1,8 @@
 
 import { DbConfigService } from '@be/db-config';
 import { File, Prisma } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
-import { HttpException, Injectable } from '@nestjs/common';
+import { createData, uniqueWhere, PrismaClientService } from '@db/prisma-client';
+import { HttpException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as fse from 'fs-extra';
 import { I18nService } from 'nestjs-i18n';
@@ -13,6 +13,10 @@ import { promisify } from 'util';
 // import { UtilitiesService } from '../utilities/utilities.service';
 
 const readFileAsyc = promisify(fse.readFile);
+
+function fileDto(row: Omit<File, 'tags'> & { tags: readonly (string | null)[] | null }): File {
+  return { ...row, tags: row.tags && [...row.tags] };
+}
 
 @Injectable()
 export class FilesJcmService {
@@ -287,14 +291,12 @@ console.log("path to delete : ", fullPathDest)
     }
 
     async createOneFileRecord(data: Prisma.FileCreateInput): Promise<File> {
-        return this.prisma.query('File').create({ data,
-        });
-      }
+      return fileDto(await this.prisma.db.orm.public.File.create(createData('File', data)));
+    }
 
     async findUniqueFile(where: Prisma.FileWhereUniqueInput): Promise<File | null> {
-      return this.prisma.query('File').findUnique({
-        where,
-      });
+      const row = await this.prisma.db.orm.public.File.where(uniqueWhere('File', where)).first();
+      return row && fileDto(row);
     }
 
     async updateOneFile(params: {
@@ -309,9 +311,9 @@ console.log("path to delete : ", fullPathDest)
     }
 
     async deleteOneFileRecord(where: Prisma.FileWhereUniqueInput): Promise<File> {
-      return this.prisma.query('File').delete({
-        where,
-      });
+      const deleted = await this.prisma.db.orm.public.File.where(uniqueWhere('File', where)).deleteFirst();
+      if (!deleted) throw new NotFoundException('File not found');
+      return fileDto(deleted);
     }
 
     async createOrUpdateFile( data: Prisma.FileUpsertArgs): Promise<File> {

@@ -1,5 +1,5 @@
 import { Category, Prisma } from '@db/prisma';
-import { PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 // Helper function for type-safe error handling
@@ -15,12 +15,9 @@ export class CategoriesService {
   // Create a new category
   async create(data: Prisma.CategoryCreateInput): Promise<Category> {
     try {
-      return await this.prisma.query('Category').create({
-        data,
-        include: {
-          Posts: true,
-        },
-      });
+      return await this.prisma.db.orm.public.Category
+        .include('Posts')
+        .create(createData('Category', data));
     } catch (error) {
       throw new Error(`Failed to create category: ${getErrorMessage(error)}`);
     }
