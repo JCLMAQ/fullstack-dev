@@ -1,0 +1,26 @@
+// use prisma-8
+enum LocationKind {
+  @@type("pg/text@1")
+  BUILDING = "BUILDING"
+  FLOOR = "FLOOR"
+  ROOM = "ROOM"
+  ZONE = "ZONE"
+}
+
+namespace location {
+  model Location {
+    id        String               @id @onCreate(uuid())
+    companyId String
+    company   organization.Company @relation(fields: [companyId], references: [id])
+    name      String
+    kind      LocationKind
+    siteId    String
+    site      location.Site        @relation(fields: [companyId, siteId], references: [companyId, id])
+    parentId  String?
+    parent    Location?            @relation(fields: [companyId, siteId, parentId], references: [companyId, siteId, id])
+
+    @@unique([companyId, siteId, id])
+    @@check(expression: sql`"parentId" <> id`, name: "distinct_location")
+    @@unique([companyId, id])
+  }
+}

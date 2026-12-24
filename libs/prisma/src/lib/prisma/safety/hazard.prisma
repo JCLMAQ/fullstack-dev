@@ -1,0 +1,11 @@
+// use prisma-8
+namespace safety {
+  model Hazard {
+    id        String               @id @onCreate(uuid())
+    companyId String
+    company   organization.Company @relation(fields: [companyId], references: [id])
+    name      String
+
+    @@unique([companyId, id])
+  }
+}

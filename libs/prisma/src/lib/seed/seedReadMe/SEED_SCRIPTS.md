@@ -2,7 +2,7 @@
 
 ## 📚 Vue d'ensemble
 
-Le projet propose trois scripts de seed différents pour différents cas d'usage:
+Les deux scénarios Faker incluent les [données Risk-Mgt](../README.md). Choisir un seul scénario sur une base de test vide et exécuter ensuite `pnpm run seed-verify`.
 
 | Script | Commande | Données | Cas d'usage |
 |--------|----------|---------|-----------|
@@ -36,7 +36,7 @@ pnpm run seed-faker
 
 ### Contenu
 - 2 organisations
-- 4 utilisateurs
+- 4 utilisateurs et un intervenant de plateforme sans mot de passe
 - 2 posts par utilisateur
 - 2 todos par utilisateur
 - 2 tasks par todo
@@ -58,6 +58,7 @@ pnpm run seed-complete
 
 ### Contenu généré
 - **3 organisations** (TechCorp, InnovateLabs, FutureWorks)
+- Un intervenant de plateforme sans mot de passe
 - **100 utilisateurs** avec:
   - 2 adresses chacun
   - 2 téléphones chacun
@@ -121,18 +122,8 @@ pnpm run seed-complete
 
 ## 🔐 Sécurité
 
-Tous les utilisateurs générés utilisent le même mot de passe de test:
-
-```
-Mot de passe: Azerty123456789##
-```
-
-**Important**: À utiliser uniquement en développement et tests!
-
-Hashing:
-- Algorithme: PBKDF2-SHA512
-- Itérations: 10 000
-- Salt: 16 octets aléatoires
+Les comptes Faker utilisent bcrypt et des mots de passe de test définis dans les factories.
+Ces données sont réservées au développement et aux tests.
 
 ---
 

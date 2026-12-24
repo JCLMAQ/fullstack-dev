@@ -33,13 +33,14 @@ export const createBulkUsers = async (
   for (let i = 0; i < count; i++) {
     const firstName = faker.person.firstName();
     const lastName = faker.person.lastName();
-    const email = faker.internet.email({ provider: 'example.com' });
+    const email = `demo-${i + 1}-${faker.string.alphanumeric(6)}@example.com`;
 
     const randomLanguage =
       languages.length > 0 ? faker.helpers.arrayElement(languages) : null;
 
     const user = await orm.User.create({
       email,
+      isValidated: new Date(),
       firstName,
       lastName,
       nickName: `${firstName[0]}${lastName}`.toUpperCase().substring(0, 10),
@@ -55,7 +56,7 @@ export const createBulkUsers = async (
         'Secretary',
       ]),
       ...(randomLanguage && { languageId: randomLanguage.id }),
-      Orgs: (orgs) => orgs.connect({ id: faker.helpers.arrayElement(orgsIds) }),
+      Orgs: (orgs) => orgs.connect({ id: orgsIds[i % orgsIds.length] }),
       Roles: ['USER'],
       Address: (relation) =>
         relation.create(

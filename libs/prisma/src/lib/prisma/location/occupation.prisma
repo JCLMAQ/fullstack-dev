@@ -1,0 +1,17 @@
+// use prisma-8
+namespace location {
+  model Occupation {
+    id          String                 @id @onCreate(uuid())
+    companyId   String
+    company     organization.Company   @relation(fields: [companyId], references: [id])
+    structureId String
+    structure   organization.Structure @relation(fields: [companyId, structureId], references: [companyId, id])
+    locationId  String
+    location    location.Location      @relation(fields: [companyId, locationId], references: [companyId, id])
+    validFrom   DateTime               @default(now())
+    validUntil  DateTime?
+
+    @@check(expression: sql`"validUntil" > "validFrom"`, name: "occupation_period")
+    @@unique([companyId, id])
+  }
+}

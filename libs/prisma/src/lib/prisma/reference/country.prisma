@@ -1,0 +1,8 @@
+// use prisma-8
+namespace reference {
+  model Country {
+    id   String @id @onCreate(uuid())
+    code String @unique
+    name String
+  }
+}

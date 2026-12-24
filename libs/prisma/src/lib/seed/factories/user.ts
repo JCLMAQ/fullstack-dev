@@ -24,6 +24,7 @@ export const create4Users = async (
     dateOfBirth: faker.date.birthdate(),
     passWordFaker: passWordFaker,
     Orgs: (relation) => relation.connect({ id: orgs[0].id }),
+    isValidated: new Date(),
     Roles: ['USER'],
     userSecret: (secret) =>
       secret.create({
@@ -42,6 +43,7 @@ export const create4Users = async (
     passWordFaker: passWordFaker,
     dateOfBirth: faker.date.birthdate(),
     Orgs: (relation) => relation.connect({ id: orgs[0].id }),
+    isValidated: new Date(),
     Roles: ['USER'],
     userSecret: (secret) =>
       secret.create({
@@ -60,6 +62,7 @@ export const create4Users = async (
     passWordFaker: passWordFaker,
     dateOfBirth: faker.date.birthdate(),
     Orgs: (relation) => relation.connect({ id: orgs[0].id }),
+    isValidated: new Date(),
     Roles: ['USER'],
     userSecret: (secret) =>
       secret.create({
@@ -78,6 +81,7 @@ export const create4Users = async (
     passWordFaker: passWordFaker,
     dateOfBirth: faker.date.birthdate(),
     Orgs: (relation) => relation.connect({ id: orgs[1].id }),
+    isValidated: new Date(),
     Roles: ['ADMIN'],
     userSecret: (secret) =>
       secret.create({

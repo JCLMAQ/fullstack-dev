@@ -1,0 +1,20 @@
+// use prisma-8
+namespace platform {
+  model PlatformRoleAssignment {
+    id          String                @id @onCreate(uuid())
+    userId      String
+    user        public.User           @relation(fields: [userId], references: [id])
+    roleId      String
+    role        platform.PlatformRole @relation(fields: [roleId], references: [id])
+    grantedById String?
+    grantedBy   public.User?          @relation(fields: [grantedById], references: [id])
+    validFrom   DateTime              @default(now())
+    validUntil  DateTime?
+    revokedAt   DateTime?
+    active      Boolean               @default(true)
+    createdAt   DateTime              @default(now())
+
+    @@check(expression: sql`"validUntil" > "validFrom"`, name: "platform_role_period")
+    @@unique([userId, roleId])
+  }
+}

@@ -1,0 +1,14 @@
+// use prisma-8
+namespace organization {
+  model StructureType {
+    id        String               @id @onCreate(uuid())
+    companyId String
+    company   organization.Company @relation(fields: [companyId], references: [id])
+    name      String
+    code      String
+
+    @@unique([companyId, name])
+    @@unique([companyId, id])
+    @@unique([companyId, code])
+  }
+}

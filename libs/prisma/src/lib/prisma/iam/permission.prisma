@@ -1,0 +1,17 @@
+// use prisma-8
+enum PermissionContext {
+  @@type("pg/text@1")
+  PLATFORM = "PLATFORM"
+  COMPANY = "COMPANY"
+}
+
+namespace iam {
+  model Permission {
+    id          String            @id @onCreate(uuid())
+    code        String            @unique
+    description String?
+    context     PermissionContext
+
+    @@unique([context, id])
+  }
+}

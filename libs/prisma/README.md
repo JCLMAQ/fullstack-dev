@@ -1,6 +1,8 @@
 # prisma
 
-Le schéma PostgreSQL commun se trouve dans `src/lib/prisma/schema.prisma`.
+Le contrat PostgreSQL commun réunit `src/lib/prisma/schema.prisma` (schéma
+`public`) et `src/lib/prisma/<domaine>/*.prisma` ([Risk-Mgt](./risk-mgt/README.md)).
+La configuration racine charge ces fichiers ensemble au format Prisma 8.
 
 - `pnpm run prisma:generate` est un alias de `pnpm run prisma:contract:emit`.
 - `pnpm run prisma:contract:emit` régénère le contrat Prisma 8 et ses types dans `src/lib/generated/contract`, puis les exports de modèles et énumérations pour les DTO partagés. Inclure ces fichiers générés avec chaque changement du schéma.

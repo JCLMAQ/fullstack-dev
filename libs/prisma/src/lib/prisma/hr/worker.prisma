@@ -1,0 +1,15 @@
+// use prisma-8
+namespace hr {
+  model Worker {
+    id           String               @id @onCreate(uuid())
+    companyId    String
+    company      organization.Company @relation(fields: [companyId], references: [id])
+    firstName    String
+    lastName     String
+    membershipId String?
+    membership   iam.Membership?      @relation(fields: [companyId, membershipId], references: [companyId, id])
+
+    @@unique([companyId, membershipId])
+    @@unique([companyId, id])
+  }
+}

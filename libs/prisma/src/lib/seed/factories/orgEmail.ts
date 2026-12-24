@@ -3,9 +3,7 @@ import { faker } from '@faker-js/faker';
 import type { Organization } from '../../../index';
 
 export const dataOrgEmail = (orgId: string, orgEmail: string) => {
-  const email = faker.internet.email();
   const description = faker.lorem.paragraph();
-  // const orgEmailUseTo =
 
   return {
     email: orgEmail,

@@ -1,0 +1,34 @@
+// use prisma-8
+enum AccessScope {
+  @@type("pg/text@1")
+  COMPANY = "COMPANY"
+  STRUCTURE = "STRUCTURE"
+  SUBTREE = "SUBTREE"
+  SELF = "SELF"
+}
+
+namespace iam {
+  model RoleAssignment {
+    id           String                  @id @onCreate(uuid())
+    companyId    String
+    company      organization.Company    @relation(fields: [companyId], references: [id])
+    membershipId String
+    membership   iam.Membership          @relation(fields: [companyId, membershipId], references: [companyId, id])
+    roleId       String
+    role         iam.Role                @relation(fields: [companyId, roleId], references: [companyId, id])
+    scope        AccessScope
+    structureId  String?
+    structure    organization.Structure? @relation(fields: [companyId, structureId], references: [companyId, id])
+    grantedById  String
+    grantedBy    public.User             @relation(fields: [grantedById], references: [id])
+    validFrom    DateTime                @default(now())
+    validUntil   DateTime?
+    revokedAt    DateTime?
+    active       Boolean                 @default(true)
+    createdAt    DateTime                @default(now())
+
+    @@check(expression: sql`("scope" = 'COMPANY' AND "structureId" IS NULL) OR ("scope" IN ('STRUCTURE', 'SUBTREE') AND "structureId" IS NOT NULL) OR "scope" = 'SELF'`, name: "assignment_scope")
+    @@check(expression: sql`"validUntil" > "validFrom"`, name: "role_assignment_period")
+    @@unique([companyId, id])
+  }
+}

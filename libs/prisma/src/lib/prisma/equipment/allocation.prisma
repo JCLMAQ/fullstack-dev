@@ -1,0 +1,21 @@
+// use prisma-8
+namespace equipment {
+  model Allocation {
+    id          String                 @id @onCreate(uuid())
+    companyId   String
+    company     organization.Company   @relation(fields: [companyId], references: [id])
+    structureId String
+    structure   organization.Structure @relation(fields: [companyId, structureId], references: [companyId, id])
+    locationId  String?
+    location    location.Location?     @relation(fields: [companyId, locationId], references: [companyId, id])
+    ppeId       String
+    ppe         equipment.PPE          @relation(fields: [companyId, ppeId], references: [companyId, id])
+    workerId    String
+    worker      hr.Worker              @relation(fields: [companyId, workerId], references: [companyId, id])
+    validFrom   DateTime               @default(now())
+    validUntil  DateTime?
+
+    @@check(expression: sql`"validUntil" > "validFrom"`, name: "allocation_period")
+    @@unique([companyId, id])
+  }
+}

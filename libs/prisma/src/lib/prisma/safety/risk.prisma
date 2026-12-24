@@ -1,0 +1,19 @@
+// use prisma-8
+namespace safety {
+  model Risk {
+    id              String                 @id @onCreate(uuid())
+    companyId       String
+    company         organization.Company   @relation(fields: [companyId], references: [id])
+    name            String
+    structureId     String
+    structure       organization.Structure @relation(fields: [companyId, structureId], references: [companyId, id])
+    locationId      String?
+    location        location.Location?     @relation(fields: [companyId, locationId], references: [companyId, id])
+    hazardId        String
+    hazard          safety.Hazard          @relation(fields: [companyId, hazardId], references: [companyId, id])
+    workSituationId String
+    workSituation   safety.WorkSituation   @relation(fields: [companyId, workSituationId], references: [companyId, id])
+
+    @@unique([companyId, id])
+  }
+}

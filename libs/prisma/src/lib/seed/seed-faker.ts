@@ -1,5 +1,6 @@
 import { createPrisma8Client } from '../prisma8-client';
-import type { SeedOrm } from './seed-orm';
+import type { SeedNamespaces } from './seed-orm';
+import { seedRiskDemo } from './factories/risk-demo';
 import { createAppEmailDomain } from './factories/appemaildomain';
 import { createCategories } from './factories/category';
 import { createGroup } from './factories/group';
@@ -17,7 +18,8 @@ const connectionString =
   process.env['DATABASE_URL'] ||
   'postgresql://postgres:password@localhost:5432/postgres';
 
-async function seed(orm: SeedOrm) {
+async function seed(namespaces: SeedNamespaces) {
+  const orm = namespaces.public;
   // App Email Domain Allowed
   await createAppEmailDomain(orm);
 
@@ -26,6 +28,9 @@ async function seed(orm: SeedOrm) {
 
   // Create 4 users
   const users = await create4Users(orm, orgs);
+
+  // The third generated account advises every demo company.
+  await seedRiskDemo(namespaces, orgs, users[2].id);
 
   // Create Categories for Post
   await createCategories(10, orm);
@@ -89,7 +94,7 @@ async function seed(orm: SeedOrm) {
 async function main() {
   const db = await createPrisma8Client(connectionString);
   try {
-    await db.transaction(async (tx) => seed(tx.orm.public));
+    await db.transaction(async (tx) => seed(tx.orm));
   } finally {
     await db.close();
   }

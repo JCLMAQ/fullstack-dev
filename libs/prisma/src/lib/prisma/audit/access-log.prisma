@@ -1,0 +1,21 @@
+// use prisma-8
+namespace audit {
+  model AccessLog {
+    id         String                   @id @onCreate(uuid())
+    actorId    String?
+    actor      public.User?             @relation(fields: [actorId], references: [id])
+    companyId  String?
+    company    organization.Company?    @relation(fields: [companyId], references: [id])
+    sessionId  String?
+    session    platform.SupportSession? @relation(fields: [companyId, sessionId], references: [companyId, id])
+    occurredAt DateTime                 @default(now())
+    action     String
+    resource   String?
+    success    Boolean
+    reason     String?
+
+    @@check(expression: sql`"sessionId" IS NULL OR "companyId" IS NOT NULL`, name: "AccessLog_tenant")
+    @@index([companyId, occurredAt])
+    @@index([actorId, action, success, occurredAt])
+  }
+}

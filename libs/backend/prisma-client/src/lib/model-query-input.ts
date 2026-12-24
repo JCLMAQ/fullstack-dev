@@ -2,8 +2,7 @@ import { createScalarFilters, type Condition } from './scalar-filters';
 import { scalarUpdateValue, toDate } from './scalar-updates';
 import { BadRequestException } from '@nestjs/common';
 import { and, not, or } from '@prisma/orm-postgres/orm-client';
-import { Prisma } from '@db/prisma';
-import prisma8Contract from '../../../../prisma/src/lib/generated/contract/contract.json';
+import { Prisma, prisma8Contract } from '@db/prisma/client';
 
 export type Input = Record<string, unknown>;
 export type Model = {

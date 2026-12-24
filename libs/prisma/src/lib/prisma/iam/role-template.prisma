@@ -1,0 +1,13 @@
+// use prisma-8
+namespace iam {
+  model RoleTemplate {
+    id          String    @id @onCreate(uuid())
+    code        String    @unique
+    name        String
+    description String?
+    active      Boolean   @default(true)
+    level       RoleLevel
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @default(now()) @onUpdate(now())
+  }
+}

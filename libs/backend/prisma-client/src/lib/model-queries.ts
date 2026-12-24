@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { and } from '@prisma/orm-postgres/orm-client';
-import type { createPrisma8Client } from '../../../../prisma/src/lib/prisma8-client';
+import type { createPrisma8Client } from '@db/prisma/client';
 import { atOrAfterCursor, type Condition } from './scalar-filters';
 import { integerUpdateValue } from './scalar-updates';
 import { isUniqueViolation } from './query-errors';

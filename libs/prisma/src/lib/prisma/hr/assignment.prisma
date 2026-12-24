@@ -1,0 +1,19 @@
+// use prisma-8
+namespace hr {
+  model Assignment {
+    id          String                 @id @onCreate(uuid())
+    companyId   String
+    company     organization.Company   @relation(fields: [companyId], references: [id])
+    workerId    String
+    worker      hr.Worker              @relation(fields: [companyId, workerId], references: [companyId, id])
+    structureId String
+    structure   organization.Structure @relation(fields: [companyId, structureId], references: [companyId, id])
+    jobId       String
+    job         hr.Job                 @relation(fields: [companyId, jobId], references: [companyId, id])
+    validFrom   DateTime               @default(now())
+    validUntil  DateTime?
+
+    @@check(expression: sql`"validUntil" > "validFrom"`, name: "assignment_period")
+    @@unique([companyId, id])
+  }
+}

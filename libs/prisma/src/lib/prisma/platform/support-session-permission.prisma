@@ -1,0 +1,18 @@
+// use prisma-8
+namespace platform {
+  model SupportSessionPermission {
+    id           String                  @id @onCreate(uuid())
+    companyId    String
+    company      organization.Company    @relation(fields: [companyId], references: [id])
+    sessionId    String
+    session      platform.SupportSession @relation(fields: [companyId, sessionId], references: [companyId, id])
+    context      PermissionContext       @default(COMPANY)
+    permissionId String
+    permission   iam.Permission          @relation(fields: [context, permissionId], references: [context, id])
+    granted      Boolean                 @default(false)
+
+    @@check(expression: sql`context = 'COMPANY'`, name: "support_context")
+    @@unique([companyId, sessionId, permissionId])
+    @@unique([companyId, id])
+  }
+}

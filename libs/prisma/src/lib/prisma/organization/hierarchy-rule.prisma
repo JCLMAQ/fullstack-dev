@@ -1,0 +1,14 @@
+// use prisma-8
+namespace organization {
+  model HierarchyRule {
+    id           String                     @id @onCreate(uuid())
+    companyId    String
+    company      organization.Company       @relation(fields: [companyId], references: [id])
+    parentTypeId String
+    parentType   organization.StructureType @relation(fields: [companyId, parentTypeId], references: [companyId, id])
+    childTypeId  String
+    childType    organization.StructureType @relation(fields: [companyId, childTypeId], references: [companyId, id])
+
+    @@unique([companyId, parentTypeId, childTypeId])
+  }
+}

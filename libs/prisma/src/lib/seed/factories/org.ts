@@ -7,12 +7,12 @@ import { dataOrgEmail } from './orgEmail';
 // create two Organizations
 
 export const create2Orgs = async (orm: SeedOrm) => {
-  const orgs: Pick<Organization, 'id'>[] = [];
+  const orgs: Pick<Organization, 'id' | 'name'>[] = [];
 
   const address1: Record<string, string>[] = [
     { street: faker.location.street() },
     { buildingNumber: faker.location.buildingNumber() },
-    { city: faker.location.buildingNumber() },
+    { city: faker.location.city() },
     { country: faker.location.country() },
     { countryCode: faker.location.countryCode() },
   ];
@@ -20,7 +20,7 @@ export const create2Orgs = async (orm: SeedOrm) => {
   const address2: Record<string, string>[] = [
     { street: faker.location.street() },
     { buildingNumber: faker.location.buildingNumber() },
-    { city: faker.location.buildingNumber() },
+    { city: faker.location.city() },
     { country: faker.location.country() },
     { countryCode: faker.location.countryCode() },
   ];

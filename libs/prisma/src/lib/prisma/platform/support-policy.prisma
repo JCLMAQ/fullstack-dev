@@ -1,0 +1,19 @@
+// use prisma-8
+namespace platform {
+  model SupportPolicy {
+    id             String               @id @onCreate(uuid())
+    companyId      String
+    company        organization.Company @relation(fields: [companyId], references: [id])
+    enabled        Boolean              @default(true)
+    maxMinutes     Int                  @default(60)
+    allowWrite     Boolean              @default(false)
+    allowExport    Boolean              @default(false)
+    allowDelete    Boolean              @default(false)
+    allowSensitive Boolean              @default(false)
+    notifyAddress  String?
+
+    @@unique([companyId])
+    @@check(expression: sql`"maxMinutes" > 0`, name: "positive_duration")
+    @@unique([companyId, id])
+  }
+}

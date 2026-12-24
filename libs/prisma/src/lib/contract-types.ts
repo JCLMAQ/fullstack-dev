@@ -21,7 +21,8 @@ export type ModelRow<M extends ContractModel> = {
   -readonly [K in keyof Output<M>]: FieldCodec<M, K> extends 'pg/json@1' | 'pg/jsonb@1' ? JsonValue : WireList<Output<M>[K]>;
 };
 
-type Relations<M extends ContractModel> = PublicModels[M] extends { readonly relations: infer R } ? R : {};
+type NoFields = Record<never, never>;
+type Relations<M extends ContractModel> = PublicModels[M] extends { readonly relations: infer R } ? R : NoFields;
 type RelationName<M extends ContractModel> = { [K in keyof Relations<M>]: Relations<M>[K] extends never ? never : K }[keyof Relations<M>] & string;
 type RelatedModel<M extends ContractModel, K extends RelationName<M>> =
   Relations<M>[K] extends { readonly to: { readonly model: infer N extends ContractModel } } ? N : never;
@@ -41,12 +42,12 @@ type Filter<T> = ScalarInput<T> | ({
   lte?: ScalarInput<T>;
   gt?: ScalarInput<T>;
   gte?: ScalarInput<T>;
-} : {}) & (string extends NonNullable<T> ? {
+} : NoFields) & (string extends NonNullable<T> ? {
   contains?: string;
   startsWith?: string;
   endsWith?: string;
   mode?: 'default' | 'insensitive';
-} : {}));
+} : NoFields));
 
 type RelationFilter<M extends ContractModel, K extends RelationName<M>> =
   IsMany<M, K> extends true
@@ -141,14 +142,14 @@ type RelationCreate<M extends ContractModel> = {
 };
 export type UncheckedCreateDto<M extends ContractModel> = ScalarCreate<M> & RelationCreate<M>;
 
-type RequiredKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? never : K }[keyof T];
+type RequiredKeys<T> = { [K in keyof T]-?: NoFields extends Pick<T, K> ? never : K }[keyof T];
 type RequiredLocalFields<M extends ContractModel, K extends RelationName<M>> =
   LocalFields<M, K> & RequiredKeys<ScalarCreate<M>>;
 type RelationRequirement<M extends ContractModel, K extends RelationName<M>> =
-  [RequiredLocalFields<M, K>] extends [never] ? {} :
+  [RequiredLocalFields<M, K>] extends [never] ? NoFields :
     Pick<ScalarCreate<M>, RequiredLocalFields<M, K>> | Required<Pick<RelationCreate<M>, K>>;
-type RelationRequirements<M extends ContractModel> = [RelationName<M>] extends [never] ? {} :
-  { [K in RelationName<M>]: (value: RelationRequirement<M, K>) => void }[RelationName<M>] extends (value: infer R) => void ? R : {};
+type RelationRequirements<M extends ContractModel> = [RelationName<M>] extends [never] ? NoFields :
+  { [K in RelationName<M>]: (value: RelationRequirement<M, K>) => void }[RelationName<M>] extends (value: infer R) => void ? R : NoFields;
 export type CreateDto<M extends ContractModel> =
   Omit<ScalarCreate<M>, LocalRelationFields<M> & keyof ScalarCreate<M>> &
   Partial<Pick<ScalarCreate<M>, LocalRelationFields<M> & keyof ScalarCreate<M>>> &

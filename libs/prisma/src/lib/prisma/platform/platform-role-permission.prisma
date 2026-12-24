@@ -1,0 +1,14 @@
+// use prisma-8
+namespace platform {
+  model PlatformRolePermission {
+    id           String                @id @onCreate(uuid())
+    roleId       String
+    role         platform.PlatformRole @relation(fields: [roleId], references: [id])
+    context      PermissionContext     @default(PLATFORM)
+    permissionId String
+    permission   iam.Permission        @relation(fields: [context, permissionId], references: [context, id])
+
+    @@check(expression: sql`context = 'PLATFORM'`, name: "platform_role_context")
+    @@unique([roleId, permissionId])
+  }
+}

@@ -1,0 +1,33 @@
+// use prisma-8
+enum MemberKind {
+  @@type("pg/text@1")
+  INTERNAL = "INTERNAL"
+  EXTERNAL = "EXTERNAL"
+}
+
+enum MemberStatus {
+  @@type("pg/text@1")
+  INVITED = "INVITED"
+  ACTIVE = "ACTIVE"
+  SUSPENDED = "SUSPENDED"
+  TERMINATED = "TERMINATED"
+}
+
+namespace iam {
+  model Membership {
+    id             String               @id @onCreate(uuid())
+    companyId      String
+    company        organization.Company @relation(fields: [companyId], references: [id])
+    userId         String
+    user           public.User          @relation(fields: [userId], references: [id])
+    employeeNumber String?
+    kind           MemberKind
+    status         MemberStatus         @default(INVITED)
+    validFrom      DateTime             @default(now())
+    validUntil     DateTime?
+
+    @@check(expression: sql`"validUntil" > "validFrom"`, name: "membership_period")
+    @@unique([companyId, userId])
+    @@unique([companyId, id])
+  }
+}

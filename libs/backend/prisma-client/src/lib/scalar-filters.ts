@@ -1,5 +1,5 @@
 import { and, not, or, type Condition as SqlCondition } from '@prisma/orm-postgres/orm-client';
-import type { Contract } from '../../../../prisma/src/lib/generated/contract/contract.d';
+import type { Contract } from '@db/prisma/client';
 
 export type Condition = SqlCondition<Contract>;
 

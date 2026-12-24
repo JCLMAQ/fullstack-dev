@@ -5,6 +5,14 @@ type ValueSets = Contract['storage']['namespaces']['public']['entries']['valueSe
 type EnumValue<N extends keyof ValueSets> = ValueSets[N]['values'][number];
 type EnumObject<N extends keyof ValueSets> = { [V in EnumValue<N>]: V };
 
+export type AccessScope = EnumValue<'AccessScope'>;
+export const AccessScope = {
+  "COMPANY": "COMPANY",
+  "STRUCTURE": "STRUCTURE",
+  "SUBTREE": "SUBTREE",
+  "SELF": "SELF",
+} as const satisfies EnumObject<'AccessScope'>;
+
 export type AddressType = EnumValue<'AddressType'>;
 export const AddressType = {
   "Home": "Home",
@@ -12,6 +20,13 @@ export const AddressType = {
   "Organisation": "Organisation",
   "Other": "Other",
 } as const satisfies EnumObject<'AddressType'>;
+
+export type CompanyStatus = EnumValue<'CompanyStatus'>;
+export const CompanyStatus = {
+  "ACTIVE": "ACTIVE",
+  "SUSPENDED": "SUSPENDED",
+  "ARCHIVED": "ARCHIVED",
+} as const satisfies EnumObject<'CompanyStatus'>;
 
 export type DictioEntryType = EnumValue<'DictioEntryType'>;
 export const DictioEntryType = {
@@ -30,12 +45,40 @@ export const Gender = {
   "NONE": "NONE",
 } as const satisfies EnumObject<'Gender'>;
 
+export type LocationKind = EnumValue<'LocationKind'>;
+export const LocationKind = {
+  "BUILDING": "BUILDING",
+  "FLOOR": "FLOOR",
+  "ROOM": "ROOM",
+  "ZONE": "ZONE",
+} as const satisfies EnumObject<'LocationKind'>;
+
+export type MemberKind = EnumValue<'MemberKind'>;
+export const MemberKind = {
+  "INTERNAL": "INTERNAL",
+  "EXTERNAL": "EXTERNAL",
+} as const satisfies EnumObject<'MemberKind'>;
+
+export type MemberStatus = EnumValue<'MemberStatus'>;
+export const MemberStatus = {
+  "INVITED": "INVITED",
+  "ACTIVE": "ACTIVE",
+  "SUSPENDED": "SUSPENDED",
+  "TERMINATED": "TERMINATED",
+} as const satisfies EnumObject<'MemberStatus'>;
+
 export type PermissionClaim = EnumValue<'PermissionClaim'>;
 export const PermissionClaim = {
   "CreateCoffee": "CreateCoffee",
   "UpdateCoffee": "UpdateCoffee",
   "DeleteCoffee": "DeleteCoffee",
 } as const satisfies EnumObject<'PermissionClaim'>;
+
+export type PermissionContext = EnumValue<'PermissionContext'>;
+export const PermissionContext = {
+  "PLATFORM": "PLATFORM",
+  "COMPANY": "COMPANY",
+} as const satisfies EnumObject<'PermissionContext'>;
 
 export type PhoneType = EnumValue<'PhoneType'>;
 export const PhoneType = {
@@ -62,6 +105,30 @@ export const Role = {
   "SUPERADMIN": "SUPERADMIN",
   "REGULAR": "REGULAR",
 } as const satisfies EnumObject<'Role'>;
+
+export type RoleLevel = EnumValue<'RoleLevel'>;
+export const RoleLevel = {
+  "COMPANY": "COMPANY",
+  "STRUCTURE": "STRUCTURE",
+} as const satisfies EnumObject<'RoleLevel'>;
+
+export type SupportMode = EnumValue<'SupportMode'>;
+export const SupportMode = {
+  "READ_ONLY": "READ_ONLY",
+  "READ_WRITE": "READ_WRITE",
+  "EMERGENCY": "EMERGENCY",
+} as const satisfies EnumObject<'SupportMode'>;
+
+export type SupportState = EnumValue<'SupportState'>;
+export const SupportState = {
+  "REQUESTED": "REQUESTED",
+  "APPROVED": "APPROVED",
+  "ACTIVE": "ACTIVE",
+  "REJECTED": "REJECTED",
+  "CLOSED": "CLOSED",
+  "EXPIRED": "EXPIRED",
+  "REVOKED": "REVOKED",
+} as const satisfies EnumObject<'SupportState'>;
 
 export type TaskState = EnumValue<'TaskState'>;
 export const TaskState = {

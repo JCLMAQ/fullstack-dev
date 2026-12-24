@@ -1,3 +1,5 @@
+import { strict as assert } from 'node:assert';
+import type { SeedNamespaces } from './seed-orm';
 import { createPrisma8Client } from '../prisma8-client';
 
 const connectionString =
@@ -11,58 +13,90 @@ async function verifySeed() {
   const orm = db.orm.public;
 
   try {
-    const { total: orgCount } = await orm.Organization.aggregate((a) => ({ total: a.count() }));
-    const { total: userCount } = await orm.User.aggregate((a) => ({ total: a.count() }));
-    const { total: profileCount } = await orm.Profile.aggregate((a) => ({ total: a.count() }));
-    const { total: postCount } = await orm.Post.aggregate((a) => ({ total: a.count() }));
-    const { total: commentCount } = await orm.Comment.aggregate((a) => ({ total: a.count() }));
-    const { total: todoCount } = await orm.Todo.aggregate((a) => ({ total: a.count() }));
-    const { total: taskCount } = await orm.Task.aggregate((a) => ({ total: a.count() }));
-    const { total: userTodoLinkCount } = await orm.UserTodoLink.aggregate((a) => ({ total: a.count() }));
-    const { total: userTaskLinkCount } = await orm.UserTaskLink.aggregate((a) => ({ total: a.count() }));
-    const { total: storyCount } = await orm.Story.aggregate((a) => ({ total: a.count() }));
-    const { total: imageCount } = await orm.Image.aggregate((a) => ({ total: a.count() }));
-    const { total: categoryCount } = await orm.Category.aggregate((a) => ({ total: a.count() }));
-    const { total: followerCount } = await orm.UserFollowerLink.aggregate((a) => ({ total: a.count() }));
-    const { total: likeCount } = await orm.UserPostLikeLink.aggregate((a) => ({ total: a.count() }));
+    const { total: orgCount } = await orm.Organization.aggregate((a) => ({
+      total: a.count(),
+    }));
+    const { total: userCount } = await orm.User.aggregate((a) => ({
+      total: a.count(),
+    }));
+    const { total: profileCount } = await orm.Profile.aggregate((a) => ({
+      total: a.count(),
+    }));
+    const { total: postCount } = await orm.Post.aggregate((a) => ({
+      total: a.count(),
+    }));
+    const { total: commentCount } = await orm.Comment.aggregate((a) => ({
+      total: a.count(),
+    }));
+    const { total: todoCount } = await orm.Todo.aggregate((a) => ({
+      total: a.count(),
+    }));
+    const { total: taskCount } = await orm.Task.aggregate((a) => ({
+      total: a.count(),
+    }));
+    const { total: userTodoLinkCount } = await orm.UserTodoLink.aggregate(
+      (a) => ({ total: a.count() }),
+    );
+    const { total: userTaskLinkCount } = await orm.UserTaskLink.aggregate(
+      (a) => ({ total: a.count() }),
+    );
+    const { total: storyCount } = await orm.Story.aggregate((a) => ({
+      total: a.count(),
+    }));
+    const { total: imageCount } = await orm.Image.aggregate((a) => ({
+      total: a.count(),
+    }));
+    const { total: categoryCount } = await orm.Category.aggregate((a) => ({
+      total: a.count(),
+    }));
+    const { total: followerCount } = await orm.UserFollowerLink.aggregate(
+      (a) => ({ total: a.count() }),
+    );
+    const { total: likeCount } = await orm.UserPostLikeLink.aggregate((a) => ({
+      total: a.count(),
+    }));
 
     console.log('📊 Statistiques de la base de données:\n');
-    console.log(`  ✓ Organizations: ${orgCount} (attendu: 3)`);
-    console.log(`  ✓ Users: ${userCount} (attendu: 100)`);
-    console.log(`  ✓ Profiles: ${profileCount} (attendu: 5)`);
-    console.log(`  ✓ Posts: ${postCount} (attendu: ~1000)`);
-    console.log(`  ✓ Comments: ${commentCount} (attendu: ~2000)`);
-    console.log(`  ✓ Todos: ${todoCount} (attendu: ~1000)`);
-    console.log(`  ✓ Tasks: ${taskCount} (attendu: ~2500)`);
-    console.log(`  ✓ UserTodoLinks: ${userTodoLinkCount} (attendu: ~1000)`);
-    console.log(`  ✓ UserTaskLinks: ${userTaskLinkCount} (attendu: ~2500)`);
-    console.log(`  ✓ Stories: ${storyCount} (attendu: ~400)`);
-    console.log(`  ✓ Images: ${imageCount} (attendu: ~400)`);
-    console.log(`  ✓ Categories: ${categoryCount} (attendu: 15)`);
-    console.log(`  ✓ Followers: ${followerCount} (attendu: ~500)`);
-    console.log(`  ✓ Post Likes: ${likeCount} (attendu: ~1000)`);
+    console.log(`  ✓ Organizations: ${orgCount}`);
+    console.log(`  ✓ Users: ${userCount}`);
+    console.log(`  ✓ Profiles: ${profileCount}`);
+    console.log(`  ✓ Posts: ${postCount}`);
+    console.log(`  ✓ Comments: ${commentCount}`);
+    console.log(`  ✓ Todos: ${todoCount}`);
+    console.log(`  ✓ Tasks: ${taskCount}`);
+    console.log(`  ✓ UserTodoLinks: ${userTodoLinkCount}`);
+    console.log(`  ✓ UserTaskLinks: ${userTaskLinkCount}`);
+    console.log(`  ✓ Stories: ${storyCount}`);
+    console.log(`  ✓ Images: ${imageCount}`);
+    console.log(`  ✓ Categories: ${categoryCount}`);
+    console.log(`  ✓ Followers: ${followerCount}`);
+    console.log(`  ✓ Post Likes: ${likeCount}`);
 
     // Check if users have profiles
-    const { total: usersWithProfiles } = await orm.User.where((row) => row.Profiles.some()).aggregate((a) => ({ total: a.count() }));
+    const { total: usersWithProfiles } = await orm.User.where((row) =>
+      row.Profiles.some(),
+    ).aggregate((a) => ({ total: a.count() }));
     console.log(`\n  ✓ Users with profiles: ${usersWithProfiles}/${userCount}`);
 
     // Check if posts have comments
-    const { total: postsWithComments } = await orm.Post.where((row) => row.Comments.some()).aggregate((a) => ({ total: a.count() }));
+    const { total: postsWithComments } = await orm.Post.where((row) =>
+      row.Comments.some(),
+    ).aggregate((a) => ({ total: a.count() }));
     console.log(`  ✓ Posts with comments: ${postsWithComments}/${postCount}`);
 
     // Check if todos have UserTodoLink
-    const { total: todosWithLinks } = await orm.Todo.where((row) => row.Users.some()).aggregate((a) => ({ total: a.count() }));
+    const { total: todosWithLinks } = await orm.Todo.where((row) =>
+      row.Users.some(),
+    ).aggregate((a) => ({ total: a.count() }));
     console.log(`  ✓ Todos with UserTodoLinks: ${todosWithLinks}/${todoCount}`);
 
     // Check if tasks have UserTaskLink
-    const { total: tasksWithLinks } = await orm.Task.where((row) => row.Users.some()).aggregate((a) => ({ total: a.count() }));
+    const { total: tasksWithLinks } = await orm.Task.where((row) =>
+      row.Users.some(),
+    ).aggregate((a) => ({ total: a.count() }));
     console.log(`  ✓ Tasks with UserTaskLinks: ${tasksWithLinks}/${taskCount}`);
 
-    // Verify password consistency
-    const users = await orm.User.select('passWordFaker').limit(5).all();
-    const allSamePassword = users.every((u) => u.passWordFaker === 'Pwd!123465');
-    console.log(`\n  ✓ Tous les utilisateurs ont le même mot de passe: ${allSamePassword}`);
-    console.log(`    Mot de passe test: ${users[0]?.passWordFaker}\n`);
+    await verifyRiskDemo(db.orm);
 
     console.log('✅ Vérification complète!\n');
   } finally {
@@ -74,3 +108,137 @@ verifySeed().catch((error: unknown) => {
   console.error('❌ Erreur lors de la vérification:', error);
   process.exitCode = 1;
 });
+
+async function verifyRiskDemo(orm: SeedNamespaces) {
+  const { organization, iam, hr, safety, equipment, platform, audit } = orm;
+  const companies = await organization.Company.where((c) =>
+    c.code.like('DEMO-%'),
+  ).all();
+  assert.ok(
+    companies.length >= 2,
+    'Les entreprises de démonstration sont absentes ou incomplètes',
+  );
+  const superAdmin = await platform.PlatformRole.where({
+    code: 'SUPER_ADMIN',
+  }).firstOrThrow();
+  const externalCompanies = new Map<string, Set<string>>();
+  for (const { id: companyId, code } of companies) {
+    const where = { companyId };
+    const structures = await organization.Structure.where(where).all();
+    const liege = structures.find((s) => s.code === 'LIE');
+    assert.ok(
+      liege &&
+        structures.some((s) => s.code === 'VER' && s.parentId === liege.id),
+      code + ' : sous-siège de Verviers manquant',
+    );
+    const members = await iam.Membership.where(where).all();
+    const grants = await iam.RoleAssignment.where(where).all();
+    for (const scope of ['COMPANY', 'STRUCTURE', 'SUBTREE', 'SELF']) {
+      assert.ok(
+        grants.some((g) => g.scope === scope && g.active && !g.revokedAt),
+        code + ' : périmètre absent ' + scope,
+      );
+    }
+    const workers = await hr.Worker.where(where).all();
+    for (const member of members) {
+      assert.ok(
+        grants.some((g) => g.membershipId === member.id),
+        code + ' : membre sans rôle',
+      );
+      if (member.kind === 'EXTERNAL') {
+        const ids = externalCompanies.get(member.userId) ?? new Set<string>();
+        ids.add(companyId);
+        externalCompanies.set(member.userId, ids);
+      } else {
+        assert.ok(
+          workers.some((w) => w.membershipId === member.id),
+          code + ' : travailleur interne absent',
+        );
+      }
+    }
+    const allocations = await equipment.Allocation.where(where).all();
+    assert.ok(
+      workers.some(
+        (w) => !w.membershipId && allocations.some((a) => a.workerId === w.id),
+      ),
+      code + ' : dotation sans compte absente',
+    );
+    const risks = await safety.Risk.where(where).all();
+    const namur = structures.find((s) => s.code === 'NAM');
+    assert.ok(
+      namur && risks.some((r) => r.structureId === namur.id),
+      code + ' : risque témoin de Namur absent',
+    );
+    const session = await platform.SupportSession.where({
+      ...where,
+      ticket: 'DEMO-001',
+    }).firstOrThrow();
+    assert.equal(session.state, 'CLOSED');
+    assert.equal(session.mode, 'READ_ONLY');
+    assert.ok(
+      session.endedAt &&
+        session.startedAt &&
+        session.endedAt < session.expiresAt,
+    );
+    assert.ok(
+      members.some(
+        (m) => m.userId === session.approverId && m.status === 'ACTIVE',
+      ),
+    );
+    assert.equal(
+      await iam.Membership.where({ userId: session.operatorId }).first(),
+      null,
+    );
+    await platform.PlatformRoleAssignment.where({
+      userId: session.operatorId,
+      roleId: superAdmin.id,
+    }).firstOrThrow();
+    const link = { companyId, sessionId: session.id };
+    const permissions = await platform.SupportSessionPermission.where({
+      ...link,
+      granted: true,
+    }).all();
+    const read = await iam.Permission.where({
+      code: 'risk.read',
+      context: 'COMPANY',
+    }).firstOrThrow();
+    assert.deepEqual(
+      permissions.map((p) => p.permissionId),
+      [read.id],
+    );
+    const events = await audit.AuditLog.where(link).all();
+    const access = await audit.AccessLog.where({
+      ...link,
+      action: 'risk.read',
+      success: true,
+    }).firstOrThrow();
+    assert.ok(
+      risks.some((r) => r.id === access.resource && r.structureId !== namur.id),
+      code + ' : risque consulté absent',
+    );
+    assert.ok(
+      events.some(
+        (e) =>
+          e.action === 'support.approve' && e.actorId === session.approverId,
+      ),
+    );
+    assert.ok(
+      events.some(
+        (e) => e.action === 'support.close' && e.actorId === session.operatorId,
+      ),
+    );
+    console.log(code, {
+      structures: structures.length,
+      membres: members.length,
+      attributions: grants.length,
+      travailleurs: workers.length,
+      risques: risks.length,
+      dotations: allocations.length,
+      audit: events.length,
+    });
+  }
+  assert.ok(
+    [...externalCompanies.values()].some((ids) => ids.size > 1),
+    'Conseiller externe multi-entreprises absent',
+  );
+}

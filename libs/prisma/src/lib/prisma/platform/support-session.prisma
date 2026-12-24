@@ -1,0 +1,58 @@
+// use prisma-8
+enum SupportMode {
+  @@type("pg/text@1")
+  READ_ONLY = "READ_ONLY"
+  READ_WRITE = "READ_WRITE"
+  EMERGENCY = "EMERGENCY"
+}
+
+enum SupportState {
+  @@type("pg/text@1")
+  REQUESTED = "REQUESTED"
+  APPROVED = "APPROVED"
+  ACTIVE = "ACTIVE"
+  REJECTED = "REJECTED"
+  CLOSED = "CLOSED"
+  EXPIRED = "EXPIRED"
+  REVOKED = "REVOKED"
+}
+
+namespace platform {
+  model SupportSession {
+    id               String                  @id @onCreate(uuid())
+    companyId        String
+    company          organization.Company    @relation(fields: [companyId], references: [id])
+    operatorId       String
+    operator         public.User             @relation(fields: [operatorId], references: [id])
+    scope            AccessScope
+    structureId      String?
+    structure        organization.Structure? @relation(fields: [companyId, structureId], references: [companyId, id])
+    reason           String
+    ticket           String?
+    mode             SupportMode             @default(READ_ONLY)
+    state            SupportState            @default(REQUESTED)
+    requestedAt      DateTime                @default(now())
+    requestedMinutes Int
+    approverId       String?
+    approver         iam.Membership?         @relation(fields: [companyId, approverId], references: [companyId, userId])
+    approvedAt       DateTime?
+    mfaVerifiedAt    DateTime?
+    startedAt        DateTime?
+    expiresAt        DateTime
+    endedAt          DateTime?
+    ipAddress        String
+    userAgent        String
+
+    @@check(expression: sql`("scope" = 'COMPANY' AND "structureId" IS NULL) OR ("scope" IN ('STRUCTURE', 'SUBTREE') AND "structureId" IS NOT NULL) OR "scope" = 'SELF'`, name: "support_scope")
+    @@check(expression: sql`length(trim(reason)) > 0`, name: "support_reason")
+    @@check(expression: sql`length(trim("ipAddress")) > 0 AND length(trim("userAgent")) > 0`, name: "support_client")
+    @@check(expression: sql`"approverId" <> "operatorId"`, name: "independent_approval")
+    @@check(expression: sql`"requestedMinutes" > 0 AND "expiresAt" > "requestedAt" AND "expiresAt" > "startedAt"`, name: "support_duration")
+    @@check(expression: sql`state NOT IN ('APPROVED', 'ACTIVE') OR ("approverId" IS NOT NULL AND "approvedAt" IS NOT NULL)`, name: "support_approval")
+    @@check(expression: sql`state <> 'ACTIVE' OR ("startedAt" IS NOT NULL AND "mfaVerifiedAt" IS NOT NULL AND "endedAt" IS NULL AND "approvedAt" <= "startedAt" AND "mfaVerifiedAt" <= "startedAt")`, name: "support_activation")
+    // Emergency access stays disabled pending a dedicated approval procedure.
+    @@check(expression: sql`mode <> 'EMERGENCY'`, name: "support_no_emergency")
+    @@index([companyId, state, expiresAt])
+    @@unique([companyId, id])
+  }
+}

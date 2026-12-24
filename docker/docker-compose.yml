@@ -2,7 +2,7 @@
 services:
     postgres:
         container_name: postgres
-        image: postgres:latest
+        image: postgres:19-alpine
         environment:
             POSTGRES_USER: ${POSTGRES_USER}
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -53,7 +53,7 @@ networks:
 
 volumes:
     postgres:
-        name: basedev-dev-postgres-3000
+        name: basedev-dev-postgres-19-3000
     pgadmin:
         name: pgadmin-dev-3000
 

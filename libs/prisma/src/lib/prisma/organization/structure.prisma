@@ -1,0 +1,24 @@
+// use prisma-8
+namespace organization {
+  model Structure {
+    id          String                     @id @onCreate(uuid())
+    companyId   String
+    company     organization.Company       @relation(fields: [companyId], references: [id])
+    name        String
+    code        String
+    description String?
+    active      Boolean                    @default(true)
+    typeId      String
+    type        organization.StructureType @relation(fields: [companyId, typeId], references: [companyId, id])
+    parentId    String?
+    parent      organization.Structure?    @relation(fields: [companyId, parentId], references: [companyId, id])
+    archivedAt  DateTime?
+    validFrom   DateTime                   @default(now())
+    validUntil  DateTime?
+
+    @@check(expression: sql`"validUntil" > "validFrom"`, name: "structure_period")
+    @@check(expression: sql`"parentId" <> id`, name: "distinct_parent")
+    @@unique([companyId, id])
+    @@unique([companyId, code])
+  }
+}

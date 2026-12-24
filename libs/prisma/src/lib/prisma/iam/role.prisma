@@ -1,0 +1,27 @@
+// use prisma-8
+enum RoleLevel {
+  @@type("pg/text@1")
+  COMPANY = "COMPANY"
+  STRUCTURE = "STRUCTURE"
+}
+
+namespace iam {
+  model Role {
+    id          String               @id @onCreate(uuid())
+    companyId   String
+    company     organization.Company @relation(fields: [companyId], references: [id])
+    name        String
+    code        String
+    description String?
+    active      Boolean              @default(true)
+    level       RoleLevel
+    createdAt   DateTime             @default(now())
+    updatedAt   DateTime             @default(now()) @onUpdate(now())
+    templateId  String?
+    template    iam.RoleTemplate?    @relation(fields: [templateId], references: [id])
+
+    @@unique([companyId, name])
+    @@unique([companyId, id])
+    @@unique([companyId, code])
+  }
+}

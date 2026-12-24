@@ -59,7 +59,15 @@ The frontend uses NgRx SignalStore from `@ngrx/signals` and imports Toolkit help
 
 ## Prisma 8 et PostgreSQL
 
-Le serveur utilise le contrat de `libs/prisma/src/lib/prisma/schema.prisma`.
+`pnpm run db:docker:up` démarre PostgreSQL 19 (`postgres:19-alpine`) et pgAdmin.
+Le volume `basedev-dev-postgres-19-3000` est monté sur `/var/lib/postgresql`.
+Au premier démarrage, la base est vide. Les données de PostgreSQL 18 restent
+dans `basedev-dev-postgres-3000`. Pour les reprendre, exporter la base depuis
+PostgreSQL 18 puis restaurer la sauvegarde dans PostgreSQL 19 avant de lancer
+les migrations du projet.
+
+Le serveur utilise un contrat commun pour `libs/prisma/src/lib/prisma/schema.prisma`
+et les neuf domaines [Risk-Mgt](libs/prisma/risk-mgt/README.md).
 Les versions de la CLI et de `@prisma/orm-postgres` sont épinglées dans
 `package.json`. Elles ont des numéros de préversion distincts.
 

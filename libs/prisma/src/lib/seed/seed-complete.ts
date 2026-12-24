@@ -1,5 +1,6 @@
 import { createPrisma8Client } from '../prisma8-client';
-import type { SeedOrm } from './seed-orm';
+import type { SeedNamespaces } from './seed-orm';
+import { seedRiskDemo } from './factories/risk-demo';
 import { faker } from '@faker-js/faker';
 import { createAppEmailDomain } from './factories/appemaildomain';
 import { createCategories } from './factories/category';
@@ -24,7 +25,8 @@ const connectionString =
   process.env['DATABASE_URL'] ||
   'postgresql://postgres:password@localhost:5432/postgres';
 
-async function seed(orm: SeedOrm) {
+async function seed(namespaces: SeedNamespaces) {
+  const orm = namespaces.public;
   console.log('🌱 Starting comprehensive seed with Faker...\n');
 
   // Step 1: App Email Domain
@@ -54,6 +56,9 @@ async function seed(orm: SeedOrm) {
     phonesPerUser: 2,
     languages: languages,
   });
+
+  // The third generated account advises every demo company.
+  await seedRiskDemo(namespaces, orgs, users[2].id);
 
   // Step 3.5: Create profiles and assign to users
   console.log('\n👤 Creating profiles and assigning to users...');
@@ -219,7 +224,7 @@ async function seed(orm: SeedOrm) {
   console.log('\n✅ Seed completed successfully!\n');
   console.log('📊 Summary:');
   console.log(`  • Organizations: ${orgs.length}`);
-  console.log(`  • Users: ${users.length}`);
+  console.log(`  • Users: ${users.length} + 1 intervenant de plateforme`);
   console.log(`  • Profiles: ${profiles.length}`);
   console.log(`  • Posts: ~${users.length * 10}`);
   console.log(`  • Comments: ~${users.length * 10 * 2}`);
@@ -232,13 +237,12 @@ async function seed(orm: SeedOrm) {
   console.log(`  • Categories: ${categories.length}`);
   console.log(`  • TagCategories: ${tagCategories.length}`);
   console.log(`  • Tags: ${tagCategories.length * 10}`);
-  console.log(`\n🔐 Default password for all users: Pwd!123456`);
 }
 
 async function main() {
   const db = await createPrisma8Client(connectionString);
   try {
-    await db.transaction(async (tx) => seed(tx.orm.public));
+    await db.transaction(async (tx) => seed(tx.orm));
   } finally {
     await db.close();
   }

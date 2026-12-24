@@ -1,6 +1,6 @@
-import type { OperationArgs, OperationResult } from '../../../../prisma/src/lib/contract-types';
+import type { OperationArgs, OperationResult } from '@db/prisma/client';
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { createPrisma8Client } from '../../../../prisma/src/lib/prisma8-client';
+import { createPrisma8Client } from '@db/prisma/client';
 import { modelQueries, type Database, type ModelName } from './model-queries';
 
 const connectionString = process.env['DATABASE_URL'] || 'postgresql://postgres:password@localhost:5432/postgres';

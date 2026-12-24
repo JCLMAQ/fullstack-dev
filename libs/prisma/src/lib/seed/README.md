@@ -1,115 +1,62 @@
-# Seed Complet avec Faker
+# Données de démonstration Faker et Risk-Mgt
 
-Ce dossier contient les factories et scripts pour générer un ensemble de données de test complet avec Faker.
+Les deux scripts alimentent le contrat Prisma commun dans une transaction.
+Utiliser une **base de développement ou de test vide** indiquée par
+`DATABASE_URL`, avec les migrations du dépôt appliquées. Les scénarios créent
+des comptes, des rôles et des permissions de démonstration. Les noms et les
+courriels de certains comptes sont fixes. Choisir un seul scénario par base.
 
-## 📋 Contenu du seed
+## Lancement depuis la racine
 
-Le seed `seed-complete.ts` génère:
+Sur une base PostgreSQL neuve, lancer `pnpm run start:prisma` une fois pour
+générer le contrat et appliquer les migrations. Le démarrage de Docker seul
+laisse la base sans tables. Chaque commande de seed vérifie le contrat avant
+d'exécuter le script et s'arrête si le schéma manque ou diffère.
 
-- **3 organisations** (TechCorp, InnovateLabs, FutureWorks)
-- **100 utilisateurs** avec:
-  - Adresses (2 par utilisateur)
-  - Téléphones (2 par utilisateur)
-  - Profils complets
-  - Hash de mot de passe sécurisé
+1. Exécuter `pnpm run seed-param` pour les langues, domaines et paramètres.
+2. Choisir `pnpm run seed-faker` pour un essai rapide ou `pnpm run seed-complete`
+   pour le jeu volumineux.
+3. Exécuter `pnpm run seed-verify`. La commande affiche les volumes et signale
+   les incohérences Risk-Mgt par un code de sortie non nul.
 
-- **1000 posts** (~10 par utilisateur)
-- **1000 todos** (~10 par utilisateur)
-- **~2500 tasks** (2-3 par todo)
-- **~400 stories** (3-5 par utilisateur)
-- **~400 images** (1 image par story)
-- **15 catégories** pour les posts
+Les deux scénarios complètent automatiquement le catalogue de
+`pnpm run risk-mgt:seed`. Cette dernière commande reste utilisable seule pour
+initialiser les modèles et permissions sans créer de comptes.
 
-### Relations
+| Données sur une base vide | seed-faker | seed-complete |
+|---|---:|---:|
+| Entreprises et organisations | 2 | 3 |
+| Comptes applicatifs | 4 | 100 |
+| Intervenant de plateforme supplémentaire | 1 | 1 |
+| Appartenances | 5 | 102 |
+| Travailleurs | 5 | 102 |
+| Structures | 18 | 27 |
+| Risques | 4 | 6 |
+| Dotations EPI | 2 | 3 |
+| Sessions de support clôturées | 2 | 3 |
+| Publications et tâches à faire (todos), chacune | 8 | 1 000 |
+| Tâches (tasks) | 16 | 2 000 à 3 000 |
 
-- **Followers/Following**: Chaque utilisateur suit 5-15 utilisateurs aléatoires
-- **Likes**: Chaque utilisateur aime 10-30 posts aléatoires
+Le scénario complet ajoute aussi profils, adresses, téléphones, commentaires,
+tags, images, abonnements et mentions « J’aime ». Les comptes applicatifs
+utilisent les identifiants de test des factories `user.ts` et `user-bulk.ts`.
+L’intervenant de plateforme ne possède ni mot de passe local ni appartenance.
 
-## 🚀 Utilisation
+## Cas à explorer
 
-### Exécuter le seed complet
+- Le premier membre interne de chaque entreprise administre celle-ci. Le
+  responsable de Liège couvre ses sous-sièges Verviers et Huy avec `SUBTREE`.
+  Un travailleur dispose de `SELF` sur ses données.
+- Le troisième compte généré est conseiller externe dans toutes les entreprises.
+  Il peut modifier les risques du sous-arbre de Verviers et consulter ceux de
+  Namur avec un rôle d’auditeur limité à cette structure. Les droits de test
+  sont décrits dans [risk-access.ts](factories/risk-access.ts).
+- À Verviers, l’atelier occupe une zone du hall A. Le risque de projection
+  est lié au meulage. Un intérimaire sans compte reçoit des lunettes de
+  protection. Le risque de chute à Namur permet de comparer les périmètres.
+- Le Super-Admin de démonstration dispose de `support.request`. Une intervention
+  en lecture seule par entreprise a été approuvée par un autre compte puis
+  clôturée. Les journaux retracent le cycle et la lecture du risque de Verviers.
 
-```bash
-pnpm run seed-complete
-```
-
-### Factories disponibles
-
-#### org-bulk.ts
-Crée 3 organisations avec domaines et emails associés.
-
-```typescript
-import { create3Orgs } from './factories/org-bulk';
-const orgs = await create3Orgs(prisma);
-```
-
-#### user-bulk.ts
-Crée des utilisateurs en masse avec adresses et téléphones.
-
-```typescript
-import { createBulkUsers } from './factories/user-bulk';
-const users = await createBulkUsers(prisma, {
-  count: 100,
-  orgsIds: orgIds,
-  addressPerUser: 2,
-  phonesPerUser: 2,
-});
-```
-
-## 📊 Statistiques générées
-
-Après exécution complète:
-- **Organizations**: 3
-- **Users**: 100
-- **Posts**: ~1000
-- **Todos**: ~1000
-- **Tasks**: ~2500
-- **Stories**: ~400
-- **Images**: ~400
-- **Followers**: ~500 relationships
-- **Post Likes**: ~1000 relationships
-
-## 🔒 Sécurité
-
-Tous les utilisateurs sont générés avec:
-- Password hash PBKDF2
-- Salt de 16 octets
-- 10 000 itérations PBKDF2-SHA512
-
-Mot de passe test: `Azerty123456789##`
-
-## 🛠 Personnalisation
-
-Vous pouvez personnaliser le nombre d'utilisateurs et de relations dans `seed-complete.ts`:
-
-```typescript
-const users = await createBulkUsers(prisma, {
-  count: 50,  // Changer le nombre d'utilisateurs
-  orgsIds: orgIds,
-  addressPerUser: 1,  // Adresses par utilisateur
-  phonesPerUser: 1,   // Téléphones par utilisateur
-});
-```
-
-Et modifier le nombre de posts, todos, stories, etc. dans les boucles:
-
-```typescript
-// 10 Posts per user
-for (let postIdx = 0; postIdx < 10; postIdx++) { ... }
-
-// 10 Todos per user
-for (let todoIdx = 0; todoIdx < 10; todoIdx++) { ... }
-```
-
-## 📝 Notes
-
-- Le seed utilise les factories existantes (`post.ts`, `todo.ts`, `task.ts`, `story.ts`, etc.)
-- Les données sont générées avec `@faker-js/faker` pour plus de réalisme
-- Les images et stories sont créées avec les factories existantes
-- Les relations de followers et likes sont créées avec gestion des doublons
-
-## 🔗 Dépendances
-
-- `@faker-js/faker`: Génération de données réalistes
-- `@prisma/orm-postgres`: Runtime Prisma 8 pour PostgreSQL
-- `crypto`: Hashing des mots de passe
+Ces scénarios alimentent les tables. Les contrôles d’accès de l’API et les
+politiques PostgreSQL restent à valider séparément.

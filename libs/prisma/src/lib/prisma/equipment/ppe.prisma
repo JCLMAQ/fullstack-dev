@@ -1,0 +1,13 @@
+// use prisma-8
+namespace equipment {
+  model PPE {
+    id          String               @id @onCreate(uuid())
+    companyId   String
+    company     organization.Company @relation(fields: [companyId], references: [id])
+    equipmentId String
+    equipment   equipment.Equipment  @relation(fields: [companyId, equipmentId], references: [companyId, id])
+
+    @@unique([companyId, equipmentId])
+    @@unique([companyId, id])
+  }
+}
