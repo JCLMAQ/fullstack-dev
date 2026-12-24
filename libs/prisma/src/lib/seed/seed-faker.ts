@@ -1,6 +1,6 @@
 import { createPrisma8Client } from '../prisma8-client';
 import type { SeedNamespaces } from './seed-orm';
-import { seedRiskDemo } from './factories/risk-demo';
+import { seedEntrepriseMgtDemo } from './factories/entreprise-mgt-demo';
 import { createAppEmailDomain } from './factories/appemaildomain';
 import { createCategories } from './factories/category';
 import { createGroup } from './factories/group';
@@ -30,7 +30,7 @@ async function seed(namespaces: SeedNamespaces) {
   const users = await create4Users(orm, orgs);
 
   // The third generated account advises every demo company.
-  await seedRiskDemo(namespaces, orgs, users[2].id);
+  await seedEntrepriseMgtDemo(namespaces, orgs, users[2].id);
 
   // Create Categories for Post
   await createCategories(10, orm);

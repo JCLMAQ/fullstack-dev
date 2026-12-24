@@ -71,7 +71,7 @@ function missing<T extends { code: string }>(
   return catalog.filter((row) => !known.has(row.code));
 }
 
-export async function seedRiskCatalog(orm: SeedNamespaces) {
+export async function seedEntrepriseMgtCatalog(orm: SeedNamespaces) {
   const roles = missing(platformRoles, await orm.platform.PlatformRole.all());
   const models = missing(templates, await orm.iam.RoleTemplate.all());
   const actions = missing(permissions, await orm.iam.Permission.all());

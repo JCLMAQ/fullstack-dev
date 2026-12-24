@@ -1,0 +1,141 @@
+// use prisma-8
+namespace public {
+  native_enum TaskState {
+    CREATION = "CREATION"
+    STANDBY = "STANDBY"
+    RUNNING = "RUNNING"
+    DONE = "DONE"
+  }
+
+  native_enum TodoState {
+    CREATION = "CREATION"
+    STANDBY = "STANDBY"
+    RUNNING = "RUNNING"
+    DONE = "DONE"
+  }
+
+  model Todo {
+    id          String                        @id @onCreate(uuid(7))
+    numSeq      Int                           @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean                       @default(true)
+    isDeleted   Int                           @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    isPublic    Boolean                       @default(false)
+    ownerId     String
+    orgId       String?
+    orderTodo   Int
+    title       String
+    content     String?
+    todoState   pg.enum(TodoState)            @default("CREATION")
+    mainTodoId  String?                       @map("mainTodo")
+    groups      Group[]
+    Tags        TagValue[]
+    Tasks       Task[]
+    Users       UserTodoLink[]
+    owner       User                          @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    org         Organization?                 @relation(fields: [orgId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    mainTodo    Todo?                         @relation(name: "Todo_mainTodo", fields: [mainTodoId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    SubTodos    Todo[]                        @relation(name: "Todo_mainTodo")
+  }
+
+  model UserTodoLink {
+    userId     String
+    todoId     String
+    isAuthor   Boolean                      @default(true)
+    isAssigned Boolean                      @default(true)
+    createdAt  DateTime(storage: timestamp) @default(now()) @onCreate(now())
+    updatedAt  DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+    comment    String
+    user       User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    todo       Todo                         @relation(fields: [todoId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+    @@id([userId, todoId])
+  }
+
+  model Task {
+    id          String                        @id @onCreate(uuid(7))
+    numSeq      Int                           @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean                       @default(true)
+    isDeleted   Int                           @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    isPublic    Boolean                       @default(false)
+    ownerId     String
+    orgId       String?
+    orderTask   Int
+    title       String
+    content     String?
+    taskState   pg.enum(TaskState)            @default("CREATION")
+    mainTaskId  String?                       @map("mainTask")
+    todoId      String?
+    groups      Group[]
+    Tags        TagValue[]
+    Users       UserTaskLink[]
+    owner       User                          @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    org         Organization?                 @relation(fields: [orgId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    mainTask    Task?                         @relation(name: "Task_mainTask", fields: [mainTaskId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    todo        Todo?                         @relation(fields: [todoId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    SubTasks    Task[]                        @relation(name: "Task_mainTask")
+  }
+
+  model UserTaskLink {
+    userId     String
+    taskId     String
+    isAuthor   Boolean                      @default(true)
+    isAssigned Boolean                      @default(true)
+    createdAt  DateTime(storage: timestamp) @default(now()) @onCreate(now())
+    updatedAt  DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+    comment    String
+    user       User                         @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+    task       Task                         @relation(fields: [taskId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+
+    @@id([userId, taskId])
+  }
+
+  model GroupToTask {
+    A     Int
+    B     String
+    group Group  @relation(fields: [A], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "_GroupToTask_AB_pkey")
+    task  Task   @relation(fields: [B], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([A, B], map: "_GroupToTask_AB_pkey")
+    @@index([B], map: "_GroupToTask_B_index")
+    @@map("_GroupToTask")
+  }
+
+  model GroupToTodo {
+    A     Int
+    B     String
+    group Group  @relation(fields: [A], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "_GroupToTodo_AB_pkey")
+    todo  Todo   @relation(fields: [B], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([A, B], map: "_GroupToTodo_AB_pkey")
+    @@index([B], map: "_GroupToTodo_B_index")
+    @@map("_GroupToTodo")
+  }
+
+  model TaskTags {
+    A        Int
+    B        String
+    tagValue TagValue @relation(fields: [A], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "_TaskTags_AB_pkey")
+    task     Task     @relation(fields: [B], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([A, B], map: "_TaskTags_AB_pkey")
+    @@index([B], map: "_TaskTags_B_index")
+    @@map("_TaskTags")
+  }
+
+  model TodoTags {
+    A        Int
+    B        String
+    tagValue TagValue @relation(fields: [A], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "_TodoTags_AB_pkey")
+    todo     Todo     @relation(fields: [B], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([A, B], map: "_TodoTags_AB_pkey")
+    @@index([B], map: "_TodoTags_B_index")
+    @@map("_TodoTags")
+  }
+}

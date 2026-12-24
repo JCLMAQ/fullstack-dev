@@ -66,8 +66,9 @@ dans `basedev-dev-postgres-3000`. Pour les reprendre, exporter la base depuis
 PostgreSQL 18 puis restaurer la sauvegarde dans PostgreSQL 19 avant de lancer
 les migrations du projet.
 
-Le serveur utilise un contrat commun pour `libs/prisma/src/lib/prisma/schema.prisma`
-et les neuf domaines [Risk-Mgt](libs/prisma/RISK-MGT.md).
+Le serveur charge un [contrat Prisma commun](libs/prisma/README.md) depuis
+`libs/prisma/src/lib/prisma/`. Il réunit le schéma `public` et les neuf domaines
+[Entreprise-Mgt](libs/prisma/ENTREPRISE-MGT.md).
 Les versions de la CLI et de `@prisma/orm-postgres` sont épinglées dans
 `package.json`. Elles ont des numéros de préversion distincts.
 

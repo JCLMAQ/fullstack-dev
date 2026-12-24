@@ -1,13 +1,14 @@
-# Risk-Mgt
+# Entreprise-Mgt
 
-Risk-Mgt partage le contrat Prisma 8, la connexion et les migrations du serveur.
+Entreprise-Mgt partage le contrat Prisma 8, la connexion et les migrations du serveur.
 Les neuf domaines de la [structure de gestion entreprise](https://chatgpt.com/share/6b2cea60-ede4-83eb-b9c9-b48a48c6adab)
 ont chacun un répertoire sous [src/lib/prisma](./src/lib/prisma), à côté du
-fichier commun `schema.prisma`. Chaque fichier d’un domaine déclare un modèle.
+fichier commun `schema.prisma` et du [schéma public](./src/lib/prisma/public).
+Chaque fichier d’un domaine Entreprise-Mgt déclare un modèle.
 Conserver la directive `// use prisma-8` en première ligne. Les énumérations
 se déclarent avant le bloc `namespace`.
 
-Depuis la racine, `pnpm run risk-mgt:check` régénère le contrat commun et
+Depuis la racine, `pnpm run entreprise-mgt:check` régénère le contrat commun et
 lance les tests hors ligne. Dans NestJS, `await prismaClientService.getPrisma8()`
 donne accès aux collections telles que `db.orm.iam.Membership` et
 `db.orm.organization.Company`. L’adaptateur HTTP générique reste limité à
@@ -15,13 +16,13 @@ donne accès aux collections telles que `db.orm.iam.Membership` et
 
 ## Initialisation et rattachement
 
-Une fois la migration appliquée, la commande facultative `pnpm run risk-mgt:seed`
+Une fois la migration appliquée, la commande facultative `pnpm run entreprise-mgt:seed`
 ajoute les entrées absentes du catalogue dans la base de `DATABASE_URL`.
 Elle crée six rôles de plateforme, neuf modèles de rôles locaux et dix-huit
 permissions d’entreprise. Elle ne modifie aucun profil existant et ne crée
 aucune attribution ni association entre rôle et permission.
 
-La migration crée les tables vides. Pour activer Risk-Mgt pour une organisation,
+La migration crée les tables vides. Pour activer Entreprise-Mgt pour une organisation,
 créer une ligne `organization.Company` avec son identifiant `public.Organization.id`,
 un code unique et sa raison sociale (`legalName`). Le nom d’affichage et les
 coordonnées restent sur l’organisation. L’entreprise porte aussi le nom commercial,
@@ -33,13 +34,13 @@ Les types de structure sont configurables par entreprise, par exemple
 décrits dans `HierarchyRule`. Leur application relève du service de déplacement.
 
 Les appartenances et les rôles sont explicites. Ni `Organization.Members` ni
-`User.Roles` ne confèrent de droits Risk-Mgt par cette migration. Les relations
+`User.Roles` ne confèrent de droits Entreprise-Mgt par cette migration. Les relations
 aux comptes ciblent `public.User.id`. L’authentification, les états du compte
 et la langue restent portés par `User`, `UserSecret` et `Language`.
 Pour connaître la dernière connexion, le service devra enregistrer les connexions
 réussies dans `audit.AccessLog` puis lire la plus récente pour le compte.
 Dans les exports TypeScript, `CompanyRole` désigne `iam.Role`, `Role` conserve
-son sens historique et `AccessScope` décrit les périmètres Risk-Mgt.
+son sens historique et `AccessScope` décrit les périmètres Entreprise-Mgt.
 
 ## Relations
 

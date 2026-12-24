@@ -1,0 +1,100 @@
+// use prisma-8
+namespace public {
+  model Language {
+    id            Int            @id @default(autoincrement())
+    code          String // e.g., "en", "es", "fr"
+    name          String // e.g., "English", "Spanish"
+    tagTranslates TagTranslate[]
+    translations  Translation[]
+    users         User[]
+
+    @@index([code], map: "Language_code_key", unique: true)
+  }
+
+  model Word { // Slug of the word/phrase/sentence/idiom
+    id           Int                           @id @default(autoincrement())
+    createdAt    DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt    DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published    Boolean?                      @default(false)
+    isPublic     Boolean?                      @default(true)
+    isDeleted    Int?                          @default(0)
+    isDeletedDT  DateTime(storage: timestamp)?
+    slug         String // A unique identifier like "apple-fruit"
+    type         pg.enum(DictioEntryType)      @default("WORD")
+    translations Translation[]
+
+    @@index([slug], map: "Word_slug_key", unique: true)
+  }
+
+  model Translation { // The actual translation of the word/phrase/sentence/idiom in a specific language
+    id         Int      @id @default(autoincrement())
+    text       String // The word in the specific language - Can be "Apple" or "The apple is on the table."
+    definition String? // Optional definition/description
+    wordId     Int
+    languageId Int
+    word       Word     @relation(fields: [wordId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "Translation_wordId_languageId_key")
+    language   Language @relation(fields: [languageId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+    @@index([wordId, languageId], map: "Translation_wordId_languageId_key", unique: true)
+  }
+
+  native_enum DictioEntryType {
+    WORD = "WORD"
+    PHRASE = "PHRASE"
+    SENTENCE = "SENTENCE"
+    IDIOM = "IDIOM"
+    TAG = "TAG"
+  }
+
+  model TagValue {
+    id              Int                           @id @default(autoincrement())
+    createdAt       DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt       DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published       Boolean                       @default(true)
+    isPublic        Boolean                       @default(true)
+    isDeleted       Int                           @default(0)
+    isDeletedDT     DateTime(storage: timestamp)?
+    name            String
+    position        Int                           @default(0) // Position in the list of tags  value for ordering
+    color           String? // Optional color code for UI representation
+    tagCategoriesId Int
+    mainTagId       Int?                          @map("mainTag")
+    Files           File[]
+    Groups          Group[]
+    Posts           Post[]
+    tagTranslates   TagTranslate[]
+    Tasks           Task[]
+    Todos           Todo[]
+    tagCategories   TagCategories                 @relation(fields: [tagCategoriesId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+    mainTag         TagValue?                     @relation(name: "TagValue_mainTag", fields: [mainTagId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    SubTags         TagValue[]                    @relation(name: "TagValue_mainTag")
+
+    @@index([name], map: "TagValue_name_key", unique: true)
+  }
+
+  model TagCategories {
+    id          Int                           @id @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean                       @default(true)
+    isPublic    Boolean                       @default(true)
+    isDeleted   Int                           @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    modelName   String
+    description String?
+    recordId    String
+    TagValues   TagValue[]
+  }
+
+  model TagTranslate { // Use TAG type in Word model
+    id          Int                          @id @default(autoincrement())
+    createdAt   DateTime(storage: timestamp) @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp) @default(now()) @onCreate(now()) @onUpdate(now())
+    languageId  Int
+    translation String
+    tagId       Int
+    description String?
+    language    Language                     @relation(fields: [languageId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+    tagValue    TagValue                     @relation(fields: [tagId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+  }
+}

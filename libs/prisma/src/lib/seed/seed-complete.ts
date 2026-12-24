@@ -1,6 +1,6 @@
 import { createPrisma8Client } from '../prisma8-client';
 import type { SeedNamespaces } from './seed-orm';
-import { seedRiskDemo } from './factories/risk-demo';
+import { seedEntrepriseMgtDemo } from './factories/entreprise-mgt-demo';
 import { faker } from '@faker-js/faker';
 import { createAppEmailDomain } from './factories/appemaildomain';
 import { createCategories } from './factories/category';
@@ -58,7 +58,7 @@ async function seed(namespaces: SeedNamespaces) {
   });
 
   // The third generated account advises every demo company.
-  await seedRiskDemo(namespaces, orgs, users[2].id);
+  await seedEntrepriseMgtDemo(namespaces, orgs, users[2].id);
 
   // Step 3.5: Create profiles and assign to users
   console.log('\n👤 Creating profiles and assigning to users...');

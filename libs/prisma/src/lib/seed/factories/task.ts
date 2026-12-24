@@ -1,33 +1,6 @@
 import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import type {
-  Organization,
-  Prisma,
-  Todo,
-  User,
-} from '../../../index';
-
-export const dataTask = (
-  i: number,
-  user: Pick<User, 'id'>,
-  organization: Pick<Organization, 'id'>,
-): Prisma.TaskCreateInput => {
-  const content = faker.lorem.paragraph();
-  const title = 'task ' + i.toString();
-  const published = faker.datatype.boolean();
-  const orderTask = faker.number.int(100);
-  // const createdAt = faker.date.recent(15).toISOString();
-  const dataTask = {
-    content,
-    title,
-    published,
-    orderTask,
-    org: { connect: { id: organization.id } },
-    owner: { connect: { id: user.id } },
-  };
-
-  return dataTask;
-};
+import type { Organization, Todo, User } from '../../../index';
 
 export const createTask = async (
   iOrg: number,

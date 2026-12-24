@@ -1,27 +1,6 @@
 import type { SeedOrm } from '../seed-orm';
 import { faker } from '@faker-js/faker';
-import type { Organization, Prisma, User } from '../../../index';
-
-export const dataGroup = (
-  user: Pick<User, 'id'>,
-  organization: Pick<Organization, 'id'>,
-): Prisma.GroupCreateInput => {
-  const description = faker.lorem.paragraph();
-  const name = faker.lorem.sentence(5);
-  const isActiv = faker.date.recent({});
-  const orderGroup = faker.number.int(100);
-  // const created_at = faker.date.recent({15}).toISOString();
-
-  return {
-    description,
-    name,
-    isActiv,
-    orderGroup,
-    org: { connect: { id: organization.id } },
-    owner: { connect: { id: user.id } },
-    Members: { connect: { id: user.id } },
-  };
-};
+import type { Organization, User } from '../../../index';
 
 export const createGroup = async (
   i: number,

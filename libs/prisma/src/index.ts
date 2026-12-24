@@ -3,4 +3,4 @@ export * from './lib/contract-enums';
 export type * from './lib/contract-types';
 export * from './lib/contract-dtos';
 export * as Prisma from './lib/contract-dtos';
-export * from './lib/modelsWithRealations';
+export * from './lib/modelsWithRelations';

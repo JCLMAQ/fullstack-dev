@@ -96,7 +96,7 @@ async function verifySeed() {
     ).aggregate((a) => ({ total: a.count() }));
     console.log(`  ✓ Tasks with UserTaskLinks: ${tasksWithLinks}/${taskCount}`);
 
-    await verifyRiskDemo(db.orm);
+    await verifyEntrepriseMgtDemo(db.orm);
 
     console.log('✅ Vérification complète!\n');
   } finally {
@@ -109,7 +109,7 @@ verifySeed().catch((error: unknown) => {
   process.exitCode = 1;
 });
 
-async function verifyRiskDemo(orm: SeedNamespaces) {
+async function verifyEntrepriseMgtDemo(orm: SeedNamespaces) {
   const { organization, iam, hr, safety, equipment, platform, audit } = orm;
   const companies = await organization.Company.where((c) =>
     c.code.like('DEMO-%'),

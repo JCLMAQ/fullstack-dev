@@ -1,0 +1,130 @@
+// use prisma-8
+namespace public {
+  model Post {
+    id          String                        @id @onCreate(uuid(7))
+    numSeq      Int                           @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean                       @default(true)
+    isDeleted   Int                           @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    isPublic    Boolean                       @default(false)
+    ownerId     String
+    orgId       String?
+    orderPost   Int?
+    title       String
+    content     String?
+    Categories  Category[]
+    Comments    Comment[]
+    Files       File[]
+    groups      Group[]
+    Images      Image[]
+    LikedBys    UserPostLikeLink[]
+    Tags        TagValue[]
+    owner       User                          @relation(fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    org         Organization?                 @relation(fields: [orgId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+  }
+
+  model Category {
+    id            String                        @id @onCreate(uuid(7))
+    numSeq        Int                           @default(autoincrement())
+    createdAt     DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt     DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published     Boolean?                      @default(false)
+    isPublic      Boolean?                      @default(true)
+    isDeleted     Int?                          @default(0)
+    isDeletedDT   DateTime(storage: timestamp)?
+    orderCategory Int
+    name          String
+    Posts         Post[]
+  }
+
+  model Comment {
+    id           String                        @id @onCreate(uuid(7))
+    numSeq       Int                           @default(autoincrement())
+    createdAt    DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt    DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published    Boolean?                      @default(false)
+    isPublic     Boolean?                      @default(true)
+    isDeleted    Int?                          @default(0)
+    isDeletedDT  DateTime(storage: timestamp)?
+    orderComment Int
+    content      String?
+    postId       String
+    authorId     String
+    Files        File[]
+    post         Post                          @relation(fields: [postId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    author       User                          @relation(fields: [authorId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+  }
+
+  model UserFollowerLink {
+    user_id     String
+    follower_id String
+    createdAt   DateTime(storage: timestamp) @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp) @default(now()) @onCreate(now()) @onUpdate(now())
+    user        User                         @relation(name: "UserFollowerLink_user", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+    follower    User                         @relation(name: "UserFollowerLink_follower", fields: [follower_id], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+
+    @@id([user_id, follower_id])
+  }
+
+  model UserPostLikeLink {
+    user_id   String
+    post_id   String
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now())
+    updatedAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @onUpdate(now())
+    user      User                         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+    post      Post                         @relation(fields: [post_id], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+    @@id([user_id, post_id])
+  }
+
+  model Story {
+    id          String                        @id @onCreate(uuid(7))
+    numSeq      Int                           @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean?                      @default(false)
+    isPublic    Boolean?                      @default(true)
+    isDeleted   Int?                          @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    caption     String
+    user_id     String
+    Files       File[]
+    Images      Image[]
+    user        User                          @relation(fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+  }
+
+  model GroupToPost {
+    A     Int
+    B     String
+    group Group  @relation(fields: [A], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "_GroupToPost_AB_pkey")
+    post  Post   @relation(fields: [B], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([A, B], map: "_GroupToPost_AB_pkey")
+    @@index([B], map: "_GroupToPost_B_index")
+    @@map("_GroupToPost")
+  }
+
+  model PostsCategory {
+    A        String
+    B        String
+    category Category @relation(fields: [A], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "_PostsCategory_AB_pkey")
+    post     Post     @relation(fields: [B], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([A, B], map: "_PostsCategory_AB_pkey")
+    @@index([B], map: "_PostsCategory_B_index")
+    @@map("_PostsCategory")
+  }
+
+  model PostTags {
+    A        String
+    B        Int
+    post     Post     @relation(fields: [A], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "_PostTags_AB_pkey")
+    tagValue TagValue @relation(fields: [B], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([A, B], map: "_PostTags_AB_pkey")
+    @@index([B], map: "_PostTags_B_index")
+    @@map("_PostTags")
+  }
+}

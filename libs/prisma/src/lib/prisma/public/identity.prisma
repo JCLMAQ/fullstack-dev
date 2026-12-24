@@ -1,0 +1,283 @@
+// use prisma-8
+namespace public {
+  native_enum Gender {
+    MALE = "MALE"
+    FEMELE = "FEMELE"
+    UNKNOWN = "UNKNOWN"
+    NONE = "NONE"
+  }
+
+  native_enum Title {
+    Mr = "Mr"
+    Mme = "Mme"
+    Dct = "Dct"
+  }
+
+  native_enum Position {
+    Manager = "Manager"
+    Member = "Member"
+    Individual = "Individual"
+    Secretary = "Secretary"
+  }
+
+  native_enum PhoneType {
+    Mobile = "Mobile"
+    Home = "Home"
+    Work = "Work"
+    Organisation = "Organisation"
+    Other = "Other"
+  }
+
+  native_enum AddressType {
+    Home = "Home"
+    Work = "Work"
+    Organisation = "Organisation"
+    Other = "Other"
+  }
+
+  native_enum Role {
+    GUEST = "GUEST"
+    USER = "USER"
+    ADMIN = "ADMIN"
+    SUPERADMIN = "SUPERADMIN"
+    REGULAR = "REGULAR"
+  }
+
+  native_enum PermissionClaim {
+    CreateCoffee = "CreateCoffee"
+    UpdateCoffee = "UpdateCoffee"
+    DeleteCoffee = "DeleteCoffee"
+  }
+
+  native_enum TokenType {
+    EMAIL = "EMAIL"
+    API = "API"
+    FORGOT = "FORGOT"
+    ACCOUNT = "ACCOUNT"
+    REFREZH = "REFREZH"
+  }
+
+  model User {
+    id                    String                        @id @onCreate(uuid(7))
+    numSeq                Int                           @default(autoincrement())
+    createdAt             DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt             DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published             Boolean?                      @default(false)
+    isPublic              Boolean?                      @default(true)
+    isDeleted             Int?                          @default(0)
+    isDeletedDT           DateTime(storage: timestamp)?
+    email                 String
+    lastName              String?
+    firstName             String?
+    title                 pg.enum(Title)?
+    nickName              String?
+    Gender                pg.enum(Gender)?              @default("UNKNOWN")
+    social                Json?
+    languageId            Int?
+    photoUrl              String?
+    dateOfBirth           DateTime(storage: timestamp)?
+    hasEmergencyContact   Boolean                       @default(false)
+    emergencyContactName  String?
+    emergencyContactPhone String?
+    position              pg.enum(Position)?            @default("Individual")
+    preference            Json?
+    jobTitle              String?
+    isValidated           DateTime(storage: timestamp)?
+    isSuspended           DateTime(storage: timestamp)?
+    managerId             String?
+    Roles                 pg.enum(Role)?[]?
+    Permissions           pg.enum(PermissionClaim)?[]?
+    isTfaEnable           Boolean                       @default(false)
+    tfaSecret             String?
+    passWordFaker         String?
+    groupId               Int?
+    Address               Address[]
+    ApiKeys               ApiKey[]
+    ChangesLogs           ChangesTracking[]
+    Comments              Comment[]
+    Orgs                  Organization[]
+    Phones                Phone[]
+    Posts                 Post[]
+    posts_liked           UserPostLikeLink[]
+    Profiles              Profile[]
+    Stories               Story[]
+    Tasks                 UserTaskLink[]
+    TasksAuthor           Task[]
+    Todo                  UserTodoLink[]
+    TodosAuthor           Todo[]
+    Tokens                Token[]
+    userSecret            UserSecret?
+    Language              Language?                     @relation(fields: [languageId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    manager               User?                         @relation(name: "User_manager", fields: [managerId], references: [id], onDelete: NoAction, onUpdate: NoAction, index: false)
+    group                 Group?                        @relation(name: "User_group", fields: [groupId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    Followers             UserFollowerLink[]            @relation(name: "UserFollowerLink_user")
+    Followings            UserFollowerLink[]            @relation(name: "UserFollowerLink_follower")
+    Groups                Group[]                       @relation(name: "Group_owner")
+    ownedFiles            File[]                        @relation(name: "File_owner")
+    profileFiles          File[]                        @relation(name: "File_profileUser")
+    profileImages         Image[]                       @relation(name: "Image_profileUser")
+    Team                  User[]                        @relation(name: "User_manager")
+    uploadedFiles         File[]                        @relation(name: "File_uploadedBy")
+    uploadedImages        Image[]                       @relation(name: "Image_uploadedBy")
+
+    @@index([email], map: "User_email_key", unique: true)
+  }
+
+  model Phone {
+    id          Int                          @id @default(autoincrement())
+    createdAt   DateTime(storage: timestamp) @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp) @default(now()) @onCreate(now()) @onUpdate(now())
+    userId      String
+    countryCode String
+    countryIso  String
+    number      String
+    extension   String?
+    phoneType   pg.enum(PhoneType)?          @default("Mobile")
+    isPrimary   Boolean                      @default(false)
+    user        User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+  }
+
+  model Address {
+    id          Int                          @id @default(autoincrement())
+    createdAt   DateTime(storage: timestamp) @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp) @default(now()) @onCreate(now()) @onUpdate(now())
+    userId      String
+    street      String
+    buildingNum String
+    aptNum      String
+    city        String
+    state       String
+    zipCode     String
+    country     String
+    countryIso  String
+    addressType pg.enum(AddressType)?        @default("Home")
+    isPrimary   Boolean                      @default(false)
+    user        User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+  }
+
+  model UserSecret {
+    id        Int                          @id @default(autoincrement())
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now())
+    updatedAt DateTime(storage: timestamp) @default(now()) @onCreate(now()) @onUpdate(now())
+    userId    String
+    pwdHash   String?
+    salt      String?
+    isAdmin   Boolean?                     @default(false)
+    user      User                         @relation(fields: [userId], references: [email], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([userId], map: "UserSecret_userId_key", unique: true)
+  }
+
+  model Profile {
+    id           Int                           @id @default(autoincrement())
+    createdAt    DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt    DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published    Boolean                       @default(true)
+    isPublic     Boolean                       @default(true)
+    isDeleted    Int                           @default(0)
+    isDeletedDT  DateTime(storage: timestamp)?
+    orderProfile Int
+    bio          String
+    Users        User[]
+  }
+
+  model RefreshToken {
+    id          Int                           @id @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean                       @default(true)
+    isPublic    Boolean                       @default(true)
+    isDeleted   Int                           @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    userId      String
+    tokenId     String
+
+    @@index([userId], map: "RefreshToken_userId_key", unique: true)
+    @@index([tokenId], map: "RefreshToken_tokenId_key", unique: true)
+  }
+
+  model ApiKey {
+    id          Int                           @id @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean                       @default(true)
+    isPublic    Boolean                       @default(true)
+    isDeleted   Int                           @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    key         String
+    uuid        String
+    userId      String
+    Scopes      Scope[]
+    user        User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+  }
+
+  model Scope {
+    id          Int                           @id @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean                       @default(true)
+    isPublic    Boolean                       @default(true)
+    isDeleted   Int                           @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    scope       String
+    ApiKey      ApiKey[]
+  }
+
+  model Token {
+    id          Int                           @id @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean                       @default(true)
+    isPublic    Boolean                       @default(true)
+    isDeleted   Int                           @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    tokenId     String?
+    type        pg.enum(TokenType)
+    emailToken  String?
+    valid       Boolean                       @default(true)
+    expiration  DateTime(storage: timestamp)
+    userId      String
+    user        User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, index: false)
+
+    @@index([tokenId], map: "Token_tokenId_key", unique: true)
+    @@index([emailToken], map: "Token_emailToken_key", unique: true)
+  }
+
+  model AccountValidation {
+    id          String                        @id @onCreate(uuid(7))
+    numSeq      Int                           @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean?                      @default(false)
+    isPublic    Boolean?                      @default(true)
+    isDeleted   Int?                          @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    isValidated Boolean                       @default(false)
+    emailToken  String
+    timeStamp   DateTime(storage: timestamp)
+
+    @@index([emailToken], map: "AccountValidation_emailToken_key", unique: true)
+  }
+
+  model UsersProfiles {
+    A       Int
+    B       String
+    profile Profile @relation(fields: [A], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "_UsersProfiles_AB_pkey")
+    user    User    @relation(fields: [B], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([A, B], map: "_UsersProfiles_AB_pkey")
+    @@index([B], map: "_UsersProfiles_B_index")
+    @@map("_UsersProfiles")
+  }
+
+  model apikeysscopes {
+    A      Int
+    B      Int
+    apiKey ApiKey @relation(fields: [A], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "_apikeysscopes_AB_pkey")
+    scope  Scope  @relation(fields: [B], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([A, B], map: "_apikeysscopes_AB_pkey")
+    @@index([B], map: "_apikeysscopes_B_index")
+    @@map("_apikeysscopes")
+  }
+}

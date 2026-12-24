@@ -1,7 +1,7 @@
 import type { SeedNamespaces } from '../seed-orm';
-import { seedRiskCatalog } from './risk-catalog';
-import { createWorkplace } from './risk-workplace';
-import { createCompanyAccess } from './risk-access';
+import { seedEntrepriseMgtCatalog } from './entreprise-mgt-catalog';
+import { createWorkplace } from './entreprise-mgt-workplace';
+import { createCompanyAccess } from './entreprise-mgt-access';
 
 async function createSupportHistory(
   orm: SeedNamespaces,
@@ -35,7 +35,7 @@ async function createSupportHistory(
     endedAt: at(39),
     expiresAt: at(16),
     ipAddress: '192.0.2.1',
-    userAgent: 'Risk-Mgt Demo',
+    userAgent: 'Entreprise-Mgt Demo',
   });
   const link = { companyId, sessionId: session.id };
   const permission = await orm.iam.Permission.where({
@@ -71,12 +71,12 @@ async function createSupportHistory(
   });
 }
 
-export async function seedRiskDemo(
+export async function seedEntrepriseMgtDemo(
   orm: SeedNamespaces,
   orgs: readonly { id: string; name: string }[],
   externalId: string,
 ) {
-  await seedRiskCatalog(orm);
+  await seedEntrepriseMgtCatalog(orm);
   const { reference, platform } = orm;
   const country =
     (await reference.Country.where({ code: 'BE' }).first()) ??
@@ -143,6 +143,6 @@ export async function seedRiskDemo(
       workplace.riskId,
       workplace.verviersId,
     );
-    console.log('Risk-Mgt', org.name, memberCount, 'membres');
+    console.log('Entreprise-Mgt', org.name, memberCount, 'membres');
   }
 }

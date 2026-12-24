@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { SeedNamespaces } from '../seed-orm';
 import type { AccessScope } from '../../contract-enums';
-import type { createWorkplace } from './risk-workplace';
+import type { createWorkplace } from './entreprise-mgt-workplace';
 
 const rights = {
   COMPANY_ADMIN: [

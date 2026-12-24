@@ -1,0 +1,168 @@
+// use prisma-8
+namespace public {
+  model Organization {
+    id           String                        @id @onCreate(uuid(7))
+    numSeq       Int                           @default(autoincrement())
+    createdAt    DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt    DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published    Boolean?                      @default(false)
+    isPublic     Boolean?                      @default(true)
+    isDeleted    Int?                          @default(0)
+    isDeletedDT  DateTime(storage: timestamp)?
+    name         String
+    description  String?
+    address      Json?
+    emailITAdmin String
+    webSite      String?
+    mainOrgId    String?
+    Files        File[]
+    Groups       Group[]
+    Images       Image[]
+    Members      User[]
+    OrgDomains   OrgDomain[]
+    OrgEmails    OrgEmail[]
+    Posts        Post[]
+    Tasks        Task[]
+    Todos        Todo[]
+    mainOrg      Organization?                 @relation(name: "Organization_mainOrg", fields: [mainOrgId], references: [id], onDelete: NoAction, onUpdate: NoAction, index: false)
+    OrgEntity    Organization[]                @relation(name: "Organization_mainOrg")
+
+    @@index([name], map: "Organization_name_key", unique: true)
+  }
+
+  model OrgEmail {
+    id             Int                           @id @default(autoincrement())
+    createdAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt      DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published      Boolean                       @default(true)
+    isPublic       Boolean                       @default(true)
+    isDeleted      Int                           @default(0)
+    isDeletedDT    DateTime(storage: timestamp)?
+    email          String
+    description    String?
+    orgId          String
+    OrgEmailUseTos OrgEmailUseTo[]
+    org            Organization                  @relation(fields: [orgId], references: [id], onDelete: NoAction, onUpdate: NoAction, index: false)
+  }
+
+  model OrgDomain {
+    id          Int                           @id @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean                       @default(true)
+    isPublic    Boolean                       @default(true)
+    isDeleted   Int                           @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    domainName  String
+    extension   String
+    orgId       String
+    org         Organization                  @relation(fields: [orgId], references: [id], onDelete: NoAction, onUpdate: NoAction, index: false)
+  }
+
+  model Group {
+    id          Int                           @id @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean                       @default(true)
+    isPublic    Boolean                       @default(true)
+    isDeleted   Int                           @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    orderGroup  Int
+    name        String
+    description String?
+    ownerId     String
+    isActiv     DateTime(storage: timestamp)?
+    orgId       String
+    Files       File[]
+    Posts       Post[]
+    Tags        TagValue[]
+    Tasks       Task[]
+    Todos       Todo[]
+    owner       User                          @relation(name: "Group_owner", fields: [ownerId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+    org         Organization                  @relation(fields: [orgId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+    Members     User[]                        @relation(name: "User_group")
+  }
+
+  model ConfigParam {
+    id          Int                           @id @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean                       @default(true)
+    isPublic    Boolean                       @default(true)
+    isDeleted   Int                           @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    name        String
+    value       String
+    utility     String
+
+    @@index([name], map: "ConfigParam_name_key", unique: true)
+  }
+
+  model OrgEmailUseTo {
+    id          Int                           @id @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean                       @default(true)
+    isPublic    Boolean                       @default(true)
+    isDeleted   Int                           @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    useTo       String
+    isActiv     Boolean
+    emailOrgId  Int
+    emailOrg    OrgEmail                      @relation(fields: [emailOrgId], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+  }
+
+  model AppEmailDomain {
+    id          Int                           @id @default(autoincrement())
+    createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published   Boolean                       @default(true)
+    isPublic    Boolean                       @default(true)
+    isDeleted   Int                           @default(0)
+    isDeletedDT DateTime(storage: timestamp)?
+    domain      String
+    allowed     Boolean
+
+    @@index([domain], map: "AppEmailDomain_domain_key", unique: true)
+  }
+
+  model ChangesTracking {
+    id           Int                           @id @default(autoincrement())
+    createdAt    DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt    DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published    Boolean                       @default(true)
+    isPublic     Boolean                       @default(true)
+    isDeleted    Int                           @default(0)
+    isDeletedDT  DateTime(storage: timestamp)?
+    doneAt       DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    modifiedById String
+    modelName    String
+    recordId     String
+    operation    String
+    newData      Json(storage: jsonb)
+    oldData      Json(storage: jsonb)
+    modifiedBy   User                          @relation(fields: [modifiedById], references: [id], onDelete: Restrict, onUpdate: Cascade, index: false)
+  }
+
+  model OrganizationToUser {
+    A            String
+    B            String
+    organization Organization @relation(fields: [A], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "_OrganizationToUser_AB_pkey")
+    user         User         @relation(fields: [B], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([A, B], map: "_OrganizationToUser_AB_pkey")
+    @@index([B], map: "_OrganizationToUser_B_index")
+    @@map("_OrganizationToUser")
+  }
+
+  model GroupTags {
+    A        Int
+    B        Int
+    group    Group    @relation(fields: [A], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "_GroupTags_AB_pkey")
+    tagValue TagValue @relation(fields: [B], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([A, B], map: "_GroupTags_AB_pkey")
+    @@index([B], map: "_GroupTags_B_index")
+    @@map("_GroupTags")
+  }
+}

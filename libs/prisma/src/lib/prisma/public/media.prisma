@@ -1,0 +1,144 @@
+// use prisma-8
+namespace public {
+  model File {
+    id               String                        @id @onCreate(uuid())
+    numSeq           Int                           @default(autoincrement())
+    createdAt        DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt        DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published        Boolean                       @default(true)
+    isPublic         Boolean                       @default(false)
+    isDeleted        Int                           @default(0)
+    isDeletedDT      DateTime(storage: timestamp)?
+    filename         String // Current filename in storage
+    originalName     String // Original filename as uploaded
+    mimeType         String // MIME type (application/pdf, text/plain, etc.)
+    fileSize         Int // Size in bytes
+    extension        String? // File extension (.pdf, .doc, .txt, etc.)
+    encoding         String? // File encoding (UTF-8, etc.)
+    storageType      String                        @default("local") // 'local', 's3', 'azure', 'gcs', etc.
+    storagePath      String? // Path where file is stored
+    storageUrl       String? // Public URL if available
+    bucketName       String? // Bucket/container name for cloud storage
+    storageName      String? // Unique storage identifier
+    binaryData       Bytes? // File content stored as binary data in database
+    category         String? // Document category (pdf, document, spreadsheet, etc.)
+    tags             String?[]?                    @default([]) // Array of tags for categorization
+    description      String? // File description
+    version          String?                       @default("1.0") // File version
+    checksum         String? // File checksum for integrity
+    isProcessed      Boolean                       @default(false) // Whether file has been processed
+    processingStatus String?                       @default("pending") // processing, completed, failed
+    virusScanStatus  String?                       @default("pending") // clean, infected, scanning, failed
+    ocrText          String? // Extracted text content (for searchable documents)
+    isPublicDownload Boolean                       @default(false) // Whether file can be downloaded publicly
+    downloadCount    Int                           @default(0) // Number of times file was downloaded
+    lastAccessedAt   DateTime(storage: timestamp)? // Last time file was accessed
+    expiresAt        DateTime(storage: timestamp)? // Expiration date for temporary files
+    isArchived       DateTime(storage: timestamp)? // Archive timestamp
+    name             String? // Legacy name field
+    type             String? // Legacy type field
+    data             String? // Legacy data field
+    size             Int? // Legacy size field (use fileSize instead)
+    ownerId          String
+    uploadedById     String?
+    associatedId     String? // ID of associated entity
+    associationType  String? // Type of association (post, user, organization, etc.)
+    orgId            String?
+    postId           String?
+    storyId          String?
+    profileUserId    String?
+    commentId        String?
+    groups           Group[]
+    Tags             TagValue[]
+    owner            User                          @relation(name: "File_owner", fields: [ownerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    uploadedBy       User?                         @relation(name: "File_uploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    org              Organization?                 @relation(fields: [orgId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    post             Post?                         @relation(fields: [postId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    story            Story?                        @relation(fields: [storyId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    profileUser      User?                         @relation(name: "File_profileUser", fields: [profileUserId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    comment          Comment?                      @relation(fields: [commentId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+
+    @@index([storageName], map: "File_storageName_key", unique: true)
+    @@index([ownerId], map: "File_ownerId_idx")
+    @@index([uploadedById], map: "File_uploadedById_idx")
+    @@index([associatedId, associationType], map: "File_associatedId_associationType_idx")
+    @@index([orgId], map: "File_orgId_idx")
+    @@index([createdAt], map: "File_createdAt_idx")
+    @@index([mimeType], map: "File_mimeType_idx")
+    @@index([category], map: "File_category_idx")
+    @@index([isDeleted], map: "File_isDeleted_idx")
+    @@index([checksum], map: "File_checksum_idx")
+    @@index([processingStatus], map: "File_processingStatus_idx")
+    @@index([virusScanStatus], map: "File_virusScanStatus_idx")
+    @@index([tags], map: "File_tags_idx")
+  }
+
+  model Image {
+    id              String                        @id @onCreate(uuid(7))
+    numSeq          Int                           @default(autoincrement())
+    createdAt       DateTime(storage: timestamp)  @default(now()) @onCreate(now())
+    updatedAt       DateTime(storage: timestamp)  @default(now()) @onCreate(now()) @onUpdate(now())
+    published       Boolean                       @default(true)
+    isPublic        Boolean                       @default(true)
+    isDeleted       Int                           @default(0)
+    isDeletedDT     DateTime(storage: timestamp)?
+    filename        String
+    originalName    String
+    mimeType        String
+    fileSize        Int // Size in bytes
+    width           Int? // Image width in pixels
+    height          Int? // Image height in pixels
+    storageType     String                        @default("local") // "local", "s3", "cloudinary", etc.
+    storagePath     String? // Local file path or cloud storage path
+    storageUrl      String? // Public URL to access the image
+    bucketName      String? // For cloud storage (S3, GCS, etc.)
+    isProcessed     Boolean                       @default(false)
+    thumbnailUrl    String? // URL for thumbnail version
+    variants        Json? // Store different image variants (sizes, formats)
+    tags            String?[]? // Array of tags for categorization
+    altText         String? // Alt text for accessibility
+    description     String? // Image description
+    uploadedById    String?
+    associatedId    String? // ID of associated entity (Post, User, Organization, etc.)
+    associationType String? // Type of associated entity ("post", "user", "organization", etc.)
+    sequence        Int                           @default(0) // Order in a collection
+    orgId           String?
+    postId          String?
+    profileUserId   String?
+    storyId         String?
+    uploadedBy      User?                         @relation(name: "Image_uploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    org             Organization?                 @relation(fields: [orgId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+    post            Post?                         @relation(fields: [postId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    profileUser     User?                         @relation(name: "Image_profileUser", fields: [profileUserId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+    story           Story?                        @relation(fields: [storyId], references: [id], onDelete: SetNull, onUpdate: Cascade, index: false)
+
+    @@index([uploadedById], map: "Image_uploadedById_idx")
+    @@index([associatedId, associationType], map: "Image_associatedId_associationType_idx")
+    @@index([orgId], map: "Image_orgId_idx")
+    @@index([createdAt], map: "Image_createdAt_idx")
+    @@index([mimeType], map: "Image_mimeType_idx")
+    @@index([isDeleted], map: "Image_isDeleted_idx")
+  }
+
+  model FileToGroup {
+    A     String
+    B     Int
+    file  File   @relation(fields: [A], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "_FileToGroup_AB_pkey")
+    group Group  @relation(fields: [B], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([A, B], map: "_FileToGroup_AB_pkey")
+    @@index([B], map: "_FileToGroup_B_index")
+    @@map("_FileToGroup")
+  }
+
+  model FilesTags {
+    A        String
+    B        Int
+    file     File     @relation(fields: [A], references: [id], onDelete: Cascade, onUpdate: Cascade, index: "_FilesTags_AB_pkey")
+    tagValue TagValue @relation(fields: [B], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@id([A, B], map: "_FilesTags_AB_pkey")
+    @@index([B], map: "_FilesTags_B_index")
+    @@map("_FilesTags")
+  }
+}

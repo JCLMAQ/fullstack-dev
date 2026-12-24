@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "risk-mgt:check": "pnpm run prisma:generate && node --test libs/prisma/risk-mgt.test.mjs",
-    "risk-mgt:seed": "pnpm run seed:run libs/prisma/src/lib/seed/seed-risk-mgt.ts",
+    "entreprise-mgt:check": "pnpm run prisma:generate && node --test libs/prisma/entreprise-mgt.test.mjs",
+    "entreprise-mgt:seed": "pnpm run seed:run libs/prisma/src/lib/seed/seed-entreprise-mgt.ts",
     "dev:start Api and Web": "pnpm run configangular -- --environment=dev && pnpm run configproxy && pnpm run update-project-port && dotenvx run -- nx run-many -t serve --projects=nest-app,frontend/app-jcm --parallel=2",
     "start:backend:dev": "pnpm run configproxy && nx serve nest-app --watch",
     "start:backend:portless": "pkill -f 'nx serve nest-app --watch' || true; pkill -f 'portless run --name api.dev' || true; PORTLESS_BACKEND_URL=https://api.dev.localhost pnpm run configproxy && pnpm exec portless run --name api.dev --app-port 3000 --force env API_FRONTEND_URL=https://dev.localhost NX_DAEMON=false pnpm nx serve nest-app --watch",
