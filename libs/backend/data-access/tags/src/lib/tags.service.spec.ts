@@ -1,57 +1,59 @@
 import { jest } from '@jest/globals';
-import { TagWithRelations } from '@db/prisma';
-import { PrismaClientService, type ModelQueries } from '@db/prisma-client';
+import { PrismaClientService } from '@db/prisma-client';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 import { TagsService } from './tags.service';
 
 describe('TagsService', () => {
   let service: TagsService;
-  let prisma: jest.Mocked<PrismaClientService>;
-  let tagValue: jest.Mocked<Pick<ModelQueries<'TagValue'>, 'findMany' | 'count' | 'findUnique' | 'create' | 'update' | 'delete'>>;
+  const tags = {
+    where: jest.fn().mockReturnThis(),
+    include: jest.fn().mockReturnThis(),
+    select: jest.fn().mockReturnThis(),
+    first: jest.fn<() => Promise<object | null>>(),
+    updateFirst: jest.fn<() => Promise<object | null>>(),
+    all: jest.fn<() => Promise<object[]>>(),
+  };
 
-  beforeEach(() => {
-    tagValue = {
-      findMany: jest.fn(),
-      count: jest.fn(),
-      findUnique: jest.fn(),
-      create: jest.fn(),
-      update: jest.fn(),
-      delete: jest.fn(),
-    } as unknown as typeof tagValue;
-    prisma = { query: jest.fn(() => tagValue) } as unknown as jest.Mocked<PrismaClientService>;
-
-    service = new TagsService(prisma);
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    const db = { orm: { public: { TagValue: tags } } };
+    const module = await Test.createTestingModule({
+      providers: [TagsService, { provide: PrismaClientService, useValue: { db } }],
+    }).compile();
+    service = module.get(TagsService);
   });
 
-  it('throws when tag is missing', async () => {
-    tagValue.findUnique.mockResolvedValue(null);
+  it('throws when the tag is missing', async () => {
+    tags.first.mockResolvedValueOnce(null);
     await expect(service.getTagById(1)).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it('soft deletes a tag by toggling flags', async () => {
-    const existing = { id: 2, isDeleted: 0 } as TagWithRelations;
-    const deleted = { id: 2, isDeleted: 1 } as TagWithRelations;
-    tagValue.findUnique.mockResolvedValueOnce(existing);
-    tagValue.update.mockResolvedValueOnce(deleted);
+  it('counts usages separately from child tags', async () => {
+    tags.all.mockResolvedValueOnce([{ id: 1, SubTags: 9, Todos: 1, Tasks: 2, Groups: 3, Posts: 4, Files: 5 }]);
+    await expect(service.listTags({})).resolves.toEqual([{ id: 1, subTagCount: 9, usageCount: 15 }]);
+  });
 
-    const result = await service.softDeleteTag(2);
-
-    expect(tagValue.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { id: 2 },
-        data: expect.objectContaining({ isDeleted: 1 }),
-      })
-    );
-    expect(result).toBe(deleted);
+  it('soft deletes an active tag and preserves nullable file tags', async () => {
+    const deleted = { id: 2, isDeleted: 1, Files: [{ tags: null }, { tags: ['a', null] }] };
+    tags.first.mockResolvedValueOnce({ isDeleted: 0 });
+    tags.updateFirst.mockResolvedValueOnce(deleted);
+    await expect(service.softDeleteTag(2)).resolves.toEqual(deleted);
+    expect(tags.where).toHaveBeenLastCalledWith({ id: 2, isDeleted: 0 });
+    expect(tags.updateFirst).toHaveBeenCalledWith({ isDeleted: 1, isDeletedDT: expect.any(Date) });
   });
 
   it('prevents restoring a non-deleted tag', async () => {
-    const existing = { id: 3, isDeleted: 0 } as TagWithRelations;
-    tagValue.findUnique.mockResolvedValue(existing);
+    tags.first.mockResolvedValueOnce({ isDeleted: 0 });
+    await expect(service.restoreTag(3)).rejects.toBeInstanceOf(BadRequestException);
+    expect(tags.updateFirst).not.toHaveBeenCalled();
+  });
 
-    await expect(service.restoreTag(3)).rejects.toBeInstanceOf(
-      BadRequestException
-    );
-    expect(tagValue.update).not.toHaveBeenCalled();
+  it('restores a deleted tag and clears its deletion date', async () => {
+    tags.first.mockResolvedValueOnce({ isDeleted: 1 });
+    tags.updateFirst.mockResolvedValueOnce({ id: 3, isDeleted: 0, Files: [] });
+    await service.restoreTag(3);
+    expect(tags.where).toHaveBeenLastCalledWith({ id: 3, isDeleted: 1 });
+    expect(tags.updateFirst).toHaveBeenCalledWith({ isDeleted: 0, isDeletedDT: null });
   });
 });

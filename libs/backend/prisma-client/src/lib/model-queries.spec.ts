@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import { BadRequestException } from '@nestjs/common';
 import { modelWrite } from './model-query-input';
-import { modelQueries, type Database } from './model-queries';
+import { modelQueries, readPage, type Database } from './model-queries';
 
 describe('Prisma 8 dynamic model queries', () => {
   it('loads relation rows and counts while retaining the existing response DTO', async () => {
@@ -89,5 +89,36 @@ describe('Prisma 8 dynamic model queries', () => {
     }
     expect(updateFirst).toHaveBeenCalledWith({ name: 'French' });
     expect(deleteFirst).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('readPage', () => {
+  it('does not execute the projection when a cursor row is missing', async () => {
+    const Word = { where: jest.fn().mockReturnThis(), first: jest.fn(async () => null) };
+    const db = { orm: { public: { Word } } } as unknown as Database;
+    const project = jest.fn(async () => []);
+    await expect(readPage(db, 'Word', { cursor: { id: 8 } }, project)).resolves.toEqual([]);
+    expect(Word.first).toHaveBeenCalledTimes(1);
+    expect(project).not.toHaveBeenCalled();
+  });
+
+  it('reverses the SQL order and restores result order for a negative take', async () => {
+    const desc = jest.fn();
+    const Word = {
+      where: jest.fn().mockReturnThis(),
+      orderBy: jest.fn(function (this: unknown, order: (row: object, context: object) => unknown) {
+        order({ id: { desc } }, {});
+        return this;
+      }),
+      offset: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      all: jest.fn(async () => [{ id: 2 }, { id: 1 }]),
+    };
+    const db = { orm: { public: { Word } } } as unknown as Database;
+    const rows = await readPage(db, 'Word', { skip: 1, take: -2 }, (query) => query.all());
+    expect(desc).toHaveBeenCalledWith({ nulls: 'first' });
+    expect(Word.offset).toHaveBeenCalledWith(1);
+    expect(Word.limit).toHaveBeenCalledWith(2);
+    expect(rows).toEqual([{ id: 1 }, { id: 2 }]);
   });
 });

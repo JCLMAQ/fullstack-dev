@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { and } from '@prisma/orm-postgres/orm-client';
-import type { createPrisma8Client } from '@db/prisma/client';
+import type { createPrisma8Client, ListOptions } from '@db/prisma/client';
 import { atOrAfterCursor, type Condition } from './scalar-filters';
 import { integerUpdateValue } from './scalar-updates';
 import { isUniqueViolation } from './query-errors';
@@ -249,6 +249,46 @@ function required(row: Input | null, model: string): Input {
   return row;
 }
 
+async function runPage<Row>(
+  model: ModelName,
+  root: Query,
+  options: Input,
+  read: (query: Query) => PromiseLike<Row[]>,
+): Promise<Row[]> {
+  let query = filter(model, root, options['where']);
+  const take = options['take'] as number | undefined;
+  const reverse = take !== undefined && take < 0;
+  const paginated = options['cursor'] || take !== undefined || options['skip'] !== undefined;
+  const defaultOrder = paginated ? Object.fromEntries(primaryFields(model).map((key) => [key, 'asc'])) : undefined;
+  const order = directions(model, options['orderBy'] ?? defaultOrder, reverse);
+  if (options['cursor']) {
+    if (order.some((term) => term.path.length > 1 || term.count)) invalid('cursor with relation ordering');
+    uniqueCriteria(model, options['cursor']);
+    const anchor = await filter(model, root, options['cursor']).first();
+    if (!anchor) return [];
+    query = query.where((row) => atOrAfterCursor(row, anchor as Record<string, string | number | boolean | Date | null>, order));
+  }
+  query = orderRows(query, order);
+  query = applyDistinct(model, query, options['distinct']);
+  if (typeof options['skip'] === 'number') query = query.offset(options['skip']);
+  if (take !== undefined) query = query.limit(Math.abs(take));
+  const rows = await read(query);
+  return reverse ? rows.reverse() : rows;
+}
+
+type PageOptions<M extends ModelName> = Omit<ListOptions<M>, 'select' | 'include' | 'omit'>;
+type PageQuery<M extends ModelName> = Database['orm']['public'][M];
+
+// Only filtering and pagination are dynamic. Keep each service's projection typed by Prisma.
+export function readPage<M extends ModelName, Row>(
+  db: Database,
+  model: M,
+  options: PageOptions<NoInfer<M>>,
+  read: (query: PageQuery<M>) => PromiseLike<Row[]>,
+): Promise<Row[]> {
+  return runPage(model, collection(db.orm.public, model), options, (query) => read(query as unknown as PageQuery<M>));
+}
+
 export function modelQueries(model: ModelName, db: Database, transactionOrm?: Database['orm']['public']) {
   function getCollection() {
     return collection(transactionOrm ?? db.orm.public, model);
@@ -256,26 +296,8 @@ export function modelQueries(model: ModelName, db: Database, transactionOrm?: Da
 
   return {
     async findMany(options: Input = {}) {
-      const root = getCollection();
-      let query = filter(model, root, options['where']);
-      const take = options['take'] as number | undefined;
-      const reverse = take !== undefined && take < 0;
-      const paginated = options['cursor'] || take !== undefined || options['skip'] !== undefined;
-      const defaultOrder = paginated ? Object.fromEntries(primaryFields(model).map((key) => [key, 'asc'])) : undefined;
-      const order = directions(model, options['orderBy'] ?? defaultOrder, reverse);
-      if (options['cursor']) {
-        if (order.some((term) => term.path.length > 1 || term.count)) invalid('cursor with relation ordering');
-        uniqueCriteria(model, options['cursor']);
-        const anchor = await filter(model, root, options['cursor']).first();
-        if (!anchor) return [];
-        query = query.where((row) => atOrAfterCursor(row, anchor as Record<string, string | number | boolean | Date | null>, order));
-      }
-      query = orderRows(query, order);
-      query = applyDistinct(model, query, options['distinct']);
-      if (typeof options['skip'] === 'number') query = query.offset(options['skip']);
-      if (take !== undefined) query = query.limit(Math.abs(take));
-      const rows = await project(model, query, options).all();
-      return (reverse ? rows.reverse() : rows).map((row) => response(model, row, options));
+      const rows = await runPage(model, getCollection(), options, (query) => project(model, query, options).all());
+      return rows.map((row) => response(model, row, options));
     },
     async findUnique(options: Input) {
       uniqueCriteria(model, options['where']);

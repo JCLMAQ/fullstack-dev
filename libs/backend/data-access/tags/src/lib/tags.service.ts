@@ -1,203 +1,134 @@
 import { Prisma, TagCategories, TagWithRelations } from '@db/prisma';
-import { whereDto, PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService, readPage, uniqueWhere, whereDto } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateTagDto, TagListItem, UpdateTagDto } from './dto/tag.dto';
 
-const TAG_INCLUDE = {
-	tagCategories: true,
-	tagTranslates: {
-		include: {
-			language: true,
-		},
-		orderBy: {
-			languageId: 'asc',
-		},
-	},
-	mainTag: true,
-	SubTags: {
-		include: {
-			tagCategories: true,
-			tagTranslates: {
-				include: {
-					language: true,
-				},
-				orderBy: {
-					languageId: 'asc',
-				},
-			},
-		},
-		orderBy: {
-			position: 'asc',
-		},
-	},
-	Todos: true,
-	Tasks: true,
-	Groups: true,
-	Posts: true,
-	Files: true,
-} as const satisfies Prisma.TagValueInclude;
+type TagPage<T> = Omit<T, 'select' | 'include' | 'omit'>;
 
-const TAG_LIST_INCLUDE = {
-	tagCategories: true,
-	_count: {
-		select: {
-			SubTags: true,
-			Todos: true,
-			Tasks: true,
-			Groups: true,
-			Posts: true,
-			Files: true,
-		},
-	},
-} as const satisfies Prisma.TagValueInclude;
+type Tags = PrismaClientService['db']['orm']['public']['TagValue'];
+
+function tagDetails(tags: Tags) {
+  return tags
+    .include('tagCategories')
+    .include('tagTranslates', (translations) =>
+      translations.include('language').orderBy((row) => row.languageId.asc()))
+    .include('mainTag')
+    .include('SubTags', (children) => children
+      .include('tagCategories')
+      .include('tagTranslates', (translations) =>
+        translations.include('language').orderBy((row) => row.languageId.asc()))
+      .orderBy((row) => row.position.asc()))
+    .include('Todos')
+    .include('Tasks')
+    .include('Groups')
+    .include('Posts')
+    .include('Files');
+}
+
+type TagRow = Awaited<ReturnType<ReturnType<typeof tagDetails>['first']>>;
+
+function tagDto(row: TagRow, id?: number): TagWithRelations {
+  if (!row) throw new NotFoundException(`Tag ${id} introuvable`);
+  return {
+    ...row,
+    Files: row.Files.map((file) => ({ ...file, tags: file.tags && [...file.tags] })),
+  };
+}
 
 @Injectable()
 export class TagsService {
-	constructor(private readonly prisma: PrismaClientService) {}
+  constructor(private readonly prisma: PrismaClientService) {}
 
-	async listTags(args: Prisma.TagValueFindManyArgs): Promise<TagListItem[]> {
-		const tags = (await this.prisma.query('TagValue').findMany({
-			...args,
-			include: TAG_LIST_INCLUDE,
-		})) as Prisma.TagValueGetPayload<{ include: typeof TAG_LIST_INCLUDE }>[];
+  async listTags(args: TagPage<Prisma.TagValueFindManyArgs>): Promise<TagListItem[]> {
+    const tags = await readPage(this.prisma.db, 'TagValue', args, (query) => query
+      .include('tagCategories')
+      .include('SubTags', (rows) => rows.count())
+      .include('Todos', (rows) => rows.count())
+      .include('Tasks', (rows) => rows.count())
+      .include('Groups', (rows) => rows.count())
+      .include('Posts', (rows) => rows.count())
+      .include('Files', (rows) => rows.count())
+      .all());
+    return tags.map(({ SubTags, Todos, Tasks, Groups, Posts, Files, ...tag }) => ({
+      ...tag,
+      subTagCount: SubTags,
+      usageCount: Todos + Tasks + Groups + Posts + Files,
+    }));
+  }
 
-		return tags.map((tag) => this.buildTagListItem(tag));
-	}
+  async listTagCategories(args: TagPage<Prisma.TagCategoriesFindManyArgs> = {}): Promise<TagCategories[]> {
+    const where = { isDeleted: 0, ...args.where };
+    return readPage(this.prisma.db, 'TagCategories', {
+      ...args, where, orderBy: args.orderBy ?? { modelName: 'asc' },
+    }, (query) => query.all());
+  }
 
-	async listTagCategories(args?: Prisma.TagCategoriesFindManyArgs): Promise<TagCategories[]> {
-		const where = { isDeleted: 0, ...(args?.where ?? {}) };
-		return this.prisma.query('TagCategories').findMany({
-			...args,
-			where,
-			orderBy: args?.orderBy ?? { modelName: 'asc' },
-		});
-	}
+  async countTags(where: Prisma.TagValueWhereInput): Promise<number> {
+    const { total } = await this.prisma.db.orm.public.TagValue
+      .where(whereDto('TagValue', where))
+      .aggregate((row) => ({ total: row.count() }));
+    return total;
+  }
 
-	async countTags(where: Prisma.TagValueWhereInput): Promise<number> {
-		const { total } = await this.prisma.db.orm.public.TagValue
-		  .where(whereDto('TagValue', where))
-		  .aggregate((row) => ({ total: row.count() }));
-		return total;
-	}
+  async getTagById(id: number, includeDeleted = false): Promise<TagWithRelations> {
+    const tag = await tagDetails(this.prisma.db.orm.public.TagValue).where({ id }).first();
+    if (!includeDeleted && tag?.isDeleted) throw new NotFoundException(`Tag ${id} introuvable`);
+    return tagDto(tag, id);
+  }
 
-	async getTagById(id: number, includeDeleted = false): Promise<TagWithRelations> {
-		const tag = await this.prisma.query('TagValue').findUnique({
-			where: { id },
-			include: TAG_INCLUDE,
-		});
+  async createTag({ translations, ...data }: CreateTagDto): Promise<TagWithRelations> {
+    const values = createData('TagValue', {
+      ...data,
+      tagTranslates: translations?.length ? { create: translations } : undefined,
+    });
+    return tagDto(await tagDetails(this.prisma.db.orm.public.TagValue).create(values));
+  }
 
-		if (!tag) {
-			throw new NotFoundException(`Tag ${id} introuvable`);
-		}
+  async updateTag(id: number, { translations, ...data }: UpdateTagDto): Promise<TagWithRelations> {
+    return this.prisma.transaction(async (query, tx) => {
+      const current = await tx.orm.public.TagValue.where(uniqueWhere('TagValue', { id })).forNoKeyUpdate().first();
+      if (!current || current.isDeleted) throw new NotFoundException(`Tag ${id} introuvable`);
+      if (Object.keys(data).length) await query('TagValue').update({ where: { id }, data });
 
-		if (!includeDeleted && tag.isDeleted) {
-			throw new NotFoundException(`Tag ${id} introuvable`);
-		}
+      if (translations !== undefined) {
+        const tagTranslations = tx.orm.public.TagTranslate;
+        await tagTranslations.where({ tagId: id }).deleteAndCount();
+        if (translations.length) {
+          await tagTranslations.createAndCount(translations.map(({ languageId, translation, description }) => ({
+            tagId: id, languageId, translation, description,
+          })));
+        }
+      }
+      return tagDto(await tagDetails(tx.orm.public.TagValue).where({ id }).first(), id);
+    });
+  }
 
-		return tag;
-	}
+  private async deletionState(id: number) {
+    const tag = await this.prisma.db.orm.public.TagValue
+      .where(uniqueWhere('TagValue', { id })).select('isDeleted').first();
+    if (!tag) throw new NotFoundException(`Tag ${id} introuvable`);
+    return tag.isDeleted;
+  }
 
-	async createTag(payload: CreateTagDto): Promise<TagWithRelations> {
-		const { translations, ...data } = payload;
+  async softDeleteTag(id: number): Promise<TagWithRelations> {
+    const isDeleted = await this.deletionState(id);
+    if (isDeleted) throw new BadRequestException(`Le tag ${id} est déjà supprimé`);
+    const updated = await tagDetails(this.prisma.db.orm.public.TagValue)
+      .where({ id, isDeleted })
+      .updateFirst({ isDeleted: 1, isDeletedDT: new Date() });
+    return tagDto(updated, id);
+  }
 
-		return this.prisma.query('TagValue').create({
-			data: {
-				...data,
-				tagTranslates: translations?.length
-					? {
-							create: translations.map((translation) => ({ ...translation })),
-						}
-					: undefined,
-			},
-			include: TAG_INCLUDE,
-		});
-	}
+  async restoreTag(id: number): Promise<TagWithRelations> {
+    const isDeleted = await this.deletionState(id);
+    if (!isDeleted) throw new BadRequestException(`Le tag ${id} n'est pas supprimé`);
+    const updated = await tagDetails(this.prisma.db.orm.public.TagValue)
+      .where({ id, isDeleted })
+      .updateFirst({ isDeleted: 0, isDeletedDT: null });
+    return tagDto(updated, id);
+  }
 
-	async updateTag(id: number, payload: UpdateTagDto): Promise<TagWithRelations> {
-		await this.getTagById(id);
-
-		const { translations, ...data } = payload;
-
-		return this.prisma.transaction(async (query, tx) => {
-			const tag = await query('TagValue').update({
-				where: { id },
-				data,
-				include: TAG_INCLUDE,
-			});
-
-			if (translations === undefined) return tag;
-
-			const tagTranslations = tx.orm.public.TagTranslate;
-			await tagTranslations.where({ tagId: id }).deleteAndCount();
-			if (translations.length) {
-				await tagTranslations.createAndCount(translations.map(({ languageId, translation, description }) => ({
-					tagId: id,
-					languageId,
-					translation,
-					description,
-				})));
-			}
-			const updated = await query('TagValue').findUnique({ where: { id }, include: TAG_INCLUDE });
-			if (!updated) throw new NotFoundException(`Tag ${id} introuvable`);
-			return updated;
-		});
-	}
-
-	async softDeleteTag(id: number): Promise<TagWithRelations> {
-		const tag = await this.getTagById(id, true);
-
-		if (tag.isDeleted) {
-			throw new BadRequestException(`Le tag ${id} est déjà supprimé`);
-		}
-
-		return this.prisma.query('TagValue').update({
-			where: { id },
-			data: {
-				isDeleted: 1,
-				isDeletedDT: new Date(),
-			},
-			include: TAG_INCLUDE,
-		});
-	}
-
-	async restoreTag(id: number): Promise<TagWithRelations> {
-		const tag = await this.getTagById(id, true);
-
-		if (!tag.isDeleted) {
-			throw new BadRequestException(`Le tag ${id} n'est pas supprimé`);
-		}
-
-		return this.prisma.query('TagValue').update({
-			where: { id },
-			data: {
-				isDeleted: 0,
-				isDeletedDT: null,
-			},
-			include: TAG_INCLUDE,
-		});
-	}
-
-	async deleteTag(id: number): Promise<TagWithRelations> {
-		await this.getTagById(id, true);
-		return this.prisma.query('TagValue').delete({
-			where: { id },
-			include: TAG_INCLUDE,
-		});
-	}
-
-	private buildTagListItem(tag: Prisma.TagValueGetPayload<{ include: typeof TAG_LIST_INCLUDE }>): TagListItem {
-		const { _count, ...rest } = tag;
-		const usageCount =
-			(_count?.Todos ?? 0) +
-			(_count?.Tasks ?? 0) +
-			(_count?.Groups ?? 0) +
-			(_count?.Posts ?? 0) +
-			(_count?.Files ?? 0);
-
-		return {
-			...rest,
-			subTagCount: _count?.SubTags ?? 0,
-			usageCount,
-		};
-	}
+  async deleteTag(id: number): Promise<TagWithRelations> {
+    return tagDto(await tagDetails(this.prisma.db.orm.public.TagValue).where(uniqueWhere('TagValue', { id })).deleteFirst(), id);
+  }
 }

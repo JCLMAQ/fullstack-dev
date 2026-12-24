@@ -1,5 +1,5 @@
 import { Prisma, Word } from '@db/prisma';
-import { createData, PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService, readPage } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -29,19 +29,12 @@ export class WordsService {
   }): Promise<Word[]> {
     try {
       const { skip, take, where, orderBy } = params;
-      return await this.prisma.query('Word').findMany({
+      return await readPage(this.prisma.db, 'Word', {
         skip,
         take,
         where,
         orderBy: orderBy || { createdAt: 'desc' },
-        include: {
-          translations: {
-            include: {
-              language: true,
-            },
-          },
-        },
-      });
+      }, (query) => query.include('translations', (rows) => rows.include('language')).all());
     } catch (error) {
       throw new Error(`Failed to fetch words: ${getErrorMessage(error)}`);
     }

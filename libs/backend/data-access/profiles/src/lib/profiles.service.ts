@@ -1,5 +1,5 @@
 import { Prisma, Profile } from '@db/prisma';
-import { createData, PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService, readPage } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 // Helper function for type-safe error handling
@@ -33,7 +33,7 @@ export class ProfilesService {
   }): Promise<Profile[]> {
     try {
       const { skip, take, cursor, where, orderBy } = params;
-      return await this.prisma.query('Profile').findMany({
+      return await readPage(this.prisma.db, 'Profile', {
         skip,
         take,
         cursor,
@@ -42,10 +42,7 @@ export class ProfilesService {
           isDeleted: 0, // Always exclude deleted profiles by default
         },
         orderBy: orderBy || { orderProfile: 'asc' },
-        include: {
-          Users: true,
-        },
-      });
+      }, (query) => query.include('Users').all());
     } catch (error) {
       throw new Error(`Failed to fetch profiles: ${getErrorMessage(error)}`);
     }
@@ -175,20 +172,14 @@ export class ProfilesService {
   // Get profiles with users count
   async findProfilesWithUsersCount(): Promise<(Profile & { _count: { Users: number } })[]> {
     try {
-      return await this.prisma.query('Profile').findMany({
-        where: {
-          isDeleted: 0,
-        },
-        include: {
-          Users: true,
-          _count: {
-            select: {
-              Users: true,
-            },
-          },
-        },
-        orderBy: { orderProfile: 'asc' },
-      });
+      const profiles = await this.prisma.db.orm.public.Profile
+        .where({ isDeleted: 0 })
+        .include('Users', (users) => users.combine({ rows: users, count: users.count() }))
+        .orderBy((row) => row.orderProfile.asc())
+        .all();
+      return profiles.map(({ Users, ...profile }) => ({
+        ...profile, Users: Users.rows, _count: { Users: Users.count },
+      }));
     } catch (error) {
       throw new Error(`Failed to fetch profiles with users count: ${getErrorMessage(error)}`);
     }

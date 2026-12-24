@@ -1,5 +1,5 @@
 import { Group, Prisma } from '@db/prisma';
-import { createData, PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService, whereDto } from '@db/prisma-client';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 // Helper function for type-safe error handling
@@ -68,21 +68,8 @@ export class GroupsService {
   // Find group by ID
   async findOne(id: number): Promise<Group> {
     try {
-      const db = this.prisma.db;
-      const group = await db.orm.public.Group
-        .where({ id })
-        .include('org')
-        .include('Members')
-        .include('Tasks')
-        .include('Todos')
-        .include('Posts')
-        .include('Files')
-        .first();
-
-      if (!group) {
-        throw new NotFoundException(`Group with ID ${id} not found`);
-      }
-
+      const group = await this.groupWithRelations().where({ id }).first();
+      if (!group) throw new NotFoundException(`Group with ID ${id} not found`);
       return group;
     } catch (error) {
       if (error instanceof NotFoundException) {
@@ -137,29 +124,38 @@ export class GroupsService {
     }
   }
 
+  private groupSummary(where: Prisma.GroupWhereInput) {
+    return this.prisma.db.orm.public.Group
+      .where(whereDto('Group', where))
+      .orderBy((row) => row.orderGroup.asc())
+      .include('org')
+      .include('Tasks', (tasks) => tasks.count())
+      .include('Todos', (todos) => todos.count())
+      .include('Posts', (posts) => posts.count())
+      .include('Files', (files) => files.count());
+  }
+
+  private async summariesWithoutMembers(where: Prisma.GroupWhereInput) {
+    const groups = await this.groupSummary(where)
+      .include('Members', (members) => members.count())
+      .all();
+    return groups.map(({ Members, Tasks, Todos, Posts, Files, ...group }) => ({
+      ...group,
+      _count: { Members, Tasks, Todos, Posts, Files },
+    }));
+  }
+
   // Find groups by organization
   async findByOrganization(orgId: string): Promise<Group[]> {
     try {
-      return await this.prisma.query('Group').findMany({
-        where: {
-          orgId,
-          isDeleted: 0,
-        },
-        orderBy: { orderGroup: 'asc' },
-        include: {
-          org: true,
-          Members: true,
-          _count: {
-            select: {
-              Members: true,
-              Tasks: true,
-              Todos: true,
-              Posts: true,
-              Files: true,
-            },
-          },
-        },
-      });
+      const groups = await this.groupSummary({ orgId, isDeleted: 0 })
+        .include('Members', (members) => members.combine({ rows: members, count: members.count() }))
+        .all();
+      return groups.map(({ Members, Tasks, Todos, Posts, Files, ...group }) => ({
+        ...group,
+        Members: Members.rows,
+        _count: { Members: Members.count, Tasks, Todos, Posts, Files },
+      }));
     } catch (error) {
       throw new BadRequestException(`Failed to fetch groups for organization: ${getErrorMessage(error)}`);
     }
@@ -168,26 +164,7 @@ export class GroupsService {
   // Find public groups
   async findPublicGroups(): Promise<Group[]> {
     try {
-      return await this.prisma.query('Group').findMany({
-        where: {
-          isPublic: true,
-          published: true,
-          isDeleted: 0,
-        },
-        orderBy: { orderGroup: 'asc' },
-        include: {
-          org: true,
-          _count: {
-            select: {
-              Members: true,
-              Tasks: true,
-              Todos: true,
-              Posts: true,
-              Files: true,
-            },
-          },
-        },
-      });
+      return await this.summariesWithoutMembers({ isPublic: true, published: true, isDeleted: 0 });
     } catch (error) {
       throw new BadRequestException(`Failed to fetch public groups: ${getErrorMessage(error)}`);
     }
@@ -218,22 +195,10 @@ export class GroupsService {
         throw new BadRequestException(`User is already a member of this group`);
       }
 
-      return await this.prisma.query('Group').update({
-        where: { id: groupId },
-        data: {
-          Members: {
-            connect: { id: userId },
-          },
-        },
-        include: {
-          org: true,
-          Members: true,
-          Tasks: true,
-          Todos: true,
-          Posts: true,
-          Files: true,
-        },
-      });
+      const updated = await this.groupWithRelations().where({ id: groupId })
+        .updateFirst({ Members: (members) => members.connect([{ id: userId }]) });
+      if (!updated) throw new NotFoundException(`Group with ID ${groupId} not found`);
+      return updated;
     } catch (error) {
       if (error instanceof NotFoundException || error instanceof BadRequestException) {
         throw error;
@@ -261,22 +226,10 @@ export class GroupsService {
         throw new BadRequestException(`User is not a member of this group`);
       }
 
-      return await this.prisma.query('Group').update({
-        where: { id: groupId },
-        data: {
-          Members: {
-            disconnect: { id: userId },
-          },
-        },
-        include: {
-          org: true,
-          Members: true,
-          Tasks: true,
-          Todos: true,
-          Posts: true,
-          Files: true,
-        },
-      });
+      const updated = await this.groupWithRelations().where({ id: groupId })
+        .updateFirst({ Members: (members) => members.disconnect([{ id: userId }]) });
+      if (!updated) throw new NotFoundException(`Group with ID ${groupId} not found`);
+      return updated;
     } catch (error) {
       if (error instanceof NotFoundException || error instanceof BadRequestException) {
         throw error;
@@ -288,32 +241,13 @@ export class GroupsService {
   // Search groups by name or description
   async searchGroups(searchTerm: string): Promise<Group[]> {
     try {
-      return await this.prisma.query('Group').findMany({
-        where: {
-          AND: [
-            { isDeleted: 0 },
-            { published: true },
-            {
-              OR: [
-                { name: { contains: searchTerm, mode: 'insensitive' } },
-                { description: { contains: searchTerm, mode: 'insensitive' } },
-              ],
-            },
-          ],
-        },
-        orderBy: { orderGroup: 'asc' },
-        include: {
-          org: true,
-          _count: {
-            select: {
-              Members: true,
-              Tasks: true,
-              Todos: true,
-              Posts: true,
-              Files: true,
-            },
-          },
-        },
+      return await this.summariesWithoutMembers({
+        isDeleted: 0,
+        published: true,
+        OR: [
+          { name: { contains: searchTerm, mode: 'insensitive' } },
+          { description: { contains: searchTerm, mode: 'insensitive' } },
+        ],
       });
     } catch (error) {
       throw new BadRequestException(`Failed to search groups: ${getErrorMessage(error)}`);

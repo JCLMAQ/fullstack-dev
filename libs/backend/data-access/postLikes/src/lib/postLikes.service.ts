@@ -1,5 +1,5 @@
 import { Prisma, UserPostLikeLink } from '@db/prisma';
-import { createData, PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService, readPage } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 // Helper function for type-safe error handling
@@ -62,17 +62,13 @@ export class PostLikesService {
   }): Promise<UserPostLikeLink[]> {
     try {
       const { skip, take, cursor, where, orderBy } = params;
-      return await this.prisma.query('UserPostLikeLink').findMany({
+      return await readPage(this.prisma.db, 'UserPostLikeLink', {
         skip,
         take,
         cursor,
         where,
         orderBy: orderBy || { createdAt: 'desc' },
-        include: {
-          user: true,
-          post: true,
-        },
-      });
+      }, (query) => query.include('user').include('post').all());
     } catch (error) {
       throw new Error(`Failed to fetch post likes: ${getErrorMessage(error)}`);
     }

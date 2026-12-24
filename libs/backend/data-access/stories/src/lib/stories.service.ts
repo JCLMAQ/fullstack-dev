@@ -1,5 +1,5 @@
 import { Prisma, Story } from '@db/prisma';
-import { createData, PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService, readPage } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 // Helper function for type-safe error handling
@@ -33,7 +33,7 @@ export class StoriesService {
   }): Promise<Story[]> {
     try {
       const { skip, take, cursor, where, orderBy } = params;
-      return await this.prisma.query('Story').findMany({
+      return await readPage(this.prisma.db, 'Story', {
         skip,
         take,
         cursor,
@@ -42,10 +42,7 @@ export class StoriesService {
           isDeleted: 0, // Always exclude deleted stories by default
         },
         orderBy: orderBy || { numSeq: 'desc' },
-        include: {
-          user: true,
-        },
-      });
+      }, (query) => query.include('user').all());
     } catch (error) {
       throw new Error(`Failed to fetch stories: ${getErrorMessage(error)}`);
     }

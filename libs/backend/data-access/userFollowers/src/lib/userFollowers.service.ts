@@ -1,28 +1,6 @@
 import { Prisma, UserFollowerLink } from '@db/prisma';
-import { createData, atOrAfterCursor, createScalarFilters, PrismaClientService, toDate } from '@db/prisma-client';
+import { createData, PrismaClientService, readPage } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
-import { and } from '@prisma/orm-postgres/orm-client';
-
-const { field: followField, filters: followFilters } = createScalarFilters({
-  user_id: 'string',
-  follower_id: 'string',
-  createdAt: 'date',
-  updatedAt: 'date',
-});
-
-function hasRelationFilter(where: Prisma.UserFollowerLinkWhereInput): boolean {
-  const { user, follower, AND, OR, NOT } = where;
-  return !!user || !!follower || [AND, OR, NOT].some((value) =>
-    (Array.isArray(value) ? value : value ? [value] : []).some(hasRelationFilter));
-}
-
-function simpleConnect(input?: { connect?: Prisma.UserWhereUniqueInput }): string | undefined {
-  const connect = input?.connect;
-  if (input && Object.keys(input).length === 1 && connect && Object.keys(connect).length === 1 && typeof connect.id === 'string') {
-    return connect.id;
-  }
-  return undefined;
-}
 
 function followError(message: string, cause: unknown): Error {
   const detail = cause instanceof Error ? cause.message : String(cause);
@@ -36,21 +14,6 @@ export class UserFollowersService {
   // Create a new user follow relationship
   async create(data: Prisma.UserFollowerLinkCreateInput): Promise<UserFollowerLink> {
     try {
-      const userId = simpleConnect(data.user);
-      const followerId = simpleConnect(data.follower);
-      if (userId !== undefined && followerId !== undefined) {
-        const db = this.prisma.db;
-        return await db.orm.public.UserFollowerLink
-          .include('user')
-          .include('follower')
-          .create({
-            user_id: userId,
-            follower_id: followerId,
-            createdAt: toDate(data.createdAt) ?? undefined,
-            updatedAt: toDate(data.updatedAt) ?? undefined,
-          });
-      }
-
       return await this.prisma.db.orm.public.UserFollowerLink
         .include('user')
         .include('follower')
@@ -101,45 +64,10 @@ export class UserFollowersService {
     orderBy?: Prisma.UserFollowerLinkOrderByWithRelationInput;
   }): Promise<UserFollowerLink[]> {
     try {
-      const { skip, take, cursor, where, orderBy } = params;
-      if (hasRelationFilter(where ?? {}) || (cursor && hasRelationFilter(cursor)) ||
-          orderBy?.user || orderBy?.follower) {
-        return await this.prisma.query('UserFollowerLink').findMany({
-          ...params,
-          orderBy: orderBy ?? { createdAt: 'desc' },
-          include: { user: true, follower: true },
-        });
-      }
-
-      const db = this.prisma.db;
-      const collection = db.orm.public.UserFollowerLink;
-      let query = collection.include('user').include('follower')
-        .where((row) => and(...followFilters(row, where ?? {})));
-      const reverse = take !== undefined && take < 0;
-      const order = Object.entries(orderBy ?? { createdAt: 'desc' }).map(([key, sort]) => {
-        if (sort !== 'asc' && sort !== 'desc') throw new Error('Invalid follow relationship sort order');
-        const direction = reverse ? (sort === 'asc' ? 'desc' : 'asc') : sort;
-        return { field: followField(key), direction, nulls: direction === 'asc' ? 'last' : 'first' } as const;
-      });
-
-      if (cursor) {
-        const { user_id_follower_id: key, ...filters } = cursor;
-        if (!key) throw new Error('A user ID and follower ID are required');
-        const anchor = await collection.where((row) => and(
-          row.user_id.eq(key.user_id), row.follower_id.eq(key.follower_id),
-          ...followFilters(row, filters),
-        )).first();
-        if (!anchor) return [];
-        query = query.where((row) => atOrAfterCursor(row, anchor, order));
-      }
-
-      for (const { field, direction } of order) {
-        query = query.orderBy((row) => direction === 'asc' ? row[field].asc() : row[field].desc());
-      }
-      if (skip !== undefined) query = query.offset(skip);
-      if (take !== undefined) query = query.limit(Math.abs(take));
-      const follows = await query.all();
-      return reverse ? follows.reverse() : follows;
+      return await readPage(this.prisma.db, 'UserFollowerLink', {
+        ...params,
+        orderBy: params.orderBy ?? { createdAt: 'desc' },
+      }, (query) => query.include('user').include('follower').all());
     } catch (error) {
       throw followError('Failed to fetch user follow relationships', error);
     }

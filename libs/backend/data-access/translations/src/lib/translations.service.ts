@@ -1,5 +1,5 @@
 import { Prisma, Translation } from '@db/prisma';
-import { createData, PrismaClientService } from '@db/prisma-client';
+import { createData, PrismaClientService, readPage } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -30,16 +30,12 @@ export class TranslationsService {
   }): Promise<Translation[]> {
     try {
       const { skip, take, where, orderBy } = params;
-      return await this.prisma.query('Translation').findMany({
+      return await readPage(this.prisma.db, 'Translation', {
         skip,
         take,
         where,
         orderBy: orderBy || { id: 'desc' },
-        include: {
-          language: true,
-          word: true,
-        },
-      });
+      }, (query) => query.include('language').include('word').all());
     } catch (error) {
       throw new Error(`Failed to fetch translations: ${getErrorMessage(error)}`);
     }

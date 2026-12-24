@@ -1,5 +1,5 @@
 import { OrgEmailUseTo, Prisma } from '@db/prisma';
-import { createData, whereDto, isUniqueViolation, PrismaClientService } from '@db/prisma-client';
+import { createData, whereDto, isUniqueViolation, PrismaClientService, readPage } from '@db/prisma-client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -65,20 +65,13 @@ export class OrgEmailUseTosService {
       ? where
       : { ...where, isDeleted: 0 };
 
-    return this.prisma.query('OrgEmailUseTo').findMany({
+    return readPage(this.prisma.db, 'OrgEmailUseTo', {
       skip,
       take,
       cursor,
       where: whereClause,
       orderBy,
-      include: {
-        emailOrg: {
-          include: {
-            org: true,
-          },
-        },
-      },
-    });
+    }, (query) => query.include('emailOrg', (email) => email.include('org')).all());
   }
 
   /**

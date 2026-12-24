@@ -5,3 +5,4 @@ export * from './lib/scalar-filters';
 export * from './lib/scalar-updates';
 export { createData, whereDto, uniqueWhere, modelFilters, modelIncludes, modelWrite, type IncludeCollection } from './lib/model-query-input';
 export { isUniqueViolation } from './lib/query-errors';
+export { readPage } from './lib/model-queries';

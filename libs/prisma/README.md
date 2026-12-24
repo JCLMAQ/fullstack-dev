@@ -38,8 +38,20 @@ et le fournit via `PrismaClientService.db`. Le service ouvre la connexion au dé
 et la ferme à la destruction du module. Pour les nouvelles requêtes typées, utiliser
 par exemple `this.prisma.db.orm.public.User.where({ id }).first()`.
 
-Les services qui reçoivent des options dynamiques utilisent le convertisseur
-partagé dans `libs/backend/prisma-client/src/lib/model-queries.ts`.
+Pour une liste dont les relations sont fixes, `readPage` de `@db/prisma-client`
+applique les filtres, le tri et la pagination avant la sélection des relations.
+Un curseur absent de la base renvoie une liste vide. Une valeur négative de
+`take` permet de parcourir les résultats en sens inverse.
+
+```ts
+return readPage(this.prisma.db, 'Word', { where, orderBy, skip, take }, (query) =>
+  query.include('translations', (rows) => rows.include('language')).all(),
+);
+```
+
+Conserver `PrismaClientService.query()` pour les projections dynamiques
+(`select`, `include`, `omit`) et les mutations qui nécessitent encore
+la conversion des DTO dans `libs/backend/prisma-client/src/lib/model-queries.ts`.
 Les modèles, énumérations et types de DTO sont dérivés du contrat Prisma 8.
 Les types des options HTTP dynamiques sont définis dans `src/lib/contract-types.ts`.
 Les validations Zod sont écrites manuellement.

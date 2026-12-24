@@ -1,5 +1,5 @@
 import { OrgDomain, Prisma } from '@db/prisma';
-import { createData, whereDto, isUniqueViolation, PrismaClientService } from '@db/prisma-client';
+import { createData, whereDto, isUniqueViolation, PrismaClientService, readPage } from '@db/prisma-client';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
 function getErrorMessage(error: unknown): string {
@@ -65,16 +65,13 @@ export class OrgDomainsService {
       ? where
       : { ...where, isDeleted: 0 };
 
-    return this.prisma.query('OrgDomain').findMany({
+    return readPage(this.prisma.db, 'OrgDomain', {
       skip,
       take,
       cursor,
       where: whereClause,
       orderBy,
-      include: {
-        org: true,
-      },
-    });
+    }, (query) => query.include('org').all());
   }
 
   /**
