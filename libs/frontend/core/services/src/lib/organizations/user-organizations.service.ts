@@ -4,7 +4,7 @@ import { map } from 'rxjs';
 import { ViewerOrganizationsDocument } from './viewer.generated';
 import { httpResource, type HttpResourceRef } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { Organization } from '@db/prisma/frontend';
+import type { Organization } from '@db/prisma';
 import { ApiConfig } from '../api-config/api-config';
 
 @Injectable({ providedIn: 'root' })

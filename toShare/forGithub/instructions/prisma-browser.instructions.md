@@ -10,8 +10,8 @@ applyTo: "**/*.ts"
 Use the browser-safe contract types and enum objects:
 
 ```typescript
-import type { User, Organization, Image, Phone, Address } from '@db/prisma/frontend';
-import { Role, TodoState } from '@db/prisma/frontend';
+import type { User, Organization, Image, Phone, Address } from '@db/prisma';
+import { Role, TodoState } from '@db/prisma';
 ```
 
 ## Backend
@@ -33,7 +33,7 @@ Scope the query to the authorized records before selecting fields.
 - `libs/prisma/src/lib/contract-types.ts` derives model rows and HTTP DTO types.
 - `libs/prisma/src/lib/contract-models.ts` and `contract-enums.ts` export the public models and enum values.
 - `libs/prisma/src/lib/contract-dtos.ts` preserves the API's DTO names.
-- `libs/prisma/src/index.ts` and `browserFrontend.ts` expose browser-safe types and enums.
+- `libs/prisma/src/index.ts` exposes browser-safe types and enums.
 
 Run `pnpm run prisma:contract:emit` after changing the schema to regenerate the
 contract and model/enum exports. Keep the runtime and database connection in the

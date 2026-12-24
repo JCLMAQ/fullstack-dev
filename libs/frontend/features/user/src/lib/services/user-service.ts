@@ -1,7 +1,7 @@
 import { concatOp, httpMutation, HttpMutationOptions } from '@ngrx-toolkit/core';
 import { HttpClient, HttpParams, httpResource, HttpResourceRef } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Address, Organization, UserWithRelations } from '@db/prisma/frontend';
+import { Address, Organization, UserWithRelations } from '@db/prisma';
 import { UserOrganizationsService } from '@fe/services';
 import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 

@@ -1,4 +1,4 @@
-import type { Gender, Language, Role, Title, User } from '@db/prisma/frontend';
+import type { Gender, Language, Role, Title, User } from '@db/prisma';
 
 export interface IUserRegister {
   email: string;

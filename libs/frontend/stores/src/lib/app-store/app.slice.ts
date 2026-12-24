@@ -1,4 +1,4 @@
-import { User } from '@db/prisma/frontend';
+import { User } from '@db/prisma';
 
 export type AppSlice = {
   readonly user: User | undefined;

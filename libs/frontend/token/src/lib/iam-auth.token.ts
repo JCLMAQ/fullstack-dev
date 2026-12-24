@@ -1,5 +1,5 @@
 import { InjectionToken, type Signal } from '@angular/core';
-import type { Organization, User } from '@db/prisma/frontend';
+import type { Organization, User } from '@db/prisma';
 import type { ILoginResponse, IRegisterResponse } from '@fe/models';
 
 export interface IamAuthContract {

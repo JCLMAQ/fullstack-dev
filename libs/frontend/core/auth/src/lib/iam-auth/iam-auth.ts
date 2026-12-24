@@ -4,7 +4,7 @@
 
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { Organization, User } from '@db/prisma/frontend';
+import { Organization, User } from '@db/prisma';
 import type { ILoginResponse, IRegisterResponse } from '@fe/models';
 import type { IamAuthContract } from '@fe/tokens';
 import { ChangePwdService } from './services/changepwd/changepwd-service';

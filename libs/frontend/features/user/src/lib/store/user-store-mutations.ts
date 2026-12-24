@@ -1,6 +1,6 @@
 import { withMutations } from "@ngrx-toolkit/core";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { UserWithRelations } from "@db/prisma/browser";
+import { UserWithRelations } from "@db/prisma";
 import { patchState, signalStoreFeature, type } from "@ngrx/signals";
 import { addEntity, EntityId, removeEntity, updateEntity } from "@ngrx/signals/entities";
 import { UserService } from "../services/user-service";

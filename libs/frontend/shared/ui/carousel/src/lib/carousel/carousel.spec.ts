@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import type { Image } from '@db/prisma/frontend';
+import type { Image } from '@db/prisma';
 import { ImageService } from '@fe/image-mgt';
 import { AppStore } from '@fe/stores';
 import { jest } from '@jest/globals';

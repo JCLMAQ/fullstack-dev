@@ -1,7 +1,7 @@
 import { concatOp, httpMutation, HttpMutationOptions } from '@ngrx-toolkit/core';
 import { HttpClient, HttpParams, httpResource, HttpResourceRef } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { TodoWithRelations } from '@db/prisma/frontend';
+import { TodoWithRelations } from '@db/prisma';
 import { parseResponse } from '@fe/shared';
 import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 import { z } from 'zod';

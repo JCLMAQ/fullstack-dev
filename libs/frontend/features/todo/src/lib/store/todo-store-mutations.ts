@@ -1,6 +1,6 @@
 import { withMutations } from '@ngrx-toolkit/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TodoWithRelations } from '@db/prisma/frontend';
+import { TodoWithRelations } from '@db/prisma';
 import { patchState, signalStoreFeature, type } from '@ngrx/signals';
 import { addEntity, EntityId, removeEntity, updateEntity } from '@ngrx/signals/entities';
 import { TodoService } from '../services/todo-service';

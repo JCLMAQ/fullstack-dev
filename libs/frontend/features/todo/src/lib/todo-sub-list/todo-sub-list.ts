@@ -7,7 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TodoState, TodoWithRelations } from '@db/prisma/frontend';
+import { TodoState, TodoWithRelations } from '@db/prisma';
 import { ConfirmDialogService } from '@fe/messages';
 import { baseTextSchema, baseTextSchemRequired, FieldError } from '@fe/signalform-utilities';
 import { AppStore } from '@fe/stores';

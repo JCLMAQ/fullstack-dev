@@ -8,7 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { Image } from '@db/prisma/frontend';
+import { Image } from '@db/prisma';
 
 export interface ImageTagEditorData {
   image: Image;

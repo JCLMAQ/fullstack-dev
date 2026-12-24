@@ -8,7 +8,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSort, MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
-import { UserWithRelations } from '@db/prisma/frontend';
+import { UserWithRelations } from '@db/prisma';
 import { DictionaryPaginatorIntl, MATERIAL } from '@fe/material';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UserStore } from '../store/user-store';

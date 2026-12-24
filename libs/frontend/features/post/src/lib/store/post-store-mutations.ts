@@ -1,6 +1,6 @@
 import { withMutations } from '@ngrx-toolkit/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { PostWithRelations } from '@db/prisma/frontend';
+import { PostWithRelations } from '@db/prisma';
 import { patchState, signalStoreFeature, type } from '@ngrx/signals';
 import { addEntity, EntityId, removeEntity, updateEntity } from '@ngrx/signals/entities';
 import { PostService } from '../services/post-service';

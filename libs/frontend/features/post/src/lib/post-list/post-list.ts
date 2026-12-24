@@ -9,7 +9,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSort, MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
-import { PostWithRelations } from '@db/prisma/frontend';
+import { PostWithRelations } from '@db/prisma';
 import { DictionaryPaginatorIntl, MATERIAL } from '@fe/material';
 import { ConfirmDialogService } from '@fe/messages';
 import { TranslatePipe } from '@ngx-translate/core';

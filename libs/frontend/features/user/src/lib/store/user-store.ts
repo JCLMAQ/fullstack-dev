@@ -1,7 +1,7 @@
 import { withDevtools, withEntityResources, withUndoRedo } from "@ngrx-toolkit/core";
 import { computed, effect, inject } from "@angular/core";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { UserWithRelations } from "@db/prisma/frontend";
+import { UserWithRelations } from "@db/prisma";
 import { buildSelectionComputed, withFilter, withNavigationMethods, withPagination, withSelectionFeature, withSort } from '@fe/store-features';
 import { patchState, signalStore, type, withComputed, withHooks, withProps, withState } from '@ngrx/signals';
 import { entityConfig } from "@ngrx/signals/entities";

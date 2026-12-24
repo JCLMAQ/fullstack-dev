@@ -1,4 +1,4 @@
-import type { TagCategories, TagValue, TagWithRelations } from '@db/prisma/frontend';
+import type { TagCategories, TagValue, TagWithRelations } from '@db/prisma';
 
 type TagCounts = {
   usageCount: number;

@@ -1,5 +1,5 @@
 import { effect, Injectable, signal } from '@angular/core';
-import { User } from '@db/prisma/frontend';
+import { User } from '@db/prisma';
 
 const USER_STORAGE_KEY = 'user';
 

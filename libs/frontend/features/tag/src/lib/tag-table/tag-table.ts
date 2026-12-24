@@ -11,7 +11,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TagCategories } from '@db/prisma/frontend';
+import { TagCategories } from '@db/prisma';
 import { ConfirmDialogService } from '@fe/messages';
 import { FieldError } from '@fe/signalform-utilities';
 import type { CreateTagDto, TagListItem, UpdateTagDto } from '../models/tag.models';

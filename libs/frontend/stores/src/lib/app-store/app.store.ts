@@ -2,7 +2,7 @@ import {
     withDevtools,
     withStorageSync,
 } from '@ngrx-toolkit/core';
-import { User } from '@db/prisma/frontend';
+import { User } from '@db/prisma';
 import { patchState, signalStore, withFeature, withMethods, withState } from '@ngrx/signals';
 import { withAppAuthFeatures } from '../store-features/authentication-features/authentication.features';
 import { withDictionariesFeatures } from '../store-features/dictionaries-features/dictionaries.features';

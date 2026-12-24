@@ -14,7 +14,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import type { Image } from '@db/prisma/frontend';
+import type { Image } from '@db/prisma';
 import { TokenStorageService } from '@fe/auth';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ImageGalleryComponent } from '../image-gallery/image-gallery';

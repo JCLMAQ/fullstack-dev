@@ -1,7 +1,7 @@
 import { concatOp, httpMutation, HttpMutationOptions } from '@ngrx-toolkit/core';
 import { HttpClient, HttpParams, httpResource, HttpResourceRef } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { TagCategories } from '@db/prisma/frontend';
+import { TagCategories } from '@db/prisma';
 import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 import { CreateTagDto, TagListItem, TagListQueryOptions, TagListResponse, TagMutationResult, UpdateTagDto } from '../models/tag.models';
 

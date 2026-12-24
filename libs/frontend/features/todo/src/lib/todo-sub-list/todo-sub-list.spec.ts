@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TodoWithRelations } from '@db/prisma/frontend';
+import { TodoWithRelations } from '@db/prisma';
 import { ConfirmDialogService } from '@fe/messages';
 import { AppStore } from '@fe/stores';
 import { of } from 'rxjs';

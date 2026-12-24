@@ -19,7 +19,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Address, Gender, Position, Title, UserWithBasicRelations } from '@db/prisma/frontend';
+import { Address, Gender, Position, Title, UserWithBasicRelations } from '@db/prisma';
 import { AddressForm, buildAddressSection } from '@fe/address';
 import { ConfirmDialogService } from '@fe/messages';
 import { Language, LanguageDataService } from '@fe/services';

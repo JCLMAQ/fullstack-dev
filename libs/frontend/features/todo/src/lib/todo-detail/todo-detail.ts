@@ -19,7 +19,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TodoState, TodoWithRelations } from '@db/prisma/frontend';
+import { TodoState, TodoWithRelations } from '@db/prisma';
 import { ConfirmDialogService } from '@fe/messages';
 import { UserOrganizationsService } from '@fe/services';
 import { baseTextSchema, baseTextSchemRequired, FieldError } from '@fe/signalform-utilities';

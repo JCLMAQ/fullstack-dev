@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { effect, inject, Injectable, signal } from '@angular/core';
-import type { Image } from '@db/prisma/frontend';
+import type { Image } from '@db/prisma';
 import { TokenStorageService } from '@fe/auth';
 import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 import { firstValueFrom } from 'rxjs';

@@ -3,7 +3,7 @@ import { jest } from '@jest/globals';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { User } from '@db/prisma/frontend';
+import { User } from '@db/prisma';
 import { ILoginResponse } from '@fe/models';
 import { TokenStorageService } from '../token-storage/token-storage-service';
 import { UserFetchService } from '../user-fetch/user-fetch-service';

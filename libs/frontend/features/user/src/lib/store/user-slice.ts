@@ -1,4 +1,4 @@
-import { Address, Organization, UserWithRelations } from '@db/prisma/frontend';
+import { Address, Organization, UserWithRelations } from '@db/prisma';
 
 
 

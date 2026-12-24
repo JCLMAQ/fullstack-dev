@@ -1,6 +1,6 @@
 import { jest } from '@jest/globals';
 import { TestBed } from '@angular/core/testing';
-import { User } from '@db/prisma/frontend';
+import { User } from '@db/prisma';
 import { UserStorageService } from './user-storage-service';
 
 describe('UserStorageService', () => {

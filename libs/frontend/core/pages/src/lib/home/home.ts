@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import type { Image } from '@db/prisma/frontend';
+import type { Image } from '@db/prisma';
 import { Carousel, type ICarouselConfig } from '@fe/carousel';
 import { TranslatePipe } from '@ngx-translate/core';
 

@@ -162,7 +162,7 @@ export class UsersController {
 **Imports** :
 ```typescript
 // Frontend: modèles et énumérations issus du contrat Prisma 8
-import { User, Task, Role } from '@db/prisma/frontend';
+import { User, Task, Role } from '@db/prisma';
 
 // ✅ Backend: Client Prisma + types
 import type { Prisma } from '@db/prisma';
@@ -303,7 +303,7 @@ export class FilesJcmService {
 2. ❌ Utiliser `@Input/@Output` decorators → `input()/output()`
 3. ❌ Utiliser `*ngIf/*ngFor` → `@if/@for`
 4. ❌ Constructor injection → `inject()`
-5. Importer les modèles et énumérations Prisma 8 côté frontend depuis `@db/prisma/frontend`
+5. Importer les modèles et énumérations Prisma 8 côté frontend depuis `@db/prisma`
 6. ❌ Lancer frontend sans scripts de config
 7. ❌ Oublier `changeDetection: OnPush`
 
