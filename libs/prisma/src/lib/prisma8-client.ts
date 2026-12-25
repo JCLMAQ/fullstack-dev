@@ -1,20 +1,14 @@
-import type { PostgresClient } from '@prisma/orm-postgres/runtime';
+import postgres, { type PostgresClient } from '@prisma/orm-postgres/runtime';
+import { contractFromJson } from '@prisma/orm-postgres/static';
 import type { Contract } from './generated/contract/contract.d';
+import prisma8Contract from './generated/contract/contract.json';
+
+export { prisma8Contract };
+
+const contract = contractFromJson<Contract>(prisma8Contract);
 
 export async function createPrisma8Client(
   connectionString: string,
 ): Promise<PostgresClient<Contract>> {
-  const [
-    { default: postgres },
-    { contractFromJson },
-    { default: contractJson },
-  ] = await Promise.all([
-    import('@prisma/orm-postgres/runtime'),
-    import('@prisma/orm-postgres/static'),
-    import('./generated/contract/contract.json', { with: { type: 'json' } }),
-  ]);
-  return postgres({
-    contract: contractFromJson<Contract>(contractJson),
-    url: connectionString,
-  });
+  return postgres({ contract, url: connectionString });
 }

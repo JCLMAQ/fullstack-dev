@@ -21,10 +21,17 @@ Les modèles du schéma PostgreSQL `public` sont regroupés par domaine dans
 ## Commandes
 
 - `pnpm run db:emit` régénère le contrat, ses types et les exports partagés des modèles et énumérations.
-- `pnpm run db:plan` planifie les migrations à partir du contrat émis.
+- `pnpm run db:init --dry-run` prévisualise l’initialisation à partir du contrat émis. Sur une base neuve indépendante, `pnpm run db:init` crée les objets et signe le schéma.
+- `pnpm run db:plan --name ma_modification` prépare une migration à partir du contrat émis.
+- `pnpm run db:status` affiche les migrations appliquées et celles qui restent à exécuter.
 - Après revue, `pnpm run db:migrate` applique les migrations et met à jour `migrations/app/refs/db.json` avec `--advance-ref db`.
 - `pnpm run db:verify` vérifie la signature et le schéma PostgreSQL.
 - `pnpm run db:studio` ouvre Prisma Studio.
+
+Pour reproduire la base du projet avec son historique, lancer `pnpm run start:prisma`
+sur une base vide, puis `pnpm run db:verify`. Ce parcours enchaîne l’émission
+du contrat et l’application des migrations existantes. Il ne nécessite aucun
+appel préalable à `db:init`.
 
 Les anciennes commandes `prisma:generate`, `prisma:contract:emit`, `prisma:migration:plan`,
 `prisma-migrate`, `prisma:db:verify` et `prisma:studio` restent disponibles.
@@ -64,6 +71,11 @@ verrouille la ligne avant de calculer les opérations arithmétiques et les
 remplacements de relations. Dans une transaction ouverte par `db.transaction`,
 utiliser `updateInTransaction(tx, …)`. Les mutations en lot passent par
 `bulkData` et `updateAndCount`.
+
+La factory `createPrisma8Client` importe le runtime PostgreSQL et le contrat
+statiquement. Le module prépare le contrat une fois et chaque appel renvoie
+une promesse de client indépendant. Dans les scripts, fermer le client avec
+`await db.close()` dans un bloc `finally`.
 
 Le service NestJS expose `db` et gère le cycle de vie du client. Les anciennes
 méthodes `query()` et `transaction()` du service ont été retirées. Seul le
