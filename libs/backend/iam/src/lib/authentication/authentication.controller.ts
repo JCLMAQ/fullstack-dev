@@ -1,3 +1,4 @@
+import { CompanyAccess } from '../authorization/company-access';
 
 import { ActiveUser, ActiveUserData } from '@be/common';
 import { PrismaClientService } from '@db/prisma-client';
@@ -43,7 +44,7 @@ export class AuthenticationController {
   ) {}
 
   /**
-   * Déconnexion explicite : invalide le refresh token côté backend
+   * Déconnexion explicite : invalide toutes les sessions
    */
   @Auth(AuthType.Bearer)
   @Post('logout')
@@ -77,13 +78,25 @@ export class AuthenticationController {
     const valid = await this.authenticationService.verifyPassword(signInDto);
     return { valid };
   }
+  @Auth(AuthType.Bearer, AuthType.ApiKey)
+  @CompanyAccess()
+  @Get([
+    'companies/:companyId/access',
+    'companies/:companyId/structures/:structureId/access',
+    'companies/:companyId/users/:userId/access',
+    'companies/:companyId/structures/:structureId/users/:userId/access',
+  ])
+  companyAccess(@ActiveUser() user: ActiveUserData) {
+    return user.companyAccess;
+  }
+
   // Cookies approach
   @HttpCode(HttpStatus.OK) // by default @Post does 201, we wanted 200 - hence using @HttpCode(HttpStatus.OK)
   @Post('sign-in-cookies')
   async signInCookie(
     @Res({ passthrough: true}) response: Response,
     @Body() signInDto: SignInDto) {
-    const accessToken = await this.authenticationService.signIn(signInDto);
+    const { accessToken } = await this.authenticationService.signIn(signInDto);
     response.cookie('accessToken', accessToken, {
       secure: true,
       httpOnly: true,
@@ -109,7 +122,7 @@ export class AuthenticationController {
     const { secret, uri } = await this.otpAuthenticationService.generateSecret(
       activeUser.email
     );
-    await this.otpAuthenticationService.enableTfaForUser(activeUser.email, secret);
+    await this.otpAuthenticationService.enableTfaForUser(activeUser.sub, activeUser.authVersion, secret);
     response.type('png');
     return toFileStream(response, uri);
   }

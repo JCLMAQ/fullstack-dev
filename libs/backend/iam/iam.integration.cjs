@@ -1,0 +1,203 @@
+// TSX_TSCONFIG_PATH=tsconfig.base.json node --import tsx --test libs/backend/iam/iam.integration.cjs
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const { randomUUID } = require('node:crypto');
+const { JwtService } = require('@nestjs/jwt');
+const { generate, generateSecret } = require('otplib');
+const {
+  AccessSessionService,
+} = require('./src/lib/authentication/access-session.service.ts');
+const {
+  AuthenticationService,
+} = require('./src/lib/authentication/authentication.service.ts');
+const {
+  RefreshTokenIdsStorage,
+} = require('./src/lib/authentication/refresh-token-ids.storage/refresh-token-ids.storage.ts');
+const {
+  OtpAuthenticationService,
+} = require('./src/lib/authentication/otp-authentication/otp-authentication.service.ts');
+const { Reflector } = require('@nestjs/core');
+const {
+  ExecutionContextHost,
+} = require('@nestjs/core/helpers/execution-context-host');
+const {
+  CompanyAccessGuard,
+  CompanyAccess,
+} = require('./src/lib/authorization/company-access.ts');
+const {
+  createPrisma8Client,
+} = require('../../prisma/src/lib/prisma8-client.ts');
+require('@dotenvx/dotenvx').config({ quiet: true });
+
+test('Company grants are isolated, scoped and revocable', async () => {
+  const url = process.env.DATABASE_URL;
+  assert.ok(
+    ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname),
+  );
+  const client = await createPrisma8Client(url);
+  const rollback = new Error('test rollback');
+  try {
+    await assert.rejects(
+      client.transaction(async (db) => {
+        const { iam, organization, public: shared } = db.orm;
+        const email = randomUUID() + '@example.test';
+        const { id: sub } = await shared.User.create({ email });
+        const { id: companyId } = await shared.Organization.create({
+          name: randomUUID(),
+          emailITAdmin: email,
+        });
+        await organization.Company.create({
+          id: companyId,
+          code: randomUUID(),
+          legalName: companyId,
+        });
+        const { id: typeId } = await organization.StructureType.create({
+          companyId,
+          code: 'TYPE',
+          name: 'Test',
+        });
+        const parent = await organization.Structure.create({
+          companyId,
+          typeId,
+          name: 'Parent',
+          code: 'P',
+        });
+        const child = await organization.Structure.create({
+          companyId,
+          typeId,
+          name: 'Child',
+          code: 'C',
+          parentId: parent.id,
+        });
+        const { id: membershipId } = await iam.Membership.create({
+          companyId,
+          userId: sub,
+          kind: 'INTERNAL',
+          status: 'ACTIVE',
+        });
+        const { id: roleId } = await iam.Role.create({
+          companyId,
+          name: 'Manager',
+          code: 'MANAGER',
+          level: 'COMPANY',
+        });
+        const code = randomUUID();
+        const { id: permissionId } = await iam.Permission.create({
+          code,
+          context: 'COMPANY',
+        });
+        await iam.RolePermission.create({ companyId, roleId, permissionId });
+        const { id } = await iam.RoleAssignment.create({
+          companyId,
+          roleId,
+          membershipId,
+          grantedById: sub,
+          scope: 'SUBTREE',
+          structureId: parent.id,
+        });
+
+        const guard = new CompanyAccessGuard(new Reflector(), { db });
+        async function allowed(
+          params = {},
+          requirements = { roles: ['MANAGER'], permissions: [code] },
+        ) {
+          class Controller {}
+          CompanyAccess(requirements)(Controller);
+          const request = {
+            params: { companyId, ...params },
+            user: { sub, role: ['SUPERADMIN'] },
+          };
+          return guard.canActivate(
+            new ExecutionContextHost([request], Controller, () => undefined),
+          );
+        }
+
+        assert.equal(await allowed(), false);
+        assert.equal(await allowed({ companyId: randomUUID() }, {}), false);
+        assert.equal(await allowed({ structureId: child.id }), true);
+        assert.equal(
+          await allowed(
+            { structureId: parent.id },
+            { permissions: ['missing'] },
+          ),
+          false,
+        );
+        const assignment = iam.RoleAssignment.where({ id });
+        await assignment.updateAndCount({ scope: 'STRUCTURE' });
+        assert.equal(await allowed({ structureId: child.id }), false);
+        assert.equal(await allowed({ structureId: parent.id }), true);
+        await assignment.updateAndCount({ scope: 'SELF', structureId: null });
+        assert.equal(await allowed({ userId: randomUUID() }), false);
+        assert.equal(await allowed({ userId: sub }), true);
+        await assignment.updateAndCount({ scope: 'COMPANY' });
+        assert.equal(await allowed(), true);
+        await assignment.updateAndCount({
+          validFrom: new Date(Date.now() + 60000),
+        });
+        assert.equal(await allowed(), false);
+        await assignment.updateAndCount({
+          validFrom: new Date(Date.now() - 60000),
+          validUntil: new Date(Date.now() - 30000),
+        });
+        assert.equal(await allowed(), false);
+        await assignment.updateAndCount({
+          validUntil: null,
+          revokedAt: new Date(),
+        });
+        assert.equal(await allowed(), false);
+        await iam.Membership.where({ id: membershipId }).updateAndCount({
+          status: 'SUSPENDED',
+        });
+        assert.equal(await allowed({}, {}), false);
+        const prisma = { db };
+        const otp = new OtpAuthenticationService({}, prisma);
+        const secret = generateSecret();
+        await shared.UserSecret.create({ userId: email, pwdHash: 'test' });
+        const jwt = new JwtService();
+        const config = {
+          secret: randomUUID(),
+          issuer: 'test',
+          audience: 'test',
+          accessTokenTtl: 60,
+          refreshTokenTtl: 120,
+        };
+        const sessions = new AccessSessionService(jwt, config, prisma);
+        const auth = new AuthenticationService(
+          { compare: async () => true },
+          jwt,
+          config,
+          new RefreshTokenIdsStorage(prisma),
+          null,
+          otp,
+          prisma,
+        );
+        const initial = await auth.signIn({ email });
+        await otp.enableTfaForUser(sub, 0, secret);
+        await assert.rejects(sessions.verify(initial.accessToken), {
+          status: 401,
+        });
+        await assert.rejects(auth.signIn({ email, tfaCode: 'invalid' }), {
+          status: 401,
+        });
+        const tfaCode = await generate({ secret });
+        const signed = await auth.signIn({ email, tfaCode });
+        await assert.rejects(auth.signIn({ email, tfaCode }), { status: 401 });
+        await assert.rejects(sessions.verify(signed.refreshToken), {
+          status: 401,
+        });
+        const refreshed = await auth.refreshTokens(signed);
+        await assert.rejects(auth.refreshTokens(signed), { status: 401 });
+        assert.equal((await sessions.verify(refreshed.accessToken)).sub, sub);
+        await auth.logout(sub);
+        await assert.rejects(sessions.verify(refreshed.accessToken), {
+          status: 401,
+        });
+        await assert.rejects(auth.refreshTokens(refreshed), { status: 401 });
+        throw rollback;
+      }),
+      (error) => error === rollback,
+    );
+  } finally {
+    await client.close();
+  }
+});

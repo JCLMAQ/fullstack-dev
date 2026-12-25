@@ -10905,6 +10905,13 @@
                   }
                 }
               },
+              "authVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -11043,6 +11050,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastTotpStep": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -11603,6 +11617,9 @@
                 "Roles": {
                   "column": "Roles"
                 },
+                "authVersion": {
+                  "column": "authVersion"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -11656,6 +11673,9 @@
                 },
                 "lastName": {
                   "column": "lastName"
+                },
+                "lastTotpStep": {
+                  "column": "lastTotpStep"
                 },
                 "managerId": {
                   "column": "managerId"
@@ -21421,6 +21441,15 @@
                     "plane": "storage"
                   }
                 },
+                "authVersion": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
                 "createdAt": {
                   "codecId": "pg/timestamp-date@1",
                   "dataType": "pg/timestamp",
@@ -21544,6 +21573,11 @@
                 "lastName": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": true
+                },
+                "lastTotpStep": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
                   "nullable": true
                 },
                 "managerId": {
@@ -23972,7 +24006,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "84bd39826570e8c1507dde83e9796e9cbd51744f5b909aad7f918ecf961e7b06"
+    "storageHash": "05102a4802b4523f33a6eef6de38b25db1cdb9a44f5c7bf241c9f064f02c029e"
   },
   "execution": {
     "executionHash": "32459536df06df318e9d9d69b86c519f0202d548361a61083beaae2d500495b2",

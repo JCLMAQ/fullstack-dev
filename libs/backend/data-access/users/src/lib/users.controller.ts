@@ -493,8 +493,6 @@ async getUserAddresses(@Param('id') id: string): Promise<Address[]> {
       'isDeletedDT',
       'isValidated',
       'isSuspended',
-      'isTfaEnable',
-      'tfaSecret',
       'passWordFaker',
       'groupId',
     ]);

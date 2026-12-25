@@ -1,3 +1,4 @@
+import { AccessSessionService } from '@be/iam';
 import jwtConfig from '@be/jwtconfig';
 import { PrismaClientModule } from '@db/prisma-client';
 import { Module } from '@nestjs/common';
@@ -15,7 +16,7 @@ import { UploadsController } from './uploads.controller';
     ConfigModule.forFeature(jwtConfig),
   ],
   controllers: [ImagesController, UploadController, UploadsController],
-  providers: [ImagesService],
+  providers: [ImagesService, AccessSessionService],
   exports: [ImagesService],
 })
 export class ImagesModule {}

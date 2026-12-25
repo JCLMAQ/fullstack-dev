@@ -1,25 +1,18 @@
 import { GqlExecutionContext } from '@nestjs/graphql';
-import jwtConfig from '@be/jwtconfig';
 import {
   CanActivate,
   ExecutionContext,
-  Inject,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { ConfigType } from '@nestjs/config';
-import { JwtService } from '@nestjs/jwt';
+import { AccessSessionService } from '../../access-session.service';
 import { Request } from 'express';
 
 import { REQUEST_USER_KEY } from '../../../iam.constants';
 
 @Injectable()
 export class AccessTokenGuard implements CanActivate {
-  constructor(
-    private readonly jwtService: JwtService,
-    @Inject(jwtConfig.KEY)
-    private readonly jwtConfiguration: ConfigType<typeof jwtConfig>,
-  ) {}
+  constructor(private readonly sessions: AccessSessionService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request =
@@ -31,11 +24,7 @@ export class AccessTokenGuard implements CanActivate {
       throw new UnauthorizedException('No token found (or empty token)');
     }
     try {
-      const payload = await this.jwtService.verifyAsync(
-        token,
-        this.jwtConfiguration,
-      );
-      request[REQUEST_USER_KEY] = payload;
+      request[REQUEST_USER_KEY] = await this.sessions.verify(token);
     } catch {
       throw new UnauthorizedException('Token management error');
     }
@@ -43,7 +32,7 @@ export class AccessTokenGuard implements CanActivate {
   }
 
   private extractTokenFromHeader(request: Request): string | undefined {
-    const [_, token] = request.headers.authorization?.split(' ') ?? [];
-    return token;
+    const [scheme, token] = request.headers.authorization?.split(' ') ?? [];
+    return scheme === 'Bearer' ? token : undefined;
   }
 }

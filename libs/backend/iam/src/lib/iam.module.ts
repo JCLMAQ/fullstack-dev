@@ -1,3 +1,5 @@
+import { CompanyAccessGuard } from './authorization/company-access';
+import { AccessSessionService } from './authentication/access-session.service';
 import { BcryptService, CommonModule, HashingService } from '@be/common';
 import jwtConfig from '@be/jwtconfig';
 import { PrismaClientModule } from '@db/prisma-client';
@@ -15,7 +17,6 @@ import { ApiKeyGuard } from './authentication/guards/api-key/api-key.guard';
 import { AuthenticationGuard } from './authentication/guards/authentication/authentication.guard';
 import { OtpAuthenticationService } from './authentication/otp-authentication/otp-authentication.service';
 import { PasswordResetService } from './authentication/password-reset/password-reset.service';
-import { InvalidatedRefreshTokenError } from './authentication/refresh-token-ids.storage/invalid-refresh-token.error';
 import { RefreshTokenIdsStorage } from './authentication/refresh-token-ids.storage/refresh-token-ids.storage';
 import { RefreshTokenIdsStorageService } from './authentication/refresh-token-ids.storage/refresh-token-ids.storage.service';
 import { UserProfileService } from './authentication/user-profile/user-profile.service';
@@ -70,7 +71,9 @@ import { UploadController } from './upload/upload.controller';
       provide: APP_GUARD,
       useClass: PoliciesGuard,
     },
+    { provide: APP_GUARD, useClass: CompanyAccessGuard },
     AccessTokenGuard,
+    AccessSessionService,
     ApiKeyGuard,
     AuthenticationService,
     ApiKeysService,
@@ -78,7 +81,6 @@ import { UploadController } from './upload/upload.controller';
     PolicyHandlerStorage,
     RefreshTokenIdsStorageService,
     RefreshTokenIdsStorage,
-    InvalidatedRefreshTokenError,
     OtpAuthenticationService,
     AccountValidationService,
     PasswordResetService,

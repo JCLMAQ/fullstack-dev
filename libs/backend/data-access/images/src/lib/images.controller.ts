@@ -1,5 +1,4 @@
-import { Public } from '@be/iam';
-import jwtConfig from '@be/jwtconfig';
+import { AccessSessionService, Public } from '@be/iam';
 import { Image, Prisma } from '@db/prisma';
 import {
   Body,
@@ -19,9 +18,7 @@ import {
   Query,
   ValidationPipe
 } from '@nestjs/common';
-import { ConfigType } from '@nestjs/config';
 import { REQUEST } from '@nestjs/core';
-import { JwtService } from '@nestjs/jwt';
 import { Type } from 'class-transformer';
 import { IsArray, IsBoolean, IsInt, IsOptional, IsString } from 'class-validator';
 import type { Request } from 'express';
@@ -265,9 +262,7 @@ export class SearchImagesDto {
 export class ImagesController {
   constructor(
     private readonly imagesService: ImagesService,
-    private readonly jwtService: JwtService,
-    @Inject(jwtConfig.KEY)
-    private readonly jwtConfiguration: ConfigType<typeof jwtConfig>
+    private readonly sessions: AccessSessionService,
   ) {}
 
   // Core CRUD Operations
@@ -353,7 +348,7 @@ export class ImagesController {
       if (!isAuthenticated && authHeader && authHeader.startsWith('Bearer ')) {
         try {
           const token = authHeader.substring(7);
-          await this.jwtService.verifyAsync(token, this.jwtConfiguration);
+          await this.sessions.verify(token);
           isAuthenticated = true;
           console.log('✅ getImages - Utilisateur authentifié via Authorization header');
         } catch (error) {
@@ -367,7 +362,7 @@ export class ImagesController {
           || (request as Request & { cookies?: Record<string, string> }).cookies?.['token'];
         if (cookieToken) {
           try {
-            await this.jwtService.verifyAsync(cookieToken, this.jwtConfiguration);
+            await this.sessions.verify(cookieToken);
             isAuthenticated = true;
             console.log('✅ getImages - Utilisateur authentifié via cookies');
           } catch (error) {
@@ -657,7 +652,7 @@ export class ImagesController {
       if (!isAuthenticated && authHeader && authHeader.startsWith('Bearer ')) {
         try {
           const token = authHeader.substring(7);
-          await this.jwtService.verifyAsync(token, this.jwtConfiguration);
+          await this.sessions.verify(token);
           isAuthenticated = true;
         } catch (error) {
           // Token invalide
@@ -670,7 +665,7 @@ export class ImagesController {
           || (request as Request & { cookies?: Record<string, string> }).cookies?.['token'];
         if (cookieToken) {
           try {
-            await this.jwtService.verifyAsync(cookieToken, this.jwtConfiguration);
+            await this.sessions.verify(cookieToken);
             isAuthenticated = true;
           } catch (error) {
             // Token invalide

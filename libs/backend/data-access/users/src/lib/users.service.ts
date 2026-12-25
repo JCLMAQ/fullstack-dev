@@ -89,6 +89,9 @@ function uniqueFilter(where: Prisma.UserWhereUniqueInput) {
 }
 
 function userWrite(data: Prisma.UserCreateInput | Prisma.UserUpdateInput, update = false) {
+  for (const key of ['authVersion', 'lastTotpStep', 'tfaSecret', 'isTfaEnable']) {
+    if (key in data) throw new BadRequestException('Use the authentication service');
+  }
   const values = modelWrite('User', data, update);
   for (const [relation, field] of [['Language', 'languageId'], ['manager', 'managerId']] as const) {
     const input = data[relation];

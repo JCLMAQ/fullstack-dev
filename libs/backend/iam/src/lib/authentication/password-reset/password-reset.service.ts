@@ -209,7 +209,7 @@ console.log('🔍 [SERVICE] Lang:', lang);
       const db = this.prisma.db;
       const user =
         (await db.orm.public.User.where({ id: tokenVerification.userId })
-          .select('email')
+          .select('email', 'authVersion')
           .first()) ?? null;
 
       if (!user) {
@@ -243,6 +243,10 @@ console.log('🔍 [SERVICE] Lang:', lang);
           ON CONFLICT ("userId") DO UPDATE
           SET "pwdHash" = EXCLUDED."pwdHash", "updatedAt" = CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
         `.affectedCount().build());
+        const changed = await tx.orm.public.User.where({
+          id: tokenVerification.userId, email: user.email, authVersion: user.authVersion,
+        }).updateAndCount({ authVersion: user.authVersion + 1 });
+        if (!changed) throw new Error('Account changed during reset');
         return true;
       });
 
@@ -292,7 +296,7 @@ console.log('🔍 [SERVICE] Lang:', lang);
       // Get user email from User.id (UserSecret.userId references User.email)
       const db = this.prisma.db;
       const user =
-        (await db.orm.public.User.where({ id: userId }).select('email').first()) ?? null;
+        (await db.orm.public.User.where({ id: userId }).select('email', 'authVersion').first()) ?? null;
 
       console.log('🔍 changePassword - Found user:', user);
 
@@ -350,9 +354,15 @@ console.log('🔍 [SERVICE] Lang:', lang);
       console.log('🔍 changePassword - Updating UserSecret with userId (email):', user.email);
 
       // Update password (using email as userId per schema)
-      const updated = await db.orm.public.UserSecret.where({ userId: user.email })
-        .updateFirst({ pwdHash: hashedPassword });
-      if (!updated) throw new Error('User secret not found');
+      await db.transaction(async tx => {
+        const updated = await tx.orm.public.UserSecret.where({ userId: user.email })
+          .updateFirst({ pwdHash: hashedPassword });
+        if (!updated) throw new Error('User secret not found');
+        const changed = await tx.orm.public.User.where({
+          id: userId, email: user.email, authVersion: user.authVersion,
+        }).updateAndCount({ authVersion: user.authVersion + 1 });
+        if (!changed) throw new Error('Account changed during password change');
+      });
 
       console.log('✅ changePassword - Password updated successfully');
 

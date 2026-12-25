@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'84bd39826570e8c1507dde83e9796e9cbd51744f5b909aad7f918ecf961e7b06'>;
+  StorageHashBase<'05102a4802b4523f33a6eef6de38b25db1cdb9a44f5c7bf241c9f064f02c029e'>;
 export type ExecutionHash =
   ExecutionHashBase<'32459536df06df318e9d9d69b86c519f0202d548361a61083beaae2d500495b2'>;
 export type ProfileHash =
@@ -1644,6 +1644,7 @@ export namespace Models {
     Gender: FieldOutputTypes['public']['User']['Gender'];
     Permissions: FieldOutputTypes['public']['User']['Permissions'];
     Roles: FieldOutputTypes['public']['User']['Roles'];
+    authVersion: FieldOutputTypes['public']['User']['authVersion'];
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     dateOfBirth: FieldOutputTypes['public']['User']['dateOfBirth'];
     email: FieldOutputTypes['public']['User']['email'];
@@ -1662,6 +1663,7 @@ export namespace Models {
     jobTitle: FieldOutputTypes['public']['User']['jobTitle'];
     languageId: FieldOutputTypes['public']['User']['languageId'];
     lastName: FieldOutputTypes['public']['User']['lastName'];
+    lastTotpStep: FieldOutputTypes['public']['User']['lastTotpStep'];
     managerId: FieldOutputTypes['public']['User']['managerId'];
     nickName: FieldOutputTypes['public']['User']['nickName'];
     numSeq: FieldOutputTypes['public']['User']['numSeq'];
@@ -8591,6 +8593,16 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly typeName: 'Role' };
                   readonly many: { readonly elementNullable: true };
                 };
+                readonly authVersion: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamp';
                   readonly codecId: 'pg/timestamp-date@1';
@@ -8718,6 +8730,12 @@ type ContractBase = Omit<
                 readonly lastName: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly lastTotpStep: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -17085,6 +17103,10 @@ type ContractBase = Omit<
                 };
                 readonly many: { readonly elementNullable: true };
               };
+              readonly authVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -17176,6 +17198,10 @@ type ContractBase = Omit<
               readonly lastName: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lastTotpStep: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly managerId: {
                 readonly nullable: true;
@@ -17549,6 +17575,7 @@ type ContractBase = Omit<
                 readonly Gender: { readonly column: 'Gender' };
                 readonly Permissions: { readonly column: 'Permissions' };
                 readonly Roles: { readonly column: 'Roles' };
+                readonly authVersion: { readonly column: 'authVersion' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly dateOfBirth: { readonly column: 'dateOfBirth' };
                 readonly email: { readonly column: 'email' };
@@ -17567,6 +17594,7 @@ type ContractBase = Omit<
                 readonly jobTitle: { readonly column: 'jobTitle' };
                 readonly languageId: { readonly column: 'languageId' };
                 readonly lastName: { readonly column: 'lastName' };
+                readonly lastTotpStep: { readonly column: 'lastTotpStep' };
                 readonly managerId: { readonly column: 'managerId' };
                 readonly nickName: { readonly column: 'nickName' };
                 readonly numSeq: { readonly column: 'numSeq' };

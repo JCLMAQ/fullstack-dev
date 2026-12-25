@@ -6,6 +6,15 @@ export interface ActiveUserData {
    * That ganted this token.
    */
   sub: string;
+  authVersion: number;
+  companyAccess?: {
+    companyId: string;
+    membershipId: string;
+    structureId: string | null;
+    userId: string | null;
+    roles: string[];
+    permissions: string[];
+  };
   /**
    * The subjects's (user) email.
    */

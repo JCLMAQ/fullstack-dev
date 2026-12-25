@@ -87,6 +87,8 @@ namespace public {
     managerId             String?
     Roles                 pg.enum(Role)?[]?
     Permissions           pg.enum(PermissionClaim)?[]?
+    authVersion           Int                           @default(0)
+    lastTotpStep          Int?
     isTfaEnable           Boolean                       @default(false)
     tfaSecret             String?
     passWordFaker         String?

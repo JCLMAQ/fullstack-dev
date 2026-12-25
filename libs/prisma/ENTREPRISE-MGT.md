@@ -58,6 +58,40 @@ son sens historique et `AccessScope` décrit les périmètres Entreprise-Mgt.
 - `audit` conserve les événements et les accès. `reference` regroupe les
   nomenclatures partagées.
 
+## Autorisations HTTP
+
+Le décorateur `@CompanyAccess()` exporté par `@be/iam` exige une entreprise
+et une appartenance actives. Les rôles et permissions proviennent des
+affectations valides au moment de la requête. Le serveur lit les paramètres
+de route `companyId`, `structureId` et `userId`. Les requêtes métier doivent
+filtrer les ressources sur ces mêmes identifiants.
+
+```ts
+@CompanyAccess({ permissions: ['risk.read'] })
+@Get('companies/:companyId/structures/:structureId/risks')
+```
+
+Le contrôle exige toutes les permissions demandées et au moins un des rôles
+demandés si la liste des rôles est renseignée. Les droits `SUBTREE` suivent
+les ancêtres actifs. Les droits `SELF` nécessitent que `userId` corresponde
+au compte authentifié. Les droits globaux restent indépendants.
+
+Pour consulter les droits du compte authentifié, utiliser un JWT d’accès ou
+une clé API sur `GET authentication/companies/:companyId/access`. Insérer
+`/structures/:structureId`, puis éventuellement `/users/:userId`, avant
+`/access` pour préciser la ressource. Le segment utilisateur peut aussi
+être utilisé seul. La réponse décrit toujours les droits de l’appelant.
+
+La déconnexion, le changement ou la réinitialisation du mot de passe et
+l’activation de la double authentification invalident toutes les sessions
+JWT du compte. Les jetons antérieurs à cette migration exigent une reconnexion.
+
+Le test d’intégration utilise PostgreSQL local et annule sa transaction.
+
+```sh
+TSX_TSCONFIG_PATH=tsconfig.base.json node --import tsx --test libs/backend/iam/iam.integration.cjs
+```
+
 ## Limites avant déploiement
 
 Les clés étrangères composites vérifient la cohérence des entreprises.

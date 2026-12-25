@@ -1,4 +1,4 @@
-import { ActiveUserData, HashingService } from '@be/common';
+import { HashingService } from '@be/common';
 import jwtConfig from '@be/jwtconfig';
 import { Gender, Role, User } from '@db/prisma';
 import { PrismaClientService } from '@db/prisma-client';
@@ -11,6 +11,7 @@ import {
 import { ConfigType } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { randomUUID } from 'crypto';
+import { currentSession, principal, type SessionUser } from './session';
 import { ApiKeysService } from './api-keys/api-keys.service';
 import { RefreshTokenDto } from './dto/refresh-token.dto/refresh-token.dto';
 import { SignInDto } from './dto/sign-in.dto/sign-in.dto';
@@ -34,17 +35,19 @@ export class AuthenticationService {
     @Inject(jwtConfig.KEY)
     private readonly jwtConfiguration: ConfigType<typeof jwtConfig>,
     private readonly refreshTokenIdsStorage: RefreshTokenIdsStorage,
-    private readonly invalidatedRefreshTokenError: InvalidatedRefreshTokenError,
     private readonly apiKeysService: ApiKeysService,
     private readonly otpAuthService: OtpAuthenticationService,
     private readonly prisma: PrismaClientService,
   ) {}
 
   /**
-   * Invalide le refresh token pour l'utilisateur (déconnexion)
+   * Invalide les jetons de toutes les sessions pour l'utilisateur (déconnexion)
    */
   async logout(userId: string): Promise<void> {
-    await this.refreshTokenIdsStorage.invalidate(userId);
+    const db = this.prisma.db;
+    await db.execute(db.raw.sql`
+      UPDATE "public"."User" SET "authVersion" = "authVersion" + 1 WHERE id = ${userId}
+    `.affectedCount().build());
   }
 
 
@@ -163,7 +166,7 @@ export class AuthenticationService {
   async signIn(signInDto: SignInDto) {
     const db = this.prisma.db;
     const user =
-      (await db.orm.public.User.where({ email: signInDto.email })
+      (await db.orm.public.User.where({ email: signInDto.email, isDeleted: 0, isDeletedDT: null, isSuspended: null })
         .include('userSecret')
         .first()) ?? null;
     if (!user) {
@@ -185,10 +188,7 @@ export class AuthenticationService {
       if (!signInDto.tfaCode || !user.tfaSecret) {
         throw new UnauthorizedException('2FA code is required');
       }
-      const isValid = this.otpAuthService.verifyCode(
-        signInDto.tfaCode,
-        user.tfaSecret,
-      );
+      const isValid = await this.otpAuthService.consumeCode(signInDto.tfaCode, user);
       if (!isValid) {
         throw new UnauthorizedException('Invalid 2FA code');
       }
@@ -199,7 +199,7 @@ export class AuthenticationService {
   async verifyPassword(signInDto: SignInDto): Promise<boolean> {
     const db = this.prisma.db;
     const user =
-      (await db.orm.public.User.where({ email: signInDto.email })
+      (await db.orm.public.User.where({ email: signInDto.email, isDeleted: 0, isDeletedDT: null, isSuspended: null })
         .include('userSecret')
         .first()) ?? null;
     if (!user) {
@@ -224,23 +224,23 @@ export class AuthenticationService {
     return true;
   }
 
-  async generateTokens(
-    user: Pick<User, 'id' | 'email'> & {
-      Roles: readonly (Role | null)[] | null;
-    },
-  ) {
+  private async generateTokens(user: SessionUser, previousId?: string) {
     const refreshTokenId = randomUUID();
     const [accessToken, refreshToken] = await Promise.all([
-      this.signToken<Partial<ActiveUserData>>(
+      this.signToken(
         user.id,
         this.jwtConfiguration.accessTokenTtl,
-        { email: user.email, role: user.Roles?.filter((role) => role !== null) ?? [] },
+        { ...principal(user), kind: 'access' },
       ),
       this.signToken(user.id, this.jwtConfiguration.refreshTokenTtl, {
-        refreshTokenId,
+        kind: 'refresh', authVersion: user.authVersion, refreshTokenId,
       }),
     ]);
-    await this.refreshTokenIdsStorage.insert(user.id, refreshTokenId);
+    if (previousId !== undefined) {
+      await this.refreshTokenIdsStorage.rotate(user.id, previousId, refreshTokenId);
+    } else {
+      await this.refreshTokenIdsStorage.insert(user.id, refreshTokenId);
+    }
     return {
       accessToken,
       refreshToken,
@@ -249,25 +249,14 @@ export class AuthenticationService {
 
   async refreshTokens(refreshTokenDto: RefreshTokenDto) {
     try {
-      const { sub, refreshTokenId } = await this.jwtService.verifyAsync<
-        Pick<ActiveUserData, 'sub'> & { refreshTokenId: string }
-      >(refreshTokenDto.refreshToken, {
+      const payload = await this.jwtService.verifyAsync<Record<string, unknown>>(refreshTokenDto.refreshToken, {
         secret: this.jwtConfiguration.secret,
         audience: this.jwtConfiguration.audience,
         issuer: this.jwtConfiguration.issuer,
       });
-      const db = this.prisma.db;
-      const user = (await db.orm.public.User.where({ id: sub }).first()) ?? null;
-      const isValid = await this.refreshTokenIdsStorage.validate(
-        user!.id,
-        refreshTokenId,
-      );
-      if (isValid) {
-        await this.refreshTokenIdsStorage.invalidate(user!.id);
-      } else {
-        throw new Error('Refresh token is invalid');
-      }
-      return this.generateTokens(user!);
+      const user = await currentSession(this.prisma, payload, 'refresh');
+      if (typeof payload['refreshTokenId'] !== 'string') throw new UnauthorizedException();
+      return await this.generateTokens(user, payload['refreshTokenId']);
     } catch (err) {
       if (err instanceof InvalidatedRefreshTokenError) {
         // Take action: notify user that his refresh token might have been stolen?
