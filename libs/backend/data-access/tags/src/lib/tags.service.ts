@@ -3,7 +3,6 @@ import {
   createData,
   PrismaClientService,
   readPage,
-  uniqueWhere,
   updateInTransaction,
   whereDto,
 } from '@db/prisma-client';
@@ -99,7 +98,7 @@ export class TagsService {
         await updateInTransaction(tx, 'TagValue', where, data,
           (query, values) => query.updateFirst(values), missing);
       } else {
-        const current = await tx.orm.public.TagValue.where(uniqueWhere('TagValue', where))
+        const current = await tx.orm.public.TagValue.where(where)
           .forNoKeyUpdate().first();
         if (!current) throw new NotFoundException(missing);
       }
@@ -119,7 +118,7 @@ export class TagsService {
 
   private async deletionState(id: number) {
     const tag = await this.prisma.db.orm.public.TagValue
-      .where(uniqueWhere('TagValue', { id })).select('isDeleted').first();
+      .where({ id }).select('isDeleted').first();
     if (!tag) throw new NotFoundException(`Tag ${id} introuvable`);
     return tag.isDeleted;
   }
@@ -143,6 +142,6 @@ export class TagsService {
   }
 
   async deleteTag(id: number): Promise<TagWithRelations> {
-    return tagDto(await tagDetails(this.prisma.db.orm.public.TagValue).where(uniqueWhere('TagValue', { id })).deleteFirst(), id);
+    return tagDto(await tagDetails(this.prisma.db.orm.public.TagValue).where({ id }).deleteFirst(), id);
   }
 }

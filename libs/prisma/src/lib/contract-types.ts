@@ -1,11 +1,28 @@
 import type { Contract, FieldInputTypes, FieldOutputTypes } from './generated/contract/contract.d';
 import type { CreateInput } from '@prisma/orm-postgres/orm-client';
 
-type PublicModels = Contract['domain']['namespaces']['public']['models'];
-type PublicTables = Contract['storage']['namespaces']['public']['entries']['table'];
-export type ContractModel = keyof PublicModels & keyof FieldOutputTypes['public'] & string;
-type Output<M extends ContractModel> = FieldOutputTypes['public'][M];
-type Input<M extends ContractModel> = FieldInputTypes['public'][M];
+type Domain = Contract['domain']['namespaces'];
+type Storage = Contract['storage']['namespaces'];
+type Namespace = keyof Domain & keyof Storage & keyof FieldOutputTypes & keyof FieldInputTypes & string;
+type ModelKey<N extends Namespace, M extends string> = N extends 'public' ? M : `${N}.${M}`;
+
+// Public DTOs keep their existing names. Other namespaces are explicit, even
+// when their model names happen to be unique in the current contract.
+export type ContractModel = {
+  [N in Namespace]: ModelKey<N, keyof Domain[N]['models'] & keyof FieldOutputTypes[N] & string>
+}[Namespace];
+export type ModelNamespace<M extends ContractModel> =
+  M extends `${infer N extends Namespace}.${string}` ? N : 'public';
+export type ModelName<M extends ContractModel> = M extends `${string}.${infer Name}` ? Name : M;
+type Definition<M extends ContractModel> = Domain[ModelNamespace<M>]['models'][
+  ModelName<M> & keyof Domain[ModelNamespace<M>]['models']
+];
+type Output<M extends ContractModel> = FieldOutputTypes[ModelNamespace<M>][
+  ModelName<M> & keyof FieldOutputTypes[ModelNamespace<M>]
+];
+type Input<M extends ContractModel> = FieldInputTypes[ModelNamespace<M>][
+  ModelName<M> & keyof FieldInputTypes[ModelNamespace<M>]
+];
 
 // HTTP DTOs use mutable arrays and retain the contract's list nullability.
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue | undefined };
@@ -13,7 +30,7 @@ export const DbNull = Symbol('DbNull');
 export const JsonNull = Symbol('JsonNull');
 
 type FieldCodec<M extends ContractModel, K extends PropertyKey> =
-  PublicModels[M] extends { readonly fields: infer F }
+  Definition<M> extends { readonly fields: infer F }
     ? K extends keyof F ? F[K] extends { readonly type: { readonly codecId: infer C } } ? C : never : never
     : never;
 type WireList<T> = T extends readonly (infer V)[] ? V[] : T;
@@ -22,10 +39,12 @@ export type ModelRow<M extends ContractModel> = {
 };
 
 type NoFields = Record<never, never>;
-type Relations<M extends ContractModel> = PublicModels[M] extends { readonly relations: infer R } ? R : NoFields;
+type Relations<M extends ContractModel> = Definition<M> extends { readonly relations: infer R } ? R : NoFields;
 type RelationName<M extends ContractModel> = { [K in keyof Relations<M>]: Relations<M>[K] extends never ? never : K }[keyof Relations<M>] & string;
 type RelatedModel<M extends ContractModel, K extends RelationName<M>> =
-  Relations<M>[K] extends { readonly to: { readonly model: infer N extends ContractModel } } ? N : never;
+  Relations<M>[K] extends { readonly to: { readonly namespace: infer NS; readonly model: infer Name extends string } }
+    ? { [N in Namespace]: NS extends N ? ModelKey<N, Name> : never }[Namespace] & ContractModel
+    : never;
 type IsMany<M extends ContractModel, K extends RelationName<M>> =
   Relations<M>[K] extends { readonly cardinality: '1:N' | 'N:M' } ? true : false;
 type IsNullable<M extends ContractModel, K extends RelationName<M>> =
@@ -64,8 +83,9 @@ export type WhereDto<M extends ContractModel> = {
   NOT?: WhereDto<M> | WhereDto<M>[];
 };
 
-type Table<M extends ContractModel> = PublicModels[M] extends { readonly storage: { readonly table: infer T extends keyof PublicTables } }
-  ? PublicTables[T] : never;
+type Tables<M extends ContractModel> = Storage[ModelNamespace<M>]['entries']['table'];
+type Table<M extends ContractModel> = Definition<M> extends { readonly storage: { readonly table: infer T extends keyof Tables<M> } }
+  ? Tables<M>[T] : never;
 type UniqueColumns<T> =
   (T extends { readonly primaryKey: { readonly columns: infer K extends readonly string[] } } ? K : never) |
   (T extends { readonly uniques: readonly (infer U)[] } ? U extends { readonly columns: infer K extends readonly string[] } ? K : never : never) |
@@ -127,7 +147,7 @@ export type ModelPayload<M extends ContractModel, A = unknown> =
 type LocalFields<M extends ContractModel, K extends RelationName<M>> =
   Relations<M>[K] extends { readonly cardinality: 'N:1'; readonly on: { readonly localFields: readonly (infer F)[] } } ? F : never;
 type LocalRelationFields<M extends ContractModel> = { [K in RelationName<M>]: LocalFields<M, K> }[RelationName<M>];
-type NativeCreate<M extends ContractModel> = CreateInput<Contract, M>;
+type NativeCreate<M extends ContractModel> = CreateInput<Contract, ModelName<M>, ModelNamespace<M>>;
 type ScalarCreate<M extends ContractModel> = {
   -readonly [K in keyof NativeCreate<M> as K extends keyof Input<M> ? K : never]: FieldCodec<M, K> extends 'pg/json@1' | 'pg/jsonb@1' ? JsonValue | typeof DbNull | typeof JsonNull : ScalarInput<NativeCreate<M>[K]>;
 };

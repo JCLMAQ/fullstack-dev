@@ -56,7 +56,7 @@ export class AuthenticationService {
         console.log('🔎 [AuthService] Recherche email:', email);
         const db = this.prisma.db;
         const user =
-          (await db.orm.public.User.where({ email: email.toLowerCase() }).first()) ?? null;
+          (await db.orm.public.User.where({ email: email.toLowerCase() }).select('id').first()) ?? null;
         console.log('👤 [AuthService] User trouvé:', user ? `Oui (id: ${user.id})` : 'Non');
         const exists = !!user;
         console.log('✅ [AuthService] Résultat:', exists);
@@ -117,7 +117,7 @@ export class AuthenticationService {
       if (signUpDto.languageCode) {
         const db = this.prisma.db;
         const language =
-          (await db.orm.public.Language.where({ code: signUpDto.languageCode }).first()) ??
+          (await db.orm.public.Language.where({ code: signUpDto.languageCode }).select('id').first()) ??
           null;
         if (language) {
           languageId = language.id;
@@ -167,7 +167,8 @@ export class AuthenticationService {
     const db = this.prisma.db;
     const user =
       (await db.orm.public.User.where({ email: signInDto.email, isDeleted: 0, isDeletedDT: null, isSuspended: null })
-        .include('userSecret')
+        .select('id', 'email', 'authVersion', 'Roles', 'Permissions', 'isTfaEnable', 'tfaSecret', 'lastTotpStep')
+        .include('userSecret', secret => secret.select('pwdHash'))
         .first()) ?? null;
     if (!user) {
       throw new UnauthorizedException('User does not exists');
@@ -200,7 +201,8 @@ export class AuthenticationService {
     const db = this.prisma.db;
     const user =
       (await db.orm.public.User.where({ email: signInDto.email, isDeleted: 0, isDeletedDT: null, isSuspended: null })
-        .include('userSecret')
+        .select('id')
+        .include('userSecret', secret => secret.select('pwdHash'))
         .first()) ?? null;
     if (!user) {
       console.log('❌ [AuthService] User does not exist for email:', signInDto.email);

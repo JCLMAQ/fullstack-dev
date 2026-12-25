@@ -9,6 +9,9 @@ import {
 } from '@prisma/orm-postgres/orm-client';
 import type {
   Contract,
+  ContractModel,
+  ModelName,
+  ModelNamespace,
   createPrisma8Client,
   IncludeDto,
   ListOptions,
@@ -27,6 +30,8 @@ import {
   modelFilters,
   modelWrite,
   models,
+  modelKey,
+  modelRef,
   own,
   primaryFields,
   uniqueCriteria,
@@ -34,7 +39,6 @@ import {
 } from './model-query-input';
 
 type Database = Awaited<ReturnType<typeof createPrisma8Client>>;
-type ModelName = keyof Database['orm']['public'];
 
 type SortOptions = { nulls: 'first' | 'last' };
 interface Orderable {
@@ -69,8 +73,10 @@ interface Query {
 }
 
 
-function collection(orm: Database['orm']['public'], model: ModelName): Query {
-  return orm[model] as unknown as Query;
+function collection(orm: Database['orm'], model: ContractModel): Query {
+  const ref = modelRef(model);
+  const namespace = orm[ref.namespace as keyof Database['orm']];
+  return (namespace as unknown as Record<string, Query>)[ref.model];
 }
 
 function filter(model: string, query: Query, where: unknown = {}): Query {
@@ -94,7 +100,7 @@ function directions(model: string, order: unknown, reverse: boolean, path: strin
       if (relation.cardinality === '1:N' || relation.cardinality === 'N:M') {
         return [sortTerm(field, [...path, field], nested['_count'], reverse, undefined, true)];
       }
-      return directions(relation.to.model, value, reverse, [...path, field]);
+      return directions(modelKey(relation.to), value, reverse, [...path, field]);
     }
     const definition = own(models[model].fields, field);
     if (!definition) invalid(`${model}.${field} ordering`);
@@ -171,7 +177,7 @@ function project(model: string, query: Query, options: Input): Query {
     if (selected && own(models[model].fields, name)) continue;
     const relation = own(models[model].relations, name);
     if (!relation) invalid(`${model}.${name}`);
-    const target = relation.to.model;
+    const target = modelKey(relation.to);
     query = query.include(name, (branch) => {
       let rows = branch;
       if (value && value !== true) {
@@ -213,7 +219,7 @@ function response(model: string, row: Input, options: Input): Input {
   for (const [name, value] of entries(includes)) {
     const relation = own(models[model].relations, name);
     if (!relation || !value || value === true || result[name] == null) continue;
-    const nested = (item: unknown) => response(relation.to.model, asInput(item), asInput(value));
+    const nested = (item: unknown) => response(modelKey(relation.to), asInput(item), asInput(value));
     result[name] = Array.isArray(result[name]) ? (result[name] as unknown[]).map(nested) : nested(result[name]);
   }
   return result;
@@ -234,8 +240,8 @@ function write(model: string, data: Input, current?: Input) {
 }
 
 async function applyRelationSets(
-  model: ModelName,
-  orm: Database['orm']['public'],
+  model: ContractModel,
+  orm: Database['orm'],
   query: Query,
   data: Input,
 ): Promise<Input> {
@@ -247,7 +253,7 @@ async function applyRelationSets(
     if (changes['set'] === undefined) continue;
     if (!['1:N', 'N:M'].includes(relation.cardinality)) invalid(`${model}.${name}.set`);
 
-    const target = relation.to.model as ModelName;
+    const target = modelKey(relation.to) as ContractModel;
     const keyOf = (row: Input) => Object.fromEntries(primaryFields(target).map((field) => [field, row[field]]));
     const parent = required(await query.include(name).first(), model);
     const existing = (parent[name] as Input[]).map(keyOf);
@@ -276,7 +282,7 @@ function required(row: Input | null, model: string): Input {
 }
 
 async function runPage<Row>(
-  model: ModelName,
+  model: ContractModel,
   root: Query,
   options: Input,
   read: (query: Query) => PromiseLike<Row[]>,
@@ -302,21 +308,21 @@ async function runPage<Row>(
   return reverse ? rows.reverse() : rows;
 }
 
-type PageOptions<M extends ModelName> = Omit<ListOptions<M>, 'select' | 'include' | 'omit'>;
-type ModelCollection<M extends ModelName> = Database['orm']['public'][M];
+type PageOptions<M extends ContractModel> = Omit<ListOptions<M>, 'select' | 'include' | 'omit'>;
+type ModelCollection<M extends ContractModel> = Database['orm'][ModelNamespace<M>][ModelName<M> & keyof Database['orm'][ModelNamespace<M>]];
 
 // Only filtering and pagination are dynamic. Keep each service's projection typed by Prisma.
-export function readPage<M extends ModelName, Row>(
+export function readPage<M extends ContractModel, Row>(
   db: Database,
   model: M,
   options: PageOptions<NoInfer<M>>,
   read: (query: ModelCollection<M>) => PromiseLike<Row[]>,
 ): Promise<Row[]> {
-  return runPage(model, collection(db.orm.public, model), options, (query) => read(query as unknown as ModelCollection<M>));
+  return runPage(model, collection(db.orm, model), options, (query) => read(query as unknown as ModelCollection<M>));
 }
 
 // Scope the native query before applying a GraphQL selection or dynamic HTTP includes.
-export function projectFields<M extends ModelName, const A extends { select: SelectDto<M> } | { include?: IncludeDto<M> }>(
+export function projectFields<M extends ContractModel, const A extends { select: SelectDto<M> } | { include?: IncludeDto<M> }>(
   model: M,
   scoped: Pick<ModelCollection<NoInfer<M>>, 'select' | 'include'>,
   options: A,
@@ -335,8 +341,8 @@ export function projectFields<M extends ModelName, const A extends { select: Sel
 }
 
 async function lockedUpdate<Row>(
-  model: ModelName,
-  orm: Database['orm']['public'],
+  model: ContractModel,
+  orm: Database['orm'],
   where: unknown,
   data: unknown,
   apply: (query: Query, values: Input) => PromiseLike<Row | null>,
@@ -354,12 +360,12 @@ async function lockedUpdate<Row>(
   return row;
 }
 
-type UpdateAction<M extends ModelName, Row> = (
+type UpdateAction<M extends ContractModel, Row> = (
   query: Filtered<ModelCollection<M>>,
-  values: MutationUpdateInput<Contract, M, 'public'>,
+  values: MutationUpdateInput<Contract, ModelName<M>, ModelNamespace<M>>,
 ) => PromiseLike<Row | null>;
 
-export function updateWithRelations<M extends ModelName, const I extends IncludeDto<M>>(
+export function updateWithRelations<M extends ContractModel, const I extends IncludeDto<M>>(
   model: M, include: I,
 ): UpdateAction<M, ModelPayload<M, { include: I }>> {
   return async (query, values) => {
@@ -373,7 +379,7 @@ export function updateWithRelations<M extends ModelName, const I extends Include
 type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
 // Convert HTTP arithmetic and relation operations under the same lock as the write.
-export function updateInTransaction<M extends ModelName, Row>(
+export function updateInTransaction<M extends ContractModel, Row>(
   tx: Transaction,
   model: M,
   where: WhereUniqueDto<NoInfer<M>>,
@@ -382,14 +388,14 @@ export function updateInTransaction<M extends ModelName, Row>(
   missing?: string | (() => Promise<Row>),
 ): Promise<Row> {
   uniqueCriteria(model, where);
-  return lockedUpdate(model, tx.orm.public, where, data,
+  return lockedUpdate(model, tx.orm, where, data,
     (query, values) => apply(
       query as unknown as Filtered<ModelCollection<M>>,
-      values as MutationUpdateInput<Contract, M, 'public'>,
+      values as MutationUpdateInput<Contract, ModelName<M>, ModelNamespace<M>>,
     ), missing);
 }
 
-export function updateRow<M extends ModelName, Row>(
+export function updateRow<M extends ContractModel, Row>(
   db: Database,
   model: M,
   where: WhereUniqueDto<NoInfer<M>>,
@@ -400,7 +406,7 @@ export function updateRow<M extends ModelName, Row>(
   return db.transaction((tx) => updateInTransaction(tx, model, where, data, apply, missing));
 }
 
-function bulkValues(model: ModelName, input: unknown) {
+function bulkValues(model: ContractModel, input: unknown) {
   const values = { ...asInput(input) };
   const arithmetic: Record<string, { operator: string; operand: number }> = {};
   for (const [field, value] of entries(values)) {
@@ -430,18 +436,19 @@ function bulkValues(model: ModelName, input: unknown) {
   };
 }
 
-type BulkInput<M extends ModelName> = ScalarUpdateValues<Contract, M, 'public'> |
-  ((row: ModelAccessor<Contract, M, 'public'>, tools: ModelCallbackTools<Contract, M, 'public'>) =>
-    ScalarUpdateValues<Contract, M, 'public'>);
+type BulkInput<M extends ContractModel> = ScalarUpdateValues<Contract, ModelName<M>, ModelNamespace<M>> |
+  ((row: ModelAccessor<Contract, ModelName<M>, ModelNamespace<M>>, tools: ModelCallbackTools<Contract, ModelName<M>, ModelNamespace<M>>) =>
+    ScalarUpdateValues<Contract, ModelName<M>, ModelNamespace<M>>);
 
-export function bulkData<M extends ModelName>(model: M, data: UpdateDto<NoInfer<M>>) {
+export function bulkData<M extends ContractModel>(model: M, data: UpdateDto<NoInfer<M>>) {
   return bulkValues(model, data) as BulkInput<M>;
 }
 
 // The generic CRUD route resolves its model at runtime.
-export function modelQueries(model: ModelName, db: Database) {
+export function modelQueries(model: ContractModel, db: Database) {
+  modelRef(model);
   function getCollection() {
-    return collection(db.orm.public, model);
+    return collection(db.orm, model);
   }
 
   return {
@@ -467,7 +474,7 @@ export function modelQueries(model: ModelName, db: Database) {
     async update(options: Input) {
       uniqueCriteria(model, options['where']);
       const row = await db.transaction((tx) => lockedUpdate(
-        model, tx.orm.public, options['where'], options['data'],
+        model, tx.orm, options['where'], options['data'],
         (query, values) => project(model, query, options).updateFirst(values),
       ));
       return response(model, row, options);

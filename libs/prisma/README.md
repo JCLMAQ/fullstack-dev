@@ -73,6 +73,42 @@ Les modèles, énumérations et types de DTO sont dérivés du contrat Prisma 8.
 Les types des options HTTP dynamiques sont définis dans `src/lib/contract-types.ts`.
 Les validations Zod sont écrites manuellement.
 
+## Requêtes dans plusieurs schémas
+
+Dans les services métier, utiliser directement la collection typée et choisir
+les colonnes nécessaires. Pour une requête d’entreprise, prendre le périmètre
+autorisé côté serveur et l’appliquer dans la requête.
+
+```ts
+return db.orm.iam.Membership
+  .where({ companyId, userId, status: 'ACTIVE' })
+  .select('id', 'validFrom')
+  .include('company', company => company.select('code'))
+  .first();
+```
+
+Les fonctions de conversion des DTO conservent le nom court pour `public`
+(par exemple `User`). Les autres modèles utilisent `namespace.Modèle`,
+comme `iam.Membership` ou `organization.Company`. Les relations suivent
+le schéma cible déclaré dans le contrat. Les clés des modèles sont des
+constantes du serveur. Elles ne donnent aucune autorisation HTTP.
+
+```ts
+const where: WhereUniqueDto<'iam.Membership'> = {
+  companyId_userId: { companyId, userId },
+};
+return db.orm.iam.Membership
+  .where(uniqueWhere('iam.Membership', where))
+  .select('id', 'status')
+  .first();
+```
+
+Test sur PostgreSQL local avec annulation de la transaction
+
+```sh
+TSX_TSCONFIG_PATH=tsconfig.base.json node --import tsx --test libs/backend/prisma-client/namespaces.integration.cjs
+```
+
 ## Compatibilité des données
 
 Le découpage conserve les champs et relations des services actuels. Avant de

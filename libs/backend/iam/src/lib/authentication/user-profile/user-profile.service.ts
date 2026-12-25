@@ -18,7 +18,9 @@ export class UserProfileService {
       const db = this.prisma.db;
       const user =
         (await db.orm.public.User.where({ email: email.toLowerCase() })
-          .include('Language')
+          .select('email', 'lastName', 'firstName', 'nickName', 'title', 'Gender',
+            'Roles', 'photoUrl', 'isDeleted', 'isDeletedDT')
+          .include('Language', language => language.select('code'))
           .first()) ?? null;
 
       if (!user) {

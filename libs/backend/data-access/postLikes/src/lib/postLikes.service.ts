@@ -2,10 +2,9 @@ import { Prisma, UserPostLikeLink } from '@db/prisma';
 import { createData, PrismaClientService, readPage } from '@db/prisma-client';
 import { Injectable } from '@nestjs/common';
 
-// Helper function for type-safe error handling
-function getErrorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message;
-  return String(error);
+function likeError(message: string, cause: unknown): Error {
+  const detail = cause instanceof Error ? cause.message : String(cause);
+  return Object.assign(new Error(`${message}: ${detail}`), { cause });
 }
 
 @Injectable()
@@ -20,19 +19,19 @@ export class PostLikesService {
         .include('post')
         .create(createData('UserPostLikeLink', data));
     } catch (error) {
-      throw new Error(`Failed to create post like: ${getErrorMessage(error)}`);
+      throw likeError('Failed to create post like', error);
     }
   }
 
   // Like a post (simplified method)
   async likePost(userId: string, postId: string): Promise<UserPostLikeLink> {
     try {
-      return await this.create({
-        user: { connect: { id: userId } },
-        post: { connect: { id: postId } },
-      });
+      return await this.prisma.db.orm.public.UserPostLikeLink
+        .include('user')
+        .include('post')
+        .create({ user_id: userId, post_id: postId });
     } catch (error) {
-      throw new Error(`Failed to like post: ${getErrorMessage(error)}`);
+      throw likeError('Failed to like post', error);
     }
   }
 
@@ -48,7 +47,7 @@ export class PostLikesService {
       if (!like) throw new Error('Like not found');
       return like;
     } catch (error) {
-      throw new Error(`Failed to unlike post: ${getErrorMessage(error)}`);
+      throw likeError('Failed to unlike post', error);
     }
   }
 
@@ -70,7 +69,7 @@ export class PostLikesService {
         orderBy: orderBy || { createdAt: 'desc' },
       }, (query) => query.include('user').include('post').all());
     } catch (error) {
-      throw new Error(`Failed to fetch post likes: ${getErrorMessage(error)}`);
+      throw likeError('Failed to fetch post likes', error);
     }
   }
 
@@ -84,17 +83,20 @@ export class PostLikesService {
         .include('post')
         .first()) ?? null;
     } catch (error) {
-      throw new Error(`Failed to fetch post like: ${getErrorMessage(error)}`);
+      throw likeError('Failed to fetch post like', error);
     }
   }
 
   // Check if a user has liked a specific post
   async hasUserLikedPost(userId: string, postId: string): Promise<boolean> {
     try {
-      const like = await this.findOne(userId, postId);
-      return like !== null;
+      const link = await this.prisma.db.orm.public.UserPostLikeLink
+        .where({ user_id: userId, post_id: postId })
+        .select('user_id')
+        .first();
+      return link != null;
     } catch (error) {
-      throw new Error(`Failed to check if user liked post: ${getErrorMessage(error)}`);
+      throw likeError('Failed to check if user liked post', error);
     }
   }
 
@@ -106,7 +108,7 @@ export class PostLikesService {
         orderBy: { createdAt: 'desc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch likes for post: ${getErrorMessage(error)}`);
+      throw likeError('Failed to fetch likes for post', error);
     }
   }
 
@@ -118,7 +120,7 @@ export class PostLikesService {
         orderBy: { createdAt: 'desc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch likes by user: ${getErrorMessage(error)}`);
+      throw likeError('Failed to fetch likes by user', error);
     }
   }
 
@@ -131,7 +133,7 @@ export class PostLikesService {
         }));
       return total;
     } catch (error) {
-      throw new Error(`Failed to count likes for post: ${getErrorMessage(error)}`);
+      throw likeError('Failed to count likes for post', error);
     }
   }
 
@@ -144,7 +146,7 @@ export class PostLikesService {
         }));
       return total;
     } catch (error) {
-      throw new Error(`Failed to count likes by user: ${getErrorMessage(error)}`);
+      throw likeError('Failed to count likes by user', error);
     }
   }
 
@@ -161,7 +163,7 @@ export class PostLikesService {
       `.returnsRow({ post_id: 'pg/text@1', _count: 'pg/int8@1' }).build());
       return rows.map((row) => ({ ...row, _count: Number(row._count) }));
     } catch (error) {
-      throw new Error(`Failed to get most liked posts: ${getErrorMessage(error)}`);
+      throw likeError('Failed to get most liked posts', error);
     }
   }
 
@@ -178,7 +180,7 @@ export class PostLikesService {
       `.returnsRow({ user_id: 'pg/text@1', _count: 'pg/int8@1' }).build());
       return rows.map((row) => ({ ...row, _count: Number(row._count) }));
     } catch (error) {
-      throw new Error(`Failed to get most active users: ${getErrorMessage(error)}`);
+      throw likeError('Failed to get most active users', error);
     }
   }
 
@@ -190,7 +192,7 @@ export class PostLikesService {
         orderBy: { createdAt: 'desc' },
       });
     } catch (error) {
-      throw new Error(`Failed to get recent likes: ${getErrorMessage(error)}`);
+      throw likeError('Failed to get recent likes', error);
     }
   }
 
@@ -206,7 +208,7 @@ export class PostLikesService {
         orderBy: { createdAt: 'desc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch likes for posts: ${getErrorMessage(error)}`);
+      throw likeError('Failed to fetch likes for posts', error);
     }
   }
 
@@ -223,14 +225,14 @@ export class PostLikesService {
         orderBy: { createdAt: 'desc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch likes by date range: ${getErrorMessage(error)}`);
+      throw likeError('Failed to fetch likes by date range', error);
     }
   }
 
   // Toggle like (like if not liked, unlike if liked)
   async toggleLike(userId: string, postId: string): Promise<{ action: 'liked' | 'unliked'; like?: UserPostLikeLink }> {
     try {
-      const existingLike = await this.findOne(userId, postId);
+      const existingLike = await this.hasUserLikedPost(userId, postId);
 
       if (existingLike) {
         await this.unlikePost(userId, postId);
@@ -240,7 +242,7 @@ export class PostLikesService {
         return { action: 'liked', like: newLike };
       }
     } catch (error) {
-      throw new Error(`Failed to toggle like: ${getErrorMessage(error)}`);
+      throw likeError('Failed to toggle like', error);
     }
   }
 
@@ -271,7 +273,7 @@ export class PostLikesService {
         topLikers,
       };
     } catch (error) {
-      throw new Error(`Failed to get post like stats: ${getErrorMessage(error)}`);
+      throw likeError('Failed to get post like stats', error);
     }
   }
 }

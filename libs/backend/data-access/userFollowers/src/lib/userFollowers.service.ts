@@ -30,10 +30,10 @@ export class UserFollowersService {
         throw new Error('Users cannot follow themselves');
       }
 
-      return await this.create({
-        user: { connect: { id: userId } },
-        follower: { connect: { id: followerId } },
-      });
+      return await this.prisma.db.orm.public.UserFollowerLink
+        .include('user')
+        .include('follower')
+        .create({ user_id: userId, follower_id: followerId });
     } catch (error) {
       throw followError('Failed to follow user', error);
     }
@@ -90,8 +90,11 @@ export class UserFollowersService {
   // Check if a user follows another user
   async isFollowing(userId: string, followerId: string): Promise<boolean> {
     try {
-      const followRelation = await this.findOne(userId, followerId);
-      return followRelation !== null;
+      const link = await this.prisma.db.orm.public.UserFollowerLink
+        .where({ user_id: userId, follower_id: followerId })
+        .select('user_id')
+        .first();
+      return link != null;
     } catch (error) {
       throw followError('Failed to check follow relationship', error);
     }
@@ -253,7 +256,7 @@ export class UserFollowersService {
         throw new Error('Users cannot follow themselves');
       }
 
-      const existingFollow = await this.findOne(userId, followerId);
+      const existingFollow = await this.isFollowing(userId, followerId);
 
       if (existingFollow) {
         await this.unfollowUser(userId, followerId);

@@ -1,4 +1,4 @@
-import type { Contract, ContractModel, CreateDto, WhereDto, WhereUniqueDto } from '@db/prisma/client';
+import type { Contract, ContractModel, ModelName, ModelNamespace, CreateDto, WhereDto, WhereUniqueDto } from '@db/prisma/client';
 import type { CreateInput } from '@prisma/orm-postgres/orm-client';
 import { createScalarFilters, type Condition } from './scalar-filters';
 import { scalarUpdateValue, toDate } from './scalar-updates';
@@ -9,24 +9,44 @@ import { Prisma, prisma8Contract } from '@db/prisma/client';
 export type Input = Record<string, unknown>;
 export type Model = {
   fields: Record<string, { type: { codecId: string }; many?: unknown }>;
-  relations?: Record<string, { cardinality: string; to: { model: string }; on: { localFields: string[]; targetFields: string[] } }>;
+  relations?: Record<string, { cardinality: string; to: { model: string; namespace: string }; on: { localFields: string[]; targetFields: string[] } }>;
 };
-
-export const models: Record<string, Model> = prisma8Contract.domain.namespaces.public.models;
 
 type StorageTable = {
   primaryKey?: { columns: string[] };
   indexes?: { columns?: string[]; unique?: boolean }[];
   uniques?: { columns: string[] }[];
 };
-const tables: Record<string, StorageTable> = prisma8Contract.storage.namespaces.public.entries.table;
+type ModelRef = { namespace: string; model: string };
+export function modelKey({ namespace, model }: ModelRef): string {
+  return namespace === 'public' ? model : `${namespace}.${model}`;
+}
+
+export const models: Record<string, Model> = Object.create(null);
+const tables: Record<string, StorageTable> = Object.create(null);
+const storage: Record<string, { entries: { table: Record<string, StorageTable> } }> = prisma8Contract.storage.namespaces;
+for (const [namespace, domain] of Object.entries(prisma8Contract.domain.namespaces)) {
+  for (const [model, definition] of Object.entries(domain.models)) {
+    const key = modelKey({ namespace, model });
+    models[key] = definition;
+    tables[key] = storage[definition.storage.namespaceId].entries.table[definition.storage.table];
+  }
+}
+
+export function modelRef(key: string) {
+  if (!models[key]) invalid(key);
+  const separator = key.indexOf('.');
+  return separator < 0
+    ? { namespace: 'public', model: key }
+    : { namespace: key.slice(0, separator), model: key.slice(separator + 1) };
+}
 
 export function primaryFields(model: string): string[] {
   return tables[model]?.primaryKey?.columns ?? [];
 }
 
 function uniqueKeys(model: string): string[][] {
-  const table = tables[model];
+  const table = tables[model] ?? invalid(model);
   return [
     primaryFields(model),
     ...(table.uniques ?? []).map((key) => key.columns),
@@ -53,6 +73,7 @@ const scalarKinds = new Map<string, 'string' | 'number' | 'boolean' | 'date'>([
   ['pg/int2@1', 'number'],
   ['pg/bool@1', 'boolean'],
   ['pg/timestamp-date@1', 'date'],
+  ['pg/timestamptz-date@1', 'date'],
 ] as const);
 
 export function own<T>(record: Record<string, T> | undefined, key: string): T | undefined {
@@ -83,7 +104,7 @@ interface RelationPredicate {
 }
 
 export function modelFilters(model: string, row: unknown, where: Input): Condition[] {
-  const shape = models[model];
+  const shape = models[model] ?? invalid(model);
   const columns = row as Record<string, RelationPredicate>;
   return entries(where).flatMap(([key, value]) => {
     if (key === 'AND' || key === 'OR' || key === 'NOT') {
@@ -96,7 +117,7 @@ export function modelFilters(model: string, row: unknown, where: Input): Conditi
     if (relation) {
       const accessor = columns[key];
       const condition = (filter: unknown) => (related: unknown) =>
-        and(...modelFilters(relation.to.model, related, asInput(filter)));
+        and(...modelFilters(modelKey(relation.to), related, asInput(filter)));
       if (value === null) return [accessor.none()];
       const filter = asInput(value);
       if (relation.cardinality === '1:N' || relation.cardinality === 'N:M') {
@@ -146,7 +167,7 @@ export function modelIncludes(model: string, query: IncludeCollection, include: 
       query = query.include(key);
       continue;
     }
-    const target = relation.to.model;
+    const target = modelKey(relation.to);
     query = query.include(key, (branch) => {
       for (const [option, argument] of entries(asInput(value))) {
         switch (option) {
@@ -205,7 +226,7 @@ interface RelationMutator {
 
 export function modelWrite(model: string, input: Input, update = false): Input {
   const data: Input = {};
-  const shape = models[model];
+  const shape = models[model] ?? invalid(model);
   for (const [key, value] of entries(input)) {
     const field = own(shape.fields, key);
     if (field) {
@@ -218,23 +239,33 @@ export function modelWrite(model: string, input: Input, update = false): Input {
           ? scalarUpdateValue(value)
           : value;
         if (operand === undefined) invalid(`${model}.${key}`);
-        data[key] = codec === 'pg/timestamp-date@1' && typeof operand === 'string' ? toDate(operand) : operand;
+        data[key] = scalarKinds.get(codec) === 'date' && typeof operand === 'string' ? toDate(operand) : operand;
       }
       continue;
     }
 
     const relation = own(shape.relations, key);
     if (!relation) invalid(`${model}.${key}`);
-    const target = relation.to.model;
+    const target = modelKey(relation.to);
     // A direct foreign-key connection needs no nested relation operation.
     if (relation.cardinality === 'N:1') {
       const specification = asInput(value);
       if (Object.keys(specification).length === 1 && specification['connect']) {
-        const criteria = asInput(specification['connect']);
+        const connect = asInput(specification['connect']);
+        const fields = relation.on.targetFields;
+        const compound = fields.length > 1 && Object.keys(connect).length === 1
+          ? connect[fields.join('_')] : undefined;
+        const criteria = compound === undefined ? connect : asInput(compound);
         if (Object.keys(criteria).length === relation.on.targetFields.length &&
             relation.on.targetFields.every((name) => criteria[name] !== undefined)) {
           relation.on.localFields.forEach((name, index) => {
-            data[name] = criteria[relation.on.targetFields[index]];
+            // Composite relations can share companyId. Never silently replace
+            // an explicit scope or one supplied by a previous connection.
+            const linked = criteria[fields[index]];
+            const explicit = update ? scalarUpdateValue(input[name]) : input[name];
+            if ((explicit !== undefined && explicit !== linked) ||
+                (data[name] !== undefined && data[name] !== linked)) invalid(`${model}.${name}`);
+            data[name] = linked;
           });
           continue;
         }
@@ -317,8 +348,8 @@ export function modelWrite(model: string, input: Input, update = false): Input {
 }
 
 // Keep HTTP conversions at the boundary, leaving projections and execution to the native ORM.
-export function createData<M extends ContractModel>(model: M, data: CreateDto<M>): CreateInput<Contract, M> {
-  return modelWrite(model, asInput(data)) as CreateInput<Contract, M>;
+export function createData<M extends ContractModel>(model: M, data: CreateDto<M>): CreateInput<Contract, ModelName<M>, ModelNamespace<M>> {
+  return modelWrite(model, asInput(data)) as CreateInput<Contract, ModelName<M>, ModelNamespace<M>>;
 }
 
 export function whereDto<M extends ContractModel>(model: M, where: WhereDto<M> = {}) {
