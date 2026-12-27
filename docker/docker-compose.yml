@@ -19,20 +19,20 @@ services:
         #         ipv4_address: 172.16.238.10
         restart: unless-stopped
 
-    pgadmin:
-        container_name: pgadmin
-        image: dpage/pgadmin4:latest
-        environment:
-            PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
-            PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
-        volumes:
-            - pgadmin:/root/.pgadmin
-        ports:
-            - "${PGADMIN_PORT}:80"
-            # - "5050:80"
-        networks:
-            - fullstack-dev-network-3000
-        restart: unless-stopped
+    # pgadmin:
+    #     container_name: pgadmin
+    #     image: dpage/pgadmin4:latest
+    #     environment:
+    #         PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+    #         PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    #     volumes:
+    #         - pgadmin:/root/.pgadmin
+    #     ports:
+    #         - "${PGADMIN_PORT}:80"
+    #         # - "5050:80"
+    #     networks:
+    #         - fullstack-dev-network-3000
+    #     restart: unless-stopped
 
     # nest-api:
     #     container_name: nest-api
@@ -54,8 +54,8 @@ networks:
 volumes:
     postgres:
         name: basedev-dev-postgres-19-3000
-    pgadmin:
-        name: pgadmin-dev-3000
+    # pgadmin:
+    #     name: pgadmin-dev-3000
 
 # container_name:  this is what we will call our container- for simplicity have it match the service name.
 # image if we are downloading an image from docker hub, we will put it here.
