@@ -23,21 +23,27 @@
     <mat-icon>format_color_fill</mat-icon>
   </button>
   <mat-menu #themeColorMenu="matMenu">
-    @for (theme of themeService.getColorThemes(); track theme.id) {
-    <button mat-menu-item [class.selected-theme]="themeService.currentColorTheme().id === theme.id" (click)="themeService.setColorTheme(theme.id)">
-      <div class="theme-menu-item">
-        <div
-          class="color-preview"
-          [style.background-color]="theme.primary"
-        ></div>
-        <span>{{ ('theme.presets.' + theme.id) | translate }}</span>
-      </div>
-    </button>
+    @let activeTheme = themeService.currentColorTheme().id;
+    @for (theme of themeService.menuThemes(); track theme.id) {
+      <button
+        mat-menu-item
+        [attr.aria-current]="activeTheme === theme.id ? 'true' : null"
+        (click)="themeService.setColorTheme(theme.id)"
+      >
+        <span class="theme-menu-item" [style.color]="theme.primary">
+          <span class="color-preview" aria-hidden="true"></span>
+          <span>{{ ('theme.presets.' + theme.id) | translate }}</span>
+        </span>
+      </button>
     }
     <mat-divider />
-    <button mat-menu-item (click)="openThemeSelector()" [class.selected-theme]="themeService.currentColorTheme().id === 'easy'">
-      <mat-icon>palette</mat-icon>
-      Easy Material Theming
+    <button
+      mat-menu-item
+      [attr.aria-current]="activeTheme === 'easy' ? 'true' : null"
+      (click)="openThemeSelector()"
+    >
+      <mat-icon>{{ activeTheme === 'easy' ? 'check' : 'palette' }}</mat-icon>
+      {{ 'theme.yourTheme' | translate }}
     </button>
   </mat-menu>
 

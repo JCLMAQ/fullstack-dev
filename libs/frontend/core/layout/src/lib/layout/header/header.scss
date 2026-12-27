@@ -20,15 +20,6 @@ mat-toolbar {
   );
 }
 
-.selected-theme {
-  @include mat.menu-overrides(
-    (
-      item-icon-color: var(--mat-sys-primary),
-      item-label-text-color: var(--mat-sys-primary),
-    )
-  );
-}
-
 .theme-menu-item {
   display: flex;
   align-items: center;
@@ -39,6 +30,18 @@ mat-toolbar {
   width: 24px;
   height: 24px;
   border-radius: 50%;
+  background: currentColor;
+  display: grid;
+  place-items: center;
+}
+
+[aria-current="true"] .color-preview::after {
+  content: '';
+  width: 7px;
+  height: 13px;
+  border: solid light-dark(white, black);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
 }
 
 // .flex-stretch {

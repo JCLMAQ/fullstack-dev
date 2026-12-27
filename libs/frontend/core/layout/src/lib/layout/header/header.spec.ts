@@ -31,16 +31,33 @@ describe('Header', () => {
     expect(component).toBeTruthy();
   });
 
-  it('opens Easy Material Theming from the color menu', async () => {
+  it('keeps distinct label colors and marks only the active theme', async () => {
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const menu = await loader.getHarness(MatMenuHarness.with({ selector: '[aria-label="theme.colors"]' }));
+    await menu.open();
+    const labels = () => Array.from(document.querySelectorAll<HTMLElement>('.theme-menu-item'));
+    const colors = labels().map(label => label.style.color);
+    expect(new Set(colors).size).toBe(5);
+    const [red] = await menu.getItems({ text: 'theme.presets.red' });
+    await red.click();
+    await menu.open();
+    expect(labels().map(label => label.style.color)).toEqual(colors);
+    const active = document.querySelectorAll('[aria-current="true"] .color-preview');
+    expect(active).toHaveLength(1);
+    expect(active[0].parentElement?.textContent).toContain('theme.presets.red');
+  });
+
+  it('uses the same translated title in the color menu and theme editor', async () => {
     const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('fr', { theme: { presets: { blue: 'Bleu' } } });
+    translate.setTranslation('fr', { theme: { yourTheme: 'Votre thème', presets: { blue: 'Bleu' } } });
     translate.use('fr');
     const loader = TestbedHarnessEnvironment.loader(fixture);
     const menu = await loader.getHarness(MatMenuHarness.with({ selector: '[aria-label="theme.colors"]' }));
     await menu.open();
     expect(await menu.getItems({ text: 'Bleu' })).toHaveLength(1);
-    const [editor] = await menu.getItems({ text: /Easy Material Theming/ });
+    const [editor] = await menu.getItems({ text: /Votre thème/ });
     await editor.click();
+    expect(document.querySelector('lib-theme-selector h2')?.textContent?.trim()).toBe('Votre thème');
     expect(document.querySelector('lib-theme-selector .presets button')?.textContent?.trim()).toBe('Bleu');
     expect(document.querySelectorAll('lib-theme-selector .trigger')).toHaveLength(6);
   });

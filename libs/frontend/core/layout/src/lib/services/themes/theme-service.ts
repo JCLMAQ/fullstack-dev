@@ -237,9 +237,12 @@ export class ThemeService {
 
   currentColorTheme = signal<ColorTheme>(this.themesColor[0]);
 
-  getColorThemes(): ColorTheme[] {
-    return this.themesColor;
-  }
+  readonly menuThemes = computed(() =>
+    this.themesColor.map(({ id }) => ({
+      id,
+      primary: this.presets[id][this.mode()].primary,
+    })),
+  );
 
   setColorTheme(themeId: string): void {
     if (themeId === 'easy') {

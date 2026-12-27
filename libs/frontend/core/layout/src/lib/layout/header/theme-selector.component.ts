@@ -11,7 +11,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatDialogModule, TranslatePipe, MatButtonModule, MatFormFieldModule, MatInput],
   template: `
-    <h2 mat-dialog-title>Easy Material Theming</h2>
+    <h2 mat-dialog-title>{{ 'theme.yourTheme' | translate }}</h2>
     <mat-dialog-content>
       <div class="flex-row presets">
         @for (theme of theming.definedThemes; track theme.id) {
