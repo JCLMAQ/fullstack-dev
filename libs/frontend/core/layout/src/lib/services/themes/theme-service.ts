@@ -12,8 +12,7 @@ export interface ColorTheme {
 }
 
 export interface EasyTheme {
-  name: string;
-  dark?: boolean;
+  baseId: string;
   primary: string;
   primaryLight: string;
   primaryDark: string;
@@ -68,45 +67,84 @@ export class ThemeService {
     }
   }
 
-  readonly definedThemes: EasyTheme[] = [
+  // Custom Color theme code
+  private readonly themesColor: ColorTheme[] = [
     {
-      name: 'Teal',
-      background: '#fbfcfe',
-      primary: '#046e8f',
-      primaryLight: '#dce3e9',
-      ripple: '#005cbb1e',
-      primaryDark: '#000000',
-      error: '#ba1a1a',
+      id: 'blue',
+      primary: '#1976D2',
+      displayName: 'Blue',
     },
-    {
-      name: 'Blue',
-      background: '#fbfcfe',
-      primary: '#073763',
-      primaryLight: '#E6EBEF',
-      ripple: '#0737631e',
-      primaryDark: '#000000',
-      error: '#ba1a1a',
-    },
-    {
-      name: 'Rose',
-      background: '#fbfcfe',
-      primary: '#7d1135',
-      primaryLight: '#f2e7ea',
-      ripple: '#7d11351e',
-      primaryDark: '#000000',
-      error: '#ba1a1a',
-    },
-    {
-      name: 'Dark Teal',
-      dark: true,
-      background: '#01212A',
-      primary: '#06A7D9',
-      primaryLight: '#023747',
-      ripple: '#81B6C71e',
-      primaryDark: '#a6cbd7',
-      error: '#f09494',
-    },
+    { id: 'green', primary: '#00796B', displayName: 'Green' },
+    { id: 'orange', primary: '#E65100', displayName: 'Orange' },
+    { id: 'purple', primary: '#6200EE', displayName: 'Purple' },
+    { id: 'red', primary: '#C2185B', displayName: 'Red' },
   ];
+
+  readonly definedThemes = this.themesColor;
+
+  // Material roles from the corresponding light-dark() pairs in the base themes.
+  private readonly presets: Record<string, Record<'light' | 'dark', EasyTheme>> = {
+    blue: {
+      light: {
+        baseId: 'blue', primary: '#005faf', primaryLight: '#d4e3ff',
+        primaryDark: '#181c21', background: '#f9f9ff',
+        ripple: '#005faf1e', error: '#ba1a1a',
+      },
+      dark: {
+        baseId: 'blue', primary: '#a5c8ff', primaryLight: '#004786',
+        primaryDark: '#e0e2ea', background: '#101319',
+        ripple: '#a5c8ff1e', error: '#ffb4ab',
+      },
+    },
+    green: {
+      light: {
+        baseId: 'green', primary: '#006b5e', primaryLight: '#97f3e2',
+        primaryDark: '#181d1b', background: '#f6faf8',
+        ripple: '#006b5e1e', error: '#ba1a1a',
+      },
+      dark: {
+        baseId: 'green', primary: '#7ad7c6', primaryLight: '#005047',
+        primaryDark: '#dfe3e1', background: '#101413',
+        ripple: '#7ad7c61e', error: '#ffb4ab',
+      },
+    },
+    orange: {
+      light: {
+        baseId: 'orange', primary: '#a83900', primaryLight: '#ffdbcf',
+        primaryDark: '#271813', background: '#fff8f6',
+        ripple: '#a839001e', error: '#ba1a1a',
+      },
+      dark: {
+        baseId: 'orange', primary: '#ffb59a', primaryLight: '#802a00',
+        primaryDark: '#f9ddd3', background: '#1d100b',
+        ripple: '#ffb59a1e', error: '#ffb4ab',
+      },
+    },
+    purple: {
+      light: {
+        baseId: 'purple', primary: '#6d23f9', primaryLight: '#e8ddff',
+        primaryDark: '#1d1a25', background: '#fdf7ff',
+        ripple: '#6d23f91e', error: '#ba1a1a',
+      },
+      dark: {
+        baseId: 'purple', primary: '#cfbdff', primaryLight: '#5300cd',
+        primaryDark: '#e7e0f0', background: '#15121c',
+        ripple: '#cfbdff1e', error: '#ffb4ab',
+      },
+    },
+    red: {
+      light: {
+        baseId: 'red', primary: '#c00100', primaryLight: '#ffdad4',
+        primaryDark: '#1e1b1a', background: '#fff8f6',
+        ripple: '#c001001e', error: '#ba1a1a',
+      },
+      dark: {
+        baseId: 'red', primary: '#ffb4a8', primaryLight: '#930100',
+        primaryDark: '#e8e1df', background: '#151312',
+        ripple: '#ffb4a81e', error: '#ffb4ab',
+      },
+    },
+  };
 
   private readonly prefersDark = signal(
     typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -115,11 +153,13 @@ export class ThemeService {
     ? (this.prefersDark() ? 'dark' : 'light')
     : this.lightDarkTheme() === 'dark' ? 'dark' : 'light');
 
-  private readPalette(fallback: EasyTheme): EasyTheme {
+  private readPalette(mode: 'light' | 'dark'): EasyTheme {
+    const fallback = this.presets['blue'][mode];
     try {
-      const saved = JSON.parse(localStorage.getItem(fallback.dark ? 'theme.easy.dark' : 'theme.easy.light') ?? 'null');
+      const saved = JSON.parse(localStorage.getItem('theme.easy.' + mode) ?? 'null');
       if (saved && colorKeys.every(key => typeof saved[key] === 'string' && validColor.test(saved[key]))) {
-        const palette = { ...fallback };
+        const base = this.definedThemes.find(theme => theme.id === saved.baseId);
+        const palette = { ...fallback, baseId: base?.id ?? fallback.baseId };
         for (const key of colorKeys) palette[key] = saved[key];
         return palette;
       }
@@ -130,14 +170,14 @@ export class ThemeService {
   }
 
   private readonly palettes = signal({
-    light: this.readPalette(this.definedThemes[0]),
-    dark: this.readPalette(this.definedThemes[3]),
+    light: this.readPalette('light'),
+    dark: this.readPalette('dark'),
   });
   readonly palette = computed(() => this.palettes()[this.mode()]);
 
-  applyTheme(theme: EasyTheme) {
-    this.setLightDarkTheme(theme.dark ? 'dark' : 'light');
-    this.savePalette(theme);
+  applyTheme(theme: ColorTheme) {
+    const preset = this.presets[theme.id];
+    if (preset) this.savePalette(preset[this.mode()]);
   }
 
   setColor(key: ColorKey, value: string) {
@@ -197,19 +237,6 @@ export class ThemeService {
     }
   }
 
-  // Custom Color theme code
-  private readonly themesColor: ColorTheme[] = [
-    {
-      id: 'blue',
-      primary: '#1976D2',
-      displayName: 'Blue',
-    },
-    { id: 'green', primary: '#00796B', displayName: 'Green' },
-    { id: 'orange', primary: '#E65100', displayName: 'Orange' },
-    { id: 'purple', primary: '#6200EE', displayName: 'Purple' },
-    { id: 'red', primary: '#C2185B', displayName: 'Red' },
-  ];
-
   currentColorTheme = signal<ColorTheme>(this.themesColor[0]);
 
   getColorThemes(): ColorTheme[] {
@@ -233,9 +260,11 @@ export class ThemeService {
       ...this.themesColor.map((t) => `${t.id}-theme`),
     );
     const easy = theme.id === 'easy';
-    document.body.classList.toggle('easy-theme', easy);
-    // Keep typography, elevation and shape tokens from the base theme.
-    document.body.classList.add(easy ? 'blue-theme' : `${theme.id}-theme`);
+    const palette = this.palette();
+    const base = this.presets[palette.baseId][this.mode()];
+    const customized = easy && colorKeys.some(key => palette[key] !== base[key]);
+    document.body.classList.toggle('easy-theme', customized);
+    document.body.classList.add(`${easy ? palette.baseId : theme.id}-theme`);
     for (const key of colorKeys) {
       const property = '--easy-' + key.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
       if (easy) document.body.style.setProperty(property, this.palette()[key]);

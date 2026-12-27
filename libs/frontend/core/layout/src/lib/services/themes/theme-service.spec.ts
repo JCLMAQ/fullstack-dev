@@ -36,13 +36,29 @@ describe('ThemeService', () => {
     expect(document.body.classList.contains('green-theme')).toBe(true);
   });
 
+  it('uses the five base themes without overriding the selected mode', () => {
+    expect(service.definedThemes.map(theme => theme.displayName)).toEqual(['Blue', 'Green', 'Orange', 'Purple', 'Red']);
+    for (const mode of ['light', 'dark', 'system'] as const) {
+      service.setLightDarkTheme(mode);
+      for (const theme of service.definedThemes) {
+        service.applyTheme(theme);
+        TestBed.tick();
+        expect(service.selectedLightDarkTheme()?.name).toBe(mode);
+        expect(document.body.classList.contains(theme.id + '-theme')).toBe(true);
+        expect(document.body.classList.contains('easy-theme')).toBe(false);
+      }
+    }
+  });
+
   it('restores a saved dark palette after reload', () => {
-    service.applyTheme(service.definedThemes[3]);
+    service.setLightDarkTheme('dark');
+    service.applyTheme(service.definedThemes[4]);
     service.setColor('background', '#101820');
     TestBed.tick();
     TestBed.resetTestingModule();
     const restored = TestBed.inject(ThemeService);
     expect(restored.currentColorTheme().id).toBe('easy');
+    expect(restored.palette().primary).toBe('#ffb4a8');
     expect(restored.palette().background).toBe('#101820');
   });
 });

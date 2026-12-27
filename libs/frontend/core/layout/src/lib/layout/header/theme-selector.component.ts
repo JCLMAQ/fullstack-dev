@@ -14,9 +14,9 @@ import { TranslatePipe } from '@ngx-translate/core';
     <h2 mat-dialog-title>Easy Material Theming</h2>
     <mat-dialog-content>
       <div class="flex-row presets">
-        @for (theme of theming.definedThemes; track theme.name) {
+        @for (theme of theming.definedThemes; track theme.id) {
           <button mat-raised-button (click)="theming.applyTheme(theme)">
-            {{ theme.name }}
+            {{ theme.displayName }}
           </button>
         }
       </div>
