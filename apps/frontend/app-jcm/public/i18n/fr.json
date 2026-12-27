@@ -1,4 +1,15 @@
 {
+  "theme": {
+    "colors": "Couleurs",
+    "primary": "Principale",
+    "primaryLight": "Principale claire",
+    "ripple": "Ondulation",
+    "primaryDark": "Principale foncée",
+    "background": "Arrière-plan",
+    "error": "Erreur",
+    "custom": "Couleur personnalisée",
+    "apply": "Appliquer"
+  },
   "common": {
     "close": "Fermer",
     "save": "Sauvegarder",

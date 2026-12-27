@@ -1,3 +1,5 @@
+import { MatDialog } from '@angular/material/dialog';
+import { ThemeSelectorComponent } from './theme-selector.component';
 import { Component, computed, inject, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDivider } from '@angular/material/divider';
@@ -54,6 +56,12 @@ export class Header {
 
   collapsed = this.responsiveService.isCollapsed;
   barOpen = this.responsiveService.isMenuBarOpen;
+
+  private readonly dialog = inject(MatDialog);
+
+  openThemeSelector() {
+    this.dialog.open(ThemeSelectorComponent, { width: '460px', maxWidth: '96vw', autoFocus: 'dialog' });
+  }
 
   setLanguage(language: string) {
     this.appStore['switchLanguage'](language);

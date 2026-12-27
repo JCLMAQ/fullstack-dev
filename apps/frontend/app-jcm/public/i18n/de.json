@@ -1,4 +1,15 @@
 {
+  "theme": {
+    "colors": "Farben",
+    "primary": "Primärfarbe",
+    "primaryLight": "Helle Primärfarbe",
+    "ripple": "Welleneffekt",
+    "primaryDark": "Dunkle Primärfarbe",
+    "background": "Hintergrund",
+    "error": "Fehler",
+    "custom": "Eigene Farbe",
+    "apply": "Anwenden"
+  },
   "common": {
     "close": "Schließen",
     "save": "Speichern",

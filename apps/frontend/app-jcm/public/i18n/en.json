@@ -1,4 +1,15 @@
 {
+  "theme": {
+    "colors": "Colors",
+    "primary": "Primary",
+    "primaryLight": "Primary Light",
+    "ripple": "Ripple",
+    "primaryDark": "Primary Dark",
+    "background": "Background",
+    "error": "Error",
+    "custom": "Custom color",
+    "apply": "Apply"
+  },
   "common": {
     "close": "Close",
     "save": "Save",

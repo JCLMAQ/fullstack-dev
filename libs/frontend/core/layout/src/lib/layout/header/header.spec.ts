@@ -30,6 +30,15 @@ describe('Header', () => {
     expect(component).toBeTruthy();
   });
 
+  it('opens Easy Material Theming from the color menu', async () => {
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const menu = await loader.getHarness(MatMenuHarness.with({ selector: '[aria-label="theme.colors"]' }));
+    await menu.open();
+    const [editor] = await menu.getItems({ text: /Easy Material Theming/ });
+    await editor.click();
+    expect(document.querySelectorAll('lib-theme-selector .trigger')).toHaveLength(6);
+  });
+
   it.each([
     [undefined, false],
     [{ Role: ['ADMIN'] }, false],

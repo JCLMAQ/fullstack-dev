@@ -1,4 +1,15 @@
 {
+  "theme": {
+    "colors": "Kleuren",
+    "primary": "Primair",
+    "primaryLight": "Licht primair",
+    "ripple": "Rimpeleffect",
+    "primaryDark": "Donker primair",
+    "background": "Achtergrond",
+    "error": "Fout",
+    "custom": "Eigen kleur",
+    "apply": "Toepassen"
+  },
     "common": {
       "close": "Sluiten",
       "save": "Opslaan",

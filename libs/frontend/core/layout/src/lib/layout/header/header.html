@@ -19,12 +19,12 @@
   </button>
 
   <!-- Color Theme Menu -->
-  <button mat-icon-button [matMenuTriggerFor]="themeColorMenu">
+  <button mat-icon-button [matMenuTriggerFor]="themeColorMenu" [attr.aria-label]="'theme.colors' | translate">
     <mat-icon>format_color_fill</mat-icon>
   </button>
   <mat-menu #themeColorMenu="matMenu">
     @for (theme of themeService.getColorThemes(); track theme.id) {
-    <button mat-menu-item (click)="themeService.setColorTheme(theme.id)">
+    <button mat-menu-item [class.selected-theme]="themeService.currentColorTheme().id === theme.id" (click)="themeService.setColorTheme(theme.id)">
       <div class="theme-menu-item">
         <div
           class="color-preview"
@@ -34,6 +34,11 @@
       </div>
     </button>
     }
+    <mat-divider />
+    <button mat-menu-item (click)="openThemeSelector()" [class.selected-theme]="themeService.currentColorTheme().id === 'easy'">
+      <mat-icon>palette</mat-icon>
+      Easy Material Theming
+    </button>
   </mat-menu>
 
 
