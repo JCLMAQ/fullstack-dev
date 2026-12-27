@@ -30,7 +30,7 @@
           class="color-preview"
           [style.background-color]="theme.primary"
         ></div>
-        <span>{{ theme.displayName }}</span>
+        <span>{{ ('theme.presets.' + theme.id) | translate }}</span>
       </div>
     </button>
     }

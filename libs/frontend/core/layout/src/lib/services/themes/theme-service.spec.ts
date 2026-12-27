@@ -37,7 +37,7 @@ describe('ThemeService', () => {
   });
 
   it('uses the five base themes without overriding the selected mode', () => {
-    expect(service.definedThemes.map(theme => theme.displayName)).toEqual(['Blue', 'Green', 'Orange', 'Purple', 'Red']);
+    expect(service.definedThemes.map(theme => theme.id)).toEqual(['blue', 'green', 'orange', 'purple', 'red']);
     for (const mode of ['light', 'dark', 'system'] as const) {
       service.setLightDarkTheme(mode);
       for (const theme of service.definedThemes) {

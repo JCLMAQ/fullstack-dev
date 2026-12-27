@@ -1,6 +1,13 @@
 {
   "theme": {
     "colors": "Farben",
+    "presets": {
+      "blue": "Blau",
+      "green": "Grün",
+      "orange": "Orange",
+      "purple": "Violett",
+      "red": "Rot"
+    },
     "primary": "Primärfarbe",
     "primaryLight": "Helle Primärfarbe",
     "ripple": "Welleneffekt",

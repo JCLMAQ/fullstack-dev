@@ -16,7 +16,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       <div class="flex-row presets">
         @for (theme of theming.definedThemes; track theme.id) {
           <button mat-raised-button (click)="theming.applyTheme(theme)">
-            {{ theme.displayName }}
+            {{ ('theme.presets.' + theme.id) | translate }}
           </button>
         }
       </div>

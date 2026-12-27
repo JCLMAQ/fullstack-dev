@@ -1,6 +1,13 @@
 {
   "theme": {
     "colors": "Kleuren",
+    "presets": {
+      "blue": "Blauw",
+      "green": "Groen",
+      "orange": "Oranje",
+      "purple": "Paars",
+      "red": "Rood"
+    },
     "primary": "Primair",
     "primaryLight": "Licht primair",
     "ripple": "Rimpeleffect",

@@ -1,6 +1,13 @@
 {
   "theme": {
     "colors": "Colors",
+    "presets": {
+      "blue": "Blue",
+      "green": "Green",
+      "orange": "Orange",
+      "purple": "Purple",
+      "red": "Red"
+    },
     "primary": "Primary",
     "primaryLight": "Primary Light",
     "ripple": "Ripple",

@@ -8,7 +8,6 @@ export interface lightDarkTheme {
 export interface ColorTheme {
   id: string;
   primary: string;
-  displayName: string;
 }
 
 export interface EasyTheme {
@@ -72,12 +71,11 @@ export class ThemeService {
     {
       id: 'blue',
       primary: '#1976D2',
-      displayName: 'Blue',
     },
-    { id: 'green', primary: '#00796B', displayName: 'Green' },
-    { id: 'orange', primary: '#E65100', displayName: 'Orange' },
-    { id: 'purple', primary: '#6200EE', displayName: 'Purple' },
-    { id: 'red', primary: '#C2185B', displayName: 'Red' },
+    { id: 'green', primary: '#00796B' },
+    { id: 'orange', primary: '#E65100' },
+    { id: 'purple', primary: '#6200EE' },
+    { id: 'red', primary: '#C2185B' },
   ];
 
   readonly definedThemes = this.themesColor;
@@ -245,7 +243,7 @@ export class ThemeService {
 
   setColorTheme(themeId: string): void {
     if (themeId === 'easy') {
-      this.currentColorTheme.set({ id: 'easy', primary: this.palette().primary, displayName: 'Easy Material Theming' });
+      this.currentColorTheme.set({ id: 'easy', primary: this.palette().primary });
       return;
     }
     const theme = this.themesColor.find((t) => t.id === themeId);

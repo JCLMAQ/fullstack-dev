@@ -4,6 +4,7 @@ import { MatMenuHarness } from '@angular/material/menu/testing';
 import { AppStore } from '@fe/stores';
 import { layoutTestProviders } from '../../../layout-test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { Header } from './header';
 
 describe('Header', () => {
@@ -31,11 +32,16 @@ describe('Header', () => {
   });
 
   it('opens Easy Material Theming from the color menu', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('fr', { theme: { presets: { blue: 'Bleu' } } });
+    translate.use('fr');
     const loader = TestbedHarnessEnvironment.loader(fixture);
     const menu = await loader.getHarness(MatMenuHarness.with({ selector: '[aria-label="theme.colors"]' }));
     await menu.open();
+    expect(await menu.getItems({ text: 'Bleu' })).toHaveLength(1);
     const [editor] = await menu.getItems({ text: /Easy Material Theming/ });
     await editor.click();
+    expect(document.querySelector('lib-theme-selector .presets button')?.textContent?.trim()).toBe('Bleu');
     expect(document.querySelectorAll('lib-theme-selector .trigger')).toHaveLength(6);
   });
 
