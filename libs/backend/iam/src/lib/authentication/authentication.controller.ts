@@ -25,6 +25,7 @@ import { RefreshTokenDto } from './dto/refresh-token.dto/refresh-token.dto';
 import { SignInDto } from './dto/sign-in.dto/sign-in.dto';
 import { SignUpDto } from './dto/sign-up.dto/sign-up.dto';
 import { UpdatePhotoDto } from './dto/update-profile.dto/update-profile.dto';
+import { ThemePreferencesDto } from './dto/theme-preferences.dto';
 import { AuthType } from './enums/auth-type.enum';
 import { OtpAuthenticationService } from './otp-authentication/otp-authentication.service';
 import { PasswordResetService } from './password-reset/password-reset.service';
@@ -233,6 +234,19 @@ export class AuthenticationController {
 
     console.log('📦 Controller: resetPassword result:', result);
     return result;
+  }
+
+  @Auth(AuthType.Bearer)
+  @Get('profile/theme')
+  getTheme(@ActiveUser() user: ActiveUserData) {
+    return this.userProfileService.getTheme(user.sub);
+  }
+
+  @Auth(AuthType.Bearer)
+  @Put('profile/theme')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  saveTheme(@ActiveUser() user: ActiveUserData, @Body() theme: ThemePreferencesDto) {
+    return this.userProfileService.saveTheme(user.sub, theme);
   }
 
   /**

@@ -12,6 +12,7 @@
   <!-- Light-Dark Theme Toggle Button -->
   <button
     mat-icon-button
+    [disabled]="themeSync.loading()"
     matTooltip="themeService.selectedLightDarkTheme()?.name"
     (click)="themeService.switchLightDarkTheme()"
   >
@@ -19,7 +20,7 @@
   </button>
 
   <!-- Color Theme Menu -->
-  <button mat-icon-button [matMenuTriggerFor]="themeColorMenu" [attr.aria-label]="'theme.colors' | translate">
+  <button mat-icon-button [disabled]="themeSync.loading()" [matMenuTriggerFor]="themeColorMenu" [attr.aria-label]="'theme.colors' | translate">
     <mat-icon>format_color_fill</mat-icon>
   </button>
   <mat-menu #themeColorMenu="matMenu">

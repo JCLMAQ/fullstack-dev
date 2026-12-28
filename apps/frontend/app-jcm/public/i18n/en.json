@@ -1,5 +1,6 @@
 {
   "theme": {
+    "syncError": "Theme sync failed. Your changes may not be saved.",
     "yourTheme": "Your theme",
     "colors": "Colors",
     "presets": {

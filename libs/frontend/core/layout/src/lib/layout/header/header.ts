@@ -1,3 +1,4 @@
+import { ThemeSync } from '../../services/themes/theme-sync';
 import { MatDialog } from '@angular/material/dialog';
 import { ThemeSelectorComponent } from './theme-selector.component';
 import { Component, computed, inject, viewChild } from '@angular/core';
@@ -49,6 +50,7 @@ export class Header {
   // dictionaryStore = inject(DictionaryStore);
   ngxtranslateService = inject(TranslateService);
   themeService = inject(ThemeService);
+  protected readonly themeSync = inject(ThemeSync);
   responsiveService = inject(ResponsiveService);
 
 

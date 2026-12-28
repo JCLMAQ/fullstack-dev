@@ -1,5 +1,6 @@
 {
   "theme": {
+    "syncError": "Synchronisatie van het thema mislukt. Uw wijzigingen worden mogelijk niet opgeslagen.",
     "yourTheme": "Uw thema",
     "colors": "Kleuren",
     "presets": {

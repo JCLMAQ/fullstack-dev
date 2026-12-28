@@ -1,5 +1,6 @@
 import { PrismaClientService } from '@db/prisma-client';
-import { Injectable } from '@nestjs/common';
+import { ThemePreferencesDto } from '../dto/theme-preferences.dto';
+import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 import { I18nService } from 'nestjs-i18n';
 import { AuthResponse, UserProfile, UserProfileResponse } from '../dto/account-validation.dto/account-validation.dto';
 
@@ -9,6 +10,29 @@ export class UserProfileService {
     private readonly prisma: PrismaClientService,
     private readonly i18n: I18nService
   ) {}
+
+  async getTheme(userId: string) {
+    const user = await this.prisma.db.orm.public.User.where({ id: userId })
+      .select('preference').first();
+    if (!user) throw new NotFoundException();
+    const prefs = user.preference;
+    return { theme: prefs && typeof prefs === 'object' && 'theme' in prefs ? prefs.theme : null };
+  }
+
+  async saveTheme(userId: string, theme: ThemePreferencesDto): Promise<void> {
+    const db = this.prisma.db;
+    // Merge atomically so concurrent updates to other preferences are preserved.
+    const { affectedRows } = await db.execute(db.raw.sql`
+      UPDATE "public"."User"
+      SET "preference" = jsonb_set(
+        COALESCE(NULLIF("preference"::jsonb, 'null'::jsonb), '{}'::jsonb),
+        '{theme}', ${JSON.stringify(theme)}::jsonb
+      ), "updatedAt" = CURRENT_TIMESTAMP
+      WHERE id = ${userId}
+        AND ("preference" IS NULL OR jsonb_typeof("preference"::jsonb) IN ('object', 'null'))
+    `.affectedCount().build());
+    if (!affectedRows) throw new ConflictException('Unable to update user preferences');
+  }
 
   /**
    * Get user profile by email

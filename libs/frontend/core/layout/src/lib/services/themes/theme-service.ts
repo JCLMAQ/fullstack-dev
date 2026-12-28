@@ -1,5 +1,14 @@
 import { computed, DestroyRef, inject, effect, Injectable, signal } from '@angular/core';
 
+import { Subject } from 'rxjs';
+
+export interface ThemePreferences {
+  mode: lightDarkTheme['name'];
+  color: string;
+  light: EasyTheme;
+  dark: EasyTheme;
+}
+
 export interface lightDarkTheme {
   name: 'light' | 'dark' | 'system';
   icon: string;
@@ -49,21 +58,12 @@ export class ThemeService {
 
   setLightDarkTheme(themesApp: 'light' | 'dark' | 'system') {
     this.lightDarkTheme.set(themesApp);
+    this.notifyChange();
   }
 
   switchLightDarkTheme() {
-    const currentTheme = this.lightDarkTheme();
-    console.log(`🔄 Basculement du thème depuis: ${currentTheme}`);
-    if (currentTheme === 'light') {
-      this.lightDarkTheme.set('dark');
-      console.log('➡️ Nouveau thème: dark');
-    } else if (currentTheme === 'dark') {
-      this.lightDarkTheme.set('system');
-      console.log('➡️ Nouveau thème: system');
-    } else {
-      this.lightDarkTheme.set('light');
-      console.log('➡️ Nouveau thème: light');
-    }
+    const next = { light: 'dark', dark: 'system', system: 'light' } as const;
+    this.setLightDarkTheme(next[this.lightDarkTheme()]);
   }
 
   // Custom Color theme code
@@ -151,26 +151,54 @@ export class ThemeService {
     ? (this.prefersDark() ? 'dark' : 'light')
     : this.lightDarkTheme() === 'dark' ? 'dark' : 'light');
 
-  private readPalette(mode: 'light' | 'dark'): EasyTheme {
+  private normalizePalette(mode: 'light' | 'dark', saved?: EasyTheme): EasyTheme {
     const fallback = this.presets['blue'][mode];
-    try {
-      const saved = JSON.parse(localStorage.getItem('theme.easy.' + mode) ?? 'null');
-      if (saved && colorKeys.every(key => typeof saved[key] === 'string' && validColor.test(saved[key]))) {
-        const base = this.definedThemes.find(theme => theme.id === saved.baseId);
-        const palette = { ...fallback, baseId: base?.id ?? fallback.baseId };
-        for (const key of colorKeys) palette[key] = saved[key];
-        return palette;
-      }
-    } catch {
-      // Invalid or unavailable browser storage.
+    if (!saved || !colorKeys.every(key => typeof saved[key] === 'string' && validColor.test(saved[key]))) {
+      return fallback;
     }
-    return fallback;
+    const base = this.definedThemes.find(theme => theme.id === saved.baseId);
+    const palette = { ...fallback, baseId: base?.id ?? fallback.baseId };
+    for (const key of colorKeys) palette[key] = saved[key];
+    return palette;
   }
 
-  private readonly palettes = signal({
-    light: this.readPalette('light'),
-    dark: this.readPalette('dark'),
-  });
+  private readonly palettes = signal({ ...this.presets['blue'] });
+  private signedIn = false;
+  private readonly changes = new Subject<ThemePreferences>();
+  readonly changes$ = this.changes.asObservable();
+
+  private notifyChange() {
+    if (this.signedIn) {
+      this.changes.next({
+        mode: this.lightDarkTheme(),
+        color: this.currentColorTheme().id,
+        ...this.palettes(),
+      });
+    }
+  }
+
+  restorePreferences(signedIn: boolean, saved?: ThemePreferences | null) {
+    this.signedIn = signedIn;
+    if (!signedIn) {
+      try {
+        saved = {
+          mode: localStorage.getItem(this.STORAGE_LIGHT_DARK_KEY) as ThemePreferences['mode'],
+          color: localStorage.getItem(this.STORAGE_COLOR_KEY) ?? 'blue',
+          light: JSON.parse(localStorage.getItem('theme.easy.light') ?? 'null'),
+          dark: JSON.parse(localStorage.getItem('theme.easy.dark') ?? 'null'),
+        };
+      } catch {
+        // Storage may be unavailable.
+      }
+    }
+    this.lightDarkTheme.set(saved && this.themesApp.some(t => t.name === saved.mode) ? saved.mode : 'system');
+    this.palettes.set({
+      light: this.normalizePalette('light', saved?.light),
+      dark: this.normalizePalette('dark', saved?.dark),
+    });
+    this.selectColor(saved?.color ?? 'blue');
+  }
+
   readonly palette = computed(() => this.palettes()[this.mode()]);
 
   applyTheme(theme: ColorTheme) {
@@ -186,6 +214,7 @@ export class ThemeService {
     const mode = this.mode();
     this.palettes.update(palettes => ({ ...palettes, [mode]: theme }));
     this.setColorTheme('easy');
+    if (this.signedIn) return;
     try {
       localStorage.setItem('theme.easy.' + mode, JSON.stringify(theme));
     } catch {
@@ -194,19 +223,7 @@ export class ThemeService {
   }
 
   constructor() {
-
-    if (typeof window !== 'undefined') {
-      try {
-        const savedMode = localStorage.getItem(this.STORAGE_LIGHT_DARK_KEY) as 'light' | 'dark' | 'system' | null;
-        if (savedMode && ['light', 'dark', 'system'].includes(savedMode)) {
-          this.lightDarkTheme.set(savedMode);
-        }
-        const savedColorId = localStorage.getItem(this.STORAGE_COLOR_KEY);
-        if (savedColorId) this.setColorTheme(savedColorId);
-      } catch {
-        // Storage may be unavailable. The theme remains usable in memory.
-      }
-    }
+    this.restorePreferences(false);
 
     effect(() => {
       const lightDarkTheme = this.lightDarkTheme();
@@ -216,7 +233,7 @@ export class ThemeService {
 
       document.documentElement.classList.toggle('dark', this.mode() === 'dark');
 
-      if (typeof window !== 'undefined') {
+      if (!this.signedIn && typeof window !== 'undefined') {
         try {
           localStorage.setItem(this.STORAGE_LIGHT_DARK_KEY, lightDarkTheme);
         } catch {
@@ -245,14 +262,17 @@ export class ThemeService {
   );
 
   setColorTheme(themeId: string): void {
+    this.selectColor(themeId);
+    this.notifyChange();
+  }
+
+  private selectColor(themeId: string): void {
     if (themeId === 'easy') {
       this.currentColorTheme.set({ id: 'easy', primary: this.palette().primary });
       return;
     }
     const theme = this.themesColor.find((t) => t.id === themeId);
-    if (theme) {
-      this.currentColorTheme.set(theme);
-    }
+    this.currentColorTheme.set(theme ?? this.themesColor[0]);
   }
 
   updateThemeClass = effect(() => {
@@ -271,7 +291,7 @@ export class ThemeService {
       if (easy) document.body.style.setProperty(property, this.palette()[key]);
       else document.body.style.removeProperty(property);
     }
-    if (typeof window !== 'undefined') {
+    if (!this.signedIn && typeof window !== 'undefined') {
       try {
         localStorage.setItem(this.STORAGE_COLOR_KEY, theme.id);
       } catch {
