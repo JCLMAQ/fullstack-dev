@@ -160,19 +160,17 @@ export class ImagesService {
   ): Promise<Image[]> {
     const db = this.prisma.db;
     const images = db.orm.public.Image;
-    let query = images.where({
-      isDeleted: 0,
-      uploadedById: options.uploadedById || undefined,
-      associatedId: options.associatedId || undefined,
-      associationType: options.associationType || undefined,
-      orgId: options.orgId || undefined,
-      postId: options.postId || undefined,
-      storyId: options.storyId || undefined,
-      profileUserId: options.profileUserId || undefined,
-      mimeType: options.mimeType || undefined,
-      isPublic: options.isPublic,
-      storageType: options.storageType || undefined,
-    });
+    let query = images.where({ isDeleted: 0 })
+      .with((q) => options.uploadedById && q.where({ uploadedById: options.uploadedById }))
+      .with((q) => options.associatedId && q.where({ associatedId: options.associatedId }))
+      .with((q) => options.associationType && q.where({ associationType: options.associationType }))
+      .with((q) => options.orgId && q.where({ orgId: options.orgId }))
+      .with((q) => options.postId && q.where({ postId: options.postId }))
+      .with((q) => options.storyId && q.where({ storyId: options.storyId }))
+      .with((q) => options.profileUserId && q.where({ profileUserId: options.profileUserId }))
+      .with((q) => options.mimeType && q.where({ mimeType: options.mimeType }))
+      .with((q) => options.isPublic !== undefined && q.where({ isPublic: options.isPublic }))
+      .with((q) => options.storageType && q.where({ storageType: options.storageType }));
 
     const { createdAfter, createdBefore, tags } = options;
     if (createdAfter) query = query.where((row) => row.createdAt.gte(createdAfter));
@@ -476,12 +474,10 @@ export class ImagesService {
   // Analytics and Statistics
   async getImageAnalytics(filters?: ImageSearchOptions): Promise<ImageAnalyticsResult> {
     const db = this.prisma.db;
-    let images = db.orm.public.Image.where({
-      isDeleted: 0,
-      uploadedById: filters?.uploadedById || undefined,
-      orgId: filters?.orgId || undefined,
-      associationType: filters?.associationType || undefined,
-    });
+    let images = db.orm.public.Image.where({ isDeleted: 0 })
+      .with((q) => filters?.uploadedById && q.where({ uploadedById: filters.uploadedById }))
+      .with((q) => filters?.orgId && q.where({ orgId: filters.orgId }))
+      .with((q) => filters?.associationType && q.where({ associationType: filters.associationType }));
     if (filters?.createdAfter) {
       const { createdAfter } = filters;
       images = images.where((row) => row.createdAt.gte(createdAfter));
@@ -541,19 +537,18 @@ export class ImagesService {
   ): Promise<Image[]> {
     const db = this.prisma.db;
     const pattern = `%${query}%`;
-    const images = db.orm.public.Image.where({
-      isDeleted: 0,
-      uploadedById: options.uploadedById || undefined,
-      orgId: options.orgId || undefined,
-      mimeType: options.mimeType || undefined,
-      isPublic: options.isPublic,
-    }).where((row, { fns }) => or(
-      row.originalName.ilike(pattern),
-      row.filename.ilike(pattern),
-      row.altText.ilike(pattern),
-      row.description.ilike(pattern),
-      fns.raw`${query} = ANY(${row.tags})`.returns('pg/bool@1'),
-    ));
+    const images = db.orm.public.Image.where({ isDeleted: 0 })
+      .with((q) => options.uploadedById && q.where({ uploadedById: options.uploadedById }))
+      .with((q) => options.orgId && q.where({ orgId: options.orgId }))
+      .with((q) => options.mimeType && q.where({ mimeType: options.mimeType }))
+      .with((q) => options.isPublic !== undefined && q.where({ isPublic: options.isPublic }))
+      .where((row, { fns }) => or(
+        row.originalName.ilike(pattern),
+        row.filename.ilike(pattern),
+        row.altText.ilike(pattern),
+        row.description.ilike(pattern),
+        fns.raw`${query} = ANY(${row.tags})`.returns('pg/bool@1'),
+      ));
     const reverse = (pagination?.take ?? 0) < 0;
     let page = images.orderBy((row) => reverse ? row.createdAt.asc() : row.createdAt.desc())
       .include('uploadedBy', (user) => user.select('id', 'email', 'firstName', 'lastName'))
@@ -573,12 +568,10 @@ export class ImagesService {
 
     const db = this.prisma.db;
     const reverse = (pagination?.take ?? 0) < 0;
-    let page = db.orm.public.Image.where({
-      isDeleted: 0,
-      uploadedById: options.uploadedById || undefined,
-      orgId: options.orgId || undefined,
-      isPublic: options.isPublic,
-    })
+    let page = db.orm.public.Image.where({ isDeleted: 0 })
+      .with((q) => options.uploadedById && q.where({ uploadedById: options.uploadedById }))
+      .with((q) => options.orgId && q.where({ orgId: options.orgId }))
+      .with((q) => options.isPublic !== undefined && q.where({ isPublic: options.isPublic }))
       .where((row, { fns }) => fns.raw`
         ${row.tags} && ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(tags)}::jsonb))
       `.returns('pg/bool@1'))

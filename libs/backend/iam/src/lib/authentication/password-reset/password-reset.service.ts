@@ -194,26 +194,26 @@ console.log('🔍 [SERVICE] Lang:', lang);
     }
 
     // Verify token
-    const tokenVerification = await this.verifyResetToken(token, lang);
-    if (!tokenVerification.valid || !tokenVerification.userId) {
+    const { valid, userId, message } = await this.verifyResetToken(token, lang);
+    if (!valid || !userId) {
       return {
         success: false,
-        message: tokenVerification.message,
+        message,
       };
     }
 
     try {
-      this.logger.debug(`🔐 Starting password reset for userId: ${tokenVerification.userId}`);
+      this.logger.debug(`🔐 Starting password reset for userId: ${userId}`);
 
       // Get user email (UserSecret.userId references User.email, not User.id)
       const db = this.prisma.db;
       const user =
-        (await db.orm.public.User.where({ id: tokenVerification.userId })
+        (await db.orm.public.User.where({ id: userId })
           .select('email', 'authVersion')
           .first()) ?? null;
 
       if (!user) {
-        this.logger.error(`❌ User not found for userId: ${tokenVerification.userId}`);
+        this.logger.error(`❌ User not found for userId: ${userId}`);
         return {
           success: false,
           message: this.i18n.translate('ERRORS.USER_NOT_FOUND', { lang }),
@@ -229,7 +229,7 @@ console.log('🔍 [SERVICE] Lang:', lang);
       const consumed = await db.transaction(async (tx) => {
         const updated = await tx.orm.public.Token.where({
           tokenId: token,
-          userId: tokenVerification.userId,
+          userId,
           type: TokenType.FORGOT,
           valid: true,
         }).where((row) => row.expiration.gte(new Date()))
@@ -244,7 +244,7 @@ console.log('🔍 [SERVICE] Lang:', lang);
           SET "pwdHash" = EXCLUDED."pwdHash", "updatedAt" = CURRENT_TIMESTAMP AT TIME ZONE 'UTC'
         `.affectedCount().build());
         const changed = await tx.orm.public.User.where({
-          id: tokenVerification.userId, email: user.email, authVersion: user.authVersion,
+          id: userId, email: user.email, authVersion: user.authVersion,
         }).updateAndCount({ authVersion: user.authVersion + 1 });
         if (!changed) throw new Error('Account changed during reset');
         return true;

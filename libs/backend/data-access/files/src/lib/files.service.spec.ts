@@ -9,6 +9,11 @@ describe('FilesService', () => {
   const updateFirst = jest.fn<() => Promise<object | null>>();
   const file = {
     where: jest.fn().mockReturnThis(),
+    with(apply: (query: unknown) => unknown) {
+      return apply(this) || this;
+    },
+    orderBy: jest.fn().mockReturnThis(),
+    all: async () => [],
     include: jest.fn().mockReturnThis(),
     updateFirst,
   };
@@ -21,6 +26,16 @@ describe('FilesService', () => {
     }).compile();
 
     service = module.get(FilesService);
+  });
+
+  it('omits absent filters and keeps an explicit false download flag', async () => {
+    await service.findAll({ mimeType: '', ownerId: 'owner', isPublicDownload: false });
+
+    expect(file.where.mock.calls).toStrictEqual([
+      [{ isDeleted: 0 }],
+      [{ ownerId: 'owner' }],
+      [{ isPublicDownload: false }],
+    ]);
   });
 
   it('updates only an active file and normalizes the returned tags', async () => {

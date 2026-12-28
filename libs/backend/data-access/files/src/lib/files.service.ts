@@ -149,17 +149,15 @@ export class FilesService {
 
   async findAll(options: FileSearchOptions = {}): Promise<File[]> {
     const db = this.prisma.db;
-    let files = db.orm.public.File.where({
-      isDeleted: 0,
-      mimeType: options.mimeType || undefined,
-      category: options.category || undefined,
-      storageType: options.storageType || undefined,
-      processingStatus: options.processingStatus || undefined,
-      virusScanStatus: options.virusScanStatus || undefined,
-      ownerId: options.ownerId || undefined,
-      orgId: options.orgId || undefined,
-      isPublicDownload: options.isPublicDownload,
-    });
+    let files = db.orm.public.File.where({ isDeleted: 0 })
+      .with((q) => options.mimeType && q.where({ mimeType: options.mimeType }))
+      .with((q) => options.category && q.where({ category: options.category }))
+      .with((q) => options.storageType && q.where({ storageType: options.storageType }))
+      .with((q) => options.processingStatus && q.where({ processingStatus: options.processingStatus }))
+      .with((q) => options.virusScanStatus && q.where({ virusScanStatus: options.virusScanStatus }))
+      .with((q) => options.ownerId && q.where({ ownerId: options.ownerId }))
+      .with((q) => options.orgId && q.where({ orgId: options.orgId }))
+      .with((q) => options.isPublicDownload !== undefined && q.where({ isPublicDownload: options.isPublicDownload }));
 
     const { filename, tags, minSize, maxSize, createdAfter, createdBefore } = options;
     if (filename) files = files.where((row) => row.filename.ilike(`%${filename}%`));
