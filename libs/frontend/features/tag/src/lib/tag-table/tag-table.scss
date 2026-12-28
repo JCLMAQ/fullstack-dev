@@ -98,6 +98,7 @@
 
 .form-actions {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 8px;
 	align-items: center;
 }
@@ -111,6 +112,8 @@
 }
 
 .inline-field {
+	contain: inline-size;
+	min-width: 100px;
 	width: 100%;
 }
 
@@ -132,4 +135,125 @@
 
 .count-button {
 	min-width: 48px;
+}
+
+:host {
+	display: block;
+	min-width: 0;
+	container-type: inline-size;
+}
+
+.mobile-label {
+	display: none;
+}
+
+.mat-column-name,
+.mat-column-category {
+	overflow-wrap: anywhere;
+}
+
+@container (max-width: 980px) {
+	.tag-table,
+	.tag-table ::ng-deep thead,
+	.tag-table ::ng-deep tbody {
+		display: block;
+	}
+
+	.tag-table tr {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		height: auto;
+	}
+
+	.tag-table th,
+	.tag-table td {
+		border: 0;
+		padding: 0;
+		min-width: 0;
+	}
+
+	.tag-table th {
+		display: none;
+	}
+
+	.tag-table th[mat-sort-header] {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		padding-inline: 8px;
+	}
+
+	.tag-table tr.mat-mdc-row {
+		margin-top: 12px;
+		padding: 12px;
+		gap: 8px;
+		border: 1px solid var(--mat-sys-outline-variant, currentColor);
+		border-radius: 12px;
+		overflow-wrap: anywhere;
+	}
+
+	.tag-table td {
+		flex: 1 1 72px;
+	}
+
+	.tag-table td.mat-column-name,
+	.tag-table td.mat-column-actions,
+	.tag-table .editing td.mat-column-color,
+	.tag-table .editing td.mat-column-category,
+	.tag-table .editing td.mat-column-position {
+		flex-basis: 100%;
+	}
+
+	.tag-table td.mat-column-name {
+		font-size: 1rem;
+		font-weight: 600;
+	}
+
+	.tag-table td.mat-column-color,
+	.tag-table td.mat-column-category {
+		flex-basis: 40%;
+	}
+
+	.mobile-label {
+		display: block;
+		font-size: 12px;
+		color: var(--mat-sys-on-surface-variant, inherit);
+	}
+
+	.inline-color-picker {
+		min-width: 0;
+	}
+
+	.actions-cell {
+		text-align: end;
+	}
+}
+
+@container (max-width: 480px) {
+	.table-header {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 4px;
+	}
+
+	.search-field {
+		min-width: 0;
+		flex: auto;
+	}
+
+	.tag-form {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	mat-paginator ::ng-deep .mat-mdc-paginator-range-actions {
+		flex-wrap: wrap;
+		justify-content: center;
+	}
+
+	mat-paginator ::ng-deep .mat-mdc-paginator-range-label {
+		width: 100%;
+		margin: 8px 0;
+		text-align: center;
+	}
 }

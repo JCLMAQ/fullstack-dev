@@ -1,3 +1,13 @@
+:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.mobile-label {
+  display: none;
+}
+
 .dictionary-table-container {
   display: flex;
   flex-direction: column;
@@ -66,6 +76,10 @@
         letter-spacing: 0.5px;
       }
 
+      td {
+        overflow-wrap: anywhere;
+      }
+
       td,
       th {
         padding: 1rem;
@@ -84,9 +98,9 @@
         }
       }
 
-      .actions-cell {
+      .actions-content {
         display: flex;
-        gap: 0.5rem;
+        align-items: center;
         justify-content: flex-end;
         flex-wrap: wrap;
 
@@ -98,6 +112,8 @@
 
       input[matInput],
       select[matNativeControl] {
+        box-sizing: border-box;
+        min-width: 0;
         width: 100%;
         padding: 0.5rem;
         border: 1px solid rgba(0, 0, 0, 0.12);
@@ -120,48 +136,118 @@
   }
 }
 
-@media (max-width: 768px) {
+@container (max-width: 980px) {
   .dictionary-table-container {
-    padding: 1rem;
+    padding: 0.5rem;
+    gap: 1rem;
 
-    .table-header {
-      flex-direction: column;
-      align-items: stretch;
+    .table-wrapper {
+      border: none;
+      box-shadow: none;
 
-      .search-field {
-        width: 100%;
-      }
+      .dictionary-table {
+        &,
+        ::ng-deep thead,
+        ::ng-deep tbody {
+          display: block;
+        }
 
-      button {
-        width: 100%;
-      }
-    }
+        tr {
+          height: auto;
+        }
 
-    .add-form-container form {
-      flex-direction: column;
+        .mat-mdc-header-row {
+          display: flex;
+          flex-wrap: wrap;
+        }
 
-      mat-form-field {
-        width: 100%;
-      }
+        th,
+        td {
+          padding: 0;
+          border: 0;
+          min-width: 0;
+        }
 
-      button {
-        width: 100%;
-      }
-    }
+        th {
+          display: none;
+          background: transparent;
+        }
 
-    .table-wrapper .dictionary-table {
-      font-size: 0.875rem;
+        th[mat-sort-header] {
+          display: flex;
+          align-items: center;
+          min-height: 44px;
+          padding-inline: 8px;
+        }
 
-      td,
-      th {
-        padding: 0.75rem;
-      }
+        .mat-mdc-row {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0.5rem;
+          margin-top: 0.75rem;
+          padding: 0.75rem;
+          border: 1px solid var(--mat-sys-outline-variant, currentColor);
+          border-radius: 12px;
+        }
 
-      .actions-cell {
-        button {
-          padding: 0.125rem;
+        td:not(.actions-cell) {
+          display: grid;
+          grid-template-columns: 3rem minmax(0, 1fr);
+          align-items: baseline;
+          gap: 0.5rem;
+        }
+
+        .actions-content {
+          gap: 8px;
+          padding: 4px;
+        }
+
+        .mobile-label {
+          display: block;
+          font-size: 0.75rem;
+          font-weight: 500;
+          color: var(--mat-sys-on-surface-variant, inherit);
+        }
+
+        .mat-column-slug {
+          font-size: 1rem;
+          font-weight: 600;
+        }
+
+        input[matInput],
+        select[matNativeControl] {
+          min-height: 44px;
+          font-size: 1rem;
         }
       }
+    }
+  }
+}
+
+@container (max-width: 480px) {
+  .dictionary-table-container {
+    .table-header,
+    .add-form-container form {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.5rem;
+
+      .search-field,
+      mat-form-field {
+        flex: auto;
+        min-width: 0;
+      }
+    }
+
+    mat-paginator ::ng-deep .mat-mdc-paginator-range-actions {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    mat-paginator ::ng-deep .mat-mdc-paginator-range-label {
+      width: 100%;
+      margin: 8px 0;
+      text-align: center;
     }
   }
 }
