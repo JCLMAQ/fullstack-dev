@@ -1,6 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { jest } from '@jest/globals';
 import { AppStore } from '@fe/stores';
 import { layoutTestProviders } from '../../../layout-test-providers';
 import { ThemeService } from './theme-service';
@@ -25,6 +26,7 @@ describe('ThemeSync', () => {
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     http.verify();
     localStorage.clear();
   });
@@ -57,7 +59,8 @@ describe('ThemeSync', () => {
     http.expectNone(url);
   });
 
-  it('cancels stale loads and pending edits when switching accounts', fakeAsync(() => {
+  it('cancels stale loads and pending edits when switching accounts', () => {
+    jest.useFakeTimers();
     user.set({ id: 'alice' });
     TestBed.tick();
     const first = http.expectOne(url);
@@ -71,8 +74,8 @@ describe('ThemeSync', () => {
     user.set({ id: 'alice' });
     TestBed.tick();
     http.expectOne({ method: 'GET', url }).flush({ theme: null });
-    tick(500);
+    jest.advanceTimersByTime(500);
     expect(themes.palette().primary).toBe('#005faf');
     http.expectNone(url);
-  }));
+  });
 });

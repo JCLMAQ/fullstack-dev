@@ -48,6 +48,10 @@ children: [
         loadChildren: () => import('@fe/shop').then(m => m.shopRoutes),
       },
       {
+        path: 'components',
+        loadChildren: () => import('@fe/pages').then((m) => m.componentsRoutes),
+      },
+      {
         path: 'dashboard',
         loadChildren: () =>
           import('@fe/dashboard').then((m) => m.dashboardRoutes),

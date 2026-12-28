@@ -1,4 +1,6 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { form } from '@angular/forms/signals';
 import { DebugPanel } from './debug-panel';
 
 describe('DebugPanel', () => {
@@ -11,6 +13,8 @@ describe('DebugPanel', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(DebugPanel);
+    const field = TestBed.runInInjectionContext(() => form(signal('')));
+    fixture.componentRef.setInput('form', field());
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

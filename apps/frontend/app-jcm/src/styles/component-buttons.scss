@@ -1,0 +1,152 @@
+@use '@angular/material' as mat;
+lib-buttons {
+  .mat-elevation-z3 {
+    box-shadow: var(--mat-sys-level2);
+  }
+  .text-outline {
+    color: var(--mat-sys-outline);
+  }
+  .accent {
+    @include mat.button-overrides(
+      (
+        filled-container-color: var(--mat-sys-tertiary),
+        filled-label-text-color: var(--mat-sys-on-tertiary),
+        protected-label-text-color: var(--mat-sys-tertiary),
+        outlined-label-text-color: var(--mat-sys-tertiary),
+        text-label-text-color: var(--mat-sys-tertiary),
+        outlined-state-layer-color: var(--mat-sys-tertiary),
+        text-state-layer-color: var(--mat-sys-tertiary),
+        protected-state-layer-color: var(--mat-sys-tertiary),
+      )
+    );
+  }
+
+  [matIconButton].accent {
+    @include mat.icon-overrides(
+      (
+        color: var(--mat-sys-tertiary),
+      )
+    );
+  }
+
+  .secondary {
+    @include mat.button-overrides(
+      (
+        filled-container-color: var(--mat-sys-surface-dim),
+        filled-label-text-color: var(--mat-sys-on-surface),
+        protected-label-text-color: var(--mat-sys-secondary),
+        outlined-label-text-color: var(--mat-sys-secondary),
+        text-label-text-color: var(--mat-sys-secondary),
+        outlined-state-layer-color: var(--mat-sys-secondary),
+        text-state-layer-color: var(--mat-sys-secondary),
+        protected-state-layer-color: var(--mat-sys-secondary),
+      )
+    );
+  }
+
+  [matIconButton].secondary {
+    @include mat.icon-overrides(
+      (
+        color: var(--mat-sys-secondary),
+      )
+    );
+  }
+
+  .error {
+    @include mat.button-overrides(
+      (
+        filled-container-color: var(--mat-sys-error),
+        filled-label-text-color: var(--mat-sys-on-error),
+        protected-label-text-color: var(--mat-sys-error),
+        outlined-label-text-color: var(--mat-sys-error),
+        text-label-text-color: var(--mat-sys-error),
+        outlined-state-layer-color: var(--mat-sys-error),
+        text-state-layer-color: var(--mat-sys-error),
+        protected-state-layer-color: var(--mat-sys-error),
+      )
+    );
+  }
+
+  [matIconButton].error {
+    @include mat.icon-overrides(
+      (
+        color: var(--mat-sys-error),
+      )
+    );
+  }
+
+  .square {
+    @include mat.button-overrides(
+      (
+        filled-container-shape: 8px,
+        outlined-container-shape: 8px,
+        text-container-shape: 8px,
+        protected-container-shape: 8px,
+        tonal-container-shape: 8px,
+      )
+    );
+
+    @include mat.button-toggle-overrides(
+      (
+        shape: 8px,
+      )
+    );
+
+    --mat-icon-button-container-shape: 8px;
+  }
+
+  .medium {
+    @include mat.theme(
+      (
+        density: -1,
+      )
+    );
+
+    @include mat.button-overrides(
+      (
+        filled-horizontal-padding: 20px,
+        outlined-horizontal-padding: 20px,
+        text-horizontal-padding: 20px,
+        protected-horizontal-padding: 20px,
+      )
+    );
+
+    @include mat.button-toggle-overrides(
+      (
+        height: 36px,
+      )
+    );
+  }
+
+  .small {
+    @include mat.theme(
+      (
+        density: -2,
+      )
+    );
+
+    @include mat.button-overrides(
+      (
+        filled-horizontal-padding: 16px,
+        outlined-horizontal-padding: 16px,
+        text-horizontal-padding: 16px,
+        protected-horizontal-padding: 16px,
+      )
+    );
+
+    @include mat.button-toggle-overrides(
+      (
+        height: 32px,
+      )
+    );
+  }
+
+  mat-button-toggle-group.contrast {
+    @include mat.button-toggle-overrides(
+      (
+        selected-state-background-color: var(--mat-sys-primary),
+        selected-state-text-color: var(--mat-sys-on-primary),
+      )
+    );
+  }
+}
