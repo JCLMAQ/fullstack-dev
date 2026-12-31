@@ -43,15 +43,17 @@ These targets are either [inferred automatically](https://nx.dev/concepts/inferr
 
 ## Local HTTPS with Portless
 
-Start the frontend and backend from the workspace root.
+Start the API, client and administration together from the workspace root.
 
 ```sh
 pnpm run start:portless:all
 ```
 
-Open [the frontend](https://dev.localhost). The backend is available at [api.dev.localhost](https://api.dev.localhost). The hostnames use a dot before `localhost`. If Portless reports a custom HTTPS port, include it in the browser URL.
+Open [the client](https://dev.localhost) or [the administration dashboard](https://admin.dev.localhost). The backend is available at [api.dev.localhost](https://api.dev.localhost). The hostnames use a dot before `localhost`. If Portless reports a custom HTTPS port, include it in the browser URL.
 
-Run `pnpm exec portless list` to see the registered URLs.
+Run `pnpm status:portless:all` to list routes and check all three servers. Use `pnpm stop:portless:all` to stop them.
+
+To run the administration dashboard separately with an existing Portless API, use `pnpm start:admin:portless`, `pnpm status:admin:portless` and `pnpm stop:admin:portless`.
 
 ## Frontend state
 
