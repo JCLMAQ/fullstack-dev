@@ -1,7 +1,12 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatExpansionPanelHarness } from '@angular/material/expansion/testing';
+import { MatSelectHarness } from '@angular/material/select/testing';
+import { MatButtonHarness } from '@angular/material/button/testing';
+import { MatInputHarness } from '@angular/material/input/testing';
 import { TestBed } from '@angular/core/testing';
 import { BillingDocuments } from './billing-documents';
 
-it('soumet un taux avec virgule et refuse une exonération sans justification', () => {
+it('soumet un taux avec virgule et refuse une exonération sans justification', async () => {
   const f = TestBed.createComponent(BillingDocuments);
   const p = {
     companyId: 'c',
@@ -22,18 +27,27 @@ it('soumet un taux avec virgule et refuse une exonération sans justification', 
   const submitted: object[] = [];
   f.componentInstance.submitAction.subscribe((e) => submitted.push(e));
   f.detectChanges();
-  const root = f.nativeElement as HTMLElement;
-  const validate = root.querySelectorAll('details')[1];
-  const rate = validate.querySelector<HTMLInputElement>('input')!;
-  rate.value = '21,00';
-  validate.querySelector('button')!.click();
+  const loader = TestbedHarnessEnvironment.loader(f);
+  const panel = await loader.getHarness(
+    MatExpansionPanelHarness.with({ title: /Société/ }),
+  );
+  await panel.expand();
+  const rate = await panel.getHarness(MatInputHarness);
+  const submit = await panel.getHarness(
+    MatButtonHarness.with({ text: 'Valider le régime TVA' }),
+  );
+  await rate.setValue('21,00');
+  await submit.click();
   expect(submitted).toEqual([
     {
       path: 'c/tax',
       data: { revision: 1, taxMode: 'S', rateBps: 2100, basis: '' },
     },
   ]);
-  f.componentInstance.approve(p, 'AE', '', '');
+  const mode = await panel.getHarness(MatSelectHarness);
+  await mode.clickOptions({ text: 'Autoliquidation' });
+  expect(await rate.isDisabled()).toBe(true);
+  await submit.click();
   expect(submitted.length).toBe(1);
   expect(f.componentInstance.error()).toBeTruthy();
 });
@@ -48,7 +62,7 @@ it('réserve la gestion aux permissions explicites', () => {
   expect(f.nativeElement.textContent).toContain('Aucune facture');
 });
 
-it('réserve le simulateur au payeur et propose le solde TVAC après avoir', () => {
+it('réserve le simulateur au payeur et propose le solde TVAC après avoir', async () => {
   const f = TestBed.createComponent(BillingDocuments);
   const doc = {
     number: 'F1',
@@ -79,14 +93,16 @@ it('réserve le simulateur au payeur et propose le solde TVAC après avoir', () 
   const submitted: object[] = [];
   f.componentInstance.submitAction.subscribe((e) => submitted.push(e));
   f.detectChanges();
-  const pay = () =>
-    Array.from(
-      (f.nativeElement as HTMLElement).querySelectorAll('button'),
-    ).find((b) => b.textContent?.includes('Simuler un paiement'));
-  expect(pay()).toBeUndefined();
+  const loader = TestbedHarnessEnvironment.loader(f);
+  const invoice = await loader.getHarness(
+    MatExpansionPanelHarness.with({ title: /F1/ }),
+  );
+  await invoice.expand();
+  const pay = MatButtonHarness.with({ text: 'Simuler un paiement accepté' });
+  expect(await invoice.hasHarness(pay)).toBe(false);
   f.componentRef.setInput('rights', ['invoice.read', 'invoice.pay']);
   f.detectChanges();
-  pay()!.click();
+  await (await invoice.getHarness(pay)).click();
   expect(submitted).toEqual([
     { path: 'payments/i', data: { expectedCents: 968, scenario: 'SUCCESS' } },
   ]);

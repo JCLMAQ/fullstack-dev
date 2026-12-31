@@ -1,0 +1,62 @@
+@use 'controls';
+
+:host {
+  color: var(--mat-sys-on-surface);
+  background: var(--mat-sys-surface);
+  min-height: 100vh;
+  font: var(--mat-sys-body-large);
+}
+
+main {
+  max-width: 70rem;
+  margin: auto;
+  padding: clamp(1rem, 4vw, 4rem);
+}
+
+h1 {
+  font: var(--mat-sys-headline-large);
+}
+
+h2 {
+  margin-top: 2rem;
+}
+
+nav,
+.row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.row {
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.row > mat-expansion-panel {
+  flex: 1 1 22rem;
+}
+
+.destination {
+  margin: 0.5rem 0.5rem 0.5rem 0;
+  min-height: 3rem;
+  height: auto;
+  white-space: normal;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.grid mat-card {
+  margin: 0;
+}
+
+mat-checkbox {
+  display: block;
+}

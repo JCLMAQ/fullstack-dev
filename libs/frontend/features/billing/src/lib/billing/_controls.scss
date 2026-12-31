@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+mat-card,
+mat-expansion-panel {
+  min-width: 0;
+  margin-block: 1rem;
+}
+
+mat-expansion-panel-header {
+  min-height: 3.5rem;
+  padding-block: 0.75rem;
+  box-sizing: border-box;
+}
+
+mat-form-field {
+  width: min(100%, 17rem);
+  min-width: 0;
+  margin-block: 0.5rem;
+  margin-inline-end: min(1rem, 3%);
+  vertical-align: middle;
+}
+
+button {
+  max-width: 100%;
+  height: auto;
+  min-height: 2.5rem;
+  padding-block: 0.625rem;
+  margin-block: 0.375rem;
+  margin-inline-end: 0.5rem;
+  white-space: normal;
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+h2 {
+  font: var(--mat-sys-title-large);
+}
+
+h3 {
+  font: var(--mat-sys-title-medium);
+}
+
+mat-card-content > :first-child {
+  margin-top: 0;
+}

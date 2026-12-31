@@ -1,0 +1,26 @@
+@use 'controls';
+
+:host {
+  margin: 2rem 0;
+}
+
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  padding-block: 1rem;
+  align-items: center;
+}
+
+fieldset mat-form-field {
+  width: 100%;
+  margin: 0;
+}
+
+[role='alert'] {
+  color: var(--mat-sys-error);
+}
+
+.settlement {
+  border-inline-start: 4px solid var(--mat-sys-primary);
+}

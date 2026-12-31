@@ -1,3 +1,6 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatExpansionPanelHarness } from '@angular/material/expansion/testing';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
@@ -60,11 +63,14 @@ async function render(local: boolean) {
   await fixture.whenStable();
   fixture.detectChanges();
   http.verify();
-  return fixture.nativeElement as HTMLElement;
+  return {
+    root: fixture.nativeElement as HTMLElement,
+    loader: TestbedHarnessEnvironment.loader(fixture),
+  };
 }
 
 it('affiche la demande locale sans commande de contrat ni exemption', async () => {
-  const root = await render(true);
+  const { root } = await render(true);
   expect(root.textContent).toContain('Envoyer une demande');
   expect(root.textContent).not.toContain('Comparer les offres');
   expect(root.textContent).not.toContain('Accès gratuit');
@@ -73,8 +79,17 @@ it('affiche la demande locale sans commande de contrat ni exemption', async () =
   );
 });
 it('propose seulement les catégories activées même quand le quota payant est épuisé', async () => {
-  const root = await render(false);
-  expect(root.textContent).toContain('Accès gratuit');
-  expect(root.querySelector('option')?.value).toBe('GUEST');
-  expect(root.querySelector('option[value="EXEMPT"]')).toBeNull();
+  const { loader } = await render(false);
+  const panel = await loader.getHarness(
+    MatExpansionPanelHarness.with({ title: 'Accès gratuit' }),
+  );
+  await panel.expand();
+  const category = await panel.getHarness(MatSelectHarness);
+  expect(await category.getValueText()).toBe('Invité');
+  await category.open();
+  const options = await category.getOptions();
+  expect(await Promise.all(options.map((option) => option.getText()))).toEqual([
+    'Invité',
+  ]);
+  await category.close();
 });

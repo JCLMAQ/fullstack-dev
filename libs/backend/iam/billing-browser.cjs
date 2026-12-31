@@ -67,11 +67,15 @@ module.exports = async function browserCheck(db, guard, user, roleId, doc) {
         : route.abort(),
     );
     const invoice = page
-      .locator('details')
-      .filter({ has: page.locator('summary').filter({ hasText: doc.number }) });
+      .locator('mat-expansion-panel')
+      .filter({
+        has: page
+          .locator('mat-expansion-panel-header')
+          .filter({ hasText: doc.number }),
+      });
     const open = async (route) => {
       await page.goto(origin + route);
-      await invoice.locator('summary').first().click();
+      await invoice.locator('mat-expansion-panel-header').first().click();
     };
     const click = async (name) => invoice.getByRole('button', { name }).click();
     try {

@@ -1,3 +1,13 @@
+import { MatButton } from '@angular/material/button';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import {
+  MatExpansionPanel,
+  MatExpansionPanelHeader,
+  MatExpansionPanelTitle,
+} from '@angular/material/expansion';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatSelect, MatOption } from '@angular/material/select';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -76,8 +86,21 @@ export interface Ledger {
   issuer?: { seller: string; paymentDays: number; revision: number } | null;
 }
 @Component({
-  selector: 'app-billing-documents',
-  imports: [DatePipe],
+  selector: 'lib-billing-documents',
+  imports: [
+    MatButton,
+    MatCard,
+    MatCardContent,
+    MatExpansionPanel,
+    MatExpansionPanelHeader,
+    MatExpansionPanelTitle,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatSelect,
+    MatOption,
+    DatePipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './billing-documents.html',
   styleUrl: './billing-documents.scss',

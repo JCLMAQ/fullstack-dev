@@ -1,6 +1,6 @@
 import { Route } from '@angular/router';
 
-const billing = () => import('./billing').then(m => m.Billing);
+const billing = () => import('@fe/billing').then(m => m.Billing);
 export const appRoutes: Route[] = [
   { path: 'company/:companyId/structures/:structureId/billing', title: 'Licences locales', loadComponent: billing },
   { path: 'billing', title: 'Facturation', loadComponent: billing },
