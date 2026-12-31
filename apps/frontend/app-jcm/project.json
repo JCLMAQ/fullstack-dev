@@ -57,6 +57,18 @@
           ],
           "outputHashing": "all"
         },
+        "local-login": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "outputHashing": "media",
+          "fileReplacements": [
+            {
+              "replace": "libs/frontend/features/authenticate/login/src/lib/login/login-defaults.ts",
+              "with": "tmp/local-login/app-jcm.ts"
+            }
+          ]
+        },
         "development": {
           "optimization": false,
           "extractLicenses": false,
@@ -65,7 +77,17 @@
         }
       }
     },
+    "prepare-local-login": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node scripts/prepare-local-login.mjs app-jcm"
+      }
+    },
     "serve": {
+      "dependsOn": [
+        "prepare-local-login"
+      ],
       "continuous": true,
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
@@ -78,7 +100,7 @@
           "buildTarget": "frontend/app-jcm:build:production"
         },
         "development": {
-          "buildTarget": "frontend/app-jcm:build:development"
+          "buildTarget": "frontend/app-jcm:build:local-login"
         }
       },
       "readyWhen": {

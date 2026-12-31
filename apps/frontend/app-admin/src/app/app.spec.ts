@@ -1,3 +1,5 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { appConfig } from './app.config';
 import { App } from '@fe/bootstrap';
 import { provideHttpClient } from '@angular/common/http';
@@ -11,7 +13,6 @@ import {
   Router,
   ActivatedRouteSnapshot,
   RouterStateSnapshot,
-  convertToParamMap,
   provideRouter,
 } from '@angular/router';
 import { IamAuth } from '@fe/auth';
@@ -38,9 +39,9 @@ describe('Administration', () => {
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
-  function check(section: string) {
+  function check(path: string) {
     const route = {
-      paramMap: convertToParamMap({ section }),
+      routeConfig: { path },
     } as ActivatedRouteSnapshot;
     const result = TestBed.runInInjectionContext(() =>
       platformGuard(route, {} as RouterStateSnapshot),
@@ -51,13 +52,13 @@ describe('Administration', () => {
   }
   it('redirects anonymous visitors before loading business data', async () => {
     token = undefined;
-    expect(String(await check('plans'))).toBe('/auth/login');
+    expect(String(await check('platform/billing/plans'))).toBe('/auth/login');
   });
   it('rejects unknown sections', async () => {
-    expect(String(await check('unknown'))).toBe('/denied');
+    expect(String(await check('platform/billing/unknown'))).toBe('/denied');
   });
   it('limits navigation to the granted platform permissions', async () => {
-    const result = check('invoices');
+    const result = check('platform/billing/invoices');
     http
       .expectOne('/api/billing/catalog')
       .flush({ permissions: ['billing.catalog.read'] });
@@ -68,8 +69,45 @@ describe('Administration', () => {
         .map((item) => item.route),
     ).toEqual(['dashboard', 'platform/billing/plans']);
   });
+  it('keeps company and CRM data separate from subscription management', async () => {
+    const result = check('customers');
+    http
+      .expectOne('/api/billing/catalog')
+      .flush({ permissions: ['billing.subscription.manage'] });
+    expect(String(await result)).toBe('/denied');
+  });
+  it('opens both directories with CRM permission alone', async () => {
+    const result = check('companies');
+    http
+      .expectOne('/api/billing/catalog')
+      .flush({ permissions: ['crm.manage'] });
+    expect(await result).toBe(true);
+    expect(
+      TestBed.inject(PlatformAccess)
+        .menu()
+        .map((item) => item.route),
+    ).toEqual(['dashboard', 'companies', 'customers']);
+  });
+  it('shares read access to invoices and payments but protects tax settings', async () => {
+    for (const [path, allowed] of [
+      ['platform/billing/invoices', true],
+      ['platform/billing/payments', true],
+      ['settings', false],
+    ] as const) {
+      const result = check(path);
+      http
+        .expectOne('/api/billing/catalog')
+        .flush({ permissions: ['billing.invoice.read'] });
+      expect(String(await result)).toBe(allowed ? 'true' : '/denied');
+    }
+    const settings = check('settings');
+    http
+      .expectOne('/api/billing/catalog')
+      .flush({ permissions: ['billing.invoice.read', 'billing.tax.manage'] });
+    expect(await settings).toBe(true);
+  });
   it('allows a subscription manager to view contracts', async () => {
-    const result = check('subscriptions');
+    const result = check('platform/billing/subscriptions');
     http
       .expectOne('/api/billing/catalog')
       .flush({ permissions: ['billing.subscription.manage'] });
@@ -93,5 +131,84 @@ describe('Navigation du back-office', () => {
       fixture.nativeElement.querySelector('lib-custom-sidenav'),
     ).toBeTruthy();
     fixture.destroy();
+  });
+});
+
+describe('Fiche client', () => {
+  it('shows companies without subscriptions and records follow-up against the selected company', async () => {
+    const { Directory } = await import('@fe/admin-overview');
+    TestBed.configureTestingModule({
+      imports: [Directory],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ENVIRONMENT_TOKEN, useValue: { API_BACKEND_PREFIX: 'api' } },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(Directory);
+    fixture.componentRef.setInput('mode', 'customers');
+    fixture.detectChanges();
+    const url = '/api/platform/companies';
+    const company = {
+      id: 'a',
+      legalName: 'Entreprise A',
+      code: 'A',
+      status: 'ACTIVE',
+    };
+    http.expectOne(url).flush([company]);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.textContent).toContain('Entreprise A');
+    expect(root.textContent).toContain('Prospect');
+    const filter =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        MatSelectHarness,
+      );
+    await filter.clickOptions({ text: 'Client' });
+    expect(root.textContent).not.toContain('Entreprise A');
+    await filter.clickOptions({ text: 'Tous' });
+    expect(root.textContent).toContain('Entreprise A');
+    fixture.componentRef.setInput('id', 'a');
+    fixture.detectChanges();
+    const details = {
+      history: [],
+      contacts: [],
+      structures: [],
+      members: [],
+      roles: [],
+    };
+    http.expectOne(url + '/a').flush(details);
+    await fixture.whenStable();
+    const note = root.querySelector('textarea');
+    if (!note?.form) throw new Error('Formulaire de suivi introuvable');
+    note.value = 'Offre à envoyer';
+    note.form.dispatchEvent(new Event('submit', { cancelable: true }));
+    const post = http.expectOne(url + '/a/interactions');
+    expect(post.request.body).toEqual({
+      channel: 'NOTE',
+      stage: 'PROSPECT',
+      summary: note.value,
+    });
+    post.flush({ id: 'i' });
+    await Promise.resolve();
+    TestBed.tick();
+    http.expectOne(url).flush([company]);
+    http.expectOne(url + '/a').flush({
+      ...details,
+      history: [
+        {
+          id: 'i',
+          actor: {},
+          channel: 'NOTE',
+          stage: 'PROSPECT',
+          summary: 'Offre à envoyer',
+        },
+      ],
+    });
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Offre à envoyer');
+    http.verify();
   });
 });

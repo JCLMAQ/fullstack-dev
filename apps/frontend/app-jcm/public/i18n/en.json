@@ -132,6 +132,9 @@
       "emailRequired": "The email is required",
       "invalidEmail": "Invalid email",
       "passwordRequired": "The password is required",
+      "serviceUnavailable": "The sign-in service is unavailable. Try again shortly.",
+      "sessionFailed": "Unable to load your profile or start your session. Please try again.",
+      "twoFactorRequired": "A two-factor authentication code is required.",
       "invalidCredentials": "Invalid email or password"
     },
     "CHANGEPWD": {

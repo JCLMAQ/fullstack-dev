@@ -1,37 +1,52 @@
-import { HttpErrorResponse, HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import {
+  HttpErrorResponse,
+  HttpHandlerFn,
+  HttpInterceptorFn,
+  HttpRequest,
+} from '@angular/common/http';
 import { inject } from '@angular/core';
 import { from, throwError } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { IamAuth } from './iam-auth';
 
-export const iamAuthInterceptorFn: HttpInterceptorFn = (req: HttpRequest<unknown>, next: HttpHandlerFn) => {
+export const iamAuthInterceptorFn: HttpInterceptorFn = (
+  req: HttpRequest<unknown>,
+  next: HttpHandlerFn,
+) => {
+  // A sign-in starts a new session. Never send or refresh an older session here.
+  if (req.url.endsWith('/authentication/sign-in')) return next(req);
+
   const iamAuth = inject(IamAuth);
   const accessToken = iamAuth.getAccessToken();
-  let authReq = req;
-  if (accessToken) {
-    authReq = req.clone({
-      setHeaders: { Authorization: `Bearer ${accessToken}` },
-    });
-  }
+  if (!accessToken) return next(req);
+
+  const authReq = req.clone({
+    setHeaders: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (
+    req.url.endsWith('/authentication/refresh-tokens') ||
+    req.url.endsWith('/authentication/logout')
+  )
+    return next(authReq);
+
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && !authReq.url.endsWith('/authentication/refresh-tokens') &&
-          !authReq.url.endsWith('/authentication/logout')) {
-        return from(iamAuth.refreshToken()).pipe(
-          switchMap(tokens => {
-            const newAccessToken = tokens.accessToken;
-            const retryReq = req.clone({
-              setHeaders: { Authorization: `Bearer ${newAccessToken}` },
-            });
-            return next(retryReq);
-          }),
-          catchError(refreshErr => {
-            iamAuth.logout();
-            return throwError(() => refreshErr);
-          })
-        );
+      if (error.status !== 401 || iamAuth.getAccessToken() !== accessToken) {
+        return throwError(() => error);
       }
-      return throwError(() => error);
-    })
+      return from(iamAuth.refreshToken()).pipe(
+        catchError((refreshError) => {
+          if (iamAuth.getAccessToken() === accessToken) void iamAuth.logout();
+          return throwError(() => refreshError);
+        }),
+        switchMap((tokens) =>
+          next(
+            req.clone({
+              setHeaders: { Authorization: `Bearer ${tokens.accessToken}` },
+            }),
+          ),
+        ),
+      );
+    }),
   );
 };

@@ -1,149 +1,155 @@
-<div class="flex gap-2 min-h-screen items-center justify-center bg-background">
-<div
-  class="w-full max-w-[400px] ml-[200px] p-10 rounded-2xl shadow-xl bg-surface-container border border-outline-variant"
->
-  <h1 class="text-2xl mb-2 text-on-surface">{{"CHANGEPWD.title" | translate}}</h1>
- <br>
-
-  <div class="flex flex-col gap-5">
-    <form>
-      <!-- Hidden username field for accessibility -->
-      <input
-        type="text"
-        name="username"
-        autocomplete="username"
-        style="display: none;"
-        aria-hidden="true"
-      />
-
-      <mat-form-field class="w-full" [fieldState]="changepwdForm.oldPassword()">
-        <mat-label>{{ "CHANGEPWD.currentPasswordLabel" | translate }}</mat-label>
+<div class="flex justify-center bg-background py-6">
+  <mat-card
+    appearance="outlined"
+    class="w-full max-w-[400px] min-w-0 p-4 sm:p-10"
+  >
+    <h1 class="text-2xl mb-2 text-on-surface">
+      {{ 'CHANGEPWD.title' | translate }}
+    </h1>
+    <div class="flex flex-col gap-5">
+      <form>
+        <!-- Hidden username field for accessibility -->
         <input
-          matInput
-          [type]="hideOldPassword() ? 'password' : 'text'"
-          placeholder="{{ 'CHANGEPWD.currentPasswordPlaceholder' | translate }}"
-          autocomplete="current-password"
-          [formField]="changepwdForm.oldPassword"
+          type="text"
+          name="username"
+          autocomplete="username"
+          style="display: none"
+          aria-hidden="true"
         />
-        @if (changepwdForm.oldPassword().pending()) {
-          <mat-spinner matSuffix diameter="20"></mat-spinner>
-        }
-        <button
-          mat-icon-button
-          matSuffix
-          type="button"
-          class="mr-1"
-          (click)="hideOldPassword.set(!hideOldPassword())"
-          [attr.aria-label]="'Hide password'"
-          [attr.aria-pressed]="hideOldPassword()"
+
+        <mat-form-field
+          class="w-full"
+          [fieldState]="changepwdForm.oldPassword()"
         >
-          <mat-icon>{{ hideOldPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-        </button>
+          <mat-label>{{
+            'CHANGEPWD.currentPasswordLabel' | translate
+          }}</mat-label>
+          <input
+            matInput
+            [type]="hideOldPassword() ? 'password' : 'text'"
+            placeholder="{{
+              'CHANGEPWD.currentPasswordPlaceholder' | translate
+            }}"
+            autocomplete="current-password"
+            [formField]="changepwdForm.oldPassword"
+          />
+          @if (changepwdForm.oldPassword().pending()) {
+            <mat-spinner matSuffix diameter="20"></mat-spinner>
+          }
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            class="mr-1"
+            (click)="hideOldPassword.set(!hideOldPassword())"
+            [attr.aria-label]="'Hide password'"
+            [attr.aria-pressed]="hideOldPassword()"
+          >
+            <mat-icon>{{
+              hideOldPassword() ? 'visibility_off' : 'visibility'
+            }}</mat-icon>
+          </button>
 
-        <!-- Erreurs de validation (standard et async) -->
-        <lib-field-error [fieldError]="changepwdForm.oldPassword()" />
-      </mat-form-field>
-
-<br>
-
-      <mat-form-field class="w-full" [fieldState]="changepwdForm.newPassword()">
-        <mat-label>{{"CHANGEPWD.newPasswordLabel" | translate}}</mat-label>
-        <input
-          matInput
-          [type]="hideNewPassword() ? 'password' : 'text'"
-          placeholder="{{ 'CHANGEPWD.newPasswordPlaceholder' | translate }}"
-          autocomplete="new-password"
-          [formField]="changepwdForm.newPassword"
-        />
-        <button
-          mat-icon-button
-          matSuffix
-          type="button"
-          (click)="hideNewPassword.set(!hideNewPassword())"
-          [attr.aria-label]="'Hide password'"
-          [attr.aria-pressed]="hideNewPassword()"
+          <!-- Erreurs de validation (standard et async) -->
+          <lib-field-error [fieldError]="changepwdForm.oldPassword()" />
+        </mat-form-field>
+        <mat-form-field
+          class="w-full"
+          [fieldState]="changepwdForm.newPassword()"
         >
-          <mat-icon>{{ hideNewPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-        </button>
+          <mat-label>{{ 'CHANGEPWD.newPasswordLabel' | translate }}</mat-label>
+          <input
+            matInput
+            [type]="hideNewPassword() ? 'password' : 'text'"
+            placeholder="{{ 'CHANGEPWD.newPasswordPlaceholder' | translate }}"
+            autocomplete="new-password"
+            [formField]="changepwdForm.newPassword"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="hideNewPassword.set(!hideNewPassword())"
+            [attr.aria-label]="'Hide password'"
+            [attr.aria-pressed]="hideNewPassword()"
+          >
+            <mat-icon>{{
+              hideNewPassword() ? 'visibility_off' : 'visibility'
+            }}</mat-icon>
+          </button>
 
-        <!-- Composant de force du mot de passe -->
-        <lib-password-strength [fieldState]="changepwdForm.newPassword()" />
+          <!-- Composant de force du mot de passe -->
+          <lib-password-strength [fieldState]="changepwdForm.newPassword()" />
 
-        <lib-field-error [fieldError]="changepwdForm.newPassword()" />
-      </mat-form-field>
-
-      <br>
-
-      <mat-form-field class="w-full" [fieldState]="changepwdForm.confirmPassword()">
-        <mat-label>{{"CHANGEPWD.confirmNewPasswordLabel" | translate}}</mat-label>
-        <input
-          matInput
-          [type]="hideConfirmPassword() ? 'password' : 'text'"
-          placeholder="{{ 'CHANGEPWD.confirmNewPasswordPlaceholder' | translate }}"
-          autocomplete="new-password"
-          [formField]="changepwdForm.confirmPassword"
-        />
-        <button
-          mat-icon-button
-          matSuffix
-          class="mr-1"
-          type="button"
-          (click)="hideConfirmPassword.set(!hideConfirmPassword())"
-          [attr.aria-label]="'Hide password'"
-          [attr.aria-pressed]="hideConfirmPassword()"
+          <lib-field-error [fieldError]="changepwdForm.newPassword()" />
+        </mat-form-field>
+        <mat-form-field
+          class="w-full"
+          [fieldState]="changepwdForm.confirmPassword()"
         >
-          <mat-icon>{{ hideConfirmPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-        </button>
+          <mat-label>{{
+            'CHANGEPWD.confirmNewPasswordLabel' | translate
+          }}</mat-label>
+          <input
+            matInput
+            [type]="hideConfirmPassword() ? 'password' : 'text'"
+            placeholder="{{
+              'CHANGEPWD.confirmNewPasswordPlaceholder' | translate
+            }}"
+            autocomplete="new-password"
+            [formField]="changepwdForm.confirmPassword"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            class="mr-1"
+            type="button"
+            (click)="hideConfirmPassword.set(!hideConfirmPassword())"
+            [attr.aria-label]="'Hide password'"
+            [attr.aria-pressed]="hideConfirmPassword()"
+          >
+            <mat-icon>{{
+              hideConfirmPassword() ? 'visibility_off' : 'visibility'
+            }}</mat-icon>
+          </button>
 
-        <!-- Composant de correspondance des mots de passe -->
-        <lib-password-match
-          [passwordFieldState]="changepwdForm.newPassword()"
-          [confirmPasswordFieldState]="changepwdForm.confirmPassword()"
-        />
-<br>
-        <lib-field-error [fieldError]="changepwdForm.confirmPassword()" />
-
-      </mat-form-field>
-</form>
-        <!--  Submit button  -->
-    <button
-      mat-flat-button
-      class="w-full mt-3"
-      type="button"
-      (click)="changePwd()"
-      [disabled]="!changepwdForm().valid() || isSubmitting() || isValidating()"
-    >
-      @if (isValidating()) {
-        {{ "CHANGEPWD.verifyingPassword" | translate }}
-      } @else {
-        {{ "CHANGEPWD.submitButton" | translate }}
-      }
-    </button>
-
-  </div>
-<br>
-  <div class="flex gap-1 mb-8 text-sm text-on-surface">
-      <br>
-      <span>{{"CHANGEPWD.wantToReset" | translate }}</span>
+          <!-- Composant de correspondance des mots de passe -->
+          <lib-password-match
+            [passwordFieldState]="changepwdForm.newPassword()"
+            [confirmPasswordFieldState]="changepwdForm.confirmPassword()"
+          />
+          <lib-field-error [fieldError]="changepwdForm.confirmPassword()" />
+        </mat-form-field>
+      </form>
+      <!--  Submit button  -->
       <button
+        mat-flat-button
+        class="w-full mt-3"
         type="button"
-        class="text-primary cursor-pointer bg-transparent border-none underline"
-        (click)="resetForm()"
+        (click)="changePwd()"
+        [disabled]="
+          !changepwdForm().valid() || isSubmitting() || isValidating()
+        "
       >
-        {{"CHANGEPWD.resetFormButton" | translate}}
+        @if (isValidating()) {
+          {{ 'CHANGEPWD.verifyingPassword' | translate }}
+        } @else {
+          {{ 'CHANGEPWD.submitButton' | translate }}
+        }
       </button>
-  </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-1 my-4 text-sm text-on-surface">
+      <span>{{ 'CHANGEPWD.wantToReset' | translate }}</span>
+      <button type="button" matButton (click)="resetForm()">
+        {{ 'CHANGEPWD.resetFormButton' | translate }}
+      </button>
+    </div>
 
-  <div class="flex gap-1 mb-8 text-sm text-on-surface">
-    <span>{{"CHANGEPWD.wantToCancel" | translate}}</span>
-    <button
-      type="button"
-      class=" text-primary cursor-pointer bg-transparent border-none underline"
-      (click)="cancel()"
-    >
-      {{"CHANGEPWD.cancelButton" | translate}}
-    </button>
-  </div>
-
-</div>
+    <div class="flex flex-wrap items-center gap-1 my-4 text-sm text-on-surface">
+      <span>{{ 'CHANGEPWD.wantToCancel' | translate }}</span>
+      <button type="button" matButton (click)="cancel()">
+        {{ 'CHANGEPWD.cancelButton' | translate }}
+      </button>
+    </div>
+  </mat-card>
 </div>

@@ -1,0 +1,25 @@
+:host {
+  display: block;
+  max-width: 72rem;
+  margin: auto;
+}
+mat-card-content.subscriber {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.subscriber-card + .subscriber-card {
+  margin-top: 1rem;
+}
+.subscriber div {
+  flex: 1 1 14rem;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font: var(--mat-sys-title-medium);
+  margin: 0;
+}
+mat-form-field {
+  width: min(100%, 28rem);
+}

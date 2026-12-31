@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'abd145d48543591e4afb590aa0288e49ab86623d7bf71655b7e40ffad2f25360'>;
+  StorageHashBase<'13a5cbbeda603c92bf3d2765919ee64619f5f4574c1b3bb2c486cc8f81ef3b38'>;
 export type ExecutionHash =
-  ExecutionHashBase<'5c01c71b0e0e9839a5cce101bafb2967586ca18e6e59c013ae92efddbc2ac635'>;
+  ExecutionHashBase<'d60fec66cd853709319a59085e54929f05d73b6e71e78cd3aaf1919c66995c8f'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -1043,6 +1043,31 @@ export namespace Models {
     name: FieldOutputTypes['organization']['StructureType']['name'];
     company: organization_Company;
     readonly [RelationKeys]?: 'company';
+  };
+  export type platform_CustomerContact = {
+    companyId: FieldOutputTypes['platform']['CustomerContact']['companyId'];
+    email: FieldOutputTypes['platform']['CustomerContact']['email'];
+    id: FieldOutputTypes['platform']['CustomerContact']['id'];
+    name: FieldOutputTypes['platform']['CustomerContact']['name'];
+    phone: FieldOutputTypes['platform']['CustomerContact']['phone'];
+    position: FieldOutputTypes['platform']['CustomerContact']['position'];
+    company: organization_Company;
+    readonly [RelationKeys]?: 'company';
+  };
+  export type platform_CustomerInteraction = {
+    actorId: FieldOutputTypes['platform']['CustomerInteraction']['actorId'];
+    channel: FieldOutputTypes['platform']['CustomerInteraction']['channel'];
+    companyId: FieldOutputTypes['platform']['CustomerInteraction']['companyId'];
+    contactId: FieldOutputTypes['platform']['CustomerInteraction']['contactId'];
+    createdAt: FieldOutputTypes['platform']['CustomerInteraction']['createdAt'];
+    followUp: FieldOutputTypes['platform']['CustomerInteraction']['followUp'];
+    id: FieldOutputTypes['platform']['CustomerInteraction']['id'];
+    stage: FieldOutputTypes['platform']['CustomerInteraction']['stage'];
+    summary: FieldOutputTypes['platform']['CustomerInteraction']['summary'];
+    actor: public_User;
+    company: organization_Company;
+    contact: platform_CustomerContact | null;
+    readonly [RelationKeys]?: 'actor' | 'company' | 'contact';
   };
   export type platform_PlatformRole = {
     active: FieldOutputTypes['platform']['PlatformRole']['active'];
@@ -2070,6 +2095,8 @@ export declare const models: {
     StructureType: Models.organization_StructureType;
   };
   platform: {
+    CustomerContact: Models.platform_CustomerContact;
+    CustomerInteraction: Models.platform_CustomerInteraction;
     PlatformRole: Models.platform_PlatformRole;
     PlatformRoleAssignment: Models.platform_PlatformRoleAssignment;
     PlatformRolePermission: Models.platform_PlatformRolePermission;
@@ -5426,6 +5453,196 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly CustomerContact: {
+              columns: {
+                readonly companyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly phone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['companyId', 'id'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'CustomerContact_companyId_idx_33acc5ed';
+                  readonly prefix: 'CustomerContact_companyId_idx';
+                  readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'CustomerContact';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'organization' & NamespaceId;
+                    readonly tableName: 'Company';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly CustomerInteraction: {
+              columns: {
+                readonly actorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly channel: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly companyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly contactId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly followUp: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly stage: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly summary: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'CustomerInteraction_actorId_idx_a58f6b4b';
+                  readonly prefix: 'CustomerInteraction_actorId_idx';
+                  readonly columns: readonly ['actorId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'CustomerInteraction_companyId_contactId_idx_281699e9';
+                  readonly prefix: 'CustomerInteraction_companyId_contactId_idx';
+                  readonly columns: readonly ['companyId', 'contactId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'CustomerInteraction_companyId_createdAt_idx_5377e5d5';
+                  readonly prefix: 'CustomerInteraction_companyId_createdAt_idx';
+                  readonly columns: readonly ['companyId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'CustomerInteraction_companyId_idx_33acc5ed';
+                  readonly prefix: 'CustomerInteraction_companyId_idx';
+                  readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'CustomerInteraction';
+                    readonly columns: readonly ['actorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'CustomerInteraction';
+                    readonly columns: readonly ['companyId', 'contactId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'CustomerContact';
+                    readonly columns: readonly ['companyId', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'platform' & NamespaceId;
+                    readonly tableName: 'CustomerInteraction';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'organization' & NamespaceId;
+                    readonly tableName: 'Company';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly PlatformRole: {
               columns: {
                 readonly active: {
@@ -11860,6 +12077,14 @@ type ContractBase = Omit<
       readonly model: 'ConfigParam';
     };
     readonly Country: { readonly namespace: 'reference' & NamespaceId; readonly model: 'Country' };
+    readonly CustomerContact: {
+      readonly namespace: 'platform' & NamespaceId;
+      readonly model: 'CustomerContact';
+    };
+    readonly CustomerInteraction: {
+      readonly namespace: 'platform' & NamespaceId;
+      readonly model: 'CustomerInteraction';
+    };
     readonly DocumentSeries: {
       readonly namespace: 'billing' & NamespaceId;
       readonly model: 'DocumentSeries';
@@ -14675,6 +14900,154 @@ type ContractBase = Omit<
       };
       readonly platform: {
         readonly models: {
+          readonly CustomerContact: {
+            readonly fields: {
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly email: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly phone: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly position: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'organization' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'CustomerContact';
+              readonly namespaceId: 'platform';
+              readonly fields: {
+                readonly companyId: { readonly column: 'companyId' };
+                readonly email: { readonly column: 'email' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly phone: { readonly column: 'phone' };
+                readonly position: { readonly column: 'position' };
+              };
+            };
+          };
+          readonly CustomerInteraction: {
+            readonly fields: {
+              readonly actorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly channel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly contactId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly followUp: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stage: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly summary: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly actor: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['actorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'organization' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly contact: {
+                readonly to: {
+                  readonly namespace: 'platform' & NamespaceId;
+                  readonly model: 'CustomerContact';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['companyId', 'contactId'];
+                  readonly targetFields: readonly ['companyId', 'id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'CustomerInteraction';
+              readonly namespaceId: 'platform';
+              readonly fields: {
+                readonly actorId: { readonly column: 'actorId' };
+                readonly channel: { readonly column: 'channel' };
+                readonly companyId: { readonly column: 'companyId' };
+                readonly contactId: { readonly column: 'contactId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly followUp: { readonly column: 'followUp' };
+                readonly id: { readonly column: 'id' };
+                readonly stage: { readonly column: 'stage' };
+                readonly summary: { readonly column: 'summary' };
+              };
+            };
+          };
           readonly PlatformRole: {
             readonly fields: {
               readonly active: {
@@ -21084,6 +21457,22 @@ type ContractBase = Omit<
             readonly entry: 'StructureType';
             readonly field: 'id';
             readonly namespace: 'organization';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'CustomerContact';
+            readonly field: 'id';
+            readonly namespace: 'platform';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'CustomerInteraction';
+            readonly field: 'id';
+            readonly namespace: 'platform';
           };
         },
         {

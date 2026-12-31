@@ -1,6 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, isDevMode, signal } from '@angular/core';
+import { loginDefaults } from './login-defaults';
 // import { FormsModule } from '@angular/forms';
 import { minLength, email, form, FormField, required, schema, submit } from '@angular/forms/signals';
+import { MatCard } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
@@ -13,6 +15,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 interface LoginUser {
   email: string;
   password: string;
+}
+
+export function isLocalLoginHost(host: string) {
+  return ['localhost', '127.0.0.1', '[::1]', 'dev.localhost', 'admin.dev.localhost'].includes(host);
 }
 
 const loginUserSchema = schema<LoginUser>((path) => {
@@ -29,6 +35,7 @@ const loginUserSchema = schema<LoginUser>((path) => {
     MatInput,
     MatIcon,
     MatButtonModule,
+    MatCard,
     FormField,
     TranslatePipe,
     FieldError,
@@ -42,7 +49,11 @@ export class Login {
   appStore = inject(AppStore);
   router = inject(Router);
 
-  loginUser = signal<LoginUser>({ email: '', password: '' });
+  loginUser = signal<LoginUser>(
+    isDevMode() && typeof location !== 'undefined' && isLocalLoginHost(location.hostname)
+      ? { ...loginDefaults }
+      : { email: '', password: '' },
+  );
   userLoginForm = form(this.loginUser, loginUserSchema);
 
   hidePassword = signal(true);

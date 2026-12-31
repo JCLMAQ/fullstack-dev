@@ -1,5 +1,6 @@
 import { Component, inject, resource, ResourceLoaderParams, Signal, signal } from '@angular/core';
 import { ChildFieldContext, email, form, FormField, required, schema, submit, validateAsync } from '@angular/forms/signals';
+import { MatCard } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
@@ -22,6 +23,7 @@ export interface EmailUserFormModel {
     MatInput,
     MatIcon,
     MatButtonModule,
+    MatCard,
     FormField,
     TranslatePipe,
     FieldError,

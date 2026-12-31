@@ -139,6 +139,7 @@
         "libs/frontend/core/pages/**/*",
         "libs/frontend/core/services/**/*",
         "libs/frontend/core/shared/**/*",
+        "libs/frontend/admin/billing/**/*",
         "libs/frontend/features/billing/**/*",
         "libs/frontend/features/comment/**/*",
         "libs/frontend/features/post/**/*",

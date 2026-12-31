@@ -2,6 +2,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, effect, inject, resource, signal, untracked } from '@angular/core';
 import { apply, ChildFieldContext, debounce, email as emailValidator, form, FormField, required, schema, submit, validateAsync } from '@angular/forms/signals';
+import { MatCard } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
@@ -26,6 +27,7 @@ export interface RegisterFormModel {
     MatInput,
     MatIcon,
     MatButtonModule,
+    MatCard,
     FormField,
     FieldError,
     PasswordStrength,

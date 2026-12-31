@@ -1,3 +1,4 @@
+import { loginErrorKey } from './login-error';
 import { HttpClient } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -92,7 +93,7 @@ export function withAppAuthFeatures(availableLanguages: string[]): SignalStoreFe
 
         } catch (error) {
           store._snackbar.open(
-            store._translate.instant('LOGIN.invalidCredentials'),
+            store._translate.instant(loginErrorKey(error)),
             store._translate.instant('common.close'),
             {
               verticalPosition: 'top',

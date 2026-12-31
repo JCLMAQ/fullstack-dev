@@ -1,9 +1,7 @@
 <main>
   <nav aria-label="Navigation principale">
     <a matButton routerLink="/">Accueil</a>
-    @if (!section()) {
-      <a matButton routerLink="/billing">Facturation</a>
-    }
+    <a matButton routerLink="/billing">Facturation</a>
     <a matButton routerLink="/notifications">Notifications</a>
   </nav>
   <h1>{{ view()?.name || 'Abonnements et licences' }}</h1>
@@ -14,7 +12,7 @@
     ></mat-progress-bar>
   }
   <p role="status">{{ busy() ? 'Chargement…' : message() }}</p>
-  @if (!section() && !view() && !busy() && !message()) {
+  @if (!view() && !busy() && !message()) {
     <h2>Tarifs par utilisateur · HTVA</h2>
     <div class="grid">
       @for (p of catalog().prices; track p.id) {
@@ -65,104 +63,6 @@
       </a>
     } @empty {
       <p>Aucune entreprise avec des droits de facturation.</p>
-    }
-  }
-  @if (!view()) {
-    @if (section() === 'plans') {
-      @for (p of prices(); track p.id) {
-        <div class="row">
-          <strong>
-            {{ p.name }} · {{ money(p.cents) }} / {{ period(p.cycle) }}
-          </strong>
-          <span>Publié le {{ p.publishedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
-          @if (
-            catalog().permissions.includes('billing.catalog.publish') &&
-            isCurrent(p.id)
-          ) {
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-label>Nouveau tarif HTVA (€)</mat-label>
-              <input matInput #amount inputmode="decimal" />
-            </mat-form-field>
-            <button
-              matButton="filled"
-              type="button"
-              [disabled]="busy()"
-              (click)="publish(p.id, amount.value)"
-            >
-              Publier
-            </button>
-          }
-        </div>
-      }
-    }
-    @if (section() === 'subscriptions') {
-      @if (company()) {
-        <a matButton routerLink="/platform/billing/subscriptions">Tous les contrats</a>
-      }
-      @for (s of visibleSubscriptions(); track s.companyId) {
-        <div class="row">
-          {{ s.legalName }} · {{ s.name }} · {{ labels[s.status] }} ·
-          {{ s.used }} / {{ s.seats }} places · échéance
-          {{ s.ends | date: 'dd/MM/yyyy' }}
-          <mat-expansion-panel>
-            <mat-expansion-panel-header
-              collapsedHeight="auto"
-              expandedHeight="auto"
-            >
-              <mat-panel-title>Conditions des accès gratuits</mat-panel-title>
-            </mat-expansion-panel-header>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-label>Invités maximum</mat-label>
-              <input
-                matInput
-                type="number"
-                min="0"
-                #guests
-                [value]="s.guestLimit"
-              />
-            </mat-form-field>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-label>Exemptions maximum</mat-label>
-              <input
-                matInput
-                type="number"
-                min="0"
-                #exempt
-                [value]="s.exemptLimit"
-              />
-            </mat-form-field>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-label>Durée maximale en jours</mat-label>
-              <input
-                matInput
-                type="number"
-                min="0"
-                #days
-                [value]="s.maxFreeDays"
-              />
-            </mat-form-field>
-            <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <mat-label>Référence de l’accord</mat-label>
-              <input matInput #agreement required maxlength="500" />
-            </mat-form-field>
-            <button
-              matButton="filled"
-              type="button"
-              [disabled]="busy()"
-              (click)="
-                command(s.companyId + '/policy', {
-                  guestLimit: guests.valueAsNumber,
-                  exemptLimit: exempt.valueAsNumber,
-                  maxFreeDays: days.valueAsNumber,
-                  reason: agreement.value,
-                })
-              "
-            >
-              Enregistrer les conditions
-            </button>
-          </mat-expansion-panel>
-        </div>
-      }
     }
   }
   @if (view(); as v) {
@@ -348,7 +248,7 @@
                   matButton="filled"
                   type="button"
                   [disabled]="busy()"
-                  (click)="save('accept')"
+                  (click)="accept()"
                 >
                   Confirmer · {{ money(q.tax?.grossCents ?? q.totalCents) }}
                   {{ q.tax ? 'TVAC' : 'HTVA' }}
@@ -662,14 +562,12 @@
       }
     }
   }
-  @if (
-    section() === 'invoices' || view()?.permissions?.includes('invoice.read')
-  ) {
-    @if (ledger(); as fiscal) {
+  @if (view(); as fiscal) {
+    @if (fiscal.permissions.includes('invoice.read')) {
       <lib-billing-documents
         [ledger]="fiscal"
-        [platform]="section() === 'invoices'"
-        [rights]="view()?.permissions ?? catalog().permissions"
+        mode="company"
+        [rights]="fiscal.permissions"
         [busy]="busy()"
         (submitAction)="command($event.path, $event.data)"
         (refresh)="reloadPayments()"

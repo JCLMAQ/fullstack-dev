@@ -17,8 +17,8 @@ donne accès aux collections telles que `db.orm.iam.Membership` et
 
 Une fois la migration appliquée, la commande facultative `pnpm run entreprise-mgt:seed`
 ajoute les entrées absentes du catalogue dans la base de `DATABASE_URL`.
-Elle crée six rôles de plateforme, dix modèles de rôles locaux, trente et une
-permissions d’entreprise et neuf permissions commerciales de plateforme. Elle ne modifie aucun profil existant et ne crée
+Elle crée sept rôles de plateforme, dix modèles de rôles locaux, trente et une
+permissions d’entreprise et dix permissions de plateforme, dont `crm.manage` pour les entreprises et clients. Elle ne modifie aucun profil existant et ne crée
 aucune attribution ni association entre rôle et permission.
 
 La migration crée les tables vides. Pour activer Entreprise-Mgt pour une organisation,

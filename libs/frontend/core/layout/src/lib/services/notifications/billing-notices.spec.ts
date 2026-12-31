@@ -1,3 +1,6 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatButtonHarness } from '@angular/material/button/testing';
+import { MatCheckboxHarness } from '@angular/material/checkbox/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -5,7 +8,7 @@ import { AppStore } from '@fe/stores';
 import { layoutTestProviders } from '../../../layout-test-providers';
 import { BillingNotices } from './billing-notices';
 
-it('affiche les alertes, met à jour le compteur et vide la boîte à la déconnexion', () => {
+it('affiche les alertes, met à jour le compteur et vide la boîte à la déconnexion', async () => {
   const user = signal<{ id: string } | null>({ id: 'm' });
   TestBed.configureTestingModule({
     imports: [BillingNotices],
@@ -32,10 +35,21 @@ it('affiche les alertes, met à jour le compteur et vide la boîte à la déconn
   fixture.detectChanges();
   expect(inbox.unread()).toBe(1);
   expect(fixture.nativeElement.textContent).toContain(item.message);
-  fixture.nativeElement.querySelector('article button').click();
+  const loader = TestbedHarnessEnvironment.loader(fixture);
+  const markRead = await loader.getHarness(
+    MatButtonHarness.with({ text: 'Marquer comme lue' }),
+  );
+  await markRead.click();
   http.expectOne({ method: 'POST', url: url + '/n/read' }).flush({ id: 'n' });
   http.expectOne(url).flush([{ ...item, readAt: item.createdAt }]);
   expect(inbox.unread()).toBe(0);
+  const filter = await loader.getHarness(MatCheckboxHarness);
+  await filter.check();
+  expect(fixture.nativeElement.textContent).toContain(
+    'Aucune notification non lue.',
+  );
+  await filter.uncheck();
+  expect(fixture.nativeElement.textContent).toContain(item.message);
   user.set(null);
   TestBed.tick();
   expect(inbox.items()).toEqual([]);

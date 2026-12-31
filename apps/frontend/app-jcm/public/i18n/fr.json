@@ -132,6 +132,9 @@
       "emailRequired": "L’email est requis",
       "invalidEmail": "Email invalide",
       "passwordRequired": "Le mot de passe est requis",
+      "serviceUnavailable": "Le service de connexion est indisponible. Réessayez dans un instant.",
+      "sessionFailed": "Impossible de charger votre profil ou d’ouvrir la session. Réessayez.",
+      "twoFactorRequired": "Un code de double authentification est requis.",
       "invalidCredentials": "Email ou mot de passe invalide"
     },
     "CHANGEPWD": {

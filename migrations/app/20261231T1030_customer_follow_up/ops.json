@@ -1,0 +1,601 @@
+[
+  {
+    "id": "table.CustomerContact",
+    "label": "Create table \"CustomerContact\"",
+    "summary": "Creates table \"CustomerContact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "table",
+        "name": "CustomerContact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CustomerContact\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerContact\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CustomerContact\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CustomerContact\"",
+        "sql": "CREATE TABLE \"platform\".\"CustomerContact\" (\n  \"companyId\" text NOT NULL,\n  \"email\" text,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"phone\" text,\n  \"position\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"customer_contact_channel_b28e49a7\" CHECK (\"email\" IS NOT NULL OR \"phone\" IS NOT NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CustomerContact\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerContact\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CustomerContact\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.CustomerInteraction",
+    "label": "Create table \"CustomerInteraction\"",
+    "summary": "Creates table \"CustomerInteraction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "table",
+        "name": "CustomerInteraction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CustomerInteraction\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerInteraction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"CustomerInteraction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CustomerInteraction\"",
+        "sql": "CREATE TABLE \"platform\".\"CustomerInteraction\" (\n  \"actorId\" text NOT NULL,\n  \"channel\" text NOT NULL,\n  \"companyId\" text NOT NULL,\n  \"contactId\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"followUp\" text,\n  \"id\" text NOT NULL,\n  \"stage\" text NOT NULL,\n  \"summary\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CustomerInteraction\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerInteraction\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CustomerInteraction\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.CustomerContact.CustomerContact_companyId_id_key",
+    "label": "Add unique constraint on \"CustomerContact\" (companyId, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "unique",
+        "name": "CustomerContact_companyId_id_key",
+        "table": "CustomerContact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CustomerContact_companyId_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CustomerContact_companyId_id_key",
+          "platform",
+          "\"platform\".\"CustomerContact\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"CustomerContact_companyId_id_key\" on \"CustomerContact\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"CustomerContact_companyId_id_key\"",
+        "sql": "ALTER TABLE \"platform\".\"CustomerContact\" ADD CONSTRAINT \"CustomerContact_companyId_id_key\" UNIQUE (\"companyId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"CustomerContact_companyId_id_key\" exists on (companyId, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "CustomerContact_companyId_id_key",
+          "platform",
+          "\"platform\".\"CustomerContact\"",
+          "u",
+          "[\"companyId\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CustomerContact.CustomerContact_companyId_idx_33acc5ed",
+    "label": "Create index \"CustomerContact_companyId_idx_33acc5ed\" on \"CustomerContact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "index",
+        "name": "CustomerContact_companyId_idx_33acc5ed",
+        "table": "CustomerContact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CustomerContact_companyId_idx_33acc5ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerContact_companyId_idx_33acc5ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CustomerContact_companyId_idx_33acc5ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CustomerContact_companyId_idx_33acc5ed\"",
+        "sql": "CREATE INDEX \"CustomerContact_companyId_idx_33acc5ed\" ON \"platform\".\"CustomerContact\" (\"companyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CustomerContact_companyId_idx_33acc5ed\" exists on \"CustomerContact\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerContact_companyId_idx_33acc5ed\"",
+          "i",
+          "I",
+          "\"platform\".\"CustomerContact\"",
+          "btree",
+          "[\"companyId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CustomerInteraction.CustomerInteraction_actorId_idx_a58f6b4b",
+    "label": "Create index \"CustomerInteraction_actorId_idx_a58f6b4b\" on \"CustomerInteraction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "index",
+        "name": "CustomerInteraction_actorId_idx_a58f6b4b",
+        "table": "CustomerInteraction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CustomerInteraction_actorId_idx_a58f6b4b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerInteraction_actorId_idx_a58f6b4b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CustomerInteraction_actorId_idx_a58f6b4b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CustomerInteraction_actorId_idx_a58f6b4b\"",
+        "sql": "CREATE INDEX \"CustomerInteraction_actorId_idx_a58f6b4b\" ON \"platform\".\"CustomerInteraction\" (\"actorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CustomerInteraction_actorId_idx_a58f6b4b\" exists on \"CustomerInteraction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerInteraction_actorId_idx_a58f6b4b\"",
+          "i",
+          "I",
+          "\"platform\".\"CustomerInteraction\"",
+          "btree",
+          "[\"actorId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CustomerInteraction.CustomerInteraction_companyId_contactId_idx_281699e9",
+    "label": "Create index \"CustomerInteraction_companyId_contactId_idx_281699e9\" on \"CustomerInteraction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "index",
+        "name": "CustomerInteraction_companyId_contactId_idx_281699e9",
+        "table": "CustomerInteraction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CustomerInteraction_companyId_contactId_idx_281699e9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerInteraction_companyId_contactId_idx_281699e9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CustomerInteraction_companyId_contactId_idx_281699e9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CustomerInteraction_companyId_contactId_idx_281699e9\"",
+        "sql": "CREATE INDEX \"CustomerInteraction_companyId_contactId_idx_281699e9\" ON \"platform\".\"CustomerInteraction\" (\"companyId\", \"contactId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CustomerInteraction_companyId_contactId_idx_281699e9\" exists on \"CustomerInteraction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerInteraction_companyId_contactId_idx_281699e9\"",
+          "i",
+          "I",
+          "\"platform\".\"CustomerInteraction\"",
+          "btree",
+          "[\"companyId\",\"contactId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CustomerInteraction.CustomerInteraction_companyId_createdAt_idx_5377e5d5",
+    "label": "Create index \"CustomerInteraction_companyId_createdAt_idx_5377e5d5\" on \"CustomerInteraction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "index",
+        "name": "CustomerInteraction_companyId_createdAt_idx_5377e5d5",
+        "table": "CustomerInteraction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CustomerInteraction_companyId_createdAt_idx_5377e5d5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerInteraction_companyId_createdAt_idx_5377e5d5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CustomerInteraction_companyId_createdAt_idx_5377e5d5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CustomerInteraction_companyId_createdAt_idx_5377e5d5\"",
+        "sql": "CREATE INDEX \"CustomerInteraction_companyId_createdAt_idx_5377e5d5\" ON \"platform\".\"CustomerInteraction\" (\"companyId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CustomerInteraction_companyId_createdAt_idx_5377e5d5\" exists on \"CustomerInteraction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerInteraction_companyId_createdAt_idx_5377e5d5\"",
+          "i",
+          "I",
+          "\"platform\".\"CustomerInteraction\"",
+          "btree",
+          "[\"companyId\",\"createdAt\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CustomerInteraction.CustomerInteraction_companyId_idx_33acc5ed",
+    "label": "Create index \"CustomerInteraction_companyId_idx_33acc5ed\" on \"CustomerInteraction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "index",
+        "name": "CustomerInteraction_companyId_idx_33acc5ed",
+        "table": "CustomerInteraction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CustomerInteraction_companyId_idx_33acc5ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerInteraction_companyId_idx_33acc5ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"CustomerInteraction_companyId_idx_33acc5ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CustomerInteraction_companyId_idx_33acc5ed\"",
+        "sql": "CREATE INDEX \"CustomerInteraction_companyId_idx_33acc5ed\" ON \"platform\".\"CustomerInteraction\" (\"companyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CustomerInteraction_companyId_idx_33acc5ed\" exists on \"CustomerInteraction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"platform\".\"CustomerInteraction_companyId_idx_33acc5ed\"",
+          "i",
+          "I",
+          "\"platform\".\"CustomerInteraction\"",
+          "btree",
+          "[\"companyId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CustomerContact.CustomerContact_companyId_fkey",
+    "label": "Add foreign key \"CustomerContact_companyId_fkey\" on \"CustomerContact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "foreignKey",
+        "name": "CustomerContact_companyId_fkey",
+        "table": "CustomerContact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CustomerContact_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CustomerContact_companyId_fkey",
+          "platform",
+          "\"platform\".\"CustomerContact\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CustomerContact_companyId_fkey\" on \"CustomerContact\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CustomerContact_companyId_fkey\"",
+        "sql": "ALTER TABLE \"platform\".\"CustomerContact\"\nADD CONSTRAINT \"CustomerContact_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"organization\".\"Company\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CustomerContact_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CustomerContact_companyId_fkey",
+          "platform",
+          "\"platform\".\"CustomerContact\"",
+          "f",
+          "[\"companyId\"]",
+          "\"organization\".\"Company\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CustomerInteraction.CustomerInteraction_actorId_fkey",
+    "label": "Add foreign key \"CustomerInteraction_actorId_fkey\" on \"CustomerInteraction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "foreignKey",
+        "name": "CustomerInteraction_actorId_fkey",
+        "table": "CustomerInteraction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CustomerInteraction_actorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CustomerInteraction_actorId_fkey",
+          "platform",
+          "\"platform\".\"CustomerInteraction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CustomerInteraction_actorId_fkey\" on \"CustomerInteraction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CustomerInteraction_actorId_fkey\"",
+        "sql": "ALTER TABLE \"platform\".\"CustomerInteraction\"\nADD CONSTRAINT \"CustomerInteraction_actorId_fkey\"\nFOREIGN KEY (\"actorId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CustomerInteraction_actorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CustomerInteraction_actorId_fkey",
+          "platform",
+          "\"platform\".\"CustomerInteraction\"",
+          "f",
+          "[\"actorId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CustomerInteraction.CustomerInteraction_companyId_contactId_fkey",
+    "label": "Add foreign key \"CustomerInteraction_companyId_contactId_fkey\" on \"CustomerInteraction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "foreignKey",
+        "name": "CustomerInteraction_companyId_contactId_fkey",
+        "table": "CustomerInteraction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CustomerInteraction_companyId_contactId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CustomerInteraction_companyId_contactId_fkey",
+          "platform",
+          "\"platform\".\"CustomerInteraction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CustomerInteraction_companyId_contactId_fkey\" on \"CustomerInteraction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CustomerInteraction_companyId_contactId_fkey\"",
+        "sql": "ALTER TABLE \"platform\".\"CustomerInteraction\"\nADD CONSTRAINT \"CustomerInteraction_companyId_contactId_fkey\"\nFOREIGN KEY (\"companyId\", \"contactId\")\nREFERENCES \"platform\".\"CustomerContact\" (\"companyId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CustomerInteraction_companyId_contactId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CustomerInteraction_companyId_contactId_fkey",
+          "platform",
+          "\"platform\".\"CustomerInteraction\"",
+          "f",
+          "[\"companyId\",\"contactId\"]",
+          "\"platform\".\"CustomerContact\"",
+          "[\"companyId\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CustomerInteraction.CustomerInteraction_companyId_fkey",
+    "label": "Add foreign key \"CustomerInteraction_companyId_fkey\" on \"CustomerInteraction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "platform",
+        "objectType": "foreignKey",
+        "name": "CustomerInteraction_companyId_fkey",
+        "table": "CustomerInteraction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CustomerInteraction_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CustomerInteraction_companyId_fkey",
+          "platform",
+          "\"platform\".\"CustomerInteraction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"CustomerInteraction_companyId_fkey\" on \"CustomerInteraction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CustomerInteraction_companyId_fkey\"",
+        "sql": "ALTER TABLE \"platform\".\"CustomerInteraction\"\nADD CONSTRAINT \"CustomerInteraction_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"organization\".\"Company\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CustomerInteraction_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "CustomerInteraction_companyId_fkey",
+          "platform",
+          "\"platform\".\"CustomerInteraction\"",
+          "f",
+          "[\"companyId\"]",
+          "\"organization\".\"Company\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

@@ -2,6 +2,7 @@ import type { SeedNamespaces } from '../seed-orm';
 import { RoleLevel } from '../../contract-enums';
 
 const platformRoles = [
+  { code: 'CRM_ADMIN', name: 'Gestion des entreprises et clients' },
   { code: 'SUPER_ADMIN', name: 'Super administrateur' },
   { code: 'PLATFORM_ADMIN', name: 'Administrateur technique' },
   { code: 'SUPPORT', name: 'Support technique' },
@@ -96,6 +97,7 @@ export async function seedEntrepriseMgtCatalog(orm: SeedNamespaces) {
     [
       ...permissions,
       ...[
+        'crm.manage',
         'billing.catalog.read',
         'billing.catalog.publish',
         'billing.subscription.manage',

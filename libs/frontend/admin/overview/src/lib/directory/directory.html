@@ -1,0 +1,359 @@
+<header>
+  <h1>{{ heading() }}</h1>
+  @if (id()) {
+    <a
+      matButton
+      [routerLink]="root()"
+      (click)="editing.set(false); message.set('')"
+      >Retour à la liste</a
+    >
+  } @else {
+    <a matButton="filled" routerLink="/companies" [queryParams]="{ id: 'new' }"
+      >Nouvelle entreprise</a
+    >
+  }
+</header>
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+@if (list.error()) {
+  <p role="alert">Impossible de charger les entreprises.</p>
+  <button matButton (click)="list.reload()">Réessayer</button>
+} @else if (list.isLoading() && !list.hasValue()) {
+  <mat-progress-bar
+    mode="indeterminate"
+    aria-label="Chargement des entreprises"
+  />
+} @else if (!id()) {
+  <div class="tools">
+    <mat-form-field
+      ><mat-label>Nom, code, numéro ou offre</mat-label>
+      <input
+        matInput
+        type="search"
+        #search
+        [value]="query()"
+        (input)="query.set(search.value)"
+      />
+    </mat-form-field>
+    <mat-form-field
+      ><mat-label>{{ clients() ? 'Étape commerciale' : 'Statut' }}</mat-label>
+      <mat-select
+        [value]="filter()"
+        (selectionChange)="filter.set($event.value)"
+      >
+        <mat-option value="">Tous</mat-option>
+        @for (
+          s of clients() ? stages : ['ACTIVE', 'SUSPENDED', 'ARCHIVED'];
+          track s
+        ) {
+          <mat-option [value]="s">{{ labels[s] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <span>{{ filtered().length }} résultat(s)</span>
+  </div>
+  <mat-card appearance="outlined">
+    @for (c of filtered(); track c.id) {
+      <article>
+        <div>
+          <h2>{{ c.legalName }}</h2>
+          <small
+            >{{ c.code }} ·
+            {{ c.tradeName || c.enterpriseNumber || '—' }}</small
+          >
+        </div>
+        @if (clients()) {
+          <div>
+            {{ c.subscription?.price?.name || 'Sans contrat visible' }}
+            @if (c.due) {
+              <small>Relance le {{ c.due | date: 'dd/MM/yyyy' }}</small>
+            }
+          </div>
+        }
+        <mat-chip>{{ labels[clients() ? stage(c) : c.status] }}</mat-chip>
+        <a
+          matButton
+          [routerLink]="root()"
+          [queryParams]="{ id: c.id }"
+          (click)="message.set(''); editing.set(false)"
+          >Ouvrir la fiche</a
+        >
+      </article>
+    } @empty {
+      <p>Aucun résultat pour cette recherche.</p>
+    }
+  </mat-card>
+} @else if (id() === 'new' || (editing() && current())) {
+  @let c = current();
+  <h2>{{ c ? 'Modifier l’entreprise' : 'Créer une entreprise' }}</h2>
+  <form (submit)="save($event, c ? 'edit' : 'create')">
+    <mat-form-field
+      ><mat-label>Raison sociale</mat-label
+      ><input
+        matInput
+        name="legalName"
+        required
+        maxlength="180"
+        [value]="c?.legalName || ''"
+    /></mat-form-field>
+    <mat-form-field
+      ><mat-label>Code unique</mat-label
+      ><input
+        matInput
+        name="code"
+        required
+        pattern="[a-zA-Z0-9_\-]{1,48}"
+        [value]="c?.code || ''"
+    /></mat-form-field>
+    @if (!c) {
+      <mat-form-field
+        ><mat-label>E-mail de l’administrateur informatique</mat-label
+        ><input matInput name="emailITAdmin" required type="email"
+      /></mat-form-field>
+    }
+    <mat-form-field
+      ><mat-label>Nom commercial</mat-label
+      ><input matInput name="tradeName" [value]="c?.tradeName || ''"
+    /></mat-form-field>
+    <mat-form-field
+      ><mat-label>Forme juridique</mat-label
+      ><input matInput name="legalForm" [value]="c?.legalForm || ''"
+    /></mat-form-field>
+    <mat-form-field
+      ><mat-label>Numéro d’entreprise</mat-label
+      ><input
+        matInput
+        name="enterpriseNumber"
+        [value]="c?.enterpriseNumber || ''"
+    /></mat-form-field>
+    <mat-form-field
+      ><mat-label>Numéro de TVA</mat-label
+      ><input matInput name="vatNumber" [value]="c?.vatNumber || ''"
+    /></mat-form-field>
+    <button matButton="filled" [disabled]="saving()">Enregistrer</button>
+    @if (c) {
+      <button matButton type="button" (click)="editing.set(false)">
+        Annuler
+      </button>
+    }
+  </form>
+} @else if (current(); as c) {
+  <mat-card appearance="outlined">
+    <header>
+      <h2>{{ c.legalName }}</h2>
+      <mat-chip>{{ labels[clients() ? stage(c) : c.status] }}</mat-chip>
+      <a
+        matButton
+        [routerLink]="clients() ? '/companies' : '/customers'"
+        [queryParams]="{ id: c.id }"
+        >{{ clients() ? 'Voir l’entreprise' : 'Voir la fiche client' }}</a
+      >
+      @if (!clients()) {
+        <button
+          matButton="outlined"
+          (click)="editing.set(true); message.set('')"
+        >
+          Modifier
+        </button>
+      }
+    </header>
+    <p>{{ c.code }} · {{ c.tradeName || '—' }} · {{ c.legalForm || '—' }}</p>
+    <p>
+      N° d’entreprise {{ c.enterpriseNumber || '—' }} · TVA
+      {{ c.vatNumber || '—' }}
+    </p>
+    @if (c.subscription; as s) {
+      <p>
+        {{ s.price.name }} · {{ labels[s.status] }} · {{ s.seats }} licences ·
+        Échéance le {{ s.ends | date: 'dd/MM/yyyy' }}
+      </p>
+      <a
+        matButton
+        routerLink="/platform/billing/subscriptions"
+        [queryParams]="{ company: c.id }"
+        >Voir le contrat</a
+      >
+    }
+  </mat-card>
+  @if (details.error()) {
+    <p role="alert">Fiche indisponible.</p>
+    <button matButton (click)="details.reload()">Réessayer</button>
+  } @else if (details.value(); as file) {
+    @if (!clients()) {
+      <h2>Structures et établissements</h2>
+      @for (site of file.structures; track site.id) {
+        <article>
+          <div>{{ site.name }} · {{ site.code }}</div>
+          {{ site.type.name }} · {{ site.active ? 'Actif' : 'Inactif' }}
+          {{ siteName(site.parentId) }}
+        </article>
+      } @empty {
+        <p>Aucune structure.</p>
+      }
+      <mat-expansion-panel>
+        <mat-expansion-panel-header
+          ><mat-panel-title
+            >Ajouter un établissement</mat-panel-title
+          ></mat-expansion-panel-header
+        >
+        <form (submit)="save($event, 'structures')">
+          <mat-form-field
+            ><mat-label>Nom</mat-label><input matInput name="name" required
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>Code</mat-label><input matInput name="code" required
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>Type de structure</mat-label
+            ><input matInput name="type" list="types" required
+          /></mat-form-field>
+          <datalist id="types">
+            @for (site of file.structures; track site.id) {
+              <option [value]="site.type.name"></option>
+            }
+          </datalist>
+          <button matButton="filled" [disabled]="saving()">Ajouter</button>
+        </form>
+      </mat-expansion-panel>
+      <h2>Utilisateurs et responsables</h2>
+      @for (m of file.members; track m.id) {
+        <article>
+          <div>
+            {{ m.user.firstName }} {{ m.user.lastName
+            }}<small>{{ m.user.email }}</small>
+          </div>
+          <div>
+            @for (r of file.roles; track $index) {
+              @if (r.membershipId === m.id) {
+                <p>
+                  {{ r.name }} · {{ siteName(r.structureId) || 'Entreprise' }}
+                </p>
+              }
+            }
+          </div>
+          {{ labels[m.status] }}
+        </article>
+      } @empty {
+        <p>Aucun membre.</p>
+      }
+    } @else {
+      <h2>Contacts</h2>
+      @for (contact of file.contacts; track contact.id) {
+        <article>
+          <div>
+            {{ contact.name }}<small>{{ contact.position }}</small>
+          </div>
+          {{ contact.email }} {{ contact.phone }}
+        </article>
+      } @empty {
+        <p>Aucun contact.</p>
+      }
+      <mat-expansion-panel>
+        <mat-expansion-panel-header
+          ><mat-panel-title
+            >Ajouter un contact</mat-panel-title
+          ></mat-expansion-panel-header
+        >
+        <p>Indiquez un e-mail ou un numéro de téléphone.</p>
+        <form (submit)="save($event, 'contacts')">
+          <mat-form-field
+            ><mat-label>Nom complet</mat-label
+            ><input matInput name="name" required
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>Fonction</mat-label><input matInput name="position"
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>E-mail</mat-label
+            ><input matInput name="email" type="email"
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>Téléphone</mat-label
+            ><input matInput name="phone" type="tel"
+          /></mat-form-field>
+          <button matButton="filled" [disabled]="saving()">Ajouter</button>
+        </form>
+      </mat-expansion-panel>
+      <h2>Suivi commercial</h2>
+      @if (c.due) {
+        <p>Prochaine relance le {{ c.due | date: 'dd/MM/yyyy' }}</p>
+      }
+      <form (submit)="save($event, 'interactions')">
+        <mat-form-field
+          ><mat-label>Étape</mat-label
+          ><select matNativeControl name="stage">
+            @for (s of stages; track s) {
+              <option [value]="s" [selected]="stage(c) === s">
+                {{ labels[s] }}
+              </option>
+            }
+          </select></mat-form-field
+        >
+        <mat-form-field
+          ><mat-label>Canal</mat-label
+          ><select matNativeControl name="channel">
+            @for (k of channels; track k) {
+              <option [value]="k">{{ labels[k] }}</option>
+            }
+          </select></mat-form-field
+        >
+        <mat-form-field
+          ><mat-label>Contact</mat-label
+          ><select matNativeControl name="contactId">
+            <option value="">Aucun</option>
+            @for (person of file.contacts; track person.id) {
+              <option [value]="person.id">{{ person.name }}</option>
+            }
+          </select></mat-form-field
+        >
+        <mat-form-field
+          ><mat-label>Prochaine relance</mat-label
+          ><input matInput type="date" name="followUp" [value]="c.due || ''"
+        /></mat-form-field>
+        <mat-form-field class="wide"
+          ><mat-label>Compte rendu</mat-label
+          ><textarea
+            matInput
+            name="summary"
+            required
+            maxlength="3000"
+            rows="3"
+          ></textarea>
+        </mat-form-field>
+        <button matButton="filled" [disabled]="saving()">
+          Enregistrer l’échange
+        </button>
+      </form>
+      <h2>Historique des échanges</h2>
+      @for (entry of file.history; track entry.id) {
+        <mat-card appearance="outlined"
+          ><strong
+            >{{ labels[entry.channel] }} · {{ labels[entry.stage] }} ·
+            {{ entry.createdAt | date: 'dd/MM/yyyy HH:mm' }}</strong
+          >
+          <small
+            >{{ entry.actor.firstName }} {{ entry.actor.lastName }}
+            {{ contactName(entry.contactId) }}</small
+          >
+          <p class="note">{{ entry.summary }}</p>
+          @if (entry.followUp) {
+            <small
+              >Relance prévue le
+              {{ entry.followUp | date: 'dd/MM/yyyy' }}</small
+            >
+          }
+        </mat-card>
+      } @empty {
+        <p>Aucun échange enregistré.</p>
+      }
+    }
+  } @else {
+    <mat-progress-bar
+      mode="indeterminate"
+      aria-label="Chargement de la fiche"
+    />
+  }
+} @else {
+  <p>Entreprise introuvable.</p>
+}

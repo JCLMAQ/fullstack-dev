@@ -161,7 +161,7 @@ test('Risk-Mgt 1.2 — abonnement, licences, fiscalité et paiements', async (t)
         new ExecutionContextHost(
           [{ params: { companyId }, user: { sub: licensed.userId } }],
           Resource,
-          () => {},
+          () => undefined,
         ),
       );
     };
@@ -537,7 +537,7 @@ test('Risk-Mgt 1.2 — abonnement, licences, fiscalité et paiements', async (t)
         new ExecutionContextHost(
           [{ params: { companyId, structureId }, user: actor }],
           Resource,
-          () => {},
+          () => undefined,
         ),
       ))
         ? actor

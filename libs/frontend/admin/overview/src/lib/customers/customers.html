@@ -1,0 +1,35 @@
+<h1>Entreprises abonnées</h1>
+<mat-form-field
+  ><mat-label>Rechercher une entreprise ou une offre</mat-label>
+  <input matInput type="search" #search (input)="query.set(search.value)" />
+</mat-form-field>
+@if (contracts.isLoading()) {
+  <mat-progress-bar
+    mode="indeterminate"
+    aria-label="Chargement des abonnements"
+  />
+} @else if (contracts.error()) {
+  <p role="alert">Liste indisponible.</p>
+  <button matButton (click)="contracts.reload()">Réessayer</button>
+} @else {
+  @for (c of filtered(); track c.companyId) {
+    <mat-card appearance="outlined" class="subscriber-card"
+      ><mat-card-content class="subscriber">
+        <div>
+          <h2>{{ c.legalName }}</h2>
+          {{ c.name }} · {{ labels[c.status] || c.status }}
+        </div>
+        <span>{{ c.used }} / {{ c.seats }} licences utilisées</span>
+        <span>Échéance {{ c.ends | date: 'dd/MM/yyyy' }}</span>
+        <a
+          matButton
+          routerLink="/platform/billing/subscriptions"
+          [queryParams]="{ company: c.companyId }"
+          >Voir le contrat</a
+        >
+      </mat-card-content></mat-card
+    >
+  } @empty {
+    <p>Aucune entreprise trouvée.</p>
+  }
+}

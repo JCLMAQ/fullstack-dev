@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { apply, form, FormField, schema, SchemaPath } from '@angular/forms/signals';
-import { MatButton } from '@angular/material/button';
-import { MatCardContent } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
@@ -29,13 +29,14 @@ const resetPasswordSchema = schema<ResetPasswordCredentials>((path: SchemaPath<R
 @Component({
   selector: 'lib-resetpwd',
   imports: [
+    MatCard,
     MatCardContent,
     MatFormField,
     FormField,
     MatFormField,
     MatLabel,
     MatInput,
-    MatButton,
+    MatButtonModule,
     MatIcon,
     MatSuffix,
     MatProgressSpinner,

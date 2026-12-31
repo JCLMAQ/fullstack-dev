@@ -1,0 +1,12 @@
+<main>
+  <nav aria-label="Navigation principale">
+    <a matButton routerLink="/dashboard">Tableau de bord</a>
+    <a matButton routerLink="/notifications">Notifications</a>
+  </nav>
+  <h1>{{ heading() }}</h1>
+  @if (busy()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Chargement" />
+  }
+  <p role="status">{{ busy() ? 'Chargement…' : message() }}</p>
+  <ng-content />
+</main>

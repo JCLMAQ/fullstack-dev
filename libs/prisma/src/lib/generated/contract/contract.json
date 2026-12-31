@@ -76,6 +76,14 @@
       "model": "Country",
       "namespace": "reference"
     },
+    "CustomerContact": {
+      "model": "CustomerContact",
+      "namespace": "platform"
+    },
+    "CustomerInteraction": {
+      "model": "CustomerInteraction",
+      "namespace": "platform"
+    },
     "DocumentSeries": {
       "model": "DocumentSeries",
       "namespace": "billing"
@@ -4602,6 +4610,249 @@
       },
       "platform": {
         "models": {
+          "CustomerContact": {
+            "fields": {
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "email": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "organization"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "companyId": {
+                  "column": "companyId"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "phone": {
+                  "column": "phone"
+                },
+                "position": {
+                  "column": "position"
+                }
+              },
+              "namespaceId": "platform",
+              "table": "CustomerContact"
+            }
+          },
+          "CustomerInteraction": {
+            "fields": {
+              "actorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "channel": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "contactId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "followUp": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "stage": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "summary": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "actor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "actorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "organization"
+                }
+              },
+              "contact": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "companyId",
+                    "contactId"
+                  ],
+                  "targetFields": [
+                    "companyId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "CustomerContact",
+                  "namespace": "platform"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actorId": {
+                  "column": "actorId"
+                },
+                "channel": {
+                  "column": "channel"
+                },
+                "companyId": {
+                  "column": "companyId"
+                },
+                "contactId": {
+                  "column": "contactId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "followUp": {
+                  "column": "followUp"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "stage": {
+                  "column": "stage"
+                },
+                "summary": {
+                  "column": "summary"
+                }
+              },
+              "namespaceId": "platform",
+              "table": "CustomerInteraction"
+            }
+          },
           "PlatformRole": {
             "fields": {
               "active": {
@@ -19080,6 +19331,250 @@
       "platform": {
         "entries": {
           "table": {
+            "CustomerContact": {
+              "checks": [
+                {
+                  "expression": "\"email\" IS NOT NULL OR \"phone\" IS NOT NULL",
+                  "name": "customer_contact_channel_b28e49a7",
+                  "prefix": "customer_contact_channel"
+                }
+              ],
+              "columns": {
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "position": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "CustomerContact_companyId_idx_33acc5ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "CustomerContact"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "organization",
+                    "tableName": "Company"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "companyId"
+                  ],
+                  "name": "CustomerContact_companyId_idx_33acc5ed",
+                  "prefix": "CustomerContact_companyId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "companyId",
+                    "id"
+                  ]
+                }
+              ]
+            },
+            "CustomerInteraction": {
+              "columns": {
+                "actorId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "channel": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "contactId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "followUp": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "stage": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "summary": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "CustomerInteraction_actorId_idx_a58f6b4b"
+                  },
+                  "source": {
+                    "columns": [
+                      "actorId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "CustomerInteraction"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "CustomerInteraction_companyId_contactId_idx_281699e9"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId",
+                      "contactId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "CustomerInteraction"
+                  },
+                  "target": {
+                    "columns": [
+                      "companyId",
+                      "id"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "CustomerContact"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "CustomerInteraction_companyId_idx_33acc5ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "platform",
+                    "tableName": "CustomerInteraction"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "organization",
+                    "tableName": "Company"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "actorId"
+                  ],
+                  "name": "CustomerInteraction_actorId_idx_a58f6b4b",
+                  "prefix": "CustomerInteraction_actorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "contactId"
+                  ],
+                  "name": "CustomerInteraction_companyId_contactId_idx_281699e9",
+                  "prefix": "CustomerInteraction_companyId_contactId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "createdAt"
+                  ],
+                  "name": "CustomerInteraction_companyId_createdAt_idx_5377e5d5",
+                  "prefix": "CustomerInteraction_companyId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId"
+                  ],
+                  "name": "CustomerInteraction_companyId_idx_33acc5ed",
+                  "prefix": "CustomerInteraction_companyId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "PlatformRole": {
               "columns": {
                 "active": {
@@ -27010,10 +27505,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "abd145d48543591e4afb590aa0288e49ab86623d7bf71655b7e40ffad2f25360"
+    "storageHash": "13a5cbbeda603c92bf3d2765919ee64619f5f4574c1b3bb2c486cc8f81ef3b38"
   },
   "execution": {
-    "executionHash": "5c01c71b0e0e9839a5cce101bafb2967586ca18e6e59c013ae92efddbc2ac635",
+    "executionHash": "d60fec66cd853709319a59085e54929f05d73b6e71e78cd3aaf1919c66995c8f",
     "mutations": {
       "defaults": [
         {
@@ -27359,6 +27854,28 @@
             "entry": "StructureType",
             "field": "id",
             "namespace": "organization"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "CustomerContact",
+            "field": "id",
+            "namespace": "platform"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "CustomerInteraction",
+            "field": "id",
+            "namespace": "platform"
           }
         },
         {

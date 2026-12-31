@@ -1,55 +1,64 @@
+<div class="flex justify-center bg-background py-6">
+  <mat-card
+    appearance="outlined"
+    class="w-full max-w-[400px] min-w-0 p-4 sm:p-10"
+  >
+    <h1 class="text-2xl mb-2 text-on-surface">
+      {{ 'RESETPWD.title' | translate }}
+    </h1>
 
-<div class="flex gap-2 min-h-screen items-center justify-center bg-background">
-<div
-  class="w-full max-w-[400px] ml-[200px] p-10 rounded-2xl shadow-xl bg-surface-container border border-outline-variant"
->
-  <h1 class="text-2xl mb-2 text-on-surface">{{"RESETPWD.title" | translate}}</h1>
-
-  <form class="flex flex-col gap-5">
-    <mat-form-field class="w-full" [fieldState]="resetpwdForm.password()">
-      <mat-label>{{"RESETPWD.newPasswordLabel" | translate}}</mat-label>
+    <form class="flex flex-col gap-5">
+      <mat-form-field class="w-full" [fieldState]="resetpwdForm.password()">
+        <mat-label>{{ 'RESETPWD.newPasswordLabel' | translate }}</mat-label>
         <input
           matInput
           [type]="hidePassword() ? 'password' : 'text'"
-          placeholder="{{'RESETPWD.newPasswordPlaceholder' | translate}}"
+          placeholder="{{ 'RESETPWD.newPasswordPlaceholder' | translate }}"
           [formField]="resetpwdForm.password"
         />
-      <button
-        mat-icon-button
-        matSuffix
-        (click)="hidePassword.set(!hidePassword())"
-        type="button"
-        class="mr-1"
-      >
-        <mat-icon>{{hidePassword() ? 'visibility_off' : 'visibility'}}</mat-icon>
-      </button>
-      <lib-field-error [fieldError]="resetpwdForm.password()" />
-      <lib-password-strength [fieldState]="resetpwdForm.password()" />
-    </mat-form-field>
+        <button
+          mat-icon-button
+          matSuffix
+          (click)="hidePassword.set(!hidePassword())"
+          type="button"
+          class="mr-1"
+        >
+          <mat-icon>{{
+            hidePassword() ? 'visibility_off' : 'visibility'
+          }}</mat-icon>
+        </button>
+        <lib-field-error [fieldError]="resetpwdForm.password()" />
+        <lib-password-strength [fieldState]="resetpwdForm.password()" />
+      </mat-form-field>
 
-    <mat-form-field class="w-full" [fieldState]="resetpwdForm.confirmPassword()">
-      <mat-label>{{"RESETPWD.confirmPasswordLabel" | translate}}</mat-label>
+      <mat-form-field
+        class="w-full"
+        [fieldState]="resetpwdForm.confirmPassword()"
+      >
+        <mat-label>{{ 'RESETPWD.confirmPasswordLabel' | translate }}</mat-label>
         <input
           matInput
           [type]="hideConfirmPassword() ? 'password' : 'text'"
-          placeholder="{{'RESETPWD.confirmPasswordPlaceholder' | translate}}"
+          placeholder="{{ 'RESETPWD.confirmPasswordPlaceholder' | translate }}"
           [formField]="resetpwdForm.confirmPassword"
         />
-      <button
-        mat-icon-button
-        matSuffix
-        (click)="hideConfirmPassword.set(!hideConfirmPassword())"
-        type="button"
-        class="mr-1"
-      >
-        <mat-icon>{{hideConfirmPassword() ? 'visibility_off' : 'visibility'}}</mat-icon>
-      </button>
-      <lib-field-error [fieldError]="resetpwdForm.confirmPassword()" />
-      <lib-password-match
-        [passwordFieldState]="resetpwdForm.password()"
-        [confirmPasswordFieldState]="resetpwdForm.confirmPassword()"
-      />
-    </mat-form-field>
+        <button
+          mat-icon-button
+          matSuffix
+          (click)="hideConfirmPassword.set(!hideConfirmPassword())"
+          type="button"
+          class="mr-1"
+        >
+          <mat-icon>{{
+            hideConfirmPassword() ? 'visibility_off' : 'visibility'
+          }}</mat-icon>
+        </button>
+        <lib-field-error [fieldError]="resetpwdForm.confirmPassword()" />
+        <lib-password-match
+          [passwordFieldState]="resetpwdForm.password()"
+          [confirmPasswordFieldState]="resetpwdForm.confirmPassword()"
+        />
+      </mat-form-field>
 
       <button
         mat-flat-button
@@ -60,47 +69,31 @@
       >
         {{ 'RESETPWD.submitButton' | translate }}
       </button>
-  </form>
-<br>
-<div class="flex gap-1 mb-8 text-sm text-on-surface">
-      <br>
-      <span>{{"REGISTER.wantToReset" | translate }}</span>
-      <button
-        type="button"
-        class="text-primary cursor-pointer bg-transparent border-none underline"
-        (click)="resetForm()"
-      >
-        {{"REGISTER.resetFormButton" | translate}}
-      </button>
-  </div>
-
-<div class="flex gap-3 mb-8 text-sm text-on-surface">
-    <span>{{ "REGISTER.wantToCancel" | translate }}</span>
-    <button
-        type="button"
-        class=" text-primary cursor-pointer bg-transparent border-none underline"
-        (click)="cancel()"
-      >
-        {{"REGISTER.cancelButton" | translate}}
+    </form>
+    <div class="flex flex-wrap items-center gap-1 my-4 text-sm text-on-surface">
+      <span>{{ 'REGISTER.wantToReset' | translate }}</span>
+      <button type="button" matButton (click)="resetForm()">
+        {{ 'REGISTER.resetFormButton' | translate }}
       </button>
     </div>
 
+    <div class="flex flex-wrap items-center gap-1 my-4 text-sm text-on-surface">
+      <span>{{ 'REGISTER.wantToCancel' | translate }}</span>
+      <button type="button" matButton (click)="cancel()">
+        {{ 'REGISTER.cancelButton' | translate }}
+      </button>
+    </div>
+
+    @if (!isLoading() && !tokenValid() && token()) {
+      <mat-card-content>
+        <p>{{ 'RESETPWD.tokenInvalid' | translate }}</p>
+        <p>{{ 'RESETPWD.resetFailed' | translate }}</p>
+      </mat-card-content>
+    }
+    @if (isLoading()) {
+      <div class="flex justify-center items-center h-32">
+        <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+      </div>
+    }
+  </mat-card>
 </div>
-
-
-
-
-
-
-  @if (!isLoading() && !tokenValid() && token()) {
-    <mat-card-content>
-      <p>{{"RESETPWD.tokenInvalid" | translate}}</p>
-      <p>{{"RESETPWD.resetFailed" | translate}}</p>
-    </mat-card-content>
-  }
-
-  @if (isLoading()) {
-    <div class="flex justify-center items-center h-32">
-      <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
-    </div>
-  }

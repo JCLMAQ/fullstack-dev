@@ -1,0 +1,12 @@
+<lib-admin-billing heading="Factures" [message]="message()" [busy]="busy()">
+  @if (data(); as ledger) {
+    <lib-billing-documents
+      mode="invoices"
+      [ledger]="ledger"
+      [rights]="catalog().permissions"
+      [busy]="busy()"
+      (submitAction)="command($event.path, $event.data)"
+      (download)="downloadXml($event)"
+    />
+  }
+</lib-admin-billing>

@@ -10,36 +10,25 @@ import { MatInput } from '@angular/material/input';
 import { MatSelect, MatOption } from '@angular/material/select';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatProgressBar } from '@angular/material/progress-bar';
-import { BillingDocuments, type Ledger } from './billing-documents';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import {
+  BillingDocuments,
+  type Ledger,
+} from '../billing-documents/billing-documents';
+import { BillingOperations } from '../billing-operations';
+import type { Price, Limits, Contract } from '../billing-models';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   inject,
-  input,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ENVIRONMENT_TOKEN } from '@fe/tokens';
+
 import { firstValueFrom } from 'rxjs';
 
-interface Price {
-  id: string;
-  name: string;
-  cycle: string;
-  features: string;
-  cents: number;
-  publishedAt: string;
-}
-interface Limits {
-  guestLimit: number;
-  exemptLimit: number;
-  maxFreeDays: number;
-}
 interface Pool {
   id: string;
   name: string;
@@ -48,13 +37,6 @@ interface Pool {
   delegated: number;
   available: number;
   active: boolean;
-}
-interface Contract extends Limits {
-  companyId: string;
-  status: string;
-  seats: number;
-  ends: string;
-  nextSeats: number | null;
 }
 interface Line {
   tax?: { rateBps: number; taxCents: number; grossCents: number };
@@ -138,40 +120,12 @@ interface Overview extends Ledger {
   templateUrl: './billing.html',
   styleUrl: './billing.scss',
 })
-export class Billing {
-  private http = inject(HttpClient);
-  private prefix = (
-    inject(ENVIRONMENT_TOKEN).API_BACKEND_PREFIX ?? 'api'
-  ).replace(/^\/+|\/+$/g, '');
-  private base = this.prefix ? '/' + this.prefix : '';
-  private url = '';
-  private destroy = inject(DestroyRef);
-  private currency = new Intl.NumberFormat('fr-BE', {
-    style: 'currency',
-    currency: 'EUR',
-  });
+export class Billing extends BillingOperations {
   readonly view = signal<Overview | null>(null);
   readonly scopes = signal<
     { id: string; companyId: string; legalName: string; name: string }[]
   >([]);
   readonly companies = signal<{ id: string; legalName: string }[]>([]);
-  readonly catalog = signal<{ permissions: string[]; prices: Price[] }>({
-    permissions: [],
-    prices: [],
-  });
-  readonly section = signal('');
-  readonly prices = signal<Price[]>([]);
-  readonly ledger = signal<Ledger | null>(null);
-  readonly subscriptions = signal<
-    (Contract & { legalName: string; name: string; used: number })[]
-  >([]);
-  readonly company = input<string>();
-  readonly visibleSubscriptions = computed(() => {
-    const id = this.company();
-    return id ? this.subscriptions().filter(s => s.companyId === id) : this.subscriptions();
-  });
-  readonly message = signal('');
-  readonly busy = signal(false);
   readonly managers = computed(() => {
     const view = this.view();
     return (
@@ -231,125 +185,52 @@ export class Billing {
     CANCELLED: 'Résilié',
   };
   constructor() {
+    super();
     this.loadCatalog();
 
-    inject(ActivatedRoute)
-      .paramMap.pipe(takeUntilDestroyed())
-      .subscribe((params) => {
-        const id = params.get('companyId');
-        const site = params.get('structureId');
-        const section = params.get('section') ?? '';
-        this.section.set(section);
-        this.ledger.set(null);
-        this.prices.set([]);
-        this.subscriptions.set([]);
-        this.url =
-          this.base +
-          (id
-            ? '/companies/' +
-              encodeURIComponent(id) +
-              (site ? '/structures/' + encodeURIComponent(site) : '') +
-              '/billing'
-            : section
-              ? '/platform/billing/' + encodeURIComponent(section)
-              : '/billing');
-        this.view.set(null);
-        this.preview.set(null);
-        void this.run(() => this.load());
-      });
-  }
-  private loadCatalog() {
-    this.http
-      .get<{ permissions: string[]; prices: Price[] }>(
-        this.base + '/billing/catalog',
-      )
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe({
-        next: (catalog) => this.catalog.set(catalog),
-        error: () => this.message.set('Catalogue indisponible.'),
-      });
-  }
-  isCurrent(id: string) {
-    return this.catalog().prices.some((price) => price.id === id);
-  }
-  money(cents: number) {
-    return this.currency.format(cents / 100);
-  }
-  period(cycle: string) {
-    return cycle === 'YEAR' ? 'an' : 'mois';
-  }
-  downloadXml(number: string) {
-    void this.run(async () => {
-      const { xml } = await firstValueFrom(
-        this.http.get<{ xml: string }>(
-          this.url + '/documents/' + encodeURIComponent(number),
-        ),
-      );
-      const url = URL.createObjectURL(
-        new Blob([xml], { type: 'application/xml' }),
-      );
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = number + '.xml';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const route = inject(ActivatedRoute);
+    route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      const id = params.get('companyId');
+      const site = params.get('structureId');
+      this.url =
+        this.base +
+        (id
+          ? '/companies/' +
+            encodeURIComponent(id) +
+            (site ? '/structures/' + encodeURIComponent(site) : '') +
+            '/billing'
+          : '/billing');
+      this.view.set(null);
+      this.preview.set(null);
+      void this.run(() => this.load());
     });
   }
-  private async load() {
+  protected async load() {
     const url = this.url;
     const data = await firstValueFrom(
-      this.http.get<Overview>(url).pipe(takeUntilDestroyed(this.destroy)),
+      this.http
+        .get<Overview | ReturnType<typeof this.companies>>(url)
+        .pipe(takeUntilDestroyed(this.destroy)),
     );
     if (this.url !== url) return;
-    if (this.section() === 'invoices') {
-      this.ledger.set(data);
-      return;
-    }
+    this.preview.set(null);
     if (Array.isArray(data)) {
-      switch (this.section()) {
-        case 'plans':
-          this.prices.set(
-            data.sort((a: Price, b: Price) =>
-              b.publishedAt.localeCompare(a.publishedAt),
-            ),
-          );
-          break;
-        case 'subscriptions':
-          this.subscriptions.set(data);
-          break;
-        default:
-          this.companies.set(data);
-          this.scopes.set(
-            await firstValueFrom(
-              this.http.get<ReturnType<typeof this.scopes>>(
-                this.base + '/billing/scopes',
-              ),
-            ),
-          );
-      }
+      this.companies.set(data);
+      this.scopes.set(
+        await firstValueFrom(
+          this.http
+            .get<ReturnType<typeof this.scopes>>(this.base + '/billing/scopes')
+            .pipe(takeUntilDestroyed(this.destroy)),
+        ),
+      );
     } else {
       this.view.set(data);
       this.seats.set(data.subscription?.seats ?? 1);
       this.cycle.set(data.contract?.cycle ?? 'MONTH');
-      this.ledger.set(data);
     }
   }
-  private async run(task: () => Promise<void>) {
-    this.message.set('');
-    this.busy.set(true);
-    try {
-      await task();
-    } catch (e) {
-      this.message.set(
-        e instanceof HttpErrorResponse
-          ? e.status === 403
-            ? 'Accès non autorisé.'
-            : (e.error?.message ?? 'Service indisponible.')
-          : 'Opération interrompue.',
-      );
-    } finally {
-      this.busy.set(false);
-    }
+  accept() {
+    this.save('accept', this.order);
   }
   simulate(priceId: string, trial = false) {
     this.preview.set(null);
@@ -366,41 +247,6 @@ export class Billing {
       this.preview.set(line);
     });
   }
-  reloadPayments() {
-    void this.run(() => this.load());
-  }
-  save(command: string, data: object = this.order) {
-    if (this.busy()) return;
-    const url = this.url;
-    void this.run(async () => {
-      const response = await firstValueFrom(
-        this.http.post<{ url?: string; status?: string } | null>(
-          url + (command ? '/' + command : ''),
-          data,
-        ),
-      );
-      if (this.url !== url) return;
-      if (command.startsWith('payments/') && response?.url) {
-        const checkout = new URL(response.url);
-        if (checkout.origin !== 'https://checkout.stripe.com')
-          throw new Error();
-        window.location.assign(checkout.href);
-        return;
-      }
-      this.preview.set(null);
-      await this.load();
-      if (!command) this.loadCatalog();
-      const statuses: Record<string, string> = {
-        SUCCEEDED: 'Opération de test confirmée.',
-        FAILED: 'Opération de test refusée.',
-        PENDING: 'Vérification du paiement en cours.',
-        EXPIRED: 'Session expirée.',
-      };
-      this.message.set(
-        statuses[response?.status ?? ''] ?? 'Modification enregistrée.',
-      );
-    });
-  }
   memberName(id: string) {
     return this.view()?.members.find((m) => m.id === id)?.email ?? id;
   }
@@ -410,29 +256,12 @@ export class Billing {
       ? v.name
       : (v?.structures.find((s) => s.id === id)?.name ?? id);
   }
-  command(action: string, data: object) {
-    this.save(action, { ...data, requestId: crypto.randomUUID() });
-  }
   cancelRenewal() {
     this.save('cancel-renewal', { requestId: crypto.randomUUID() });
   }
   license(id: string, active: boolean) {
     this.save(active ? 'revoke' : 'assign', {
       membershipId: id,
-      requestId: crypto.randomUUID(),
-    });
-  }
-  publish(priceId: string, value: string) {
-    if (!/^\d+([.,]\d{1,2})?$/.test(value)) {
-      this.message.set(
-        'Indiquez un montant en euros avec deux décimales au maximum.',
-      );
-      return;
-    }
-    const [whole, fraction = ''] = value.split(/[.,]/);
-    this.save('', {
-      priceId,
-      cents: Number(whole + fraction.padEnd(2, '0')),
       requestId: crypto.randomUUID(),
     });
   }

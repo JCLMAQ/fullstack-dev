@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  max-width: 72rem;
+  margin: auto;
+}
+section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+strong {
+  display: block;
+  font: var(--mat-sys-headline-large);
+  color: var(--mat-sys-primary);
+}
+nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+h2 {
+  font: var(--mat-sys-title-medium);
+  margin: 0;
+}

@@ -1,0 +1,27 @@
+<lib-admin-billing heading="Tarifs" [message]="message()" [busy]="busy()">
+  @for (p of prices(); track p.id) {
+    <div class="row">
+      <strong>
+        {{ p.name }} · {{ money(p.cents) }} / {{ period(p.cycle) }}
+      </strong>
+      <span>Publié le {{ p.publishedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+      @if (
+        catalog().permissions.includes('billing.catalog.publish') &&
+        isCurrent(p.id)
+      ) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Nouveau tarif HTVA (€)</mat-label>
+          <input matInput #amount inputmode="decimal" />
+        </mat-form-field>
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="busy()"
+          (click)="publish(p.id, amount.value)"
+        >
+          Publier
+        </button>
+      }
+    </div>
+  }
+</lib-admin-billing>

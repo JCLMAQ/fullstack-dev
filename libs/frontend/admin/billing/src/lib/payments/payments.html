@@ -1,0 +1,12 @@
+<lib-admin-billing heading="Paiements" [message]="message()" [busy]="busy()">
+  @if (data(); as ledger) {
+    <lib-billing-documents
+      mode="payments"
+      [ledger]="ledger"
+      [rights]="catalog().permissions"
+      [busy]="busy()"
+      (submitAction)="command($event.path, $event.data)"
+      (refresh)="reloadPayments()"
+    />
+  }
+</lib-admin-billing>

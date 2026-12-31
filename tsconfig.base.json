@@ -17,6 +17,7 @@
     "ignoreDeprecations": "6.0",
     "paths": {
       "@fe/bootstrap": ["libs/frontend/core/bootstrap/src/index.ts"],
+      "@fe/admin-billing": ["libs/frontend/admin/billing/src/index.ts"],
       "@fe/admin-overview": ["libs/frontend/admin/overview/src/index.ts"],
       "@fe/billing": ["libs/frontend/features/billing/src/index.ts"],
       "@fe/shop": ["libs/frontend/features/shop/src/index.ts"],

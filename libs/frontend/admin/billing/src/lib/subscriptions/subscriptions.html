@@ -1,0 +1,69 @@
+<lib-admin-billing
+  heading="Abonnements et licences"
+  [message]="message()"
+  [busy]="busy()"
+>
+  @if (company()) {
+    <a matButton routerLink="/platform/billing/subscriptions"
+      >Tous les contrats</a
+    >
+  }
+  @for (s of visibleSubscriptions(); track s.companyId) {
+    <div class="row">
+      {{ s.legalName }} · {{ s.name }} · {{ labels[s.status] || s.status }} ·
+      {{ s.used }} / {{ s.seats }} places · échéance
+      {{ s.ends | date: 'dd/MM/yyyy' }}
+      <mat-expansion-panel>
+        <mat-expansion-panel-header
+          collapsedHeight="auto"
+          expandedHeight="auto"
+        >
+          <mat-panel-title>Conditions des accès gratuits</mat-panel-title>
+        </mat-expansion-panel-header>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Invités maximum</mat-label>
+          <input
+            matInput
+            type="number"
+            min="0"
+            #guests
+            [value]="s.guestLimit"
+          />
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Exemptions maximum</mat-label>
+          <input
+            matInput
+            type="number"
+            min="0"
+            #exempt
+            [value]="s.exemptLimit"
+          />
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Durée maximale en jours</mat-label>
+          <input matInput type="number" min="0" #days [value]="s.maxFreeDays" />
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Référence de l’accord</mat-label>
+          <input matInput #agreement required maxlength="500" />
+        </mat-form-field>
+        <button
+          matButton="filled"
+          type="button"
+          [disabled]="busy()"
+          (click)="
+            command(policyPath(s.companyId), {
+              guestLimit: guests.valueAsNumber,
+              exemptLimit: exempt.valueAsNumber,
+              maxFreeDays: days.valueAsNumber,
+              reason: agreement.value,
+            })
+          "
+        >
+          Enregistrer les conditions
+        </button>
+      </mat-expansion-panel>
+    </div>
+  }
+</lib-admin-billing>

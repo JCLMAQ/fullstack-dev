@@ -132,6 +132,9 @@
       "emailRequired": "Die E-Mail ist erforderlich",
       "invalidEmail": "Ungültige E-Mail",
       "passwordRequired": "Das Passwort ist erforderlich",
+      "serviceUnavailable": "Der Anmeldedienst ist nicht verfügbar. Versuchen Sie es gleich noch einmal.",
+      "sessionFailed": "Ihr Profil konnte nicht geladen oder die Sitzung nicht gestartet werden. Bitte versuchen Sie es erneut.",
+      "twoFactorRequired": "Ein Code für die Zwei-Faktor-Authentifizierung ist erforderlich.",
       "invalidCredentials": "Ungültige E-Mail oder Passwort"
     },
     "CHANGEPWD": {

@@ -1,0 +1,19 @@
+// use prisma-8
+namespace platform {
+  model CustomerInteraction {
+    id        String                    @id @onCreate(uuid())
+    companyId String
+    company   organization.Company      @relation(fields: [companyId], references: [id])
+    contactId String?
+    contact   platform.CustomerContact? @relation(fields: [companyId, contactId], references: [companyId, id])
+    actorId   String
+    actor     public.User               @relation(fields: [actorId], references: [id])
+    createdAt DateTime                  @default(now())
+    channel   String
+    summary   String
+    stage     String
+    followUp  String?
+
+    @@index([companyId, createdAt])
+  }
+}

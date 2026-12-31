@@ -1,3 +1,4 @@
+import { CompaniesController } from './companies.controller';
 import { PaymentWorker,PaymentWebhook } from './payment-worker';
 import { BillingAlerts, BillingInbox } from './billing-inbox';
 import { BillingRenewal } from './billing-renewal';
@@ -47,6 +48,7 @@ import { UploadController } from './upload/upload.controller';
 
   controllers: [
     BillingController,
+    CompaniesController,
     PaymentWebhook,
     BillingInbox,
     AuthenticationController,

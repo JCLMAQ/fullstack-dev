@@ -1,3 +1,4 @@
+import { platformPermissions } from './authorization/platform-permissions';
 import {
   lockCompany,
   payment,
@@ -71,25 +72,8 @@ function checkKey(key: string) {
 export class BillingController {
   constructor(private readonly prisma: PrismaClientService) {}
 
-  private async platformPermissions(user: ActiveUserData) {
-    const db = this.prisma.db;
-    const rows = await db.query(
-      db.raw.sql`
-      SELECT p.code FROM platform."PlatformRoleAssignment" a
-      JOIN platform."PlatformRole" r ON r.id=a."roleId" AND r.active
-      JOIN platform."PlatformRolePermission" rp ON rp."roleId"=r.id
-      JOIN iam."Permission" p ON p.id=rp."permissionId" AND p.context='PLATFORM'
-      WHERE a."userId"=${user.sub} AND a.active AND a."revokedAt" IS NULL
-      AND a."validFrom"<=now() AND (a."validUntil" IS NULL OR a."validUntil">now())
-      AND p.code LIKE 'billing.%'`
-        .returnsRow({ code: 'pg/text@1' })
-        .build(),
-    );
-    return rows.map((row) => row.code);
-  }
-
   private async platform(user: ActiveUserData, permission: string) {
-    if (!(await this.platformPermissions(user)).includes(permission))
+    if (!(await platformPermissions(this.prisma,user)).includes(permission))
       throw new ForbiddenException();
   }
 
@@ -100,7 +84,7 @@ export class BillingController {
       new Date(),
     );
     return {
-      permissions: await this.platformPermissions(user),
+      permissions: await platformPermissions(this.prisma,user),
       prices: prices.map(({ name, plan, cycle, cents, features, id }) => ({
         name,
         plan,

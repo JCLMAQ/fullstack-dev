@@ -1,0 +1,15 @@
+<lib-admin-billing
+  heading="Configuration de la facturation"
+  [message]="message()"
+  [busy]="busy()"
+>
+  @if (data(); as ledger) {
+    <lib-billing-documents
+      mode="settings"
+      [ledger]="ledger"
+      [rights]="catalog().permissions"
+      [busy]="busy()"
+      (submitAction)="command($event.path, $event.data)"
+    />
+  }
+</lib-admin-billing>

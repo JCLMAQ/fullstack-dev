@@ -1,0 +1,4 @@
+@use '../rows';
+.row > mat-expansion-panel {
+  flex: 1 1 22rem;
+}

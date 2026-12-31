@@ -1,8 +1,8 @@
-# Billing
+# Facturation
 
-La bibliothèque Angular expose le composant `Billing` via `@fe/billing`.
-Les routes de `app-jcm` le chargent à la demande. Le composant
-`BillingDocuments` reste interne à la bibliothèque.
+`app-jcm` charge le composant `Billing` pour les entreprises et les structures.
+La bibliothèque `@fe/billing` expose aussi `BillingDocuments`, les modèles et les opérations HTTP utilisés par `@fe/admin-billing`.
 
-Depuis la racine du dépôt, exécuter `pnpm nx test billing` et
-`pnpm nx lint billing` pour vérifier la fonctionnalité.
+Les composants de chaque page d’administration se trouvent dans [admin/billing](../../admin/billing/README.md).
+
+Exécuter `pnpm nx test billing` et `pnpm nx lint billing` depuis la racine.

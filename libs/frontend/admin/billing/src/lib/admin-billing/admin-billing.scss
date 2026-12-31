@@ -1,0 +1,12 @@
+main {
+  max-width: 72rem;
+  margin: auto;
+}
+h1 {
+  font: var(--mat-sys-headline-medium);
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

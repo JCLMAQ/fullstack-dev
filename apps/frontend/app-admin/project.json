@@ -51,6 +51,18 @@
           ],
           "outputHashing": "all"
         },
+        "local-login": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true,
+          "outputHashing": "media",
+          "fileReplacements": [
+            {
+              "replace": "libs/frontend/features/authenticate/login/src/lib/login/login-defaults.ts",
+              "with": "tmp/local-login/app-admin.ts"
+            }
+          ]
+        },
         "development": {
           "optimization": false,
           "extractLicenses": false,
@@ -65,7 +77,15 @@
         "{workspaceRoot}/apps/frontend/app-jcm/src/**/*.scss"
       ]
     },
+    "prepare-local-login": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "node scripts/prepare-local-login.mjs app-admin"
+      }
+    },
     "serve": {
+      "dependsOn": ["prepare-local-login"],
       "continuous": true,
       "readyWhen": {
         "signal": true
@@ -77,7 +97,7 @@
           "buildTarget": "frontend/app-admin:build:production"
         },
         "development": {
-          "buildTarget": "frontend/app-admin:build:development"
+          "buildTarget": "frontend/app-admin:build:local-login"
         }
       },
       "options": {

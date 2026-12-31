@@ -8,14 +8,26 @@ import { catchError, map, of } from 'rxjs';
 
 export const sections = [
   {
+    route: 'companies',
+    label: 'Entreprises',
+    icon: 'business',
+    permission: 'crm.manage',
+  },
+  {
     route: 'customers',
     label: 'Clients',
-    icon: 'business',
+    icon: 'contacts',
+    permission: 'crm.manage',
+  },
+  {
+    route: 'subscribers',
+    label: 'Entreprises abonnées',
+    icon: 'groups',
     permission: 'billing.subscription.manage',
   },
   {
     route: 'platform/billing/subscriptions',
-    label: 'Abonnements',
+    label: 'Abonnements et licences',
     icon: 'description',
     permission: 'billing.subscription.manage',
   },
@@ -27,11 +39,34 @@ export const sections = [
   },
   {
     route: 'platform/billing/invoices',
-    label: 'Factures et paiements',
+    label: 'Factures',
     icon: 'receipt_long',
     permission: 'billing.invoice.read',
   },
+  {
+    route: 'platform/billing/payments',
+    label: 'Paiements',
+    icon: 'payments',
+    permission: 'billing.invoice.read',
+  },
+  {
+    route: 'settings',
+    label: 'Configuration',
+    icon: 'settings',
+    permission: 'billing.invoice.read',
+    extra: 'billing.tax.manage',
+  },
 ];
+
+function allowedSection(
+  section: (typeof sections)[number],
+  permissions: string[],
+) {
+  return (
+    permissions.includes(section.permission) &&
+    (!section.extra || permissions.includes(section.extra))
+  );
+}
 
 @Injectable({ providedIn: 'root' })
 export class PlatformAccess {
@@ -40,7 +75,14 @@ export class PlatformAccess {
   readonly menu = computed(() => [
     { route: 'dashboard', label: 'Tableau de bord', icon: 'dashboard' },
     ...(this.store.user()
-      ? sections.filter((s) => this.permissions().includes(s.permission))
+      ? sections.filter(
+          (s) =>
+            allowedSection(s, this.permissions()) &&
+            !(
+              s.route === 'subscribers' &&
+              this.permissions().includes('crm.manage')
+            ),
+        )
       : []),
   ]);
 }
@@ -53,13 +95,11 @@ export const platformGuard: CanActivateFn = (route) => {
     /^\/+|\/+$/g,
     '',
   );
-  const section = route.paramMap.get('section');
-  const path = section
-    ? 'platform/billing/' + section
-    : route.routeConfig?.path;
+  const path = route.routeConfig?.path;
   const required = sections.find((s) => s.route === path);
   const denied = router.parseUrl('/denied');
-  if (section && !required) return denied;
+  if (!required && path !== 'dashboard' && path !== 'notifications')
+    return denied;
   return inject(HttpClient)
     .get<{ permissions: string[] }>(
       (prefix ? '/' + prefix : '') + '/billing/catalog',
@@ -68,8 +108,8 @@ export const platformGuard: CanActivateFn = (route) => {
       map(({ permissions }) => {
         access.permissions.set(permissions);
         const allowed = required
-          ? permissions.includes(required.permission)
-          : sections.some((s) => permissions.includes(s.permission));
+          ? allowedSection(required, permissions)
+          : sections.some((s) => allowedSection(s, permissions));
         return allowed || denied;
       }),
       catchError((error: HttpErrorResponse) => {

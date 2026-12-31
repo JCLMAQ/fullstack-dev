@@ -1,5 +1,6 @@
 import { Component, computed, inject, resource, ResourceLoaderParams, Signal, signal } from '@angular/core';
 import { ChildFieldContext, form, FormField, minLength, pattern, required, schema, validate, validateAsync } from '@angular/forms/signals';
+import { MatCard } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -24,6 +25,7 @@ export type ChangePasswordModel = {
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    MatCard,
     MatIconModule,
     MatProgressSpinnerModule,
     FormField,

@@ -107,8 +107,18 @@ export interface Ledger {
 })
 export class BillingDocuments {
   readonly ledger = input.required<Ledger>();
-  readonly platform = input.required<boolean>();
+  readonly mode = input.required<
+    'company' | 'invoices' | 'payments' | 'settings'
+  >();
+  readonly platform = computed(() => this.mode() !== 'company');
+  readonly showPayments = computed(
+    () => this.mode() === 'company' || this.mode() === 'payments',
+  );
+  readonly showInvoices = computed(
+    () => this.mode() === 'company' || this.mode() === 'invoices',
+  );
   readonly rights = input.required<string[]>();
+
   readonly busy = input(false);
   readonly submitAction = output<{ path: string; data: object }>();
   readonly refresh = output<void>();
@@ -183,6 +193,11 @@ export class BillingDocuments {
           })),
         };
       })
+      .filter(
+        (row) =>
+          this.mode() !== 'payments' ||
+          (row.original && ledger.payments && ledger.payments.mode !== 'OFF'),
+      )
       .sort((a, b) => b.i.issuedAt.localeCompare(a.i.issuedAt));
   });
   readonly fields = [

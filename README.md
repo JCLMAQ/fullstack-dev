@@ -55,6 +55,17 @@ Run `pnpm status:portless:all` to list routes and check all three servers. Use `
 
 To run the administration dashboard separately with an existing Portless API, use `pnpm start:admin:portless`, `pnpm status:admin:portless` and `pnpm stop:admin:portless`.
 
+## Local login defaults
+
+The development servers prefill `adminuser@test.be` in the administration app and `user1@test.be` in the client. Set the corresponding test passwords in the Git-ignored `.env.local` at the workspace root, then restart the servers.
+
+```dotenv
+DEV_ADMIN_PASSWORD=''
+DEV_USER_PASSWORD=''
+```
+
+Use dedicated local test credentials only. Each development server includes its password in the JavaScript it serves. Keep those servers on loopback and never publish a `local-login` build. The standard development and production builds use empty fields. No login is submitted automatically.
+
 ## Frontend state
 
 The frontend uses NgRx SignalStore from `@ngrx/signals` and imports Toolkit helpers such as `withResource` and `withMutations` from `@ngrx-toolkit/core`. See the [stores README](libs/frontend/stores/README.md).

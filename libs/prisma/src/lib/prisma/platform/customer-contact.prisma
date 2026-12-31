@@ -1,0 +1,15 @@
+// use prisma-8
+namespace platform {
+  model CustomerContact {
+    id        String               @id @onCreate(uuid())
+    companyId String
+    company   organization.Company @relation(fields: [companyId], references: [id])
+    name      String
+    position  String?
+    email     String?
+    phone     String?
+
+    @@check(expression: sql`"email" IS NOT NULL OR "phone" IS NOT NULL`, name: "customer_contact_channel")
+    @@unique([companyId, id])
+  }
+}

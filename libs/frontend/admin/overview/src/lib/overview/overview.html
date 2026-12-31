@@ -1,0 +1,37 @@
+<h1>Tableau de bord</h1>
+@if (contracts.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Chargement des contrats" />
+} @else if (contracts.error()) {
+  <p role="alert">Contrats indisponibles.</p>
+  <button matButton (click)="contracts.reload()">Réessayer</button>
+} @else if (contracts.value(); as rows) {
+  <section>
+    <mat-card appearance="outlined"
+      ><mat-card-content
+        >Entreprises abonnées<strong>{{
+          rows.length
+        }}</strong></mat-card-content
+      ></mat-card
+    >
+    <mat-card appearance="outlined"
+      ><mat-card-content
+        >Licences utilisées<strong
+          >{{ used() }} / {{ seats() }}</strong
+        ></mat-card-content
+      ></mat-card
+    >
+    <mat-card appearance="outlined"
+      ><mat-card-content
+        >Contrats en retard<strong>{{ late() }}</strong></mat-card-content
+      ></mat-card
+    >
+  </section>
+}
+<h2>Gestion commerciale</h2>
+<nav>
+  @for (item of links(); track item.route) {
+    <a matButton="outlined" [routerLink]="['/' + item.route]">{{
+      item.label
+    }}</a>
+  }
+</nav>
