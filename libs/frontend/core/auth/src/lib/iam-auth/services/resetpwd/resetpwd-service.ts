@@ -30,10 +30,6 @@ export class ResetPwdService {
     // const pathUrl = `${this.apiPrefix}/authentication/reset-password`;
 
         console.log('🔐 Attempting password reset');
-        console.log('  - Token:', token);
-        console.log('  - Password length:', newPassword.length);
-        console.log('  - Full URL:', `${this.pathUrl}/${token}`);
-        console.log('  - Payload:', { newPassword, verifyPassword });
 
         const resetPassword$ = this.httpClient.post<ResetPasswordResponse>(`${this.pathUrl}/${token}`, {
           newPassword,

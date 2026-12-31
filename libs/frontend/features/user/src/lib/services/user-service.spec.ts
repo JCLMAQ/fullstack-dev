@@ -21,7 +21,6 @@ describe('UserService', () => {
             API_FRONTEND_URL: 'http://localhost:4200',
             API_FRONTEND: 'http://localhost:4200',
             API_FRONTEND_PORT: '4200',
-            API_SECRET: 'test',
             AUTO_REGISTRATION_ENABLE: 'false',
             REGISTRATION_VALIDATION: 'false',
             PWDLESS_LOGIN_ENABLE: 'false',

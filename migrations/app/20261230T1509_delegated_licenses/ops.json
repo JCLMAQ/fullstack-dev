@@ -1,0 +1,838 @@
+[
+  {
+    "id": "table.SeatQuota",
+    "label": "Create table \"SeatQuota\"",
+    "summary": "Creates table \"SeatQuota\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "table",
+        "name": "SeatQuota"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SeatQuota\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"SeatQuota\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SeatQuota\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SeatQuota\"",
+        "sql": "CREATE TABLE \"billing\".\"SeatQuota\" (\n  \"companyId\" text NOT NULL,\n  \"seats\" int4 NOT NULL,\n  \"structureId\" text NOT NULL,\n  PRIMARY KEY (\"structureId\"),\n  CONSTRAINT \"quota_nonnegative_a9a1f653\" CHECK (seats >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SeatQuota\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"billing\".\"SeatQuota\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SeatQuota\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.billing.License.expiresAt",
+    "label": "Add column \"expiresAt\" to \"License\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "column",
+        "name": "expiresAt",
+        "table": "License"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"expiresAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "billing",
+          "License",
+          "expiresAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"expiresAt\" on \"License\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"expiresAt\"",
+        "sql": "ALTER TABLE \"billing\".\"License\" ADD COLUMN \"expiresAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"expiresAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "billing",
+          "License",
+          "expiresAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"expiresAt\" on \"License\""
+        }
+      },
+      {
+        "description": "verify column \"expiresAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "billing",
+          "License",
+          "expiresAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.billing.License.reason",
+    "label": "Add column \"reason\" to \"License\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "column",
+        "name": "reason",
+        "table": "License"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "billing",
+          "License",
+          "reason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"reason\" on \"License\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reason\"",
+        "sql": "ALTER TABLE \"billing\".\"License\" ADD COLUMN \"reason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "billing",
+          "License",
+          "reason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"reason\" on \"License\""
+        }
+      },
+      {
+        "description": "verify column \"reason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "billing",
+          "License",
+          "reason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.billing.License.structureId",
+    "label": "Add column \"structureId\" to \"License\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "column",
+        "name": "structureId",
+        "table": "License"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"structureId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "billing",
+          "License",
+          "structureId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"structureId\" on \"License\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"structureId\"",
+        "sql": "ALTER TABLE \"billing\".\"License\" ADD COLUMN \"structureId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"structureId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "billing",
+          "License",
+          "structureId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"structureId\" on \"License\""
+        }
+      },
+      {
+        "description": "verify column \"structureId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "billing",
+          "License",
+          "structureId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.billing.Subscription.exemptLimit",
+    "label": "Add column \"exemptLimit\" to \"Subscription\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "column",
+        "name": "exemptLimit",
+        "table": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"exemptLimit\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "billing",
+          "Subscription",
+          "exemptLimit"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"exemptLimit\" on \"Subscription\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"exemptLimit\"",
+        "sql": "ALTER TABLE \"billing\".\"Subscription\" ADD COLUMN \"exemptLimit\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"exemptLimit\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "billing",
+          "Subscription",
+          "exemptLimit"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"exemptLimit\" on \"Subscription\""
+        }
+      },
+      {
+        "description": "verify column \"exemptLimit\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "billing",
+          "Subscription",
+          "exemptLimit",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"exemptLimit\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "billing",
+          "Subscription",
+          "exemptLimit",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.billing.Subscription.guestLimit",
+    "label": "Add column \"guestLimit\" to \"Subscription\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "column",
+        "name": "guestLimit",
+        "table": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"guestLimit\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "billing",
+          "Subscription",
+          "guestLimit"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"guestLimit\" on \"Subscription\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"guestLimit\"",
+        "sql": "ALTER TABLE \"billing\".\"Subscription\" ADD COLUMN \"guestLimit\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"guestLimit\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "billing",
+          "Subscription",
+          "guestLimit"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"guestLimit\" on \"Subscription\""
+        }
+      },
+      {
+        "description": "verify column \"guestLimit\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "billing",
+          "Subscription",
+          "guestLimit",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"guestLimit\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "billing",
+          "Subscription",
+          "guestLimit",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.billing.Subscription.maxFreeDays",
+    "label": "Add column \"maxFreeDays\" to \"Subscription\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "column",
+        "name": "maxFreeDays",
+        "table": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"maxFreeDays\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "billing",
+          "Subscription",
+          "maxFreeDays"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"maxFreeDays\" on \"Subscription\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"maxFreeDays\"",
+        "sql": "ALTER TABLE \"billing\".\"Subscription\" ADD COLUMN \"maxFreeDays\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"maxFreeDays\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "billing",
+          "Subscription",
+          "maxFreeDays"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"maxFreeDays\" on \"Subscription\""
+        }
+      },
+      {
+        "description": "verify column \"maxFreeDays\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "billing",
+          "Subscription",
+          "maxFreeDays",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"maxFreeDays\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "billing",
+          "Subscription",
+          "maxFreeDays",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.License.license_terms_673dde9f",
+    "label": "Add check constraint \"license_terms_673dde9f\" on \"License\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "checkConstraint",
+        "name": "license_terms_673dde9f",
+        "table": "License"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"license_terms_673dde9f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "license_terms_673dde9f",
+          "billing",
+          "\"billing\".\"License\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"license_terms_673dde9f\" on \"License\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"license_terms_673dde9f\"",
+        "sql": "ALTER TABLE \"billing\".\"License\" ADD CONSTRAINT \"license_terms_673dde9f\" CHECK ((category = 'PAID' AND \"expiresAt\" IS NULL) OR (category <> 'PAID' AND \"expiresAt\" IS NOT NULL AND \"expiresAt\" > \"assignedAt\" AND reason IS NOT NULL AND length(trim(reason)) > 0 AND \"structureId\" IS NULL))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"license_terms_673dde9f\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "license_terms_673dde9f",
+          "billing",
+          "\"billing\".\"License\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.Subscription.free_limits_91ecb62f",
+    "label": "Add check constraint \"free_limits_91ecb62f\" on \"Subscription\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "checkConstraint",
+        "name": "free_limits_91ecb62f",
+        "table": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"free_limits_91ecb62f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "free_limits_91ecb62f",
+          "billing",
+          "\"billing\".\"Subscription\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"free_limits_91ecb62f\" on \"Subscription\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"free_limits_91ecb62f\"",
+        "sql": "ALTER TABLE \"billing\".\"Subscription\" ADD CONSTRAINT \"free_limits_91ecb62f\" CHECK (\"guestLimit\" >= 0 AND \"exemptLimit\" >= 0 AND \"maxFreeDays\" >= 0)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"free_limits_91ecb62f\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "free_limits_91ecb62f",
+          "billing",
+          "\"billing\".\"Subscription\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.License.License_companyId_structureId_idx_b99b6b91",
+    "label": "Create index \"License_companyId_structureId_idx_b99b6b91\" on \"License\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "index",
+        "name": "License_companyId_structureId_idx_b99b6b91",
+        "table": "License"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"License_companyId_structureId_idx_b99b6b91\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"License_companyId_structureId_idx_b99b6b91\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"License_companyId_structureId_idx_b99b6b91\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"License_companyId_structureId_idx_b99b6b91\"",
+        "sql": "CREATE INDEX \"License_companyId_structureId_idx_b99b6b91\" ON \"billing\".\"License\" (\"companyId\", \"structureId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"License_companyId_structureId_idx_b99b6b91\" exists on \"License\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"billing\".\"License_companyId_structureId_idx_b99b6b91\"",
+          "i",
+          "I",
+          "\"billing\".\"License\"",
+          "btree",
+          "[\"companyId\",\"structureId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SeatQuota.SeatQuota_companyId_idx_33acc5ed",
+    "label": "Create index \"SeatQuota_companyId_idx_33acc5ed\" on \"SeatQuota\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "index",
+        "name": "SeatQuota_companyId_idx_33acc5ed",
+        "table": "SeatQuota"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SeatQuota_companyId_idx_33acc5ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"SeatQuota_companyId_idx_33acc5ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SeatQuota_companyId_idx_33acc5ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SeatQuota_companyId_idx_33acc5ed\"",
+        "sql": "CREATE INDEX \"SeatQuota_companyId_idx_33acc5ed\" ON \"billing\".\"SeatQuota\" (\"companyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SeatQuota_companyId_idx_33acc5ed\" exists on \"SeatQuota\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"billing\".\"SeatQuota_companyId_idx_33acc5ed\"",
+          "i",
+          "I",
+          "\"billing\".\"SeatQuota\"",
+          "btree",
+          "[\"companyId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SeatQuota.SeatQuota_companyId_structureId_idx_b99b6b91",
+    "label": "Create index \"SeatQuota_companyId_structureId_idx_b99b6b91\" on \"SeatQuota\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "index",
+        "name": "SeatQuota_companyId_structureId_idx_b99b6b91",
+        "table": "SeatQuota"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SeatQuota_companyId_structureId_idx_b99b6b91\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"SeatQuota_companyId_structureId_idx_b99b6b91\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SeatQuota_companyId_structureId_idx_b99b6b91\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SeatQuota_companyId_structureId_idx_b99b6b91\"",
+        "sql": "CREATE INDEX \"SeatQuota_companyId_structureId_idx_b99b6b91\" ON \"billing\".\"SeatQuota\" (\"companyId\", \"structureId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SeatQuota_companyId_structureId_idx_b99b6b91\" exists on \"SeatQuota\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"billing\".\"SeatQuota_companyId_structureId_idx_b99b6b91\"",
+          "i",
+          "I",
+          "\"billing\".\"SeatQuota\"",
+          "btree",
+          "[\"companyId\",\"structureId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.License.License_companyId_structureId_fkey",
+    "label": "Add foreign key \"License_companyId_structureId_fkey\" on \"License\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "License_companyId_structureId_fkey",
+        "table": "License"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"License_companyId_structureId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "License_companyId_structureId_fkey",
+          "billing",
+          "\"billing\".\"License\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"License_companyId_structureId_fkey\" on \"License\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"License_companyId_structureId_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"License\"\nADD CONSTRAINT \"License_companyId_structureId_fkey\"\nFOREIGN KEY (\"companyId\", \"structureId\")\nREFERENCES \"organization\".\"Structure\" (\"companyId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"License_companyId_structureId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "License_companyId_structureId_fkey",
+          "billing",
+          "\"billing\".\"License\"",
+          "f",
+          "[\"companyId\",\"structureId\"]",
+          "\"organization\".\"Structure\"",
+          "[\"companyId\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SeatQuota.SeatQuota_companyId_fkey",
+    "label": "Add foreign key \"SeatQuota_companyId_fkey\" on \"SeatQuota\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "SeatQuota_companyId_fkey",
+        "table": "SeatQuota"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SeatQuota_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SeatQuota_companyId_fkey",
+          "billing",
+          "\"billing\".\"SeatQuota\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SeatQuota_companyId_fkey\" on \"SeatQuota\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SeatQuota_companyId_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"SeatQuota\"\nADD CONSTRAINT \"SeatQuota_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"billing\".\"Subscription\" (\"companyId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SeatQuota_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SeatQuota_companyId_fkey",
+          "billing",
+          "\"billing\".\"SeatQuota\"",
+          "f",
+          "[\"companyId\"]",
+          "\"billing\".\"Subscription\"",
+          "[\"companyId\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SeatQuota.SeatQuota_companyId_structureId_fkey",
+    "label": "Add foreign key \"SeatQuota_companyId_structureId_fkey\" on \"SeatQuota\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "SeatQuota_companyId_structureId_fkey",
+        "table": "SeatQuota"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SeatQuota_companyId_structureId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SeatQuota_companyId_structureId_fkey",
+          "billing",
+          "\"billing\".\"SeatQuota\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SeatQuota_companyId_structureId_fkey\" on \"SeatQuota\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SeatQuota_companyId_structureId_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"SeatQuota\"\nADD CONSTRAINT \"SeatQuota_companyId_structureId_fkey\"\nFOREIGN KEY (\"companyId\", \"structureId\")\nREFERENCES \"organization\".\"Structure\" (\"companyId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SeatQuota_companyId_structureId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SeatQuota_companyId_structureId_fkey",
+          "billing",
+          "\"billing\".\"SeatQuota\"",
+          "f",
+          "[\"companyId\",\"structureId\"]",
+          "\"organization\".\"Structure\"",
+          "[\"companyId\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

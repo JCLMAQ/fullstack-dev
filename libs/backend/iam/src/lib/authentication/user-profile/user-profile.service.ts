@@ -16,7 +16,7 @@ export class UserProfileService {
       .select('preference').first();
     if (!user) throw new NotFoundException();
     const prefs = user.preference;
-    return { theme: prefs && typeof prefs === 'object' && 'theme' in prefs ? prefs.theme : null };
+    return { theme: prefs && typeof prefs === 'object' && 'theme' in prefs ? prefs['theme'] : null };
   }
 
   async saveTheme(userId: string, theme: ThemePreferencesDto): Promise<void> {

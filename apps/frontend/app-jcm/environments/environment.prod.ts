@@ -6,7 +6,6 @@
         API_FRONTEND_URL: "http://localhost:4000",
         API_FRONTEND: "localhost",
         API_FRONTEND_PORT: "4000",
-        API_SECRET: "1234AZERTYuiop567890",
         AUTO_REGISTRATION_ENABLE: "0",
         REGISTRATION_VALIDATION: "0",
         PWDLESS_LOGIN_ENABLE: "0",

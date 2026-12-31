@@ -1,0 +1,697 @@
+[
+  {
+    "id": "table.BillingIssuer",
+    "label": "Create table \"BillingIssuer\"",
+    "summary": "Creates table \"BillingIssuer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "table",
+        "name": "BillingIssuer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BillingIssuer\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"BillingIssuer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"BillingIssuer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BillingIssuer\"",
+        "sql": "CREATE TABLE \"billing\".\"BillingIssuer\" (\n  \"id\" text NOT NULL,\n  \"paymentDays\" int4 NOT NULL,\n  \"revision\" int4 DEFAULT 1 NOT NULL,\n  \"seller\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"updatedBy\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"payment_days_7ca2f3d0\" CHECK (\"paymentDays\" BETWEEN 0 AND 365)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BillingIssuer\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"billing\".\"BillingIssuer\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"BillingIssuer\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.BillingProfile",
+    "label": "Create table \"BillingProfile\"",
+    "summary": "Creates table \"BillingProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "table",
+        "name": "BillingProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BillingProfile\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"BillingProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"BillingProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BillingProfile\"",
+        "sql": "CREATE TABLE \"billing\".\"BillingProfile\" (\n  \"approvedAt\" timestamptz(3),\n  \"approvedBy\" text,\n  \"basis\" text,\n  \"buyer\" text NOT NULL,\n  \"companyId\" text NOT NULL,\n  \"rateBps\" int4,\n  \"revision\" int4 DEFAULT 1 NOT NULL,\n  \"taxMode\" text,\n  PRIMARY KEY (\"companyId\"),\n  CONSTRAINT \"vat_rate_bf5b17e6\" CHECK (\"rateBps\" BETWEEN 0 AND 10000)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BillingProfile\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"billing\".\"BillingProfile\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"BillingProfile\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.DocumentSeries",
+    "label": "Create table \"DocumentSeries\"",
+    "summary": "Creates table \"DocumentSeries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "table",
+        "name": "DocumentSeries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DocumentSeries\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"DocumentSeries\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DocumentSeries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DocumentSeries\"",
+        "sql": "CREATE TABLE \"billing\".\"DocumentSeries\" (\n  \"counter\" int4 NOT NULL,\n  \"id\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DocumentSeries\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"billing\".\"DocumentSeries\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DocumentSeries\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.FiscalDocument",
+    "label": "Create table \"FiscalDocument\"",
+    "summary": "Creates table \"FiscalDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "table",
+        "name": "FiscalDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FiscalDocument\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"FiscalDocument\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"FiscalDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FiscalDocument\"",
+        "sql": "CREATE TABLE \"billing\".\"FiscalDocument\" (\n  \"companyId\" text NOT NULL,\n  \"currency\" text DEFAULT 'EUR' NOT NULL,\n  \"dueAt\" timestamptz(3),\n  \"eventId\" text NOT NULL,\n  \"grossCents\" int4 NOT NULL,\n  \"invoiceId\" text NOT NULL,\n  \"issuedAt\" timestamptz(3) NOT NULL,\n  \"netCents\" int4 NOT NULL,\n  \"number\" text NOT NULL,\n  \"originalNumber\" text,\n  \"reason\" text,\n  \"snapshot\" text NOT NULL,\n  \"taxCents\" int4 NOT NULL,\n  PRIMARY KEY (\"number\"),\n  CONSTRAINT \"document_kind_2151316b\" CHECK ((\"originalNumber\" IS NULL AND reason IS NULL AND \"dueAt\" IS NOT NULL) OR (\"originalNumber\" IS NOT NULL AND reason IS NOT NULL AND \"dueAt\" IS NULL)),\n  CONSTRAINT \"document_totals_e446a246\" CHECK (\"netCents\" >= 0 AND \"taxCents\" >= 0 AND \"grossCents\" = \"netCents\" + \"taxCents\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FiscalDocument\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"billing\".\"FiscalDocument\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"FiscalDocument\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.FiscalDocument.FiscalDocument_companyId_number_key",
+    "label": "Add unique constraint on \"FiscalDocument\" (companyId, number)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "unique",
+        "name": "FiscalDocument_companyId_number_key",
+        "table": "FiscalDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"FiscalDocument_companyId_number_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FiscalDocument_companyId_number_key",
+          "billing",
+          "\"billing\".\"FiscalDocument\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"FiscalDocument_companyId_number_key\" on \"FiscalDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"FiscalDocument_companyId_number_key\"",
+        "sql": "ALTER TABLE \"billing\".\"FiscalDocument\" ADD CONSTRAINT \"FiscalDocument_companyId_number_key\" UNIQUE (\"companyId\", \"number\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"FiscalDocument_companyId_number_key\" exists on (companyId, number)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "FiscalDocument_companyId_number_key",
+          "billing",
+          "\"billing\".\"FiscalDocument\"",
+          "u",
+          "[\"companyId\",\"number\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.FiscalDocument.FiscalDocument_eventId_key",
+    "label": "Add unique constraint on \"FiscalDocument\" (eventId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "unique",
+        "name": "FiscalDocument_eventId_key",
+        "table": "FiscalDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"FiscalDocument_eventId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FiscalDocument_eventId_key",
+          "billing",
+          "\"billing\".\"FiscalDocument\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"FiscalDocument_eventId_key\" on \"FiscalDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"FiscalDocument_eventId_key\"",
+        "sql": "ALTER TABLE \"billing\".\"FiscalDocument\" ADD CONSTRAINT \"FiscalDocument_eventId_key\" UNIQUE (\"eventId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"FiscalDocument_eventId_key\" exists on (eventId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "FiscalDocument_eventId_key",
+          "billing",
+          "\"billing\".\"FiscalDocument\"",
+          "u",
+          "[\"eventId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Invoice.Invoice_companyId_id_key",
+    "label": "Add unique constraint on \"Invoice\" (companyId, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "unique",
+        "name": "Invoice_companyId_id_key",
+        "table": "Invoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Invoice_companyId_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Invoice_companyId_id_key",
+          "billing",
+          "\"billing\".\"Invoice\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Invoice_companyId_id_key\" on \"Invoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Invoice_companyId_id_key\"",
+        "sql": "ALTER TABLE \"billing\".\"Invoice\" ADD CONSTRAINT \"Invoice_companyId_id_key\" UNIQUE (\"companyId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Invoice_companyId_id_key\" exists on (companyId, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Invoice_companyId_id_key",
+          "billing",
+          "\"billing\".\"Invoice\"",
+          "u",
+          "[\"companyId\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FiscalDocument.FiscalDocument_companyId_eventId_idx_a75d66d0",
+    "label": "Create index \"FiscalDocument_companyId_eventId_idx_a75d66d0\" on \"FiscalDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "index",
+        "name": "FiscalDocument_companyId_eventId_idx_a75d66d0",
+        "table": "FiscalDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FiscalDocument_companyId_eventId_idx_a75d66d0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"FiscalDocument_companyId_eventId_idx_a75d66d0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FiscalDocument_companyId_eventId_idx_a75d66d0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FiscalDocument_companyId_eventId_idx_a75d66d0\"",
+        "sql": "CREATE INDEX \"FiscalDocument_companyId_eventId_idx_a75d66d0\" ON \"billing\".\"FiscalDocument\" (\"companyId\", \"eventId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FiscalDocument_companyId_eventId_idx_a75d66d0\" exists on \"FiscalDocument\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"billing\".\"FiscalDocument_companyId_eventId_idx_a75d66d0\"",
+          "i",
+          "I",
+          "\"billing\".\"FiscalDocument\"",
+          "btree",
+          "[\"companyId\",\"eventId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FiscalDocument.FiscalDocument_companyId_invoiceId_idx_7a999228",
+    "label": "Create index \"FiscalDocument_companyId_invoiceId_idx_7a999228\" on \"FiscalDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "index",
+        "name": "FiscalDocument_companyId_invoiceId_idx_7a999228",
+        "table": "FiscalDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FiscalDocument_companyId_invoiceId_idx_7a999228\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"FiscalDocument_companyId_invoiceId_idx_7a999228\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FiscalDocument_companyId_invoiceId_idx_7a999228\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FiscalDocument_companyId_invoiceId_idx_7a999228\"",
+        "sql": "CREATE INDEX \"FiscalDocument_companyId_invoiceId_idx_7a999228\" ON \"billing\".\"FiscalDocument\" (\"companyId\", \"invoiceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FiscalDocument_companyId_invoiceId_idx_7a999228\" exists on \"FiscalDocument\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"billing\".\"FiscalDocument_companyId_invoiceId_idx_7a999228\"",
+          "i",
+          "I",
+          "\"billing\".\"FiscalDocument\"",
+          "btree",
+          "[\"companyId\",\"invoiceId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FiscalDocument.FiscalDocument_companyId_originalNumber_idx_f191878d",
+    "label": "Create index \"FiscalDocument_companyId_originalNumber_idx_f191878d\" on \"FiscalDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "index",
+        "name": "FiscalDocument_companyId_originalNumber_idx_f191878d",
+        "table": "FiscalDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FiscalDocument_companyId_originalNumber_idx_f191878d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"FiscalDocument_companyId_originalNumber_idx_f191878d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FiscalDocument_companyId_originalNumber_idx_f191878d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FiscalDocument_companyId_originalNumber_idx_f191878d\"",
+        "sql": "CREATE INDEX \"FiscalDocument_companyId_originalNumber_idx_f191878d\" ON \"billing\".\"FiscalDocument\" (\"companyId\", \"originalNumber\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FiscalDocument_companyId_originalNumber_idx_f191878d\" exists on \"FiscalDocument\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"billing\".\"FiscalDocument_companyId_originalNumber_idx_f191878d\"",
+          "i",
+          "I",
+          "\"billing\".\"FiscalDocument\"",
+          "btree",
+          "[\"companyId\",\"originalNumber\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BillingProfile.BillingProfile_companyId_fkey",
+    "label": "Add foreign key \"BillingProfile_companyId_fkey\" on \"BillingProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "BillingProfile_companyId_fkey",
+        "table": "BillingProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BillingProfile_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BillingProfile_companyId_fkey",
+          "billing",
+          "\"billing\".\"BillingProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"BillingProfile_companyId_fkey\" on \"BillingProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BillingProfile_companyId_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"BillingProfile\"\nADD CONSTRAINT \"BillingProfile_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"organization\".\"Company\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BillingProfile_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "BillingProfile_companyId_fkey",
+          "billing",
+          "\"billing\".\"BillingProfile\"",
+          "f",
+          "[\"companyId\"]",
+          "\"organization\".\"Company\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FiscalDocument.FiscalDocument_companyId_eventId_fkey",
+    "label": "Add foreign key \"FiscalDocument_companyId_eventId_fkey\" on \"FiscalDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "FiscalDocument_companyId_eventId_fkey",
+        "table": "FiscalDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FiscalDocument_companyId_eventId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FiscalDocument_companyId_eventId_fkey",
+          "billing",
+          "\"billing\".\"FiscalDocument\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FiscalDocument_companyId_eventId_fkey\" on \"FiscalDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FiscalDocument_companyId_eventId_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"FiscalDocument\"\nADD CONSTRAINT \"FiscalDocument_companyId_eventId_fkey\"\nFOREIGN KEY (\"companyId\", \"eventId\")\nREFERENCES \"billing\".\"BillingEvent\" (\"companyId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FiscalDocument_companyId_eventId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FiscalDocument_companyId_eventId_fkey",
+          "billing",
+          "\"billing\".\"FiscalDocument\"",
+          "f",
+          "[\"companyId\",\"eventId\"]",
+          "\"billing\".\"BillingEvent\"",
+          "[\"companyId\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FiscalDocument.FiscalDocument_companyId_invoiceId_fkey",
+    "label": "Add foreign key \"FiscalDocument_companyId_invoiceId_fkey\" on \"FiscalDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "FiscalDocument_companyId_invoiceId_fkey",
+        "table": "FiscalDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FiscalDocument_companyId_invoiceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FiscalDocument_companyId_invoiceId_fkey",
+          "billing",
+          "\"billing\".\"FiscalDocument\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FiscalDocument_companyId_invoiceId_fkey\" on \"FiscalDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FiscalDocument_companyId_invoiceId_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"FiscalDocument\"\nADD CONSTRAINT \"FiscalDocument_companyId_invoiceId_fkey\"\nFOREIGN KEY (\"companyId\", \"invoiceId\")\nREFERENCES \"billing\".\"Invoice\" (\"companyId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FiscalDocument_companyId_invoiceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FiscalDocument_companyId_invoiceId_fkey",
+          "billing",
+          "\"billing\".\"FiscalDocument\"",
+          "f",
+          "[\"companyId\",\"invoiceId\"]",
+          "\"billing\".\"Invoice\"",
+          "[\"companyId\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.FiscalDocument.FiscalDocument_companyId_originalNumber_fkey",
+    "label": "Add foreign key \"FiscalDocument_companyId_originalNumber_fkey\" on \"FiscalDocument\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "FiscalDocument_companyId_originalNumber_fkey",
+        "table": "FiscalDocument"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"FiscalDocument_companyId_originalNumber_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "FiscalDocument_companyId_originalNumber_fkey",
+          "billing",
+          "\"billing\".\"FiscalDocument\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"FiscalDocument_companyId_originalNumber_fkey\" on \"FiscalDocument\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"FiscalDocument_companyId_originalNumber_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"FiscalDocument\"\nADD CONSTRAINT \"FiscalDocument_companyId_originalNumber_fkey\"\nFOREIGN KEY (\"companyId\", \"originalNumber\")\nREFERENCES \"billing\".\"FiscalDocument\" (\"companyId\", \"number\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"FiscalDocument_companyId_originalNumber_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "FiscalDocument_companyId_originalNumber_fkey",
+          "billing",
+          "\"billing\".\"FiscalDocument\"",
+          "f",
+          "[\"companyId\",\"originalNumber\"]",
+          "\"billing\".\"FiscalDocument\"",
+          "[\"companyId\",\"number\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

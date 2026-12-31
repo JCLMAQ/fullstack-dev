@@ -1,0 +1,20 @@
+// use prisma-8
+namespace billing {
+  model BillingNotification {
+    id String @id @onCreate(uuid())
+    companyId String
+    membershipId String
+    membership iam.Membership @relation(fields: [companyId, membershipId], references: [companyId, id])
+    source String
+    permission String
+    message String
+    createdAt DateTime @default(now())
+    readAt DateTime?
+    sendAfter DateTime?
+    attempts Int @default(0)
+    sentAt DateTime?
+
+    @@unique([membershipId, source])
+    @@index([sendAfter])
+  }
+}

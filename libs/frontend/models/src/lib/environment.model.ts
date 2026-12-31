@@ -5,7 +5,6 @@ export type Environment = {
   API_FRONTEND_URL: string;
   API_FRONTEND: string;
   API_FRONTEND_PORT: string;
-  API_SECRET: string;
   AUTO_REGISTRATION_ENABLE: string;
   REGISTRATION_VALIDATION: string;
   PWDLESS_LOGIN_ENABLE: string;

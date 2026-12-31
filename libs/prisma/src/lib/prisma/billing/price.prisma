@@ -1,0 +1,17 @@
+// use prisma-8
+namespace billing {
+  model Price {
+    id          String   @id @onCreate(uuid())
+    plan        String
+    name        String
+    features    String
+    cycle       String
+    currency    String   @default("EUR")
+    cents       Int
+    publishedAt DateTime @default(now())
+    publishedBy String?
+
+    @@unique([plan, cycle, publishedAt])
+    @@check(expression: sql`cents > 0 AND currency = 'EUR' AND cycle IN ('MONTH', 'YEAR')`, name: "price_terms")
+  }
+}

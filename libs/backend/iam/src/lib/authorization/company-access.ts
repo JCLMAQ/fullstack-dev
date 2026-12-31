@@ -9,6 +9,7 @@ import {
 import { Reflector } from '@nestjs/core';
 
 interface Requirements {
+  feature?: string;
   roles?: string[];
   permissions?: string[];
 }
@@ -39,6 +40,20 @@ export class CompanyAccessGuard implements CanActivate {
     const { companyId, structureId = null, userId = null } = request.params;
     if (!user || !companyId) return false;
 
+    const business: Record<string, string> = {
+      risk: 'risk',
+      hazard: 'risk',
+      allocation: 'equipment',
+      equipment: 'equipment',
+      worker: 'worker',
+      report: 'report',
+      action: 'action',
+      workflow: 'workflow',
+    };
+    const features = (required.permissions ?? [])
+      .map((code) => business[code.split('.')[0]])
+      .filter(Boolean);
+    if (required.feature) features.push(required.feature);
     const db = this.prisma.db;
     // One PostgreSQL snapshot for membership, active ancestors, grants and permissions.
     // UNION stops recursion even if the structure hierarchy contains a cycle.
@@ -56,9 +71,20 @@ export class CompanyAccessGuard implements CanActivate {
           AND s."validFrom" <= statement_timestamp() AND (s."validUntil" IS NULL OR s."validUntil" > statement_timestamp())
       )
       SELECT DISTINCT m.id AS membership, coalesce(r.code, '') AS role,
-        coalesce(p.code, '') AS permission
+        coalesce(p.code, '') AS permission,
+        coalesce(l.category,'') AS category,
+        CASE WHEN l."membershipId" IS NOT NULL AND price.id IS NOT NULL AND
+          (l.category='PAID' OR (l."expiresAt">statement_timestamp() AND
+           ((l.category='GUEST' AND sub."guestLimit">0) OR (l.category='EXEMPT' AND sub."exemptLimit">0))))
+          THEN price.features ELSE '' END AS features
       FROM iam."Membership" m
       JOIN organization."Company" c ON c.id = m."companyId" AND c.status = 'ACTIVE'
+      LEFT JOIN billing."Subscription" sub ON sub."companyId" = m."companyId"
+        AND sub.starts <= statement_timestamp() AND sub.ends > statement_timestamp()
+        AND (sub.status IN ('ACTIVE','TRIAL') OR (sub.status='PAST_DUE' AND sub."graceUntil">statement_timestamp()))
+      LEFT JOIN billing."Price" price ON price.id=sub."priceId"
+      LEFT JOIN billing."License" l ON l."companyId"=m."companyId" AND l."membershipId"=m.id
+        AND l."revokedAt" IS NULL AND l."assignedAt"<=statement_timestamp()
       LEFT JOIN iam."RoleAssignment" a ON a."membershipId" = m.id AND a."companyId" = m."companyId"
         AND a.active AND a."revokedAt" IS NULL AND a."validFrom" <= statement_timestamp()
         AND (a."validUntil" IS NULL OR a."validUntil" > statement_timestamp())
@@ -78,17 +104,40 @@ export class CompanyAccessGuard implements CanActivate {
         AND (NULLIF(${structureId ?? ''}, '')::text IS NULL OR EXISTS (SELECT 1 FROM ancestors))
     `
         .returnsRow({
+          category: 'pg/text@1',
+          features: 'pg/text@1',
           membership: 'pg/text@1',
           role: 'pg/text@1',
           permission: 'pg/text@1',
         })
         .build(),
     );
-    if (!rows.length) return false;
+    if (
+      !rows.length ||
+      features.some((code) => !rows[0].features.split(',').includes(code))
+    )
+      return false;
 
-    const roles = [...new Set(rows.map((row) => row.role).filter(Boolean))];
+    const restricted = ['GUEST', 'EXEMPT'].includes(rows[0].category);
+    const safeRead = new Set(['risk.read', 'hazard.read', 'equipment.read']);
+    if (
+      restricted &&
+      (required.roles?.length ||
+        (required.feature && !required.permissions?.length))
+    )
+      return false;
+    const roles = restricted
+      ? []
+      : [...new Set(rows.map((row) => row.role).filter(Boolean))];
     const permissions = [
-      ...new Set(rows.map((row) => row.permission).filter(Boolean)),
+      ...new Set(
+        rows
+          .map((row) => row.permission)
+          .filter(
+            (code) =>
+              code && (!restricted || (rows[0].features && safeRead.has(code))),
+          ),
+      ),
     ];
     if (
       required.roles?.length &&

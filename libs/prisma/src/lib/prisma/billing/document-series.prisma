@@ -1,0 +1,7 @@
+// use prisma-8
+namespace billing {
+  model DocumentSeries {
+    id String @id
+    counter Int
+  }
+}

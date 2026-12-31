@@ -1,0 +1,570 @@
+<main>
+  <nav>
+    <a routerLink="/">Accueil</a> / <a routerLink="/billing">Facturation</a> /
+    <a routerLink="/notifications">Notifications</a>
+  </nav>
+  <h1>{{ view()?.name || 'Abonnements et licences' }}</h1>
+  <p role="status">{{ busy() ? 'Chargement…' : message() }}</p>
+  @if (!section() && !view() && !busy() && !message()) {
+    <h2>Tarifs par utilisateur · HTVA</h2>
+    <div class="grid">
+      @for (p of catalog().prices; track p.id) {
+        @if (p.cycle === 'MONTH') {
+          <article>
+            <h3>{{ p.name }}</h3>
+            <strong>{{ money(p.cents) }} par mois</strong>
+            @for (year of catalog().prices; track year.id) {
+              @if (year.name === p.name && year.cycle === 'YEAR') {
+                <p>
+                  {{ money(year.cents) }} par an en un paiement, soit
+                  {{ money(year.cents / 12) }} par mois.
+                </p>
+              }
+            }
+          </article>
+        }
+      }
+    </div>
+    @if (scopes().length) {
+      <h2>Mes structures</h2>
+      @for (s of scopes(); track s.id) {
+        <a
+          class="row"
+          [routerLink]="[
+            '/company',
+            s.companyId,
+            'structures',
+            s.id,
+            'billing',
+          ]"
+          >{{ s.legalName }} · {{ s.name }} →</a
+        >
+      }
+    }
+    <h2>Mes entreprises</h2>
+    @for (c of companies(); track c.id) {
+      <a class="row" [routerLink]="['/company', c.id, 'billing', 'overview']"
+        >{{ c.legalName }} →</a
+      >
+    } @empty {
+      <p>Aucune entreprise avec des droits de facturation.</p>
+    }
+  }
+  @if (!view()) {
+    @if (catalog().permissions.length) {
+      <h2>Administration de la plateforme</h2>
+      <nav>
+        @if (catalog().permissions.includes('billing.catalog.read')) {
+          <a routerLink="/platform/billing/plans">Tarifs</a>
+        }
+        @if (catalog().permissions.includes('billing.subscription.manage')) {
+          <a routerLink="/platform/billing/subscriptions">Contrats</a>
+        }
+        @if (catalog().permissions.includes('billing.invoice.read')) {
+          <a routerLink="/platform/billing/invoices">Factures</a>
+        }
+      </nav>
+    }
+    @if (section() === 'plans') {
+      @for (p of prices(); track p.id) {
+        <div class="row">
+          <strong
+            >{{ p.name }} · {{ money(p.cents) }} / {{ period(p.cycle) }}</strong
+          >
+          <span>Publié le {{ p.publishedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+          @if (
+            catalog().permissions.includes('billing.catalog.publish') &&
+            isCurrent(p.id)
+          ) {
+            <label
+              >Nouveau tarif HTVA (€) <input #amount inputmode="decimal"
+            /></label>
+            <button [disabled]="busy()" (click)="publish(p.id, amount.value)">
+              Publier
+            </button>
+          }
+        </div>
+      }
+    }
+    @if (section() === 'subscriptions') {
+      @for (s of subscriptions(); track s.companyId) {
+        <div class="row">
+          {{ s.legalName }} · {{ s.name }} · {{ labels[s.status] }} ·
+          {{ s.used }} / {{ s.seats }} places · échéance
+          {{ s.ends | date: 'dd/MM/yyyy' }}
+          <details>
+            <summary>Conditions des accès gratuits</summary>
+            <label
+              >Invités maximum
+              <input type="number" min="0" #guests [value]="s.guestLimit"
+            /></label>
+            <label
+              >Exemptions maximum
+              <input type="number" min="0" #exempt [value]="s.exemptLimit"
+            /></label>
+            <label
+              >Durée maximale en jours
+              <input type="number" min="0" #days [value]="s.maxFreeDays"
+            /></label>
+            <label
+              >Référence de l’accord <input #agreement required maxlength="500"
+            /></label>
+            <button
+              [disabled]="busy()"
+              (click)="
+                command(s.companyId + '/policy', {
+                  guestLimit: guests.valueAsNumber,
+                  exemptLimit: exempt.valueAsNumber,
+                  maxFreeDays: days.valueAsNumber,
+                  reason: agreement.value,
+                })
+              "
+            >
+              Enregistrer les conditions
+            </button>
+          </details>
+        </div>
+      }
+    }
+  }
+  @if (view(); as v) {
+    @if (
+      v.permissions.includes('subscription.read') ||
+      v.permissions.includes('license.read')
+    ) {
+      <section>
+        @if (v.subscription; as s) {
+          <h2>{{ v.contract?.name }} · {{ labels[s.status] }}</h2>
+          @if (v.contract; as p) {
+            <p>
+              {{ money(p.cents) }} HTVA par place / {{ period(p.cycle) }} ·
+              échéance
+              {{ s.ends | date: 'dd/MM/yyyy HH:mm' }}
+            </p>
+          }
+          @if (v.next; as next) {
+            <p>
+              Renouvellement prévu · {{ next.name }}, {{ s.nextSeats }} places à
+              {{ money(next.cents) }} / {{ period(next.cycle) }}.
+            </p>
+            @if (v.permissions.includes('subscription.change')) {
+              <button [disabled]="busy()" (click)="cancelRenewal()">
+                Annuler le renouvellement
+              </button>
+            }
+          }
+          @if (s.nextSeats !== null && s.nextSeats < v.used) {
+            <strong
+              >Retirez les licences excédentaires avant l’échéance pour
+              permettre le renouvellement.</strong
+            >
+          }
+        } @else if (v.permissions.includes('subscription.read')) {
+          <h2>Aucun contrat</h2>
+        }
+        <p>
+          {{ v.used }} places attribuées · {{ v.available }} disponibles sur
+          {{ v.local?.limit ?? v.used + v.available }}
+        </p>
+      </section>
+    }
+    @if (v.prices.length) {
+      <h2>Comparer les offres</h2>
+      <fieldset [disabled]="busy()">
+        <label
+          >Places
+          <input
+            type="number"
+            min="1"
+            [value]="seats()"
+            (input)="
+              seats.set($any($event.target).valueAsNumber); preview.set(null)
+            "
+        /></label>
+        <label
+          >Facturation
+          <select
+            [value]="cycle()"
+            (change)="cycle.set($any($event.target).value); preview.set(null)"
+          >
+            <option value="MONTH">Mensuelle</option>
+            <option value="YEAR">Annuelle</option>
+          </select></label
+        >
+        <div class="grid">
+          @for (p of v.prices; track p.id) {
+            @if (p.cycle === cycle()) {
+              <article>
+                <h3>{{ p.name }}</h3>
+                <strong>{{ money(p.cents) }} / {{ period(p.cycle) }}</strong>
+                par place HTVA
+                @if (p.cycle === 'YEAR') {
+                  <p>
+                    Soit {{ money(p.cents / 12) }} par mois, payé en une fois.
+                  </p>
+                }
+                <p>Risques, travailleurs, EPI et rapports standard</p>
+                @if (p.features.split(',').includes('report.advanced')) {
+                  <p>
+                    Plans d’action, analyses avancées, rôles personnalisés et
+                    validations
+                  </p>
+                }
+                @if (p.features.split(',').includes('api')) {
+                  <p>Rapports consolidés et connecteurs API</p>
+                }
+                <button (click)="simulate(p.id)">Simuler</button>
+                @if (!v.subscription) {
+                  <button (click)="simulate(p.id, true)">
+                    Simuler un essai
+                  </button>
+                }
+              </article>
+            }
+          }
+        </div>
+        @if (v.contract; as current) {
+          <button (click)="simulate(current.id)">
+            Simuler au tarif contractuel · {{ money(current.cents) }} /
+            {{ period(current.cycle) }}
+          </button>
+        }
+        @if (preview(); as q) {
+          <section aria-live="polite">
+            <h3>
+              {{ labels[q.action] }} · {{ q.plan }} · {{ q.seats }} places
+            </h3>
+            <p>
+              Du {{ q.starts | date: 'dd/MM/yyyy HH:mm' }} au
+              {{
+                q.ends
+                  | date
+                    : 'dd/MM/yyyy
+        HH:mm'
+              }}
+              · {{ money(q.unitCents) }} par place / {{ period(q.cycle) }}
+            </p>
+            @if (q.action === 'INCREASE') {
+              <p>
+                {{ q.quantity }} places supplémentaires · prorata de
+                {{ q.numerator }} jours sur {{ q.denominator }}
+              </p>
+            }
+            <strong
+              >{{ money(q.totalCents) }} HTVA
+              {{
+                q.action === 'SCHEDULE'
+                  ? 'à
+        l’échéance'
+                  : 'pour cette période'
+              }}</strong
+            >
+            @if (q.tax; as tax) {
+              <p>
+                TVA ({{ tax.rateBps / 100 }} %) · {{ money(tax.taxCents) }} —
+                <strong>{{ money(tax.grossCents) }} TVAC</strong>
+              </p>
+            } @else {
+              <p>TVA à déterminer après validation du profil de facturation.</p>
+            }
+            <p>
+              Simulation valable jusqu’à {{ q.expires | date: 'HH:mm:ss' }}.
+              Aucun renouvellement automatique sans accord.
+            </p>
+            @if (
+              v.permissions.includes(
+                v.subscription &&
+                  v.subscription.status !== 'TRIAL' &&
+                  v.subscription.status !== 'EXPIRED'
+                  ? 'subscription.change'
+                  : 'subscription.accept'
+              )
+            ) {
+              <button (click)="save('accept')">
+                Confirmer · {{ money(q.tax?.grossCents ?? q.totalCents) }}
+                {{ q.tax ? 'TVAC' : 'HTVA' }}
+              </button>
+            }
+            <button (click)="preview.set(null)">Annuler</button>
+          </section>
+        }
+      </fieldset>
+    }
+    @if (v.permissions.includes('license.read')) {
+      @if (v.policy; as policy) {
+        <section>
+          <h2>Licences en lecture seule</h2>
+          <p>
+            Invités · {{ policy.guests }} / {{ policy.guestLimit }} — Exemptions
+            · {{ policy.exempt }} / {{ policy.exemptLimit }}
+          </p>
+          @if (
+            policy.maxFreeDays && (policy.guestLimit || policy.exemptLimit)
+          ) {
+            <p>
+              Durée maximale de {{ policy.maxFreeDays }} jours, sans dépasser
+              l’échéance du contrat. Les écritures, l’administration et les
+              exports restent bloqués.
+            </p>
+          } @else {
+            <p>Les accès gratuits sont désactivés pour ce contrat.</p>
+          }
+        </section>
+      }
+      @if (v.central; as central) {
+        <h2>Répartition des places</h2>
+        <p>
+          {{ central.available }} places disponibles au niveau central ·
+          {{ central.delegated }} réservées aux structures.
+        </p>
+      }
+      @if (v.local; as local) {
+        <p>{{ local.delegated }} places réservées aux sous-structures.</p>
+        @if (v.permissions.includes('license.request')) {
+          <label
+            >Places supplémentaires
+            <input type="number" min="1" value="1" #additional
+          /></label>
+          <button
+            [disabled]="busy()"
+            (click)="command('request', { seats: additional.valueAsNumber })"
+          >
+            Envoyer une demande
+          </button>
+        }
+      }
+      @for (s of v.structures; track s.id) {
+        <div class="row">
+          <strong>{{ s.name }}{{ s.active ? '' : ' (inactive)' }}</strong>
+          <span
+            >{{ s.assigned }} attribuées · {{ s.delegated }} déléguées ·
+            {{ s.available }} disponibles sur {{ s.limit }}</span
+          >
+          @if (v.permissions.includes('license.allocate')) {
+            <label
+              >Quota <input #limit type="number" min="0" [value]="s.limit"
+            /></label>
+            <button
+              [disabled]="busy()"
+              (click)="
+                command('quota', { targetId: s.id, seats: limit.valueAsNumber })
+              "
+            >
+              Répartir
+            </button>
+          }
+          @if (!v.local && s.active) {
+            <a
+              [routerLink]="[
+                '/company',
+                v.companyId,
+                'structures',
+                s.id,
+                'billing',
+              ]"
+              >Gérer les licences</a
+            >
+          }
+        </div>
+      }
+      @if (
+        !v.local &&
+        v.permissions.includes('license.delegate') &&
+        v.permissions.includes('role.assign')
+      ) {
+        <details>
+          <summary>Délégations de gestion</summary>
+          <p>
+            Le gestionnaire peut consulter, attribuer, retirer et demander des
+            places. Il ne peut pas engager l’entreprise.
+          </p>
+          <label
+            >Membre
+            <select #manager>
+              @for (m of v.members; track m.id) {
+                @if (m.status === 'ACTIVE' && m.id !== v.membershipId) {
+                  <option [value]="m.id">{{ m.email }}</option>
+                }
+              }
+            </select></label
+          >
+          <label
+            >Structure
+            <select #site>
+              @for (s of v.structures; track s.id) {
+                @if (s.active) {
+                  <option [value]="s.id">{{ s.name }}</option>
+                }
+              }
+            </select></label
+          >
+          <label
+            ><input #subtree type="checkbox" />Inclure les
+            sous-structures</label
+          >
+          <label
+            ><input #distribute type="checkbox" />Répartir le quota entre les
+            structures enfants</label
+          >
+          <button
+            [disabled]="busy() || !manager.value || !site.value"
+            (click)="
+              command('delegate', {
+                membershipId: manager.value,
+                targetId: site.value,
+                subtree: subtree.checked,
+                distribute: distribute.checked,
+              })
+            "
+          >
+            Déléguer
+          </button>
+          @for (d of v.delegations; track d.id) {
+            <div class="row">
+              {{ memberName(d.membershipId) }} · {{ siteName(d.structureId) }} ·
+              {{
+                d.scope === 'SUBTREE'
+                  ? 'Avec sous-structures'
+                  : 'Structure seule'
+              }}
+              <button
+                [disabled]="busy()"
+                (click)="command('undelegate', { assignmentId: d.id })"
+              >
+                Révoquer la délégation
+              </button>
+            </div>
+          }
+        </details>
+      }
+      <h2>Licences nominatives</h2>
+      @for (m of v.members; track m.id) {
+        <div class="row">
+          <span>{{ m.email }} · {{ m.status }}</span>
+          @if (m.license; as l) {
+            @if (l.category === 'OTHER') {
+              <span>Licence gérée dans un autre périmètre</span>
+            } @else {
+              <span
+                >{{ labels[l.category] }} depuis le
+                {{ l.assignedAt | date: 'dd/MM/yyyy' }}
+                @if (l.structureId) {
+                  · {{ siteName(l.structureId) }}
+                }
+                @if (l.expiresAt) {
+                  · {{ l.expired ? 'Expirée le' : 'Fin le' }}
+                  {{ l.expiresAt | date: 'dd/MM/yyyy HH:mm' }} · {{ l.reason }}
+                }
+              </span>
+              @if (
+                v.permissions.includes('license.revoke') &&
+                (l.category === 'PAID' ||
+                  v.permissions.includes('license.exempt'))
+              ) {
+                <button [disabled]="busy()" (click)="license(m.id, true)">
+                  Retirer
+                </button>
+                @if (
+                  l.category !== 'PAID' &&
+                  !l.expired &&
+                  v.permissions.includes('license.assign')
+                ) {
+                  <button
+                    [disabled]="busy() || !v.central?.available"
+                    (click)="command('convert', { membershipId: m.id })"
+                  >
+                    Convertir en licence payante
+                  </button>
+                }
+              }
+            }
+          } @else if (
+            v.permissions.includes('license.assign') && m.status === 'ACTIVE'
+          ) {
+            <button
+              [disabled]="busy() || !(v.central?.available ?? v.available)"
+              (click)="license(m.id, false)"
+            >
+              Attribuer une place
+            </button>
+            @if (v.policy; as p) {
+              @if (
+                v.permissions.includes('license.exempt') &&
+                m.id !== v.membershipId &&
+                (p.guests < p.guestLimit || p.exempt < p.exemptLimit)
+              ) {
+                <details>
+                  <summary>Accès gratuit</summary>
+                  <label
+                    >Catégorie
+                    <select #category>
+                      @if (p.guests < p.guestLimit) {
+                        <option value="GUEST">Invité</option>
+                      }
+                      @if (p.exempt < p.exemptLimit) {
+                        <option value="EXEMPT">Exemption</option>
+                      }
+                    </select></label
+                  >
+                  <label
+                    >Jours
+                    <input
+                      type="number"
+                      #days
+                      min="1"
+                      [max]="p.maxFreeDays"
+                      value="1"
+                  /></label>
+                  <label
+                    >Justification <input required #reason maxlength="500"
+                  /></label>
+                  <button
+                    [disabled]="busy()"
+                    (click)="
+                      command('assign', {
+                        membershipId: m.id,
+                        category: category.value,
+                        reason: reason.value,
+                        days: days.valueAsNumber,
+                      })
+                    "
+                  >
+                    Accorder la lecture seule
+                  </button>
+                </details>
+              }
+            }
+          }
+        </div>
+      }
+    }
+  }
+  @if (
+    section() === 'invoices' || view()?.permissions?.includes('invoice.read')
+  ) {
+    @if (ledger(); as fiscal) {
+      <app-billing-documents
+        [ledger]="fiscal"
+        [platform]="section() === 'invoices'"
+        [rights]="view()?.permissions ?? catalog().permissions"
+        [busy]="busy()"
+        (submitAction)="command($event.path, $event.data)"
+        (refresh)="reloadPayments()"
+        (download)="downloadXml($event)"
+      />
+    }
+  }
+  @if (view()?.history?.length) {
+    <h2>Historique</h2>
+    @for (e of view()?.history; track e.id) {
+      <div class="row">
+        {{ e.createdAt | date: 'dd/MM/yyyy HH:mm' }} · {{ labels[e.action] }}
+        @if (e.request) {
+          · {{ siteName(e.request.structureId) }} · {{ e.request.seats }} places
+        }
+        ·
+        {{ e.actorId }}
+      </div>
+    }
+  }
+</main>

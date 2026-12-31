@@ -19,7 +19,6 @@ export class ChangePwdService {
     const apiPrefix = this.environment.API_BACKEND_PREFIX?.replace(/^\//, '').replace(/\/$/, '');
         // const pathUrl = `${apiPrefix}/authentication/change-password`;
 
-        console.log('🔐 Attempting password change:', { oldPassword, newPassword, verifyPassword });
   // Todo  refactor with httpResource
         const changePassword$ = this.httpClient.post<ILoginResponse>(`${this.pathUrl}`, {
           oldPassword,

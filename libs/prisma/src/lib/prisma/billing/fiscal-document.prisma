@@ -1,0 +1,25 @@
+// use prisma-8
+namespace billing {
+  model FiscalDocument {
+    number String @id
+    companyId String
+    invoiceId String
+    invoice billing.Invoice @relation(fields: [companyId, invoiceId], references: [companyId, id])
+    eventId String @unique
+    event billing.BillingEvent @relation(fields: [companyId, eventId], references: [companyId, id])
+    originalNumber String?
+    original billing.FiscalDocument? @relation(fields: [companyId, originalNumber], references: [companyId, number])
+    reason String?
+    issuedAt DateTime
+    dueAt DateTime?
+    snapshot String
+    netCents Int
+    taxCents Int
+    grossCents Int
+    currency String @default("EUR")
+
+    @@unique([companyId, number])
+    @@check(expression: sql`"netCents" >= 0 AND "taxCents" >= 0 AND "grossCents" = "netCents" + "taxCents"`, name: "document_totals")
+    @@check(expression: sql`("originalNumber" IS NULL AND reason IS NULL AND "dueAt" IS NOT NULL) OR ("originalNumber" IS NOT NULL AND reason IS NOT NULL AND "dueAt" IS NULL)`, name: "document_kind")
+  }
+}

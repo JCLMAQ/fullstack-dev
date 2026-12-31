@@ -1,6 +1,11 @@
 import { Route } from '@angular/router';
 
+const billing = () => import('./billing').then(m => m.Billing);
 export const appRoutes: Route[] = [
+  { path: 'company/:companyId/structures/:structureId/billing', title: 'Licences locales', loadComponent: billing },
+  { path: 'billing', title: 'Facturation', loadComponent: billing },
+  { path: 'company/:companyId/billing/overview', title: 'Abonnement et licences', loadComponent: billing },
+  { path: 'platform/billing/:section', title: 'Gestion commerciale', loadComponent: billing },
   {
     path: 'prisma-studio',
     title: 'Prisma Studio',

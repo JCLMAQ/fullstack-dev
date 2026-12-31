@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
+  "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
   "roots": {
     "AccessLog": {
       "model": "AccessLog",
@@ -36,6 +36,22 @@
       "model": "AuditLog",
       "namespace": "audit"
     },
+    "BillingEvent": {
+      "model": "BillingEvent",
+      "namespace": "billing"
+    },
+    "BillingIssuer": {
+      "model": "BillingIssuer",
+      "namespace": "billing"
+    },
+    "BillingNotification": {
+      "model": "BillingNotification",
+      "namespace": "billing"
+    },
+    "BillingProfile": {
+      "model": "BillingProfile",
+      "namespace": "billing"
+    },
     "Category": {
       "model": "Category",
       "namespace": "public"
@@ -60,6 +76,10 @@
       "model": "Country",
       "namespace": "reference"
     },
+    "DocumentSeries": {
+      "model": "DocumentSeries",
+      "namespace": "billing"
+    },
     "Equipment": {
       "model": "Equipment",
       "namespace": "equipment"
@@ -67,6 +87,10 @@
     "File": {
       "model": "File",
       "namespace": "public"
+    },
+    "FiscalDocument": {
+      "model": "FiscalDocument",
+      "namespace": "billing"
     },
     "Group": {
       "model": "Group",
@@ -84,6 +108,10 @@
       "model": "Image",
       "namespace": "public"
     },
+    "Invoice": {
+      "model": "Invoice",
+      "namespace": "billing"
+    },
     "Job": {
       "model": "Job",
       "namespace": "hr"
@@ -91,6 +119,10 @@
     "Language": {
       "model": "Language",
       "namespace": "public"
+    },
+    "License": {
+      "model": "License",
+      "namespace": "billing"
     },
     "Location": {
       "model": "Location",
@@ -128,6 +160,10 @@
       "model": "PPE",
       "namespace": "equipment"
     },
+    "PaymentAttempt": {
+      "model": "PaymentAttempt",
+      "namespace": "billing"
+    },
     "Permission": {
       "model": "Permission",
       "namespace": "iam"
@@ -151,6 +187,10 @@
     "Post": {
       "model": "Post",
       "namespace": "public"
+    },
+    "Price": {
+      "model": "Price",
+      "namespace": "billing"
     },
     "Profile": {
       "model": "Profile",
@@ -184,6 +224,10 @@
       "model": "Scope",
       "namespace": "public"
     },
+    "SeatQuota": {
+      "model": "SeatQuota",
+      "namespace": "billing"
+    },
     "Site": {
       "model": "Site",
       "namespace": "location"
@@ -199,6 +243,10 @@
     "StructureType": {
       "model": "StructureType",
       "namespace": "organization"
+    },
+    "Subscription": {
+      "model": "Subscription",
+      "namespace": "billing"
     },
     "SupportPolicy": {
       "model": "SupportPolicy",
@@ -645,6 +693,1510 @@
               },
               "namespaceId": "audit",
               "table": "AuditLog"
+            }
+          }
+        }
+      },
+      "billing": {
+        "models": {
+          "BillingEvent": {
+            "fields": {
+              "action": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "actorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "detail": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "requestId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "organization"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "action": {
+                  "column": "action"
+                },
+                "actorId": {
+                  "column": "actorId"
+                },
+                "companyId": {
+                  "column": "companyId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "detail": {
+                  "column": "detail"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "requestId": {
+                  "column": "requestId"
+                }
+              },
+              "namespaceId": "billing",
+              "table": "BillingEvent"
+            }
+          },
+          "BillingIssuer": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "paymentDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "revision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "seller": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "updatedBy": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "paymentDays": {
+                  "column": "paymentDays"
+                },
+                "revision": {
+                  "column": "revision"
+                },
+                "seller": {
+                  "column": "seller"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "updatedBy": {
+                  "column": "updatedBy"
+                }
+              },
+              "namespaceId": "billing",
+              "table": "BillingIssuer"
+            }
+          },
+          "BillingNotification": {
+            "fields": {
+              "attempts": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "membershipId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "message": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "permission": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "readAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "sendAfter": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "sentAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "membership": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId",
+                    "membershipId"
+                  ],
+                  "targetFields": [
+                    "companyId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Membership",
+                  "namespace": "iam"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "attempts": {
+                  "column": "attempts"
+                },
+                "companyId": {
+                  "column": "companyId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "membershipId": {
+                  "column": "membershipId"
+                },
+                "message": {
+                  "column": "message"
+                },
+                "permission": {
+                  "column": "permission"
+                },
+                "readAt": {
+                  "column": "readAt"
+                },
+                "sendAfter": {
+                  "column": "sendAfter"
+                },
+                "sentAt": {
+                  "column": "sentAt"
+                },
+                "source": {
+                  "column": "source"
+                }
+              },
+              "namespaceId": "billing",
+              "table": "BillingNotification"
+            }
+          },
+          "BillingProfile": {
+            "fields": {
+              "approvedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "approvedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "basis": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "buyer": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rateBps": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "revision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "taxMode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "organization"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "approvedAt": {
+                  "column": "approvedAt"
+                },
+                "approvedBy": {
+                  "column": "approvedBy"
+                },
+                "basis": {
+                  "column": "basis"
+                },
+                "buyer": {
+                  "column": "buyer"
+                },
+                "companyId": {
+                  "column": "companyId"
+                },
+                "rateBps": {
+                  "column": "rateBps"
+                },
+                "revision": {
+                  "column": "revision"
+                },
+                "taxMode": {
+                  "column": "taxMode"
+                }
+              },
+              "namespaceId": "billing",
+              "table": "BillingProfile"
+            }
+          },
+          "DocumentSeries": {
+            "fields": {
+              "counter": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "counter": {
+                  "column": "counter"
+                },
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "billing",
+              "table": "DocumentSeries"
+            }
+          },
+          "FiscalDocument": {
+            "fields": {
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "dueAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "eventId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "grossCents": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "invoiceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "issuedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "netCents": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "number": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "originalNumber": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "snapshot": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "taxCents": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "event": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId",
+                    "eventId"
+                  ],
+                  "targetFields": [
+                    "companyId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "BillingEvent",
+                  "namespace": "billing"
+                }
+              },
+              "invoice": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId",
+                    "invoiceId"
+                  ],
+                  "targetFields": [
+                    "companyId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Invoice",
+                  "namespace": "billing"
+                }
+              },
+              "original": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "companyId",
+                    "originalNumber"
+                  ],
+                  "targetFields": [
+                    "companyId",
+                    "number"
+                  ]
+                },
+                "to": {
+                  "model": "FiscalDocument",
+                  "namespace": "billing"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "companyId": {
+                  "column": "companyId"
+                },
+                "currency": {
+                  "column": "currency"
+                },
+                "dueAt": {
+                  "column": "dueAt"
+                },
+                "eventId": {
+                  "column": "eventId"
+                },
+                "grossCents": {
+                  "column": "grossCents"
+                },
+                "invoiceId": {
+                  "column": "invoiceId"
+                },
+                "issuedAt": {
+                  "column": "issuedAt"
+                },
+                "netCents": {
+                  "column": "netCents"
+                },
+                "number": {
+                  "column": "number"
+                },
+                "originalNumber": {
+                  "column": "originalNumber"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "snapshot": {
+                  "column": "snapshot"
+                },
+                "taxCents": {
+                  "column": "taxCents"
+                }
+              },
+              "namespaceId": "billing",
+              "table": "FiscalDocument"
+            }
+          },
+          "Invoice": {
+            "fields": {
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "eventId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "issuedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "line": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "totalCents": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "event": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId",
+                    "eventId"
+                  ],
+                  "targetFields": [
+                    "companyId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "BillingEvent",
+                  "namespace": "billing"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "companyId": {
+                  "column": "companyId"
+                },
+                "currency": {
+                  "column": "currency"
+                },
+                "eventId": {
+                  "column": "eventId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "issuedAt": {
+                  "column": "issuedAt"
+                },
+                "line": {
+                  "column": "line"
+                },
+                "totalCents": {
+                  "column": "totalCents"
+                }
+              },
+              "namespaceId": "billing",
+              "table": "Invoice"
+            }
+          },
+          "License": {
+            "fields": {
+              "assignedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "category": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiresAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "membershipId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "revokedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "structureId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "membership": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId",
+                    "membershipId"
+                  ],
+                  "targetFields": [
+                    "companyId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Membership",
+                  "namespace": "iam"
+                }
+              },
+              "structure": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "companyId",
+                    "structureId"
+                  ],
+                  "targetFields": [
+                    "companyId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Structure",
+                  "namespace": "organization"
+                }
+              },
+              "subscription": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "Subscription",
+                  "namespace": "billing"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "assignedAt": {
+                  "column": "assignedAt"
+                },
+                "category": {
+                  "column": "category"
+                },
+                "companyId": {
+                  "column": "companyId"
+                },
+                "expiresAt": {
+                  "column": "expiresAt"
+                },
+                "membershipId": {
+                  "column": "membershipId"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "revokedAt": {
+                  "column": "revokedAt"
+                },
+                "structureId": {
+                  "column": "structureId"
+                }
+              },
+              "namespaceId": "billing",
+              "table": "License"
+            }
+          },
+          "PaymentAttempt": {
+            "fields": {
+              "amountCents": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "eventId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "intentId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "invoiceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "provider": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "event": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId",
+                    "eventId"
+                  ],
+                  "targetFields": [
+                    "companyId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "BillingEvent",
+                  "namespace": "billing"
+                }
+              },
+              "invoice": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId",
+                    "invoiceId"
+                  ],
+                  "targetFields": [
+                    "companyId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Invoice",
+                  "namespace": "billing"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amountCents": {
+                  "column": "amountCents"
+                },
+                "companyId": {
+                  "column": "companyId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "eventId": {
+                  "column": "eventId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "intentId": {
+                  "column": "intentId"
+                },
+                "invoiceId": {
+                  "column": "invoiceId"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "provider": {
+                  "column": "provider"
+                },
+                "providerId": {
+                  "column": "providerId"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "billing",
+              "table": "PaymentAttempt"
+            }
+          },
+          "Price": {
+            "fields": {
+              "cents": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cycle": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "features": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "plan": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "publishedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "publishedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "cents": {
+                  "column": "cents"
+                },
+                "currency": {
+                  "column": "currency"
+                },
+                "cycle": {
+                  "column": "cycle"
+                },
+                "features": {
+                  "column": "features"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "plan": {
+                  "column": "plan"
+                },
+                "publishedAt": {
+                  "column": "publishedAt"
+                },
+                "publishedBy": {
+                  "column": "publishedBy"
+                }
+              },
+              "namespaceId": "billing",
+              "table": "Price"
+            }
+          },
+          "SeatQuota": {
+            "fields": {
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "seats": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "structureId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "structure": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId",
+                    "structureId"
+                  ],
+                  "targetFields": [
+                    "companyId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Structure",
+                  "namespace": "organization"
+                }
+              },
+              "subscription": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "Subscription",
+                  "namespace": "billing"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "companyId": {
+                  "column": "companyId"
+                },
+                "seats": {
+                  "column": "seats"
+                },
+                "structureId": {
+                  "column": "structureId"
+                }
+              },
+              "namespaceId": "billing",
+              "table": "SeatQuota"
+            }
+          },
+          "Subscription": {
+            "fields": {
+              "collectionHold": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ends": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "exemptLimit": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "graceDays": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "graceUntil": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "guestLimit": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxFreeDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nextPriceId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nextSeats": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "priceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "revision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "seats": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "starts": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "organization"
+                }
+              },
+              "nextPrice": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "nextPriceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Price",
+                  "namespace": "billing"
+                }
+              },
+              "price": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "priceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Price",
+                  "namespace": "billing"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "collectionHold": {
+                  "column": "collectionHold"
+                },
+                "companyId": {
+                  "column": "companyId"
+                },
+                "ends": {
+                  "column": "ends"
+                },
+                "exemptLimit": {
+                  "column": "exemptLimit"
+                },
+                "graceDays": {
+                  "column": "graceDays"
+                },
+                "graceUntil": {
+                  "column": "graceUntil"
+                },
+                "guestLimit": {
+                  "column": "guestLimit"
+                },
+                "maxFreeDays": {
+                  "column": "maxFreeDays"
+                },
+                "nextPriceId": {
+                  "column": "nextPriceId"
+                },
+                "nextSeats": {
+                  "column": "nextSeats"
+                },
+                "priceId": {
+                  "column": "priceId"
+                },
+                "revision": {
+                  "column": "revision"
+                },
+                "seats": {
+                  "column": "seats"
+                },
+                "starts": {
+                  "column": "starts"
+                },
+                "status": {
+                  "column": "status"
+                }
+              },
+              "namespaceId": "billing",
+              "table": "Subscription"
             }
           }
         }
@@ -13329,6 +14881,1458 @@
         "id": "audit",
         "kind": "postgres-schema"
       },
+      "billing": {
+        "entries": {
+          "table": {
+            "BillingEvent": {
+              "columns": {
+                "action": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "actorId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "detail": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "requestId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "BillingEvent_companyId_idx_33acc5ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "BillingEvent"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "organization",
+                    "tableName": "Company"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "companyId"
+                  ],
+                  "name": "BillingEvent_companyId_idx_33acc5ed",
+                  "prefix": "BillingEvent_companyId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "companyId",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "requestId"
+                  ]
+                }
+              ]
+            },
+            "BillingIssuer": {
+              "checks": [
+                {
+                  "expression": "\"paymentDays\" BETWEEN 0 AND 365",
+                  "name": "payment_days_7ca2f3d0",
+                  "prefix": "payment_days"
+                }
+              ],
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "paymentDays": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "revision": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "seller": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "updatedBy": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "BillingNotification": {
+              "columns": {
+                "attempts": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "membershipId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "message": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "permission": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "readAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "sendAfter": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "sentAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "source": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "BillingNotification_companyId_membershipId_idx_10eaf74e"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId",
+                      "membershipId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "BillingNotification"
+                  },
+                  "target": {
+                    "columns": [
+                      "companyId",
+                      "id"
+                    ],
+                    "namespaceId": "iam",
+                    "tableName": "Membership"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "companyId",
+                    "membershipId"
+                  ],
+                  "name": "BillingNotification_companyId_membershipId_idx_10eaf74e",
+                  "prefix": "BillingNotification_companyId_membershipId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sendAfter"
+                  ],
+                  "name": "BillingNotification_sendAfter_idx_969e35d6",
+                  "prefix": "BillingNotification_sendAfter_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "membershipId",
+                    "source"
+                  ]
+                }
+              ]
+            },
+            "BillingProfile": {
+              "checks": [
+                {
+                  "expression": "\"rateBps\" BETWEEN 0 AND 10000",
+                  "name": "vat_rate_bf5b17e6",
+                  "prefix": "vat_rate"
+                }
+              ],
+              "columns": {
+                "approvedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "approvedBy": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "basis": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "buyer": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "rateBps": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "revision": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "taxMode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "BillingProfile"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "organization",
+                    "tableName": "Company"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "companyId"
+                ]
+              },
+              "uniques": []
+            },
+            "DocumentSeries": {
+              "columns": {
+                "counter": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "FiscalDocument": {
+              "checks": [
+                {
+                  "expression": "(\"originalNumber\" IS NULL AND reason IS NULL AND \"dueAt\" IS NOT NULL) OR (\"originalNumber\" IS NOT NULL AND reason IS NOT NULL AND \"dueAt\" IS NULL)",
+                  "name": "document_kind_2151316b",
+                  "prefix": "document_kind"
+                },
+                {
+                  "expression": "\"netCents\" >= 0 AND \"taxCents\" >= 0 AND \"grossCents\" = \"netCents\" + \"taxCents\"",
+                  "name": "document_totals_e446a246",
+                  "prefix": "document_totals"
+                }
+              ],
+              "columns": {
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "EUR"
+                  },
+                  "nullable": false
+                },
+                "dueAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "eventId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "grossCents": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "invoiceId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "issuedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "netCents": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "number": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "originalNumber": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "snapshot": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "taxCents": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "FiscalDocument_companyId_eventId_idx_a75d66d0"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId",
+                      "eventId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "FiscalDocument"
+                  },
+                  "target": {
+                    "columns": [
+                      "companyId",
+                      "id"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "BillingEvent"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "FiscalDocument_companyId_invoiceId_idx_7a999228"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId",
+                      "invoiceId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "FiscalDocument"
+                  },
+                  "target": {
+                    "columns": [
+                      "companyId",
+                      "id"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "Invoice"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "FiscalDocument_companyId_originalNumber_idx_f191878d"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId",
+                      "originalNumber"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "FiscalDocument"
+                  },
+                  "target": {
+                    "columns": [
+                      "companyId",
+                      "number"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "FiscalDocument"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "companyId",
+                    "eventId"
+                  ],
+                  "name": "FiscalDocument_companyId_eventId_idx_a75d66d0",
+                  "prefix": "FiscalDocument_companyId_eventId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "invoiceId"
+                  ],
+                  "name": "FiscalDocument_companyId_invoiceId_idx_7a999228",
+                  "prefix": "FiscalDocument_companyId_invoiceId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "originalNumber"
+                  ],
+                  "name": "FiscalDocument_companyId_originalNumber_idx_f191878d",
+                  "prefix": "FiscalDocument_companyId_originalNumber_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "number"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "companyId",
+                    "number"
+                  ]
+                },
+                {
+                  "columns": [
+                    "eventId"
+                  ]
+                }
+              ]
+            },
+            "Invoice": {
+              "checks": [
+                {
+                  "expression": "\"totalCents\" >= 0",
+                  "name": "invoice_total_192983b0",
+                  "prefix": "invoice_total"
+                }
+              ],
+              "columns": {
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "EUR"
+                  },
+                  "nullable": false
+                },
+                "eventId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "issuedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "line": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "totalCents": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Invoice_companyId_eventId_idx_a75d66d0"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId",
+                      "eventId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "Invoice"
+                  },
+                  "target": {
+                    "columns": [
+                      "companyId",
+                      "id"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "BillingEvent"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "companyId",
+                    "eventId"
+                  ],
+                  "name": "Invoice_companyId_eventId_idx_a75d66d0",
+                  "prefix": "Invoice_companyId_eventId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "companyId",
+                    "id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "eventId"
+                  ]
+                }
+              ]
+            },
+            "License": {
+              "checks": [
+                {
+                  "expression": "category IN ('PAID','GUEST','EXEMPT')",
+                  "name": "license_category_f059f7ec",
+                  "prefix": "license_category"
+                },
+                {
+                  "expression": "(category = 'PAID' AND \"expiresAt\" IS NULL) OR (category <> 'PAID' AND \"expiresAt\" IS NOT NULL AND \"expiresAt\" > \"assignedAt\" AND reason IS NOT NULL AND length(trim(reason)) > 0 AND \"structureId\" IS NULL)",
+                  "name": "license_terms_673dde9f",
+                  "prefix": "license_terms"
+                }
+              ],
+              "columns": {
+                "assignedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "category": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PAID"
+                  },
+                  "nullable": false
+                },
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "expiresAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "membershipId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "revokedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "structureId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "License_companyId_idx_33acc5ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "License"
+                  },
+                  "target": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "Subscription"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "License_companyId_membershipId_idx_10eaf74e"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId",
+                      "membershipId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "License"
+                  },
+                  "target": {
+                    "columns": [
+                      "companyId",
+                      "id"
+                    ],
+                    "namespaceId": "iam",
+                    "tableName": "Membership"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "License_companyId_structureId_idx_b99b6b91"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId",
+                      "structureId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "License"
+                  },
+                  "target": {
+                    "columns": [
+                      "companyId",
+                      "id"
+                    ],
+                    "namespaceId": "organization",
+                    "tableName": "Structure"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "companyId"
+                  ],
+                  "name": "License_companyId_idx_33acc5ed",
+                  "prefix": "License_companyId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "membershipId"
+                  ],
+                  "name": "License_companyId_membershipId_idx_10eaf74e",
+                  "prefix": "License_companyId_membershipId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "structureId"
+                  ],
+                  "name": "License_companyId_structureId_idx_b99b6b91",
+                  "prefix": "License_companyId_structureId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "membershipId"
+                ]
+              },
+              "uniques": []
+            },
+            "PaymentAttempt": {
+              "checks": [
+                {
+                  "expression": "\"amountCents\" > 0 AND kind IN ('PAY','REFUND') AND provider IN ('LOCAL','STRIPE_TEST') AND status IN ('PENDING','SUCCEEDED','FAILED','EXPIRED')",
+                  "name": "sandbox_operation_0399f39b",
+                  "prefix": "sandbox_operation"
+                }
+              ],
+              "columns": {
+                "amountCents": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "eventId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "intentId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "invoiceId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "provider": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "providerId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PaymentAttempt_companyId_eventId_idx_a75d66d0"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId",
+                      "eventId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "PaymentAttempt"
+                  },
+                  "target": {
+                    "columns": [
+                      "companyId",
+                      "id"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "BillingEvent"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "PaymentAttempt_companyId_invoiceId_idx_7a999228"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId",
+                      "invoiceId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "PaymentAttempt"
+                  },
+                  "target": {
+                    "columns": [
+                      "companyId",
+                      "id"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "Invoice"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "companyId",
+                    "eventId"
+                  ],
+                  "name": "PaymentAttempt_companyId_eventId_idx_a75d66d0",
+                  "prefix": "PaymentAttempt_companyId_eventId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "invoiceId"
+                  ],
+                  "name": "PaymentAttempt_companyId_invoiceId_idx_7a999228",
+                  "prefix": "PaymentAttempt_companyId_invoiceId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "createdAt"
+                  ],
+                  "name": "PaymentAttempt_status_createdAt_idx_58610442",
+                  "prefix": "PaymentAttempt_status_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "eventId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "providerId"
+                  ]
+                }
+              ]
+            },
+            "Price": {
+              "checks": [
+                {
+                  "expression": "cents > 0 AND currency = 'EUR' AND cycle IN ('MONTH', 'YEAR')",
+                  "name": "price_terms_09ddf21c",
+                  "prefix": "price_terms"
+                }
+              ],
+              "columns": {
+                "cents": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "EUR"
+                  },
+                  "nullable": false
+                },
+                "cycle": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "features": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "plan": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "publishedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "publishedBy": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "plan",
+                    "cycle",
+                    "publishedAt"
+                  ]
+                }
+              ]
+            },
+            "SeatQuota": {
+              "checks": [
+                {
+                  "expression": "seats >= 0",
+                  "name": "quota_nonnegative_a9a1f653",
+                  "prefix": "quota_nonnegative"
+                }
+              ],
+              "columns": {
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "seats": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "structureId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "SeatQuota_companyId_idx_33acc5ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "SeatQuota"
+                  },
+                  "target": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "Subscription"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "SeatQuota_companyId_structureId_idx_b99b6b91"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId",
+                      "structureId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "SeatQuota"
+                  },
+                  "target": {
+                    "columns": [
+                      "companyId",
+                      "id"
+                    ],
+                    "namespaceId": "organization",
+                    "tableName": "Structure"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "companyId"
+                  ],
+                  "name": "SeatQuota_companyId_idx_33acc5ed",
+                  "prefix": "SeatQuota_companyId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "structureId"
+                  ],
+                  "name": "SeatQuota_companyId_structureId_idx_b99b6b91",
+                  "prefix": "SeatQuota_companyId_structureId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "structureId"
+                ]
+              },
+              "uniques": []
+            },
+            "Subscription": {
+              "checks": [
+                {
+                  "expression": "\"guestLimit\" >= 0 AND \"exemptLimit\" >= 0 AND \"maxFreeDays\" >= 0",
+                  "name": "free_limits_91ecb62f",
+                  "prefix": "free_limits"
+                },
+                {
+                  "expression": "\"graceDays\" BETWEEN 0 AND 90",
+                  "name": "grace_policy_afc691a6",
+                  "prefix": "grace_policy"
+                },
+                {
+                  "expression": "(\"nextSeats\" IS NULL) = (\"nextPriceId\" IS NULL) AND (\"nextSeats\" IS NULL OR \"nextSeats\" > 0)",
+                  "name": "renewal_terms_7fba8933",
+                  "prefix": "renewal_terms"
+                },
+                {
+                  "expression": "seats > 0 AND ends > starts AND status IN ('TRIAL','ACTIVE','PAST_DUE','SUSPENDED','CANCELLED','EXPIRED')",
+                  "name": "subscription_terms_76895dff",
+                  "prefix": "subscription_terms"
+                }
+              ],
+              "columns": {
+                "collectionHold": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "ends": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "exemptLimit": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "graceDays": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "graceUntil": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "guestLimit": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "maxFreeDays": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "nextPriceId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "nextSeats": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "priceId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "revision": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "seats": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "starts": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Subscription_nextPriceId_idx_e6a2a86e"
+                  },
+                  "source": {
+                    "columns": [
+                      "nextPriceId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "Subscription"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "Price"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Subscription_priceId_idx_e03a0f79"
+                  },
+                  "source": {
+                    "columns": [
+                      "priceId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "Subscription"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "Price"
+                  }
+                },
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "billing",
+                    "tableName": "Subscription"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "organization",
+                    "tableName": "Company"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "nextPriceId"
+                  ],
+                  "name": "Subscription_nextPriceId_idx_e6a2a86e",
+                  "prefix": "Subscription_nextPriceId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "priceId"
+                  ],
+                  "name": "Subscription_priceId_idx_e03a0f79",
+                  "prefix": "Subscription_priceId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "companyId"
+                ]
+              },
+              "uniques": []
+            }
+          }
+        },
+        "id": "billing",
+        "kind": "postgres-schema"
+      },
       "equipment": {
         "entries": {
           "table": {
@@ -24006,10 +27010,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "05102a4802b4523f33a6eef6de38b25db1cdb9a44f5c7bf241c9f064f02c029e"
+    "storageHash": "abd145d48543591e4afb590aa0288e49ab86623d7bf71655b7e40ffad2f25360"
   },
   "execution": {
-    "executionHash": "32459536df06df318e9d9d69b86c519f0202d548361a61083beaae2d500495b2",
+    "executionHash": "5c01c71b0e0e9839a5cce101bafb2967586ca18e6e59c013ae92efddbc2ac635",
     "mutations": {
       "defaults": [
         {
@@ -24032,6 +27036,89 @@
             "entry": "AuditLog",
             "field": "id",
             "namespace": "audit"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "BillingEvent",
+            "field": "id",
+            "namespace": "billing"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "BillingIssuer",
+            "field": "updatedAt",
+            "namespace": "billing"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "BillingNotification",
+            "field": "id",
+            "namespace": "billing"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Invoice",
+            "field": "id",
+            "namespace": "billing"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PaymentAttempt",
+            "field": "id",
+            "namespace": "billing"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "PaymentAttempt",
+            "field": "updatedAt",
+            "namespace": "billing"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Price",
+            "field": "id",
+            "namespace": "billing"
           }
         },
         {
@@ -25757,6 +28844,8 @@
     "db.forNoKeyUpdate",
     "db.forShare",
     "db.forUpdate",
+    "db.fullJoin",
+    "db.indexNullsOrder",
     "db.insertOnConflictSkip",
     "db.insertOnConflictTarget",
     "db.insertOnConflictWithoutTarget",
@@ -25768,6 +28857,7 @@
     "db.lockSkipLocked",
     "db.outerReferencesInDerivedTables",
     "db.returning",
+    "db.rightJoin",
     "db.scalarList"
   ],
   "extensions": {},

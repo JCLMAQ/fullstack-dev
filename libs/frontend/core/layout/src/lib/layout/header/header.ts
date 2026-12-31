@@ -1,3 +1,5 @@
+import { BillingInbox } from '../../services/notifications/billing-inbox';
+import { MatBadgeModule } from '@angular/material/badge';
 import { ThemeSync } from '../../services/themes/theme-sync';
 import { MatDialog } from '@angular/material/dialog';
 import { ThemeSelectorComponent } from './theme-selector.component';
@@ -21,6 +23,7 @@ import { ThemeService } from '../../services/themes/theme-service';
   selector: 'lib-header',
   imports: [
     MatToolbar,
+    MatBadgeModule,
     RouterLink,
     MatIcon,
     MatButtonModule,
@@ -38,6 +41,7 @@ import { ThemeService } from '../../services/themes/theme-service';
 export class Header {
 
   appStore = inject(AppStore);
+  readonly inbox = inject(BillingInbox);
   router = inject(Router);
 
   protected readonly canOpenStudio = computed(() => {

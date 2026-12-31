@@ -1,3 +1,4 @@
+import { preproductionSmtp } from './preproduction-smtp';
 /*
 Based on:
 https://medium.com/@boladebode/exploring-the-new-release-of-nest-js-version-10-and-the-migration-from-nest-modules-mailer-b80c574f89e6
@@ -19,7 +20,7 @@ export class MailingService {
   private groupInviteTemplate!: handlebars.TemplateDelegate;
 
   constructor() {
-    this.transporter = nodemailer.createTransport({
+    this.transporter = preproductionSmtp() ?? nodemailer.createTransport({
       host: process.env['EMAIL_HOST'] || 'default-host',
       port: Number(process.env['EMAIL_PORT']),
       secure: process.env['EMAILER_SECURE'] === 'true',

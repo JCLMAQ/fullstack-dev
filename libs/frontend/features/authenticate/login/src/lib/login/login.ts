@@ -1,15 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 // import { FormsModule } from '@angular/forms';
-import { JsonPipe } from '@angular/common';
-import { apply, email, form, FormField, required, schema, submit } from '@angular/forms/signals';
+import { minLength, email, form, FormField, required, schema, submit } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { MatFormFieldStatusDirective } from '@fe/directives';
-import { FieldError, strongPasswordSchema } from '@fe/signalform-utilities';
+import { FieldError } from '@fe/signalform-utilities';
 import { AppStore } from '@fe/stores';
 import { TranslatePipe } from '@ngx-translate/core';
 interface LoginUser {
@@ -18,7 +16,8 @@ interface LoginUser {
 }
 
 const loginUserSchema = schema<LoginUser>((path) => {
-  apply(path.password, strongPasswordSchema);
+  required(path.password, { message: 'signalFormError.passwordRequired' });
+  minLength(path.password, 10);
   required(path.email, { message: 'LOGIN.emailRequired' });
   email(path.email, { message: 'LOGIN.invalidEmail' });
 });
@@ -27,14 +26,12 @@ const loginUserSchema = schema<LoginUser>((path) => {
   selector: 'lib-login',
   imports: [
     MatFormFieldModule,
-    MatCardModule,
     MatInput,
     MatIcon,
     MatButtonModule,
     FormField,
     TranslatePipe,
     FieldError,
-    JsonPipe,
     MatFormFieldStatusDirective
   ],
   templateUrl: './login.html',
@@ -48,22 +45,14 @@ export class Login {
   loginUser = signal<LoginUser>({ email: '', password: '' });
   userLoginForm = form(this.loginUser, loginUserSchema);
 
-// TODO : to delete it's just for easy testing
-  constructor() {
-      this.loginUser.set({ email: 'user1@test.be', password: 'Pwd!123456789' });
-  }
-
   hidePassword = signal(true);
 
 submitForm() {
-  console.log('Login: submitted form', this.userLoginForm.email().value(), this.userLoginForm.password().value());
   submit(this.userLoginForm, async (form) => {
     const email = form.email().value() ;
     const password = form.password().value();
-    console.log('Login avec', email, password);
     try {
       await this.login(email, password);
-      console.log('Login réussi:', form().value());
       return undefined;
     } catch (e) {
       console.error('Erreur lors du login:', e);
@@ -75,7 +64,6 @@ submitForm() {
 }
 
   async login(email: string, password: string) {
-    console.log('Login avec', email, password);
     await this.appStore['login'](email, password);
   }
 

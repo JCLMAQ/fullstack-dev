@@ -1,0 +1,1114 @@
+[
+  {
+    "id": "schema.billing",
+    "label": "Create schema \"billing\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"billing\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"billing\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.BillingEvent",
+    "label": "Create table \"BillingEvent\"",
+    "summary": "Creates table \"BillingEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "table",
+        "name": "BillingEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BillingEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"BillingEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"BillingEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BillingEvent\"",
+        "sql": "CREATE TABLE \"billing\".\"BillingEvent\" (\n  \"action\" text NOT NULL,\n  \"actorId\" text NOT NULL,\n  \"companyId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"detail\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"requestId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BillingEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"billing\".\"BillingEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"BillingEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Invoice",
+    "label": "Create table \"Invoice\"",
+    "summary": "Creates table \"Invoice\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "table",
+        "name": "Invoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Invoice\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"Invoice\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Invoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Invoice\"",
+        "sql": "CREATE TABLE \"billing\".\"Invoice\" (\n  \"companyId\" text NOT NULL,\n  \"currency\" text DEFAULT 'EUR' NOT NULL,\n  \"eventId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"issuedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"line\" text NOT NULL,\n  \"totalCents\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"invoice_total_192983b0\" CHECK (\"totalCents\" >= 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Invoice\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"billing\".\"Invoice\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Invoice\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.License",
+    "label": "Create table \"License\"",
+    "summary": "Creates table \"License\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "table",
+        "name": "License"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"License\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"License\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"License\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"License\"",
+        "sql": "CREATE TABLE \"billing\".\"License\" (\n  \"assignedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"category\" text DEFAULT 'PAID' NOT NULL,\n  \"companyId\" text NOT NULL,\n  \"membershipId\" text NOT NULL,\n  \"revokedAt\" timestamptz(3),\n  PRIMARY KEY (\"membershipId\"),\n  CONSTRAINT \"license_category_f059f7ec\" CHECK (category IN ('PAID','GUEST','EXEMPT'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"License\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"billing\".\"License\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"License\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Price",
+    "label": "Create table \"Price\"",
+    "summary": "Creates table \"Price\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "table",
+        "name": "Price"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Price\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"Price\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Price\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Price\"",
+        "sql": "CREATE TABLE \"billing\".\"Price\" (\n  \"cents\" int4 NOT NULL,\n  \"currency\" text DEFAULT 'EUR' NOT NULL,\n  \"cycle\" text NOT NULL,\n  \"features\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"plan\" text NOT NULL,\n  \"publishedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"publishedBy\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"price_terms_09ddf21c\" CHECK (cents > 0 AND currency = 'EUR' AND cycle IN ('MONTH', 'YEAR'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Price\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"billing\".\"Price\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Price\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Subscription",
+    "label": "Create table \"Subscription\"",
+    "summary": "Creates table \"Subscription\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "table",
+        "name": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Subscription\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"Subscription\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Subscription\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Subscription\"",
+        "sql": "CREATE TABLE \"billing\".\"Subscription\" (\n  \"companyId\" text NOT NULL,\n  \"ends\" timestamptz(3) NOT NULL,\n  \"graceUntil\" timestamptz(3),\n  \"nextPriceId\" text,\n  \"nextSeats\" int4,\n  \"priceId\" text NOT NULL,\n  \"revision\" int4 DEFAULT 1 NOT NULL,\n  \"seats\" int4 NOT NULL,\n  \"starts\" timestamptz(3) NOT NULL,\n  \"status\" text NOT NULL,\n  PRIMARY KEY (\"companyId\"),\n  CONSTRAINT \"renewal_terms_7fba8933\" CHECK ((\"nextSeats\" IS NULL) = (\"nextPriceId\" IS NULL) AND (\"nextSeats\" IS NULL OR \"nextSeats\" > 0)),\n  CONSTRAINT \"subscription_terms_76895dff\" CHECK (seats > 0 AND ends > starts AND status IN ('TRIAL','ACTIVE','PAST_DUE','SUSPENDED','CANCELLED','EXPIRED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Subscription\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"billing\".\"Subscription\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Subscription\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.BillingEvent.BillingEvent_companyId_id_key",
+    "label": "Add unique constraint on \"BillingEvent\" (companyId, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "unique",
+        "name": "BillingEvent_companyId_id_key",
+        "table": "BillingEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"BillingEvent_companyId_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BillingEvent_companyId_id_key",
+          "billing",
+          "\"billing\".\"BillingEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"BillingEvent_companyId_id_key\" on \"BillingEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"BillingEvent_companyId_id_key\"",
+        "sql": "ALTER TABLE \"billing\".\"BillingEvent\" ADD CONSTRAINT \"BillingEvent_companyId_id_key\" UNIQUE (\"companyId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"BillingEvent_companyId_id_key\" exists on (companyId, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "BillingEvent_companyId_id_key",
+          "billing",
+          "\"billing\".\"BillingEvent\"",
+          "u",
+          "[\"companyId\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.BillingEvent.BillingEvent_companyId_requestId_key",
+    "label": "Add unique constraint on \"BillingEvent\" (companyId, requestId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "unique",
+        "name": "BillingEvent_companyId_requestId_key",
+        "table": "BillingEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"BillingEvent_companyId_requestId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BillingEvent_companyId_requestId_key",
+          "billing",
+          "\"billing\".\"BillingEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"BillingEvent_companyId_requestId_key\" on \"BillingEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"BillingEvent_companyId_requestId_key\"",
+        "sql": "ALTER TABLE \"billing\".\"BillingEvent\" ADD CONSTRAINT \"BillingEvent_companyId_requestId_key\" UNIQUE (\"companyId\", \"requestId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"BillingEvent_companyId_requestId_key\" exists on (companyId, requestId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "BillingEvent_companyId_requestId_key",
+          "billing",
+          "\"billing\".\"BillingEvent\"",
+          "u",
+          "[\"companyId\",\"requestId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Invoice.Invoice_eventId_key",
+    "label": "Add unique constraint on \"Invoice\" (eventId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "unique",
+        "name": "Invoice_eventId_key",
+        "table": "Invoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Invoice_eventId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Invoice_eventId_key",
+          "billing",
+          "\"billing\".\"Invoice\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Invoice_eventId_key\" on \"Invoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Invoice_eventId_key\"",
+        "sql": "ALTER TABLE \"billing\".\"Invoice\" ADD CONSTRAINT \"Invoice_eventId_key\" UNIQUE (\"eventId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Invoice_eventId_key\" exists on (eventId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Invoice_eventId_key",
+          "billing",
+          "\"billing\".\"Invoice\"",
+          "u",
+          "[\"eventId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Price.Price_plan_cycle_publishedAt_key",
+    "label": "Add unique constraint on \"Price\" (plan, cycle, publishedAt)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "unique",
+        "name": "Price_plan_cycle_publishedAt_key",
+        "table": "Price"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Price_plan_cycle_publishedAt_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Price_plan_cycle_publishedAt_key",
+          "billing",
+          "\"billing\".\"Price\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Price_plan_cycle_publishedAt_key\" on \"Price\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Price_plan_cycle_publishedAt_key\"",
+        "sql": "ALTER TABLE \"billing\".\"Price\" ADD CONSTRAINT \"Price_plan_cycle_publishedAt_key\" UNIQUE (\"plan\", \"cycle\", \"publishedAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Price_plan_cycle_publishedAt_key\" exists on (plan, cycle, publishedAt)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Price_plan_cycle_publishedAt_key",
+          "billing",
+          "\"billing\".\"Price\"",
+          "u",
+          "[\"plan\",\"cycle\",\"publishedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.BillingEvent.BillingEvent_companyId_idx_33acc5ed",
+    "label": "Create index \"BillingEvent_companyId_idx_33acc5ed\" on \"BillingEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "index",
+        "name": "BillingEvent_companyId_idx_33acc5ed",
+        "table": "BillingEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BillingEvent_companyId_idx_33acc5ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"BillingEvent_companyId_idx_33acc5ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BillingEvent_companyId_idx_33acc5ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BillingEvent_companyId_idx_33acc5ed\"",
+        "sql": "CREATE INDEX \"BillingEvent_companyId_idx_33acc5ed\" ON \"billing\".\"BillingEvent\" (\"companyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BillingEvent_companyId_idx_33acc5ed\" exists on \"BillingEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"billing\".\"BillingEvent_companyId_idx_33acc5ed\"",
+          "i",
+          "I",
+          "\"billing\".\"BillingEvent\"",
+          "btree",
+          "[\"companyId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Invoice.Invoice_companyId_eventId_idx_a75d66d0",
+    "label": "Create index \"Invoice_companyId_eventId_idx_a75d66d0\" on \"Invoice\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "index",
+        "name": "Invoice_companyId_eventId_idx_a75d66d0",
+        "table": "Invoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Invoice_companyId_eventId_idx_a75d66d0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"Invoice_companyId_eventId_idx_a75d66d0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Invoice_companyId_eventId_idx_a75d66d0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Invoice_companyId_eventId_idx_a75d66d0\"",
+        "sql": "CREATE INDEX \"Invoice_companyId_eventId_idx_a75d66d0\" ON \"billing\".\"Invoice\" (\"companyId\", \"eventId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Invoice_companyId_eventId_idx_a75d66d0\" exists on \"Invoice\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"billing\".\"Invoice_companyId_eventId_idx_a75d66d0\"",
+          "i",
+          "I",
+          "\"billing\".\"Invoice\"",
+          "btree",
+          "[\"companyId\",\"eventId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.License.License_companyId_idx_33acc5ed",
+    "label": "Create index \"License_companyId_idx_33acc5ed\" on \"License\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "index",
+        "name": "License_companyId_idx_33acc5ed",
+        "table": "License"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"License_companyId_idx_33acc5ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"License_companyId_idx_33acc5ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"License_companyId_idx_33acc5ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"License_companyId_idx_33acc5ed\"",
+        "sql": "CREATE INDEX \"License_companyId_idx_33acc5ed\" ON \"billing\".\"License\" (\"companyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"License_companyId_idx_33acc5ed\" exists on \"License\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"billing\".\"License_companyId_idx_33acc5ed\"",
+          "i",
+          "I",
+          "\"billing\".\"License\"",
+          "btree",
+          "[\"companyId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.License.License_companyId_membershipId_idx_10eaf74e",
+    "label": "Create index \"License_companyId_membershipId_idx_10eaf74e\" on \"License\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "index",
+        "name": "License_companyId_membershipId_idx_10eaf74e",
+        "table": "License"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"License_companyId_membershipId_idx_10eaf74e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"License_companyId_membershipId_idx_10eaf74e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"License_companyId_membershipId_idx_10eaf74e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"License_companyId_membershipId_idx_10eaf74e\"",
+        "sql": "CREATE INDEX \"License_companyId_membershipId_idx_10eaf74e\" ON \"billing\".\"License\" (\"companyId\", \"membershipId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"License_companyId_membershipId_idx_10eaf74e\" exists on \"License\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"billing\".\"License_companyId_membershipId_idx_10eaf74e\"",
+          "i",
+          "I",
+          "\"billing\".\"License\"",
+          "btree",
+          "[\"companyId\",\"membershipId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Subscription.Subscription_nextPriceId_idx_e6a2a86e",
+    "label": "Create index \"Subscription_nextPriceId_idx_e6a2a86e\" on \"Subscription\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "index",
+        "name": "Subscription_nextPriceId_idx_e6a2a86e",
+        "table": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Subscription_nextPriceId_idx_e6a2a86e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"Subscription_nextPriceId_idx_e6a2a86e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Subscription_nextPriceId_idx_e6a2a86e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Subscription_nextPriceId_idx_e6a2a86e\"",
+        "sql": "CREATE INDEX \"Subscription_nextPriceId_idx_e6a2a86e\" ON \"billing\".\"Subscription\" (\"nextPriceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Subscription_nextPriceId_idx_e6a2a86e\" exists on \"Subscription\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"billing\".\"Subscription_nextPriceId_idx_e6a2a86e\"",
+          "i",
+          "I",
+          "\"billing\".\"Subscription\"",
+          "btree",
+          "[\"nextPriceId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Subscription.Subscription_priceId_idx_e03a0f79",
+    "label": "Create index \"Subscription_priceId_idx_e03a0f79\" on \"Subscription\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "index",
+        "name": "Subscription_priceId_idx_e03a0f79",
+        "table": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Subscription_priceId_idx_e03a0f79\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"billing\".\"Subscription_priceId_idx_e03a0f79\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Subscription_priceId_idx_e03a0f79\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Subscription_priceId_idx_e03a0f79\"",
+        "sql": "CREATE INDEX \"Subscription_priceId_idx_e03a0f79\" ON \"billing\".\"Subscription\" (\"priceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Subscription_priceId_idx_e03a0f79\" exists on \"Subscription\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"billing\".\"Subscription_priceId_idx_e03a0f79\"",
+          "i",
+          "I",
+          "\"billing\".\"Subscription\"",
+          "btree",
+          "[\"priceId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BillingEvent.BillingEvent_companyId_fkey",
+    "label": "Add foreign key \"BillingEvent_companyId_fkey\" on \"BillingEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "BillingEvent_companyId_fkey",
+        "table": "BillingEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BillingEvent_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BillingEvent_companyId_fkey",
+          "billing",
+          "\"billing\".\"BillingEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"BillingEvent_companyId_fkey\" on \"BillingEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BillingEvent_companyId_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"BillingEvent\"\nADD CONSTRAINT \"BillingEvent_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"organization\".\"Company\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BillingEvent_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "BillingEvent_companyId_fkey",
+          "billing",
+          "\"billing\".\"BillingEvent\"",
+          "f",
+          "[\"companyId\"]",
+          "\"organization\".\"Company\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Invoice.Invoice_companyId_eventId_fkey",
+    "label": "Add foreign key \"Invoice_companyId_eventId_fkey\" on \"Invoice\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "Invoice_companyId_eventId_fkey",
+        "table": "Invoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Invoice_companyId_eventId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Invoice_companyId_eventId_fkey",
+          "billing",
+          "\"billing\".\"Invoice\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Invoice_companyId_eventId_fkey\" on \"Invoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Invoice_companyId_eventId_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"Invoice\"\nADD CONSTRAINT \"Invoice_companyId_eventId_fkey\"\nFOREIGN KEY (\"companyId\", \"eventId\")\nREFERENCES \"billing\".\"BillingEvent\" (\"companyId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Invoice_companyId_eventId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Invoice_companyId_eventId_fkey",
+          "billing",
+          "\"billing\".\"Invoice\"",
+          "f",
+          "[\"companyId\",\"eventId\"]",
+          "\"billing\".\"BillingEvent\"",
+          "[\"companyId\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.License.License_companyId_fkey",
+    "label": "Add foreign key \"License_companyId_fkey\" on \"License\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "License_companyId_fkey",
+        "table": "License"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"License_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "License_companyId_fkey",
+          "billing",
+          "\"billing\".\"License\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"License_companyId_fkey\" on \"License\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"License_companyId_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"License\"\nADD CONSTRAINT \"License_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"billing\".\"Subscription\" (\"companyId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"License_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "License_companyId_fkey",
+          "billing",
+          "\"billing\".\"License\"",
+          "f",
+          "[\"companyId\"]",
+          "\"billing\".\"Subscription\"",
+          "[\"companyId\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.License.License_companyId_membershipId_fkey",
+    "label": "Add foreign key \"License_companyId_membershipId_fkey\" on \"License\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "License_companyId_membershipId_fkey",
+        "table": "License"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"License_companyId_membershipId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "License_companyId_membershipId_fkey",
+          "billing",
+          "\"billing\".\"License\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"License_companyId_membershipId_fkey\" on \"License\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"License_companyId_membershipId_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"License\"\nADD CONSTRAINT \"License_companyId_membershipId_fkey\"\nFOREIGN KEY (\"companyId\", \"membershipId\")\nREFERENCES \"iam\".\"Membership\" (\"companyId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"License_companyId_membershipId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "License_companyId_membershipId_fkey",
+          "billing",
+          "\"billing\".\"License\"",
+          "f",
+          "[\"companyId\",\"membershipId\"]",
+          "\"iam\".\"Membership\"",
+          "[\"companyId\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Subscription.Subscription_nextPriceId_fkey",
+    "label": "Add foreign key \"Subscription_nextPriceId_fkey\" on \"Subscription\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "Subscription_nextPriceId_fkey",
+        "table": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Subscription_nextPriceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Subscription_nextPriceId_fkey",
+          "billing",
+          "\"billing\".\"Subscription\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Subscription_nextPriceId_fkey\" on \"Subscription\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Subscription_nextPriceId_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"Subscription\"\nADD CONSTRAINT \"Subscription_nextPriceId_fkey\"\nFOREIGN KEY (\"nextPriceId\")\nREFERENCES \"billing\".\"Price\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Subscription_nextPriceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Subscription_nextPriceId_fkey",
+          "billing",
+          "\"billing\".\"Subscription\"",
+          "f",
+          "[\"nextPriceId\"]",
+          "\"billing\".\"Price\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Subscription.Subscription_priceId_fkey",
+    "label": "Add foreign key \"Subscription_priceId_fkey\" on \"Subscription\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "Subscription_priceId_fkey",
+        "table": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Subscription_priceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Subscription_priceId_fkey",
+          "billing",
+          "\"billing\".\"Subscription\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Subscription_priceId_fkey\" on \"Subscription\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Subscription_priceId_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"Subscription\"\nADD CONSTRAINT \"Subscription_priceId_fkey\"\nFOREIGN KEY (\"priceId\")\nREFERENCES \"billing\".\"Price\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Subscription_priceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Subscription_priceId_fkey",
+          "billing",
+          "\"billing\".\"Subscription\"",
+          "f",
+          "[\"priceId\"]",
+          "\"billing\".\"Price\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Subscription.Subscription_companyId_fkey",
+    "label": "Add foreign key \"Subscription_companyId_fkey\" on \"Subscription\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "billing",
+        "objectType": "foreignKey",
+        "name": "Subscription_companyId_fkey",
+        "table": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Subscription_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Subscription_companyId_fkey",
+          "billing",
+          "\"billing\".\"Subscription\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Subscription_companyId_fkey\" on \"Subscription\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Subscription_companyId_fkey\"",
+        "sql": "ALTER TABLE \"billing\".\"Subscription\"\nADD CONSTRAINT \"Subscription_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"organization\".\"Company\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Subscription_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Subscription_companyId_fkey",
+          "billing",
+          "\"billing\".\"Subscription\"",
+          "f",
+          "[\"companyId\"]",
+          "\"organization\".\"Company\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

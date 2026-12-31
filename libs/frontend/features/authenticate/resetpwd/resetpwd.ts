@@ -1,9 +1,8 @@
-import { JsonPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { apply, form, FormField, schema, SchemaPath } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
-import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
+import { MatCardContent } from '@angular/material/card';
 import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
@@ -30,10 +29,7 @@ const resetPasswordSchema = schema<ResetPasswordCredentials>((path: SchemaPath<R
 @Component({
   selector: 'lib-resetpwd',
   imports: [
-    MatCard,
     MatCardContent,
-    MatCardHeader,
-    MatCardTitle,
     MatFormField,
     FormField,
     MatFormField,
@@ -46,7 +42,6 @@ const resetPasswordSchema = schema<ResetPasswordCredentials>((path: SchemaPath<R
     FieldError,
     PasswordStrength,
     PasswordMatch,
-    JsonPipe,
     TranslatePipe,
     MatFormFieldStatusDirective
 
@@ -143,8 +138,6 @@ export class Resetpwd implements OnInit {
 
       const { password, confirmPassword } = this.resetpwdForm().value();
       console.log('🔵 [submitForm] Starting password reset');
-      console.log('  - Token:', token);
-      console.log('  - Password length:', password.length);
 
       this.isLoading.set(true);
       const response = await this._authService.resetPasswordIamAuth(password, confirmPassword, token);

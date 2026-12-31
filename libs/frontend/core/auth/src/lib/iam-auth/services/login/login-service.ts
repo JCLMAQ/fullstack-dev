@@ -87,6 +87,7 @@ export class LoginService {
 
     // 1. Stocker le token
     this.tokenStorage.setToken(loginResponse.accessToken);
+    this.tokenStorage.setRefreshToken(loginResponse.refreshToken);
     console.log('🔐 Token stored');
 
     // 2. Récupérer le profil utilisateur
@@ -94,7 +95,8 @@ export class LoginService {
     const userLogged = await this.userFetchService.fetchUser();
 
     if (!userLogged) {
-      console.error('❌ Failed to fetch user profile');
+      this.tokenStorage.clearToken();
+      this.tokenStorage.clearRefreshToken();
       return { ...loginResponse, user: null, organizations: [] };
     }
 

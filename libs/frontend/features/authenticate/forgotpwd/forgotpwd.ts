@@ -1,8 +1,6 @@
-import { JsonPipe } from '@angular/common';
 import { Component, inject, resource, ResourceLoaderParams, Signal, signal } from '@angular/core';
 import { ChildFieldContext, email, form, FormField, required, schema, submit, validateAsync } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
@@ -20,7 +18,6 @@ export interface EmailUserFormModel {
 @Component({
   selector: 'lib-forgotpwd',
   imports: [
-    MatCardModule,
     MatFormFieldModule,
     MatInput,
     MatIcon,
@@ -28,7 +25,6 @@ export interface EmailUserFormModel {
     FormField,
     TranslatePipe,
     FieldError,
-    JsonPipe,
     MatFormFieldStatusDirective
   ],
   templateUrl: './forgotpwd.html',

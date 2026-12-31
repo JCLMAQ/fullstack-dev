@@ -6,6 +6,11 @@ export const layoutRoutes: Route[] = [
     component: Layout,
 children: [
       {
+        path: 'notifications',
+        title: 'Notifications',
+        loadComponent: () => import('./services/notifications/billing-notices').then(m=>m.BillingNotices),
+      },
+      {
         path: '',
         redirectTo: 'pages/home',
         pathMatch: 'full',

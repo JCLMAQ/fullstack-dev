@@ -7,7 +7,12 @@
   <!-- <div class="flex-stretch"></div> -->
   <div class="flex-right"></div>
 
-  <!-- Dark mode button -->
+  @if (appStore.user()) {
+    <a mat-icon-button routerLink="/notifications" matTooltip="Notifications"
+       [attr.aria-label]="'Notifications, ' + inbox.unread() + ' non lues'">
+      <mat-icon [matBadge]="inbox.unread()" [matBadgeHidden]="!inbox.unread()" matBadgeSize="small">notifications</mat-icon>
+    </a>
+  }
 
   <!-- Light-Dark Theme Toggle Button -->
   <button
@@ -139,6 +144,12 @@
             <mat-icon>tune</mat-icon>
             <span>{{"ToolBarMenu.Choices" | translate}}</span>
           </button>
+        @if (appStore.user()) {
+          <a mat-menu-item routerLink="/billing">
+            <mat-icon>receipt_long</mat-icon>
+            <span>Abonnements et licences</span>
+          </a>
+        }
         @if (canOpenStudio()) {
           <mat-divider></mat-divider>
           <a mat-menu-item routerLink="/prisma-studio">

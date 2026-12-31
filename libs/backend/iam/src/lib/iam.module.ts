@@ -1,3 +1,7 @@
+import { PaymentWorker,PaymentWebhook } from './payment-worker';
+import { BillingAlerts, BillingInbox } from './billing-inbox';
+import { BillingRenewal } from './billing-renewal';
+import { BillingController } from './billing.controller';
 import { CompanyAccessGuard } from './authorization/company-access';
 import { AccessSessionService } from './authentication/access-session.service';
 import { BcryptService, CommonModule, HashingService } from '@be/common';
@@ -42,11 +46,17 @@ import { UploadController } from './upload/upload.controller';
 
 
   controllers: [
+    BillingController,
+    PaymentWebhook,
+    BillingInbox,
     AuthenticationController,
     UploadController,
     AvatarBase64Controller
   ],
   providers: [
+    BillingRenewal,
+    PaymentWorker,
+    BillingAlerts,
 
   {
       provide: HashingService,

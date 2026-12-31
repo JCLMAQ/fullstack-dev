@@ -5,6 +5,19 @@ import type { createWorkplace } from './entreprise-mgt-workplace';
 
 const rights = {
   COMPANY_ADMIN: [
+    'subscription.read',
+    'subscription.accept',
+    'subscription.change',
+    'license.read',
+    'license.delegate',
+    'license.allocate',
+    'license.request',
+    'license.exempt',
+    'license.assign',
+    'license.revoke',
+    'invoice.read',
+    'invoice.pay',
+    'invoice.profile',
     'company.read',
     'company.update',
     'structure.create',

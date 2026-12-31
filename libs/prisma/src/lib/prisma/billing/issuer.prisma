@@ -1,0 +1,13 @@
+// use prisma-8
+namespace billing {
+  model BillingIssuer {
+    id String @id
+    seller String
+    paymentDays Int
+    revision Int @default(1)
+    updatedBy String
+    updatedAt DateTime @default(now()) @onUpdate(now())
+
+    @@check(expression: sql`"paymentDays" BETWEEN 0 AND 365`, name: "payment_days")
+  }
+}

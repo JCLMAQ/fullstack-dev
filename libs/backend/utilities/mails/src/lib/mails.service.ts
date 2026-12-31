@@ -1,3 +1,4 @@
+import { preproductionSmtp } from './preproduction-smtp';
 import { DbConfigService } from '@be/db-config';
 // import { MailerService } from '@nestjs-modules/mailer';
 import type { AppEmailDomain } from '@db/prisma';
@@ -6,7 +7,7 @@ import { HttpException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { I18nService } from 'nestjs-i18n';
 import * as nodemailer from 'nodemailer';
-import SMTPTransport = require('nodemailer/lib/smtp-transport');
+
 
  type emailData = {
     fromEmail: string;
@@ -29,29 +30,33 @@ import SMTPTransport = require('nodemailer/lib/smtp-transport');
   *** Sending Email
   */
 
+  async sendBillingNotification(email: string, company: string, message: string, id: string) {
+    if (!/^[^\s,;<>@]+@[^\s,;<>@]+$/.test(email)) throw new Error('Destinataire invalide');
+    let smtp = preproductionSmtp();
+    let user = 'billing@example.test';
+    if (!smtp) {
+      const [host,port,sender,pass] = await Promise.all(['EMAIL_HOST','EMAIL_PORT','EMAIL_NOREPLY_USER','EMAIL_NOREPLY_PWD'].map(key=>this.dbConfigService.searchConfigParam(key)));
+      if (!host || !port || !sender || !pass) throw new Error('Configuration SMTP invalide');
+      user = sender;
+      smtp = nodemailer.createTransport({host,port:Number(port),secure:Number(port)===465,requireTLS:true,auth:{user,pass},connectionTimeout:15000,socketTimeout:30000});
+    }
+    return smtp.sendMail({
+      from:user,to:{name:'',address:email},messageId:'<billing-'+id+'@'+user.split('@').pop()+'>',
+      subject:'Risk-Mgt · Abonnements et licences',
+      text:company+'\n\n'+message+'\n\nConsultez vos notifications dans Risk-Mgt.',
+    });
+  }
+
   async sendEmailToken(emailData: emailData): Promise<nodemailer.SentMessageInfo> {
-    console.log('\n📮 [SEND EMAIL TOKEN] ===== Building transporter =====');
-    // Step 1: buildup the transporter - connexion to the SMTP
-        // Connexion - transporter data: EMAIL_HOST, EMAIL_PORT, EMAIL_NOREPLY, EMAIL_NOREPLY_PWD
-        const host = await this.dbConfigService.searchConfigParam("EMAIL_HOST");
-        const port = await this.dbConfigService.searchConfigParam("EMAIL_PORT");
-        const user = await this.dbConfigService.searchConfigParam("EMAIL_NOREPLY_USER");
-        const pass = await this.dbConfigService.searchConfigParam("EMAIL_NOREPLY_PWD");
-
-        console.log('📮 [SEND EMAIL TOKEN] SMTP Config:');
-        console.log('  - Host:', host);
-        console.log('  - Port:', port);
-        console.log('  - User:', user);
-        console.log('  - Pass:', pass ? '***' + pass.substring(pass.length - 3) : 'NOT SET');
-
-        const transporter = nodemailer.createTransport({
-                host: host,
-                port: port,
-                auth: {
-                    user: user,
-                    pass: pass,
-                }
-            } as unknown as SMTPTransport.Options);
+    const capture=preproductionSmtp();
+    const transporter=capture ?? nodemailer.createTransport({
+      host:await this.dbConfigService.searchConfigParam('EMAIL_HOST'),
+      port:Number(await this.dbConfigService.searchConfigParam('EMAIL_PORT')),
+      auth:{
+       user:await this.dbConfigService.searchConfigParam('EMAIL_NOREPLY_USER'),
+       pass:await this.dbConfigService.searchConfigParam('EMAIL_NOREPLY_PWD')
+      }
+    });
     // Step 2: buildup the email
         const {fromEmail, toEmail, subjectEmail, textEmail, htmlEmail } = emailData
         console.log('📮 [SEND EMAIL TOKEN] Building mail details...');
@@ -182,7 +187,6 @@ import SMTPTransport = require('nodemailer/lib/smtp-transport');
   async sendPasswordResetEmail(toEmail: string, token: string): Promise<void> {
     console.log('\n📧 [MAIL SERVICE] ===== sendPasswordResetEmail called =====');
     console.log('📧 [MAIL SERVICE] To:', toEmail);
-    console.log('📧 [MAIL SERVICE] Token:', token.substring(0, 10) + '...');
 
     // Get client URL from DB config or env variable with no fallback
     let clientUrl = this.configService.get<string>('API_FRONTEND_URL');
@@ -195,7 +199,6 @@ import SMTPTransport = require('nodemailer/lib/smtp-transport');
 
     console.log('📧 [MAIL SERVICE] Client URL:', clientUrl);
     const resetUrl = `${clientUrl}/auth/resetpwd?token=${token}`;
-    console.log('📧 [MAIL SERVICE] Reset URL:', resetUrl);
 
     const subjectEmail = 'Password Reset Request';
     const textEmail = `You requested a password reset. Please use the following link to reset your password: ${resetUrl}`;

@@ -12,6 +12,11 @@ const platformRoles = [
 
 const templates = [
   {
+    code: 'BILLING_MANAGER',
+    name: 'Responsable facturation',
+    level: RoleLevel.COMPANY,
+  },
+  {
     code: 'COMPANY_ADMIN',
     name: 'Administrateur entreprise',
     level: RoleLevel.COMPANY,
@@ -43,6 +48,19 @@ const templates = [
 ];
 
 const permissions = [
+  'subscription.read',
+  'subscription.accept',
+  'subscription.change',
+  'license.read',
+  'license.delegate',
+  'license.allocate',
+  'license.request',
+  'license.exempt',
+  'license.assign',
+  'license.revoke',
+  'invoice.read',
+  'invoice.pay',
+  'invoice.profile',
   'company.read',
   'company.update',
   'structure.create',
@@ -74,7 +92,62 @@ function missing<T extends { code: string }>(
 export async function seedEntrepriseMgtCatalog(orm: SeedNamespaces) {
   const roles = missing(platformRoles, await orm.platform.PlatformRole.all());
   const models = missing(templates, await orm.iam.RoleTemplate.all());
-  const actions = missing(permissions, await orm.iam.Permission.all());
+  const actions = missing(
+    [
+      ...permissions,
+      ...[
+        'billing.catalog.read',
+        'billing.catalog.publish',
+        'billing.subscription.manage',
+        'billing.invoice.read',
+        'billing.payment.refund',
+        'billing.payment.manage',
+        'billing.tax.manage',
+        'billing.invoice.issue',
+        'billing.invoice.credit',
+      ].map((code) => ({ code, context: 'PLATFORM' as const })),
+    ],
+    await orm.iam.Permission.all(),
+  );
+  const existing = await orm.billing.Price.all();
+  const base = 'organization,iam,audit,risk,worker,equipment,report';
+  const pro = base + ',action,report.advanced,role.custom,workflow';
+  const plans = [
+    {
+      plan: 'ESSENTIAL',
+      name: 'Essentiel',
+      features: base,
+      MONTH: 1500,
+      YEAR: 14400,
+    },
+    {
+      plan: 'PROFESSIONAL',
+      name: 'Professionnel',
+      features: pro,
+      MONTH: 2900,
+      YEAR: 27840,
+    },
+    {
+      plan: 'ENTERPRISE',
+      name: 'Entreprise',
+      features: pro + ',report.consolidated,api',
+      MONTH: 4900,
+      YEAR: 47040,
+    },
+  ];
+  for (const offer of plans) {
+    const { plan, name, features } = offer;
+    for (const cycle of ['MONTH', 'YEAR'] as const) {
+      if (!existing.some((p) => p.plan === plan && p.cycle === cycle))
+        await orm.billing.Price.create({
+          plan,
+          name,
+          features,
+          cycle,
+          cents: offer[cycle],
+        });
+    }
+  }
   if (roles.length) await orm.platform.PlatformRole.createAndCount(roles);
   if (models.length) await orm.iam.RoleTemplate.createAndCount(models);
   if (actions.length) await orm.iam.Permission.createAndCount(actions);

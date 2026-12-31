@@ -18,14 +18,14 @@ export class DictionaryService {
    * Get available language codes (reactive computed)
    */
   readonly languages = computed(() =>
-    Object.keys(this.#appStore.dictionariesValue())
+    Object.keys(this.#appStore.dictionariesValue()?.dictionaries ?? {})
   );
 
   /**
    * Get dictionary for a specific language
    */
   getDictionary(language: string): Dictionary {
-    const dictionaries = this.#appStore.dictionariesValue();
+    const dictionaries = this.#appStore.dictionariesValue()?.dictionaries ?? {};
 
     if (!this.languages().includes(language)) {
       throw new Error(`Language ${language} not found in dictionaries`);

@@ -1,8 +1,6 @@
-import { JsonPipe } from '@angular/common';
 import { Component, computed, inject, resource, ResourceLoaderParams, Signal, signal } from '@angular/core';
 import { ChildFieldContext, form, FormField, minLength, pattern, required, schema, validate, validateAsync } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -23,19 +21,16 @@ export type ChangePasswordModel = {
 @Component({
   selector: 'lib-changepwd',
   imports: [
-    MatCardModule,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
-    JsonPipe,
     FormField,
     FieldError,
     PasswordStrength,
     PasswordMatch,
     TranslatePipe,
-    JsonPipe,
     MatFormFieldStatusDirective
   ],
   templateUrl: './changepwd.html',
@@ -188,7 +183,6 @@ urlForm = form(this.urlModel, (schemaPath) => {
     }
 
     const formValue = formState.value();
-    console.log('✅ Change password:', formValue);
       await (this.changePwdService as ChangePwdService).changePassword(
         formValue.oldPassword,
         formValue.newPassword,

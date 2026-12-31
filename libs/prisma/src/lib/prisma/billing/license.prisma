@@ -1,0 +1,20 @@
+// use prisma-8
+namespace billing {
+  model License {
+    membershipId String @id
+    companyId String
+    membership iam.Membership @relation(fields: [companyId, membershipId], references: [companyId, id])
+    subscription billing.Subscription @relation(fields: [companyId], references: [companyId])
+    category String @default("PAID")
+    assignedAt DateTime @default(now())
+    revokedAt DateTime?
+    structureId String?
+    structure organization.Structure? @relation(fields: [companyId, structureId], references: [companyId, id])
+    expiresAt DateTime?
+    reason String?
+
+    @@check(expression: sql`(category = 'PAID' AND "expiresAt" IS NULL) OR (category <> 'PAID' AND "expiresAt" IS NOT NULL AND "expiresAt" > "assignedAt" AND reason IS NOT NULL AND length(trim(reason)) > 0 AND "structureId" IS NULL)`, name: "license_terms")
+
+    @@check(expression: sql`category IN ('PAID','GUEST','EXEMPT')`, name: "license_category")
+  }
+}

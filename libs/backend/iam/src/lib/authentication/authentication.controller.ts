@@ -225,15 +225,7 @@ export class AuthenticationController {
     @Body() dto: ResetPasswordDto,
     @I18nLang() lang: string
   ): Promise<AuthResponse> {
-    console.log('🚀 Controller: POST reset-password endpoint called');
-    console.log('  - Token:', token);
-    console.log('  - Body:', dto);
-    console.log('  - Lang:', lang);
-
-    const result = await this.passwordResetService.resetPassword(token, dto.newPassword, dto.verifyPassword, lang);
-
-    console.log('📦 Controller: resetPassword result:', result);
-    return result;
+    return this.passwordResetService.resetPassword(token, dto.newPassword, dto.verifyPassword, lang);
   }
 
   @Auth(AuthType.Bearer)

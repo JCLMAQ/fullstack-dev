@@ -35,7 +35,7 @@ describe('LoginService', () => {
 
   beforeEach(() => {
     // Create spies for dependencies
-    const tokenStorageSpy = { setToken: jest.fn(), setRefreshToken: jest.fn() };
+    const tokenStorageSpy = { clearToken: jest.fn(), clearRefreshToken: jest.fn(), setToken: jest.fn(), setRefreshToken: jest.fn() };
     const userStorageSpy = { setUser: jest.fn() };
     const userFetchServiceSpy = {
       fetchUser: jest.fn<UserFetchService['fetchUser']>(),
@@ -100,6 +100,7 @@ describe('LoginService', () => {
 
       expect(response).toEqual({ ...mockLoginResponse, user: mockUser, organizations: [] });
       expect(tokenStorage.setToken).toHaveBeenCalledWith('mock-jwt-token');
+      expect(tokenStorage.setRefreshToken).toHaveBeenCalledWith(mockLoginResponse.refreshToken);
       expect(userFetchService.fetchUser).toHaveBeenCalled();
       expect(userStorage.setUser).toHaveBeenCalledWith(mockUser as User);
       expect(userFetchService.fetchUserOrganizations).toHaveBeenCalledWith(mockUser.id, mockUser);
@@ -120,6 +121,8 @@ describe('LoginService', () => {
 
       expect(response).toEqual({ ...mockLoginResponse, user: null, organizations: [] });
       expect(tokenStorage.setToken).toHaveBeenCalled();
+      expect(tokenStorage.clearToken).toHaveBeenCalled();
+      expect(tokenStorage.clearRefreshToken).toHaveBeenCalled();
       expect(userStorage.setUser).not.toHaveBeenCalled();
       expect(userFetchService.fetchUserOrganizations).not.toHaveBeenCalled();
     });

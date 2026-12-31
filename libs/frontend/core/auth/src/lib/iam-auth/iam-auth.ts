@@ -113,9 +113,9 @@ export class IamAuth implements IamAuthContract {
   /**
    * Déconnexion complète de l'utilisateur
    */
-  logout(): void {
+  logout(): Promise<void> {
     const refreshToken = this.getRefreshToken();
-    this.logoutService.logoutComplet(refreshToken, this.userSignal).finally(() => {
+    return this.logoutService.logoutComplet(refreshToken, this.userSignal).finally(() => {
       this.logoutAsUserOrAdmin();
       this.adminRole = false;
     });
@@ -128,8 +128,9 @@ export class IamAuth implements IamAuthContract {
   async loginIamAuth(email: string, password: string):
     Promise<ILoginResponse & { user: User | null } & { organizations: Organization[] }> {
     // Toujours réinitialiser le flag admin lors d'un login classique
-    // this.adminRole = false;
+    this.adminRole = false;
     const response = await this.loginService.login(email, password);
+    if (!response.user) throw new Error("Profil indisponible");
     this.loginAsUser(); // authenticated = true
     this.userSignal.set(response.user);
     return response;

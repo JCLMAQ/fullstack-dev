@@ -92,7 +92,6 @@ console.log('🔍 [SERVICE] Lang:', lang);
     try {
       console.log('🔍 [SERVICE] About to call mailService.sendPasswordResetEmail');
       console.log('🔍 [SERVICE] Email:', user.email);
-      console.log('🔍 [SERVICE] Token:', token.substring(0, 10) + '...');
       this.logger.debug(`Calling mailService.sendPasswordResetEmail for ${user.email}`);
       await this.mailService.sendPasswordResetEmail(user.email, token);
       console.log('✅ [SERVICE] Email sent successfully!');
@@ -298,7 +297,6 @@ console.log('🔍 [SERVICE] Lang:', lang);
       const user =
         (await db.orm.public.User.where({ id: userId }).select('email', 'authVersion').first()) ?? null;
 
-      console.log('🔍 changePassword - Found user:', user);
 
       if (!user) {
         console.log('❌ changePassword - User not found in User table with id:', userId);

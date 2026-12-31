@@ -52,7 +52,7 @@ import { AppService } from './app.service';
       autoSchemaFile: true,
       useGlobalPrefix: true,
       playground: false,
-      introspection: process.env.NODE_ENV !== 'production',
+      introspection: process.env.NODE_ENV !== 'production' && process.env.RISK_MGT_STAGE !== 'preproduction',
       includeStacktraceInErrorResponses: false,
     }),
     PrismaClientModule,
@@ -61,6 +61,7 @@ import { AppService } from './app.service';
 
     ConfigModule.forRoot({
       // envFilePath: '../.development.env', // Look for .env file in the main directory and not in the backend directory
+      ignoreEnvFile: process.env.RISK_MGT_STAGE === 'preproduction',
       envFilePath: '.env', // Look for .env file in the main directory
       // envFilePath: `.${process.env.NODE_ENV || 'development'}.env`,
       isGlobal: true, // No need to import ConfigModule in each module

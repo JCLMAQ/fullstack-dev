@@ -1,0 +1,22 @@
+// use prisma-8
+namespace billing {
+  model PaymentAttempt {
+    id String @id @onCreate(uuid())
+    companyId String
+    invoiceId String
+    invoice billing.Invoice @relation(fields: [companyId, invoiceId], references: [companyId, id])
+    eventId String @unique
+    event billing.BillingEvent @relation(fields: [companyId, eventId], references: [companyId, id])
+    provider String
+    kind String
+    amountCents Int
+    status String
+    providerId String? @unique
+    intentId String?
+    createdAt DateTime @default(now())
+    updatedAt DateTime @default(now()) @onUpdate(now())
+
+    @@index([status, createdAt])
+    @@check(expression: sql`"amountCents" > 0 AND kind IN ('PAY','REFUND') AND provider IN ('LOCAL','STRIPE_TEST') AND status IN ('PENDING','SUCCEEDED','FAILED','EXPIRED')`, name: "sandbox_operation")
+  }
+}

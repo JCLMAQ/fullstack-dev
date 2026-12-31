@@ -70,7 +70,7 @@ test('Un rôle plateforme ne nécessite aucune appartenance et ne peut pas être
   );
 });
 
-test('Les neuf domaines contiennent des tables', () => {
+test('Les dix domaines contiennent des tables', () => {
   for (const domain of [
     'organization',
     'location',
@@ -81,6 +81,7 @@ test('Les neuf domaines contiennent des tables', () => {
     'safety',
     'hr',
     'equipment',
+    'billing',
   ]) {
     assert.ok(Object.keys(tables(domain)).length, domain);
   }

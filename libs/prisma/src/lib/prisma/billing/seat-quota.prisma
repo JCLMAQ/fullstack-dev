@@ -1,0 +1,12 @@
+// use prisma-8
+namespace billing {
+  model SeatQuota {
+    structureId String @id
+    companyId String
+    structure organization.Structure @relation(fields: [companyId, structureId], references: [companyId, id])
+    subscription billing.Subscription @relation(fields: [companyId], references: [companyId])
+    seats Int
+
+    @@check(expression: sql`seats >= 0`, name: "quota_nonnegative")
+  }
+}

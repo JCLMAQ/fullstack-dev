@@ -1,0 +1,16 @@
+// use prisma-8
+namespace billing {
+  model BillingProfile {
+    companyId String @id
+    company organization.Company @relation(fields: [companyId], references: [id])
+    buyer String
+    revision Int @default(1)
+    taxMode String?
+    rateBps Int?
+    basis String?
+    approvedBy String?
+    approvedAt DateTime?
+
+    @@check(expression: sql`"rateBps" BETWEEN 0 AND 10000`, name: "vat_rate")
+  }
+}

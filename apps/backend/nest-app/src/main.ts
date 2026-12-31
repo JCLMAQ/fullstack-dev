@@ -1,3 +1,4 @@
+import { assertPreproduction } from './preproduction';
 /**
  * This is not a production server yet!
  * This is only a minimal backend to get started.
@@ -18,6 +19,7 @@ const getRequiredString = (value: string | undefined, fallback: string): string 
 
 
 async function bootstrap() {
+  if(process.env.RISK_MGT_STAGE === 'preproduction') assertPreproduction(process.env);
 
 const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: ['error', 'warn', 'log', 'debug', 'verbose'], // Activez tous les niveaux de log
@@ -29,7 +31,12 @@ const app = await NestFactory.create<NestExpressApplication>(AppModule, {
   // const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   // Configuration des limites de taille pour les uploads Base64
-  app.use(require('express').json({ limit: '10mb' }));
+  app.use(require('express').json({
+    limit: '10mb',
+    verify(req: { url: string; rawBody?: Buffer }, _res: unknown, buf: Buffer) {
+      if (req.url.split('?')[0].endsWith('/billing/stripe-test/webhook')) req.rawBody = buf;
+    },
+  }));
   app.use(require('express').urlencoded({ limit: '10mb', extended: true }));
 
   // Ne PAS servir les fichiers statiques directement pour permettre la vérification de sécurité
@@ -107,7 +114,11 @@ const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     exclude: ['uploads/(.*)'], // Exclure /uploads du prefix global pour servir les fichiers directement
   });
   const port = process.env.API_BACKEND_PORT || 3000;
-  await app.listen(port);
+  if (process.env.RISK_MGT_STAGE === 'preproduction') {
+    await app.listen(Number(port), '127.0.0.1');
+  } else {
+    await app.listen(port);
+  }
   Logger.log(
     `🚀 Application is running on: http://localhost:${port}/${globalPrefix}`
   );

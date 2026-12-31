@@ -1,0 +1,16 @@
+// use prisma-8
+namespace billing {
+  model Invoice {
+    id String @id @onCreate(uuid())
+    companyId String
+    eventId String @unique
+    event billing.BillingEvent @relation(fields: [companyId, eventId], references: [companyId, id])
+    issuedAt DateTime @default(now())
+    line String
+    totalCents Int
+    currency String @default("EUR")
+
+    @@unique([companyId, id])
+    @@check(expression: sql`"totalCents" >= 0`, name: "invoice_total")
+  }
+}

@@ -1,4 +1,4 @@
-import { Dictionary } from '@fe/stores';
+import type { Dictionary } from '@fe/models';
 
 export interface DictionarySlice {
   readonly selectedLanguage: string;

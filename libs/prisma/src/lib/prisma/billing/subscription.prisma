@@ -1,0 +1,28 @@
+// use prisma-8
+namespace billing {
+  model Subscription {
+    companyId String @id
+    company organization.Company @relation(fields: [companyId], references: [id])
+    priceId String
+    price billing.Price @relation(fields: [priceId], references: [id])
+    seats Int
+    status String
+    starts DateTime
+    ends DateTime
+    graceUntil DateTime?
+    graceDays Int?
+    collectionHold Boolean @default(false)
+    nextPriceId String?
+    nextPrice billing.Price? @relation(fields: [nextPriceId], references: [id])
+    nextSeats Int?
+    guestLimit Int @default(0)
+    exemptLimit Int @default(0)
+    maxFreeDays Int @default(0)
+    revision Int @default(1)
+
+    @@check(expression: sql`"guestLimit" >= 0 AND "exemptLimit" >= 0 AND "maxFreeDays" >= 0`, name: "free_limits")
+    @@check(expression: sql`"graceDays" BETWEEN 0 AND 90`, name: "grace_policy")
+    @@check(expression: sql`seats > 0 AND ends > starts AND status IN ('TRIAL','ACTIVE','PAST_DUE','SUSPENDED','CANCELLED','EXPIRED')`, name: "subscription_terms")
+    @@check(expression: sql`("nextSeats" IS NULL) = ("nextPriceId" IS NULL) AND ("nextSeats" IS NULL OR "nextSeats" > 0)`, name: "renewal_terms")
+  }
+}

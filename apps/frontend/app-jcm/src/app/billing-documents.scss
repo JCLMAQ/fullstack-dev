@@ -1,0 +1,61 @@
+:host {
+  display: block;
+  margin: 2rem 0;
+  overflow-wrap: anywhere;
+}
+details {
+  border-bottom: 1px solid #87999966;
+  padding: 1rem 0;
+}
+summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  border: 0;
+  gap: 1rem;
+  padding: 1rem 0;
+  align-items: end;
+  min-width: 0;
+}
+label {
+  display: grid;
+  gap: 0.45rem;
+}
+input,
+select,
+button {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font: inherit;
+  border: 1px solid #879999;
+  min-width: 0;
+}
+button {
+  color: var(--mat-sys-on-primary, white);
+  background: var(--mat-sys-primary, #145c60);
+  border: none;
+  cursor: pointer;
+  margin: 0.5rem;
+}
+button:disabled {
+  opacity: 0.55;
+}
+article {
+  border: 1px solid #87999966;
+  border-radius: 1rem;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+[role='alert'] {
+  color: var(--mat-sys-error, #912020);
+}
+.settlement {
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: 1rem;
+  background: var(--mat-sys-surface-container, #edf3f7);
+  border-inline-start: 4px solid var(--mat-sys-primary, #145c60);
+}

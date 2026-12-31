@@ -1,4 +1,4 @@
-import { Dictionaries, Dictionary } from '@fe/stores';
+import type { Dictionaries, Dictionary } from '@fe/models';
 export function getDictionaryHelper(
   language: string,
   dictionaries: Dictionaries,

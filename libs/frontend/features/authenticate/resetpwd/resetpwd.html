@@ -104,14 +104,3 @@
       <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
     </div>
   }
-
-<!--  debugging info -->
-<mat-card class="debug-card">
-      <mat-card-header>
-        <mat-card-title>Form Data</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <pre class="debug-pre">{{ resetpwdForm().value() | json }}</pre>
-        <pre class="debug-pre">{{ resetpwdForm().errorSummary() | json }}</pre>
-      </mat-card-content>
-</mat-card>
