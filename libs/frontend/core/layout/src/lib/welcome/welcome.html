@@ -1,0 +1,158 @@
+<main [attr.lang]="store.selectedLanguage()">
+  <label class="language">
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <ellipse cx="12" cy="12" rx="4" ry="10" />
+      <path d="M2 12h20" />
+    </svg>
+    <select
+      #language
+      [attr.aria-label]="'PORTAL_WELCOME.language' | translate"
+      (change)="store.switchLanguage(language.value)"
+    >
+      @for (lang of languages; track lang.code) {
+      <option
+        [value]="lang.code"
+        [lang]="lang.code"
+        [selected]="store.selectedLanguage() === lang.code"
+      >
+        {{ lang.name }}
+      </option>
+      }
+    </select>
+  </label>
+  <section aria-labelledby="welcome-title">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <path fill="#10766f" d="M0 26 12 5l5 9-7 12Z" />
+        <path fill="#153d48" d="m13 26 9-16 10 16Z" />
+      </svg>
+      {{ 'PORTAL_WELCOME.brand' | translate }}
+    </div>
+    <h1 id="welcome-title">
+      {{ ('PORTAL_WELCOME.' + space + '.title') | translate }}
+    </h1>
+    <p>{{ ('PORTAL_WELCOME.' + space + '.description') | translate }}</p>
+    @let connected = auth.getAccessToken();
+    <a [routerLink]="connected ? '/dashboard' : '/auth/login'">
+      {{ (connected ? 'PORTAL_WELCOME.dashboard' : 'PORTAL_WELCOME.login') |
+      translate }}
+      <svg
+        width="21"
+        height="21"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path d="M3 12h17m-7-7 7 7-7 7" />
+      </svg>
+    </a>
+  </section>
+
+  <svg
+    class="landscape"
+    viewBox="0 0 680 860"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1">
+        <stop stop-color="#90cdd0" />
+        <stop offset=".54" stop-color="#ffebce" />
+      </linearGradient>
+      <linearGradient id="lake" x2="0" y2="1">
+        <stop stop-color="#bfe4d8" />
+        <stop offset="1" stop-color="#368e98" />
+      </linearGradient>
+      <linearGradient id="ridge" x2="0" y2="1">
+        <stop stop-color="#347c80" />
+        <stop offset="1" stop-color="#8ec2b6" />
+      </linearGradient>
+      <path
+        id="pine"
+        d="M0 0 -7 22 -4 21 -12 39 -7 37 -17 58 -10 55 -22 78 -2 75 -2 90 2 90 2 75 22 78 11 55 17 58 7 37 12 39 4 21 7 22Z"
+      />
+      <g id="grove">
+        <use href="#pine" transform="translate(0 28) scale(.8)" />
+        <use href="#pine" transform="translate(23 4)" />
+        <use href="#pine" transform="translate(41 37) scale(.67)" />
+        <use href="#pine" transform="translate(65 16) scale(.95)" />
+        <use href="#pine" transform="translate(85 45) scale(.6)" />
+      </g>
+    </defs>
+    <path fill="url(#sky)" d="M0 0h680v860H0z" />
+    <circle cx="428" cy="279" r="115" fill="#ffefc7" opacity=".34" />
+    <circle cx="428" cy="279" r="89" fill="#fff5d5" />
+    <path
+      fill="#fff9e7"
+      opacity=".7"
+      d="M-20 247q72-9 101-26t81-1q30 17 142 27Zm406 50q126-6 164-26t91-2l75 28Z"
+    />
+    <path
+      stroke="#265866"
+      stroke-width="3"
+      fill="none"
+      stroke-linecap="round"
+      d="M201 168q12-1 20 9 5-12 18-15m14 37q8-2 15 6 3-9 13-11m-120 12q7-1 13 5 3-7 11-10"
+    />
+    <path
+      fill="#91b8b2"
+      d="M0 389 96 320 158 353 225 307 318 375 358 352 451 399 574 319 680 365V569H0Z"
+    />
+    <path
+      fill="url(#ridge)"
+      d="M0 466 107 392 141 386 242 279 285 323 309 330 402 422 447 409 561 478 680 469V575H0Z"
+    />
+    <path
+      fill="#e1e9d8"
+      d="m141 386 101-107 43 44 24 7 41 41-67-29-12 6-29-41-17 42-9-12-34 40 4-17Z"
+    />
+    <path
+      fill="#477f83"
+      d="m242 307 29 41 12-6 67 29 52 51-65-29 12 15-65-28Z"
+    />
+    <path fill="#33747b" d="M0 337Q93 407 134 423T312 530H0Z" />
+    <path fill="#27616b" d="M680 310Q589 342 558 390T336 535H680Z" />
+    <path fill="url(#lake)" d="M0 522H680V860H0Z" />
+    <path
+      fill="#ffecc4"
+      opacity=".86"
+      d="m353 522 146 1-64 8 40 4-86 3 48 6-104 3 53-6-21-9 52-5Z"
+    />
+    <path fill="#19545d" d="M680 418Q581 480 513 506L402 552H680Z" />
+    <path fill="#1d5e66" d="M0 435Q145 484 194 529L335 568H0Z" />
+    <g fill="#19545d">
+      <use href="#grove" transform="translate(513 464) scale(.54)" />
+      <use href="#grove" transform="translate(567 393) scale(1.05)" />
+      <use href="#grove" transform="translate(652 347) scale(1.3)" />
+    </g>
+    <path
+      stroke="#d4f1dc"
+      stroke-linecap="round"
+      stroke-width="3"
+      opacity=".72"
+      d="M189 583h182m-35 15h138m-235 23h89m-10 33h100m-146 40h45m151-122h96"
+    />
+    <path fill="#10434e" d="M680 517Q532 637 434 677T174 860H680Z" />
+    <g fill="#10434e">
+      <use href="#grove" transform="translate(455 574) scale(1.2)" />
+      <use href="#grove" transform="translate(561 428) scale(2.1)" />
+    </g>
+    <path fill="#0b343f" d="M0 588Q104 730 218 764T512 860H0Z" />
+    <g fill="#0b343f">
+      <use href="#grove" transform="translate(0 425) scale(3.2)" />
+      <use href="#grove" transform="translate(162 660) scale(1.6)" />
+      <use href="#grove" transform="translate(417 647) scale(3)" />
+    </g>
+  </svg>
+</main>

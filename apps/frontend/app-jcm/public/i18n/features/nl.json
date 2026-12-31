@@ -1,4 +1,18 @@
 {
+    "PORTAL_WELCOME": {
+        "language": "Taal",
+        "brand": "Beheerplatform",
+        "login": "Aanmelden",
+        "dashboard": "Dashboard",
+        "admin": {
+            "title": "Beheerportaal",
+            "description": "Beheer bedrijven, abonnementen en facturatie vanuit uw dashboard."
+        },
+        "client": {
+            "title": "Klantenportaal",
+            "description": "Bekijk uw taken, documenten en bedrijfsgegevens."
+        }
+    },
     "DatePicker": {
       "datePlaceholder": "Kies een datum",
       "dateLabel": "Datum"

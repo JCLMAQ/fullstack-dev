@@ -1,4 +1,18 @@
 {
+  "PORTAL_WELCOME": {
+    "language": "Sprache",
+    "brand": "Verwaltungsplattform",
+    "login": "Anmelden",
+    "dashboard": "Dashboard",
+    "admin": {
+      "title": "Admin-Portal",
+      "description": "Verwalten Sie Unternehmen, Abonnements und Rechnungen über Ihr Dashboard."
+    },
+    "client": {
+      "title": "Kundenportal",
+      "description": "Hier finden Sie Ihre Aufgaben, Dokumente und Unternehmensdaten."
+    }
+  },
   "DatePicker": {
     "datePlaceholder": "Datum auswählen",
     "dateLabel": "Datum"

@@ -135,14 +135,10 @@ export function withDictionariesFeatures() {
         // Load dictionaries from API using withResource
         store.loadDictionaries();
 
-        // Set browser language as default
-        const browserLang = translateService.getBrowserLang() || 'en';
-        translateService.use(browserLang);
-
-        patchState(store, { selectedLanguage: browserLang });
-
-        console.log(`🌐 Detected Browser Language: ${browserLang}`);
-        console.log(`🌐 Current Language on init: ${browserLang}`);
+        // Storage sync restores the user's preference before this hook runs.
+        const language = store.selectedLanguage() || translateService.getBrowserLang() || 'en';
+        translateService.use(language);
+        patchState(store, { selectedLanguage: language });
       },
     }))
   );

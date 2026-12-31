@@ -1,4 +1,18 @@
 {
+  "PORTAL_WELCOME": {
+    "language": "Language",
+    "brand": "Management platform",
+    "login": "Sign in",
+    "dashboard": "Dashboard",
+    "admin": {
+      "title": "Administration portal",
+      "description": "Manage companies, subscriptions and billing from your dashboard."
+    },
+    "client": {
+      "title": "Client portal",
+      "description": "Access your tasks, documents and company information."
+    }
+  },
   "DatePicker": {
     "datePlaceholder": "Choose a date",
     "dateLabel": "Date"

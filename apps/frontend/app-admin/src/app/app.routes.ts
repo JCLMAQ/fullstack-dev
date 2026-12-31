@@ -1,7 +1,8 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { Routes, RouterLink } from '@angular/router';
+import { IamAuth } from '@fe/auth';
 import { platformGuard } from './access';
 
 @Component({
@@ -42,6 +43,17 @@ class AccessMessage {
 }
 
 export const appRoutes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('@fe/layout').then((m) => m.Welcome),
+  },
+  // The shared login uses this destination for both success and cancellation.
+  {
+    path: 'pages/home',
+    pathMatch: 'full',
+    redirectTo: () => (inject(IamAuth).getAccessToken() ? '/dashboard' : '/'),
+  },
   {
     path: '',
     loadComponent: () => import('@fe/layout').then((m) => m.Layout),

@@ -10,15 +10,17 @@ import {
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
+  NavigationEnd,
   Router,
   ActivatedRouteSnapshot,
   RouterStateSnapshot,
   provideRouter,
 } from '@angular/router';
 import { IamAuth } from '@fe/auth';
+import { TranslateService } from '@ngx-translate/core';
 import { AppStore } from '@fe/stores';
 import { ENVIRONMENT_TOKEN } from '@fe/tokens';
-import { firstValueFrom, isObservable } from 'rxjs';
+import { filter, firstValueFrom, isObservable } from 'rxjs';
 import { PlatformAccess, platformGuard } from './access';
 
 describe('Administration', () => {
@@ -116,6 +118,59 @@ describe('Administration', () => {
 });
 
 describe('Navigation du back-office', () => {
+  it('returns to the public welcome page when login is cancelled', async () => {
+    TestBed.configureTestingModule({
+      imports: [App],
+      providers: [...appConfig.providers, provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    const root: HTMLElement = fixture.nativeElement;
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('fr', {
+      PORTAL_WELCOME: { login: 'Se connecter' },
+    });
+    translate.setTranslation('nl', { PORTAL_WELCOME: { login: 'Aanmelden' } });
+    TestBed.inject(AppStore).switchLanguage('fr');
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    expect(router.url).toBe('/');
+    expect(root.querySelector('lib-login')).toBeNull();
+    const login = root.querySelector<HTMLAnchorElement>('lib-welcome a');
+    expect(login?.textContent).toContain('Se connecter');
+    const language = root.querySelector(
+      'lib-welcome select',
+    ) as HTMLSelectElement;
+    expect(language.options.length).toBe(4);
+    language.value = 'nl';
+    language.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(login?.textContent).toContain('Aanmelden');
+    const navigation = () =>
+      firstValueFrom(
+        router.events.pipe(filter((event) => event instanceof NavigationEnd)),
+      );
+    const opened = navigation();
+    login?.click();
+    await opened;
+    fixture.detectChanges();
+    expect(router.url).toBe('/auth/login');
+    const cancel = root.querySelector<HTMLButtonElement>(
+      'lib-login form + div button',
+    );
+    expect(cancel).toBeTruthy();
+    const cancelled = navigation();
+    cancel?.click();
+    await cancelled;
+    fixture.detectChanges();
+    expect(router.url).toBe('/');
+    expect(root.querySelector('lib-welcome a')?.textContent).toContain(
+      'Aanmelden',
+    );
+    TestBed.inject(HttpTestingController).expectNone('/api/billing/catalog');
+    fixture.destroy();
+  });
+
   it('reuses the application layout on the login screen', async () => {
     TestBed.configureTestingModule({
       imports: [App],

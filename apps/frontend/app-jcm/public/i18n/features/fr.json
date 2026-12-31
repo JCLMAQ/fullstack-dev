@@ -1,4 +1,18 @@
 {
+  "PORTAL_WELCOME": {
+    "language": "Langue",
+    "brand": "Plateforme de gestion",
+    "login": "Se connecter",
+    "dashboard": "Tableau de bord",
+    "admin": {
+      "title": "Espace administration",
+      "description": "Gérez les entreprises, les abonnements et la facturation depuis votre tableau de bord."
+    },
+    "client": {
+      "title": "Espace client",
+      "description": "Retrouvez vos tâches, vos documents et les informations de votre entreprise."
+    }
+  },
   "DatePicker": {
     "datePlaceholder": "Choisissez une date",
     "dateLabel": "Jour"
