@@ -461,7 +461,7 @@ importers:
         version: 22.0.1
       '@nx/angular':
         specifier: 24.2.1
-        version: 24.2.1(1dc13fd8be2893cecd1137519040f0a5)
+        version: 24.2.1(9b89440dfd79eca237d56c14937acefa)
       '@nx/devkit':
         specifier: 24.2.1
         version: 24.2.1(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))
@@ -470,7 +470,7 @@ importers:
         version: 24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@nx/jest@24.2.1(248526440c4b93906ec45a453d1764e6))(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(@zkochan/js-yaml@0.0.7)(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)
       '@nx/eslint-plugin':
         specifier: 24.2.1
-        version: 24.2.1(b24091ae4fb70a29a0510e1134bec876)
+        version: 24.2.1(7e6477bf7405525377521b6fb33b36fa)
       '@nx/jest':
         specifier: 24.2.1
         version: 24.2.1(248526440c4b93906ec45a453d1764e6)
@@ -488,10 +488,10 @@ importers:
         version: 24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@nx/jest@24.2.1(248526440c4b93906ec45a453d1764e6))(@playwright/test@1.66.1)(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(@zkochan/js-yaml@0.0.7)(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript@6.0.3)
       '@nx/web':
         specifier: 24.2.1
-        version: 24.2.1(a9d7b6ee17d037a5ebf2d1dd01e3390a)
+        version: 24.2.1(b80bb3dcdd3570866adc1d148f195ddf)
       '@nx/webpack':
         specifier: 24.2.1
-        version: 24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript@6.0.3)(uglify-js@3.19.3)(webpack-cli@8.0.0)(webpack-dev-server@6.4.1)(webpack@5.114.4)
+        version: 24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript@6.0.3)(uglify-js@3.19.3)(webpack-cli@8.0.0)(webpack-dev-server@6.5.0)(webpack@5.114.4)
       '@nx/workspace':
         specifier: 24.2.1
         version: 24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3)
@@ -565,8 +565,8 @@ importers:
         specifier: 10.17.0
         version: 10.17.0(jiti@2.7.0)(supports-color@8.1.1)
       eslint-config-prettier:
-        specifier: ^10.2.0
-        version: 10.2.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))
+        specifier: ^10.3.0
+        version: 10.3.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))
       eslint-plugin-playwright:
         specifier: ^2.12.3
         version: 2.12.3(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))
@@ -595,8 +595,8 @@ importers:
         specifier: ^3.10.3
         version: 3.10.3
       prisma:
-        specifier: 8.0.1
-        version: 8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@types/node@26.6.12)(@types/pg@8.23.1)(@types/react@19.3.4)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(oxc-resolver@11.25.1)(pg@8.23.1)(redis@6.4.0(@node-rs/xxhash@1.7.8))(supports-color@8.1.1)(temporal-polyfill@1.0.9)(tsx@4.23.18)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)
+        specifier: 8.0.2
+        version: 8.0.2(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@types/node@26.6.12)(@types/pg@8.23.1)(@types/react@19.3.4)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(oxc-resolver@11.25.1)(pg@8.23.1)(redis@6.4.0(@node-rs/xxhash@1.7.8))(supports-color@8.1.1)(temporal-polyfill@1.0.9)(tsx@4.23.18)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)
       roboto-fontface:
         specifier: ^0.10.0
         version: 0.10.0
@@ -626,10 +626,10 @@ importers:
         version: 8.79.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
       webpack-cli:
         specifier: 8.0.0
-        version: 8.0.0(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.4)
+        version: 8.0.0(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.5.0)(webpack@5.114.4)
       webpack-dev-server:
-        specifier: 6.4.1
-        version: 6.4.1(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.4)
+        specifier: 6.5.0
+        version: 6.5.0(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.4)
 
 packages:
 
@@ -1823,19 +1823,18 @@ packages:
       effect: ^4.2.0
       redis: '>=5.1.0 <7.0.0'
 
-  '@electric-sql/pglite-socket@0.1.3':
-    resolution: {integrity: sha512-LAciWM0M1dCL8hlsxu2venbVZcdxema0BtDfpWYVqr+Y468UADw0pFWidhKw1M8sfJ8rdLT71tjMmnirf/IZRQ==}
-    hasBin: true
+  '@electric-sql/pglite-pgvector@0.1.1':
+    resolution: {integrity: sha512-9TbcAjBrasPAR1mt80CSZPtFR4aBzfh8SHsCPOF3BHdl9DwSssn8zlZBi0ZfYpO9ExWOsGeqPKh5vjn2a6yeAg==}
     peerDependencies:
-      '@electric-sql/pglite': 0.4.3
+      '@electric-sql/pglite': 0.6.1
 
-  '@electric-sql/pglite-tools@0.3.3':
-    resolution: {integrity: sha512-AlzLJTRJ8+UFgK8CmxIpyIpJ0+YaFw02IiOSdYrqxwPXdSyeIShz8aa9Tq+tYFXdPwcaMp/Fc80mQZ1dkOQ/wg==}
+  '@electric-sql/pglite-tools@0.5.1':
+    resolution: {integrity: sha512-fm+ga6SXBlWfWwR99Zze4lIQtR6htEivxNSzy8A4JoKudkw9pKhvO5nXFGjOi0aYhXhzB3hWE6znCAjHYVlQeA==}
     peerDependencies:
-      '@electric-sql/pglite': 0.4.3
+      '@electric-sql/pglite': 0.6.1
 
-  '@electric-sql/pglite@0.4.3':
-    resolution: {integrity: sha512-ichuWTgtd4mOM1G4SpyGJa5trT03lWbMypDV0fUXUCXg5hiHqVAz/bZyV68NqmkLB7WcYmj1RMJVSp8HV/v/ZQ==}
+  '@electric-sql/pglite@0.6.1':
+    resolution: {integrity: sha512-vdKk6mgzw8uqouCyPa20eNhPafF1OI5LXTvdWBj2plJhDHT2j5ohDdVdZUClJrWwU5MZZB018z68qZec/JmjRw==}
 
   '@emnapi/core@1.11.3':
     resolution: {integrity: sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==}
@@ -2156,12 +2155,6 @@ packages:
     peerDependenciesMeta:
       graphql-sock:
         optional: true
-
-  '@graphql-codegen/typescript@7.0.2':
-    resolution: {integrity: sha512-UqVMqwqp/J0O4BYi7BSd0MM6/vA+R7GUsgq8oXgMUqBhLkniQLnIDaWOnKEw9HXr3LlvSsyETNpceVii8S0aoQ==}
-    engines: {node: '>=22.18.0'}
-    peerDependencies:
-      graphql: ^16.0.0 || ^17.0.0
 
   '@graphql-codegen/typescript@7.0.3':
     resolution: {integrity: sha512-9zvvxDp1j8PTX95RS+H8OhgFWNzbTmg1ppHlLHODCSHlSGIoah3CqRCK7axqWtOCiwfKN2T0v+ohOBYo/j1p5w==}
@@ -4165,14 +4158,14 @@ packages:
     peerDependencies:
       '@prisma/management-api-sdk': ^1.55.0
 
-  '@prisma/composer-cli@0.47.0':
-    resolution: {integrity: sha512-CLIejLa1xQXY2MzMZBUWpoTdLbBV68Dra71hQCNUr1vkj7nTuDcpQliD5ndfzVjmwKmYt4AMg3Yf7xcKAFgc6w==}
+  '@prisma/composer-cli@0.48.0':
+    resolution: {integrity: sha512-+T46wTtmnNyBR9ysjw1O16FhSHATuZnpalFzVypqQDoVsqi2P+vOKIh4Te0U+Wd8npdGH2eguCD1NQgRk3xj3g==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
     peerDependencies:
       '@prisma/cli-engine': 0.12.5
 
-  '@prisma/composer-prisma-cloud@0.47.0':
-    resolution: {integrity: sha512-VuzgxqayVkFTobrav2/MsuPvXC3RWeKpZrxb+BfnX+86H2mM3f/pUdaWA8SL4Effke+6bj77gmQROQzqSh5htQ==}
+  '@prisma/composer-prisma-cloud@0.48.0':
+    resolution: {integrity: sha512-eaBiejNzLCnny+edsu5hoTiPEDIC2fn84Lw3WxF/Bh+faS4SxEe7LT2G7RPcUSpRLxgrNxARUKQgg6rNS+wOcA==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
     peerDependencies:
       '@prisma/orm-postgres': 8.0.1
@@ -4183,8 +4176,8 @@ packages:
       ws:
         optional: true
 
-  '@prisma/composer@0.47.0':
-    resolution: {integrity: sha512-V+2XAeWfgObHtkXaKv2GLjRd0Js9NJB02pO+hTekuzZc0VN3X/9kDMOkTFngCUPtfcQrh7xJZ1mqvagsBPWz0w==}
+  '@prisma/composer@0.48.0':
+    resolution: {integrity: sha512-SLjitbNxpqzqlm4rJ9zwrPGqL863q5ysNFbmgGDl0rJPwLoFJpU3catO2SkkEBuGULvniauHML5tP5y6UlqWZA==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
     peerDependencies:
       arktype: ^2.2.3
@@ -4201,19 +4194,19 @@ packages:
     peerDependencies:
       '@prisma/management-api-sdk': ^1.69.0
 
-  '@prisma/debug@7.2.0':
-    resolution: {integrity: sha512-YSGTiSlBAVJPzX4ONZmMotL+ozJwQjRmZweQNIq/ER0tQJKJynNkRB3kyvt37eOfsbMCXk3gnLF6J9OJ4QWftw==}
+  '@prisma/compute-sdk@0.54.0':
+    resolution: {integrity: sha512-0mfaxFL0qj4q7fQrfXYT8vRPmlm/Pl3oW16fy06PrcnWMEbzBj8OwEOypcH4pSnnVz+7E/YP5G68YT+vHwHU1g==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      '@prisma/management-api-sdk': ^1.69.0
 
-  '@prisma/dev@0.25.2':
-    resolution: {integrity: sha512-igVDlzGSEd/bGutlkh3fXHqXlOkaIHSt+Vpjdo0BrxJ1/wAlDSyntKLqKVNGr2zy22bLVO3majebWZUKINXwdA==}
+  '@prisma/dev@0.27.1':
+    resolution: {integrity: sha512-or8oHJqJ9Ab4FF0yeHIS+n1B0X1carQCYKMthR2T1dlUxGBxOnD0XevYFLSZimZX33/clhIB2oSTf6AI1KfWyw==}
     peerDependencies:
       vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
     peerDependenciesMeta:
       vite:
         optional: true
-
-  '@prisma/get-platform@7.2.0':
-    resolution: {integrity: sha512-k1V0l0Td1732EHpAfi2eySTezyllok9dXb6UQanajkJQzPUGi3vO2z7jdkz67SypFTdmbnyGYxvEvYZdZsMAVA==}
 
   '@prisma/management-api-sdk@1.128.0':
     resolution: {integrity: sha512-5v+5MW5IqsBloLm17y8l6AGV38kKGYnOCrrzpBGut7ASeJqIv+U0pKvzt0wX8wkkuJWLjGjOmnq8mtwWlXSu+Q==}
@@ -4274,9 +4267,6 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
-
-  '@prisma/query-plan-executor@7.2.0':
-    resolution: {integrity: sha512-EOZmNzcV8uJ0mae3DhTsiHgoNCuu1J9mULQpGCh62zN3PxPTd+qI9tJvk5jOst8WHKQNwJWR3b39t0XvfBB0WQ==}
 
   '@prisma/streams-local@0.1.11':
     resolution: {integrity: sha512-0TcebL559MByKqTJ+SsrFIEg228iw8UCVRFckzgfRSiJqczhs+MuAgWOF9lnOIV/IVqvu+KMnFTH0eDeTQMpUg==}
@@ -7105,8 +7095,8 @@ packages:
     resolution: {integrity: sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==}
     engines: {node: '>=10'}
 
-  eslint-config-prettier@10.2.0:
-    resolution: {integrity: sha512-cHIX3FC55lfB6ZTW6Gim/z4/y5kXu+GMGvlU8TJ6QzZFMs3M4SPiUvTx1jp8F7lE/hPv0pXAB3J7AcBo/DINvA==}
+  eslint-config-prettier@10.3.0:
+    resolution: {integrity: sha512-eJ3JpQvSw06A4l9S+W+XrOV7ZvDRACHJHibU232CvdU++1dZ5LlbSwi6zbsajrloLpF8TX4uxCTIskIRVeKClQ==}
     hasBin: true
     peerDependencies:
       eslint: '>=7.0.0'
@@ -7219,9 +7209,6 @@ packages:
     resolution: {integrity: sha512-VAoB+AlrOpQGciq2TswLpuaSx9DYRr0rE/TFj7VxsLuqPfD2U4bZPP/n2mKdfsvLHmWXLQdOsjunD/9Gx3RWIQ==}
     engines: {node: ^22.13.0 || ^24.0.0 || >=26.0.0}
 
-  fast-decode-uri-component@1.0.1:
-    resolution: {integrity: sha512-WKgKWg5eUxvRZGwW8FvfbaH7AXSh2cL+3j5fMGzUMCxWBJ3dV3a7Wz8y2f/uQ0e3B6WmodD3oS54jTQ9HVTIIg==}
-
   fast-deep-equal@3.1.5:
     resolution: {integrity: sha512-FtbypQDYF6ec2oKHa0VSv9i/6OLyorn5YhL0q72e4VVu8Inec6UaCbRBhvEVluXXr6JO3Y/612ajh9VnS1N2wQ==}
 
@@ -7233,9 +7220,6 @@ packages:
 
   fast-levenshtein@2.0.6:
     resolution: {integrity: sha512-DCXu6Ifhqcks7TZKY3Hxp3y6qphY5SJZmrWMDrKcERSOXWQdMhU9Ig/PYrzyw/ul9jOIyh0N4M0tbC5hodg8dw==}
-
-  fast-querystring@1.1.2:
-    resolution: {integrity: sha512-g6KuKWmFXc0fID8WWH0jit4g0AGBoJhCkJMb1RmbsSEUNvQ+ZC8D6CUZ+GtF8nMzSPXnhiePyyqqipzNNEnHjg==}
 
   fast-safe-stringify@2.1.1:
     resolution: {integrity: sha512-W+KJc2dmILlPplD/H4K9l9LcAHAfPtP6BY84uVLXQ6Evcz9Lcg33Y2z1IVblT6xdY54PXYVHEv+0Wpq8Io6zkA==}
@@ -7303,10 +7287,6 @@ packages:
   find-cache-dir@4.0.0:
     resolution: {integrity: sha512-9ZonPT4ZAK4a+1pUPVPZJapbi7O5qbbJPdYw/NOQWZZbVLdDTYM3A4R9z/DpAM08IDaFGsvPgiGZ82WEwUDWjg==}
     engines: {node: '>=14.16'}
-
-  find-my-way@9.7.0:
-    resolution: {integrity: sha512-f2JHn75x2JlwUwLenZypgczR7YWMb/uO9BvUXtus+JMgkbIkLADd38cI4EiV+OQqrGo1Zlq6V8wnqMJ8e62wUQ==}
-    engines: {node: '>=20'}
 
   find-up@4.1.0:
     resolution: {integrity: sha512-PpOwAdQ/YlXQ2vj8a3h8IipDuYRi3wceVQQGYWxNINccq40Anw7BlsEXCMbt1Zt+OLA6Fq9suIpIWD0OsnISlw==}
@@ -9455,8 +9435,8 @@ packages:
     resolution: {integrity: sha512-HzMy3Geq23nVALD/M2LliU+F+M+gVNsvkQWWqeBZ8HDiCgzo6YPJ/Omrmtq24EFrIsk0a3EkQGEd7bDOo+IhGA==}
     engines: {node: '>=18'}
 
-  prisma@8.0.1:
-    resolution: {integrity: sha512-rGuenjbyJjx+DMjsPMt7JFO4T5tJZpxfJtJ9pjRZvqiuChHF6G2zvh4Fr+AmOYiRQh4sQtTyefaJsSMinRVmHw==}
+  prisma@8.0.2:
+    resolution: {integrity: sha512-fvv2jjDHsUXS4YfcZ4vYUcdzBBkOLlQ0q/tjEgEPmUTKLGCq4/7IYrAKmX8vOO+IZyy7DtvbCuhdlu5Oe64nfg==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
     hasBin: true
 
@@ -9637,10 +9617,6 @@ packages:
     resolution: {integrity: sha512-oMA2dcrw6u0YfxJQXm342bFKX/E4sG9rbTzO9ptUcR/e8A33cHuvStiYOwH7fszkZlZ1z/ta9AAoPk2F4qIOHA==}
     engines: {node: '>=18'}
 
-  ret@0.5.1:
-    resolution: {integrity: sha512-Z/nyvABwcRnRD2mMP7Kz6G1dFZZqX1mNErOnxF42OCQKE07b9k9hK9SQxHL3LFEZUdzQaLM4dId1E/E6Vm4WhA==}
-    engines: {node: '>=10'}
-
   retry@0.12.0:
     resolution: {integrity: sha512-9LkiTwjUh6rT555DtE9rTX+BKByPfrMzEAtnlEtdEwr3Nkffwiihqe2bWADg+OQRjt9gl6ICdmB/ZFDCGAtSow==}
     engines: {node: '>= 4'}
@@ -9736,10 +9712,6 @@ packages:
 
   safe-identifier@0.4.2:
     resolution: {integrity: sha512-6pNbSMW6OhAi9j+N8V+U715yBQsaWJ7eyEUaOrawX+isg5ZxhUlV1NipNtgaKHmFGiABwt+ZF04Ii+3Xjkg+8w==}
-
-  safe-regex2@5.1.2:
-    resolution: {integrity: sha512-tAtCGFPPP02VroDVzp4daGi6bC7jWG+41D47GKf18FeH/ubvKQHT9VmhAkvtjNOmJwqtApzWeUpEhkyEYULvmw==}
-    hasBin: true
 
   safer-buffer@2.1.2:
     resolution: {integrity: sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==}
@@ -10978,8 +10950,8 @@ packages:
       webpack-dev-server:
         optional: true
 
-  webpack-dev-middleware@8.9.1:
-    resolution: {integrity: sha512-mhgm35HT7g1KVFMS4pIRPU3Qm83/CwPmGyetCGoJYH1FtpfAV186No2vFo3u+Tg028KNvM85yGal1cKVvIo16w==}
+  webpack-dev-middleware@8.10.0:
+    resolution: {integrity: sha512-1/C/Cm4dxnNTlAqCJCgihU+H+KJyui8fUD9B/iyfFN0/A4T8lroq1xkPiTXcgC6S3ouySqXMdkJOkadsMcL4/A==}
     engines: {node: '>= 20.9.0'}
     peerDependencies:
       webpack: ^5.101.0
@@ -10987,8 +10959,8 @@ packages:
       webpack:
         optional: true
 
-  webpack-dev-server@6.4.1:
-    resolution: {integrity: sha512-cycVsA9I8ngkyA53HP3kM9oHnOP6XCxkiiNHNI59IMqfrHjM8Y6FC+8n74fXAeC4uErs5+aZetho7Ii+6MBYvQ==}
+  webpack-dev-server@6.5.0:
+    resolution: {integrity: sha512-+2saogHLuknGfh/amXhMDKJi0gaefYQInpzX0QxDa3+4MwjstI6dHsUSdHY2tEwkp17q8Hq900fNyQV6k5zthQ==}
     engines: {node: '>= 22.15.0'}
     hasBin: true
     peerDependencies:
@@ -12760,15 +12732,15 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@electric-sql/pglite-socket@0.1.3(@electric-sql/pglite@0.4.3)':
+  '@electric-sql/pglite-pgvector@0.1.1(@electric-sql/pglite@0.6.1)':
     dependencies:
-      '@electric-sql/pglite': 0.4.3
+      '@electric-sql/pglite': 0.6.1
 
-  '@electric-sql/pglite-tools@0.3.3(@electric-sql/pglite@0.4.3)':
+  '@electric-sql/pglite-tools@0.5.1(@electric-sql/pglite@0.6.1)':
     dependencies:
-      '@electric-sql/pglite': 0.4.3
+      '@electric-sql/pglite': 0.6.1
 
-  '@electric-sql/pglite@0.4.3': {}
+  '@electric-sql/pglite@0.6.1': {}
 
   '@emnapi/core@1.11.3':
     dependencies:
@@ -13021,7 +12993,7 @@ snapshots:
       '@graphql-codegen/gql-tag-operations': 7.0.0(graphql@17.2.0)
       '@graphql-codegen/plugin-helpers': 8.0.0(graphql@17.2.0)
       '@graphql-codegen/typed-document-node': 8.0.0(graphql@17.2.0)
-      '@graphql-codegen/typescript': 7.0.2(graphql@17.2.0)
+      '@graphql-codegen/typescript': 7.0.3(graphql@17.2.0)
       '@graphql-codegen/typescript-operations': 7.0.5(graphql@17.2.0)
       '@graphql-codegen/visitor-plugin-common': 8.0.5(graphql@17.2.0)
       '@graphql-tools/documents': 2.0.0(graphql@17.2.0)
@@ -13079,15 +13051,6 @@ snapshots:
       auto-bind: 5.0.1
       graphql: 17.2.0
       tslib: 2.9.1
-
-  '@graphql-codegen/typescript@7.0.2(graphql@17.2.0)':
-    dependencies:
-      '@graphql-codegen/plugin-helpers': 8.0.0(graphql@17.2.0)
-      '@graphql-codegen/schema-ast': 7.0.0(graphql@17.2.0)
-      '@graphql-codegen/visitor-plugin-common': 8.0.5(graphql@17.2.0)
-      auto-bind: 5.0.1
-      graphql: 17.2.0
-      tslib: 2.8.1
 
   '@graphql-codegen/typescript@7.0.3(graphql@17.2.0)':
     dependencies:
@@ -14515,7 +14478,7 @@ snapshots:
       '@node-rs/xxhash-win32-ia32-msvc': 1.7.8
       '@node-rs/xxhash-win32-x64-msvc': 1.7.8
 
-  '@nx/angular@24.2.1(1dc13fd8be2893cecd1137519040f0a5)':
+  '@nx/angular@24.2.1(9b89440dfd79eca237d56c14937acefa)':
     dependencies:
       '@angular-devkit/core': 22.3.2(chokidar@6.0.0)
       '@angular-devkit/schematics': 22.3.2(chokidar@6.0.0)
@@ -14535,7 +14498,7 @@ snapshots:
       '@angular/build': 22.3.2(@angular/compiler-cli@22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3))(@angular/compiler@22.3.4)(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(@types/node@26.6.12)(istanbul-lib-instrument@6.0.3(supports-color@8.1.1))(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(oxc-resolver@11.25.1)(postcss@8.5.35)(supports-color@8.1.1)(tailwindcss@4.3.5)(terser@5.51.4)(tslib@2.9.1)(tsx@4.23.18)(typescript@6.0.3)(yaml@2.9.1)
       '@angular/compiler-cli': 22.3.4(@angular/compiler@22.3.4)(typescript@6.0.3)
       '@nx/playwright': 24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@nx/jest@24.2.1(248526440c4b93906ec45a453d1764e6))(@playwright/test@1.66.1)(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(@zkochan/js-yaml@0.0.7)(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript@6.0.3)
-      '@nx/webpack': 24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript@6.0.3)(uglify-js@3.19.3)(webpack-cli@8.0.0)(webpack-dev-server@6.4.1)(webpack@5.114.4)
+      '@nx/webpack': 24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript@6.0.3)(uglify-js@3.19.3)(webpack-cli@8.0.0)(webpack-dev-server@6.5.0)(webpack@5.114.4)
       webpack-merge: 6.0.1
     transitivePeerDependencies:
       - '@babel/traverse'
@@ -14567,7 +14530,7 @@ snapshots:
     transitivePeerDependencies:
       - nx
 
-  '@nx/eslint-plugin@24.2.1(b24091ae4fb70a29a0510e1134bec876)':
+  '@nx/eslint-plugin@24.2.1(7e6477bf7405525377521b6fb33b36fa)':
     dependencies:
       '@nx/devkit': 24.2.1(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))
       '@nx/js': 24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript@6.0.3)
@@ -14583,7 +14546,7 @@ snapshots:
       '@eslint/js': 10.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))
       '@typescript-eslint/parser': 8.79.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
       angular-eslint: 22.9.0(chokidar@6.0.0)(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript-eslint@8.79.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)
-      eslint-config-prettier: 10.2.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))
+      eslint-config-prettier: 10.3.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))
       typescript: 6.0.3
       typescript-eslint: 8.79.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3)
     transitivePeerDependencies:
@@ -14808,7 +14771,7 @@ snapshots:
       - typescript
       - verdaccio
 
-  '@nx/web@24.2.1(a9d7b6ee17d037a5ebf2d1dd01e3390a)':
+  '@nx/web@24.2.1(b80bb3dcdd3570866adc1d148f195ddf)':
     dependencies:
       '@nx/devkit': 24.2.1(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))
       '@nx/js': 24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript@6.0.3)
@@ -14820,7 +14783,7 @@ snapshots:
       '@nx/eslint': 24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@nx/jest@24.2.1(248526440c4b93906ec45a453d1764e6))(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(@zkochan/js-yaml@0.0.7)(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)
       '@nx/jest': 24.2.1(248526440c4b93906ec45a453d1764e6)
       '@nx/playwright': 24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@nx/jest@24.2.1(248526440c4b93906ec45a453d1764e6))(@playwright/test@1.66.1)(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(@zkochan/js-yaml@0.0.7)(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript@6.0.3)
-      '@nx/webpack': 24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript@6.0.3)(uglify-js@3.19.3)(webpack-cli@8.0.0)(webpack-dev-server@6.4.1)(webpack@5.114.4)
+      '@nx/webpack': 24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript@6.0.3)(uglify-js@3.19.3)(webpack-cli@8.0.0)(webpack-dev-server@6.5.0)(webpack@5.114.4)
     transitivePeerDependencies:
       - '@babel/traverse'
       - '@swc-node/register'
@@ -14832,7 +14795,7 @@ snapshots:
       - typescript
       - verdaccio
 
-  '@nx/webpack@24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript@6.0.3)(uglify-js@3.19.3)(webpack-cli@8.0.0)(webpack-dev-server@6.4.1)(webpack@5.114.4)':
+  '@nx/webpack@24.2.1(@babel/traverse@7.29.20(supports-color@8.1.1))(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript@6.0.3)(uglify-js@3.19.3)(webpack-cli@8.0.0)(webpack-dev-server@6.5.0)(webpack@5.114.4)':
     dependencies:
       '@babel/core': 7.29.21(supports-color@8.1.1)
       '@nx/devkit': 24.2.1(nx@24.2.1(@swc-node/register@1.12.1(@swc/core@1.16.32(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.32(@swc/helpers@0.5.24))(typescript@6.0.3))
@@ -14870,8 +14833,8 @@ snapshots:
       webpack-subresource-integrity: 5.1.0(webpack@5.114.4)
     optionalDependencies:
       webpack: 5.114.4(@swc/core@1.16.32(@swc/helpers@0.5.24))(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(uglify-js@3.19.3)(webpack-cli@8.0.0)
-      webpack-cli: 8.0.0(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.4)
-      webpack-dev-server: 6.4.1(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.4)
+      webpack-cli: 8.0.0(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.5.0)(webpack@5.114.4)
+      webpack-dev-server: 6.5.0(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.4)
     transitivePeerDependencies:
       - '@babel/traverse'
       - '@minify-html/node'
@@ -15157,10 +15120,10 @@ snapshots:
     transitivePeerDependencies:
       - magicast
 
-  '@prisma/composer-cli@0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@types/react@19.3.4)(arktype@2.2.10)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)':
+  '@prisma/composer-cli@0.48.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@types/react@19.3.4)(arktype@2.2.10)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)':
     dependencies:
       '@prisma/cli-engine': 0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5)
-      '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@types/react@19.3.4)(arktype@2.2.10)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)
+      '@prisma/composer': 0.48.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@types/react@19.3.4)(arktype@2.2.10)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)
       '@prisma/management-api-sdk': 1.128.0
       alchemy: 2.0.0-beta.88(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@types/react@19.3.4)(effect@4.2.0)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)
       effect: 4.2.0
@@ -15176,16 +15139,16 @@ snapshots:
       - ws
       - zod
 
-  '@prisma/composer-prisma-cloud@0.47.0(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@6.0.3))(@prisma/orm-postgres@8.0.1(6e44080a9aca1ee93f4c754eb266ec06))(@types/pg@8.23.1)(@types/react@19.3.4)(bare-buffer@3.7.4)(magicast@0.5.5)(oxc-resolver@11.25.1)(pg@8.23.1)(redis@6.4.0(@node-rs/xxhash@1.7.8))(supports-color@8.1.1)(tsx@4.23.18)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)':
+  '@prisma/composer-prisma-cloud@0.48.0(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@6.0.3))(@prisma/orm-postgres@8.0.1(6e44080a9aca1ee93f4c754eb266ec06))(@types/pg@8.23.1)(@types/react@19.3.4)(bare-buffer@3.7.4)(magicast@0.5.5)(oxc-resolver@11.25.1)(pg@8.23.1)(redis@6.4.0(@node-rs/xxhash@1.7.8))(supports-color@8.1.1)(tsx@4.23.18)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)':
     dependencies:
       '@distilled.cloud/core': 1.0.0-rc.24(effect@4.2.0)
       '@distilled.cloud/prisma': 1.0.0-rc.24(effect@4.2.0)
       '@effect/platform-bun': 4.2.0(effect@4.2.0)
       '@effect/platform-node': 4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8))
       '@effect/platform-node-shared': 4.2.0(effect@4.2.0)
-      '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@types/react@19.3.4)(arktype@2.2.10)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)
-      '@prisma/compute-sdk': 0.53.0(@prisma/management-api-sdk@1.128.0)(bare-buffer@3.7.4)(supports-color@8.1.1)
-      '@prisma/dev': 0.25.2(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))
+      '@prisma/composer': 0.48.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@types/react@19.3.4)(arktype@2.2.10)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)
+      '@prisma/compute-sdk': 0.54.0(@prisma/management-api-sdk@1.128.0)(bare-buffer@3.7.4)(supports-color@8.1.1)
+      '@prisma/dev': 0.27.1(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))
       '@prisma/management-api-sdk': 1.128.0
       '@prisma/orm-postgres': 8.0.1(6e44080a9aca1ee93f4c754eb266ec06)
       '@prisma/orm-toolchain': 8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@6.0.3))(magicast@0.5.5)(typescript@6.0.3)
@@ -15232,7 +15195,7 @@ snapshots:
       - vue-tsc
       - zod
 
-  '@prisma/composer@0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@types/react@19.3.4)(arktype@2.2.10)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)':
+  '@prisma/composer@0.48.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@types/react@19.3.4)(arktype@2.2.10)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)':
     dependencies:
       '@prisma/management-api-sdk': 1.128.0
       '@standard-schema/spec': 1.1.0
@@ -15275,17 +15238,35 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@prisma/debug@7.2.0': {}
-
-  '@prisma/dev@0.25.2(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))':
+  '@prisma/compute-sdk@0.54.0(@prisma/management-api-sdk@1.128.0)(bare-buffer@3.7.4)(supports-color@8.1.1)':
     dependencies:
-      '@electric-sql/pglite': 0.4.3
-      '@electric-sql/pglite-socket': 0.1.3(@electric-sql/pglite@0.4.3)
-      '@electric-sql/pglite-tools': 0.3.3(@electric-sql/pglite@0.4.3)
-      '@prisma/get-platform': 7.2.0
-      '@prisma/query-plan-executor': 7.2.0
+      '@prisma/management-api-sdk': 1.128.0
+      '@vercel/nft': 1.11.18(supports-color@8.1.1)
+      better-result: 2.10.0
+      esbuild: 0.28.2
+      jiti: 2.7.0
+      magicast: 0.5.5
+      picomatch: 4.0.7
+      tar-stream: 3.3.0(bare-buffer@3.7.4)
+      tiny-invariant: 1.3.3
+      ws: 8.23.4
+      yaml: 2.9.1
+    transitivePeerDependencies:
+      - bare-abort-controller
+      - bare-buffer
+      - bufferutil
+      - encoding
+      - react-native-b4a
+      - rollup
+      - supports-color
+      - utf-8-validate
+
+  '@prisma/dev@0.27.1(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))':
+    dependencies:
+      '@electric-sql/pglite': 0.6.1
+      '@electric-sql/pglite-pgvector': 0.1.1(@electric-sql/pglite@0.6.1)
+      '@electric-sql/pglite-tools': 0.5.1(@electric-sql/pglite@0.6.1)
       '@prisma/streams-local': 0.1.11
-      find-my-way: 9.7.0
       foreground-child: 3.3.1
       get-port-please: 3.2.0
       pathe: 2.0.3
@@ -15298,10 +15279,6 @@ snapshots:
       vite: 8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1)
     transitivePeerDependencies:
       - typescript
-
-  '@prisma/get-platform@7.2.0':
-    dependencies:
-      '@prisma/debug': 7.2.0
 
   '@prisma/management-api-sdk@1.128.0':
     dependencies:
@@ -15397,8 +15374,6 @@ snapshots:
       typescript: 6.0.3
     transitivePeerDependencies:
       - magicast
-
-  '@prisma/query-plan-executor@7.2.0': {}
 
   '@prisma/streams-local@0.1.11':
     dependencies:
@@ -17990,7 +17965,7 @@ snapshots:
 
   escape-string-regexp@4.0.0: {}
 
-  eslint-config-prettier@10.2.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1)):
+  eslint-config-prettier@10.3.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1)):
     dependencies:
       eslint: 10.17.0(jiti@2.7.0)(supports-color@8.1.1)
 
@@ -18171,8 +18146,6 @@ snapshots:
     dependencies:
       is-plain-obj: 4.1.0
 
-  fast-decode-uri-component@1.0.1: {}
-
   fast-deep-equal@3.1.5: {}
 
   fast-fifo@1.3.2: {}
@@ -18180,10 +18153,6 @@ snapshots:
   fast-json-stable-stringify@2.1.0: {}
 
   fast-levenshtein@2.0.6: {}
-
-  fast-querystring@1.1.2:
-    dependencies:
-      fast-decode-uri-component: 1.0.1
 
   fast-safe-stringify@2.1.1: {}
 
@@ -18260,12 +18229,6 @@ snapshots:
     dependencies:
       common-path-prefix: 3.0.0
       pkg-dir: 7.0.0
-
-  find-my-way@9.7.0:
-    dependencies:
-      fast-deep-equal: 3.1.5
-      fast-querystring: 1.1.2
-      safe-regex2: 5.1.2
 
   find-up@4.1.0:
     dependencies:
@@ -20619,13 +20582,13 @@ snapshots:
     dependencies:
       parse-ms: 4.0.0
 
-  prisma@8.0.1(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@types/node@26.6.12)(@types/pg@8.23.1)(@types/react@19.3.4)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(oxc-resolver@11.25.1)(pg@8.23.1)(redis@6.4.0(@node-rs/xxhash@1.7.8))(supports-color@8.1.1)(temporal-polyfill@1.0.9)(tsx@4.23.18)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7):
+  prisma@8.0.2(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@types/node@26.6.12)(@types/pg@8.23.1)(@types/react@19.3.4)(arktype@2.2.10)(bare-buffer@3.7.4)(magicast@0.5.5)(oxc-resolver@11.25.1)(pg@8.23.1)(redis@6.4.0(@node-rs/xxhash@1.7.8))(supports-color@8.1.1)(temporal-polyfill@1.0.9)(tsx@4.23.18)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7):
     dependencies:
       '@manypkg/tools': 2.1.2
       '@prisma/cli-engine': 0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5)
-      '@prisma/composer': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@types/react@19.3.4)(arktype@2.2.10)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)
-      '@prisma/composer-cli': 0.47.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@types/react@19.3.4)(arktype@2.2.10)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)
-      '@prisma/composer-prisma-cloud': 0.47.0(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@6.0.3))(@prisma/orm-postgres@8.0.1(6e44080a9aca1ee93f4c754eb266ec06))(@types/pg@8.23.1)(@types/react@19.3.4)(bare-buffer@3.7.4)(magicast@0.5.5)(oxc-resolver@11.25.1)(pg@8.23.1)(redis@6.4.0(@node-rs/xxhash@1.7.8))(supports-color@8.1.1)(tsx@4.23.18)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)
+      '@prisma/composer': 0.48.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@types/react@19.3.4)(arktype@2.2.10)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)
+      '@prisma/composer-cli': 0.48.0(@effect/platform-bun@4.2.0(effect@4.2.0))(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0(@node-rs/xxhash@1.7.8)))(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@types/react@19.3.4)(arktype@2.2.10)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)
+      '@prisma/composer-prisma-cloud': 0.48.0(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@6.0.3))(@prisma/orm-postgres@8.0.1(6e44080a9aca1ee93f4c754eb266ec06))(@types/pg@8.23.1)(@types/react@19.3.4)(bare-buffer@3.7.4)(magicast@0.5.5)(oxc-resolver@11.25.1)(pg@8.23.1)(redis@6.4.0(@node-rs/xxhash@1.7.8))(supports-color@8.1.1)(tsx@4.23.18)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.8.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(ws@8.23.1)(zod@4.6.7)
       '@prisma/compute-sdk': 0.53.0(@prisma/management-api-sdk@1.128.0)(bare-buffer@3.7.4)(supports-color@8.1.1)
       '@prisma/management-api-sdk': 1.128.0
       '@prisma/orm-family-sql': 8.0.1(@prisma/orm-framework@8.0.1(typescript@6.0.3))(@prisma/orm-toolchain@8.0.1(@prisma/cli-engine@0.12.5(@prisma/management-api-sdk@1.128.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.1(typescript@6.0.3))(magicast@0.5.5)(typescript@6.0.3))(typescript@6.0.3)
@@ -20843,8 +20806,6 @@ snapshots:
       onetime: 7.0.0
       signal-exit: 4.1.0
 
-  ret@0.5.1: {}
-
   retry@0.12.0: {}
 
   retry@0.13.1: {}
@@ -20970,10 +20931,6 @@ snapshots:
   safe-buffer@5.2.1: {}
 
   safe-identifier@0.4.2: {}
-
-  safe-regex2@5.1.2:
-    dependencies:
-      ret: 0.5.1
 
   safer-buffer@2.1.2: {}
 
@@ -22066,7 +22023,7 @@ snapshots:
 
   webidl-conversions@8.0.1: {}
 
-  webpack-cli@8.0.0(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.4):
+  webpack-cli@8.0.0(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.5.0)(webpack@5.114.4):
     dependencies:
       '@discoveryjs/json-ext': 1.1.0
       commander: 15.1.0
@@ -22076,9 +22033,9 @@ snapshots:
     optionalDependencies:
       js-yaml: 5.5.1
       json5: 2.2.3
-      webpack-dev-server: 6.4.1(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.4)
+      webpack-dev-server: 6.5.0(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.4)
 
-  webpack-dev-middleware@8.9.1(webpack@5.114.4):
+  webpack-dev-middleware@8.10.0(webpack@5.114.4):
     dependencies:
       memfs: 4.80.1
       mime-db: 1.54.0
@@ -22090,7 +22047,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  webpack-dev-server@6.4.1(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.4):
+  webpack-dev-server@6.5.0(supports-color@8.1.1)(webpack-cli@8.0.0)(webpack@5.114.4):
     dependencies:
       '@types/connect-history-api-fallback': 1.5.4
       '@types/express': 5.0.6
@@ -22110,11 +22067,11 @@ snapshots:
       schema-utils: 4.8.7(webpack@5.114.4)
       serve-index: 1.9.2(supports-color@8.1.1)
       watchpack: 2.8.1
-      webpack-dev-middleware: 8.9.1(webpack@5.114.4)
+      webpack-dev-middleware: 8.10.0(webpack@5.114.4)
       ws: 8.23.4
     optionalDependencies:
       webpack: 5.114.4(@swc/core@1.16.32(@swc/helpers@0.5.24))(cssnano@7.1.9(postcss@8.5.35))(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(sharp@0.35.6(@types/node@26.6.12))(svgo@4.1.0)(uglify-js@3.19.3)(webpack-cli@8.0.0)
-      webpack-cli: 8.0.0(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.4)
+      webpack-cli: 8.0.0(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.5.0)(webpack@5.114.4)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -22154,7 +22111,7 @@ snapshots:
       watchpack: 2.8.1
       webpack-sources: 3.8.1
     optionalDependencies:
-      webpack-cli: 8.0.0(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.4.1)(webpack@5.114.4)
+      webpack-cli: 8.0.0(js-yaml@5.5.1)(json5@2.2.3)(webpack-dev-server@6.5.0)(webpack@5.114.4)
     transitivePeerDependencies:
       - '@minify-html/node'
       - '@napi-rs/image'

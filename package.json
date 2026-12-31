@@ -187,7 +187,7 @@
     "@typescript-eslint/utils": "^8.79.0",
     "angular-eslint": "22.9.0",
     "eslint": "10.17.0",
-    "eslint-config-prettier": "^10.2.0",
+    "eslint-config-prettier": "^10.3.0",
     "eslint-plugin-playwright": "^2.12.3",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
@@ -197,7 +197,7 @@
     "nx": "24.2.1",
     "portless": "^0.19.0",
     "prettier": "^3.10.3",
-    "prisma": "8.0.1",
+    "prisma": "8.0.2",
     "roboto-fontface": "^0.10.0",
     "tailwindcss": "^4.3.5",
     "ts-jest": "^29.4.16",
@@ -208,7 +208,7 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.79.0",
     "webpack-cli": "8.0.0",
-    "webpack-dev-server": "6.4.1"
+    "webpack-dev-server": "6.5.0"
   },
   "packageManager": "pnpm@12.31.0"
 }

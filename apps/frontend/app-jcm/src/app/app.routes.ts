@@ -14,8 +14,13 @@ export const appRoutes: Route[] = [
       { path: 'auth', pathMatch: 'full', redirectTo: 'auth/login' },
       {
         path: 'auth/login',
-        data: { embedded: true },
+        data: { embedded: true, titleKey: 'LOGIN.title' },
         loadComponent: () => import('@fe/login').then(m => m.Login),
+      },
+      {
+        path: 'auth/register',
+        data: { embedded: true, titleKey: 'REGISTER.title' },
+        loadComponent: () => import('@fe/register').then(m => m.Register),
       },
     ],
   },

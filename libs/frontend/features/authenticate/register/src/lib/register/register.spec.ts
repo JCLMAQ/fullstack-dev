@@ -44,7 +44,11 @@ describe('Register', () => {
     expect(registerIamAuth).not.toHaveBeenCalled();
   });
 
-  it('submits once and opens login after success', async () => {
+  it.each([
+    { embedded: true, destination: '/' },
+    { embedded: false, destination: '/auth/login' },
+  ])('submits once and returns to $destination after success', async ({ embedded, destination }) => {
+    fixture.componentRef.setInput('embedded', embedded);
     const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     registerIamAuth.mockResolvedValue({ success: true, message: 'OK' });
     await fill();
@@ -53,8 +57,16 @@ describe('Register', () => {
     button.click();
     await fixture.whenStable();
     expect(registerIamAuth).toHaveBeenCalledTimes(1);
-    expect(navigate).toHaveBeenCalledWith(['/auth/login']);
+    expect(navigate).toHaveBeenCalledWith([destination]);
     expect(localStorage.getItem('register-draft')).toBeNull();
+  });
+
+  it('returns to welcome when embedded registration is cancelled', () => {
+    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture.componentRef.setInput('embedded', true);
+    component.cancel();
+    expect(navigate).toHaveBeenCalledWith(['/']);
+    expect(registerIamAuth).not.toHaveBeenCalled();
   });
 
   it('shows an error and allows retry after refusal or network failure', async () => {

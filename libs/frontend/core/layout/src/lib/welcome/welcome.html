@@ -1,4 +1,4 @@
-<main [class.signing-in]="signingIn()" [attr.lang]="store.selectedLanguage()">
+<main [class.signing-in]="formTitleKey()" [attr.lang]="store.selectedLanguage()">
   <label class="language">
     <svg
       aria-hidden="true"
@@ -29,7 +29,7 @@
       }
     </select>
   </label>
-  <section [attr.aria-labelledby]="signingIn() ? null : 'welcome-title'">
+  <section [attr.aria-labelledby]="formTitleKey() ? null : 'welcome-title'">
     <div class="brand">
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
         <path fill="#10766f" d="M0 26 12 5l5 9-7 12Z" />
@@ -38,10 +38,11 @@
       {{ 'PORTAL_WELCOME.brand' | translate }}
     </div>
     <router-outlet
-      (activate)="signingIn.set(true)"
-      (deactivate)="signingIn.set(false)"
+      #outlet="outlet"
+      (activate)="formTitleKey.set(outlet.activatedRouteData['titleKey'])"
+      (deactivate)="formTitleKey.set(null)"
     />
-    @if (!signingIn()) {
+    @if (!formTitleKey()) {
       <h1 id="welcome-title">
         {{ 'PORTAL_WELCOME.' + space + '.title' | translate }}
       </h1>

@@ -1,6 +1,6 @@
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, effect, inject, resource, signal, untracked } from '@angular/core';
+import { Component, effect, inject, input, resource, signal, untracked } from '@angular/core';
 import { apply, ChildFieldContext, debounce, email as emailValidator, form, FormField, required, schema, submit, validateAsync } from '@angular/forms/signals';
 import { MatCard } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -39,6 +39,7 @@ export interface RegisterFormModel {
 })
 export class Register {
 
+  readonly embedded = input(false);
   _authService = inject(IAM_AUTH_TOKEN);
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
@@ -131,7 +132,7 @@ export class Register {
 
       localStorage.removeItem('register-draft');
       this.snackBar.open(result.message, undefined, { duration: 5000 });
-      await this.router.navigate(['/auth/login']);
+      await this.router.navigate([this.embedded() ? '/' : '/auth/login']);
     });
   }
 
@@ -140,7 +141,7 @@ export class Register {
   }
 
   cancel() {
-    this.router.navigate(['/pages/home']);
+    this.router.navigate([this.embedded() ? '/' : '/pages/home']);
   }
 
   resetForm() {

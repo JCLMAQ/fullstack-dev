@@ -20,7 +20,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
   styleUrl: './welcome.scss',
 })
 export class Welcome {
-  protected readonly signingIn = signal(false);
+  protected readonly formTitleKey = signal<string | null>(null);
   protected readonly space = inject(ADMIN_LAYOUT) ? 'admin' : 'client';
   protected readonly auth = inject(IamAuth);
   protected readonly store = inject(AppStore);
@@ -34,7 +34,9 @@ export class Welcome {
   constructor() {
     const translate = inject(TranslateService);
     const title = inject(Title);
-    const heading = translate.translate(`PORTAL_WELCOME.${this.space}.title`);
+    const heading = translate.translate(
+      () => this.formTitleKey() ?? `PORTAL_WELCOME.${this.space}.title`,
+    );
     translate.addLangs(this.languages.map((lang) => lang.code));
     if (
       !this.languages.some(
@@ -43,7 +45,6 @@ export class Welcome {
     ) {
       this.store.switchLanguage('fr');
     }
-    const login = translate.translate('LOGIN.title');
-    effect(() => title.setTitle(String(this.signingIn() ? login() : heading())));
+    effect(() => title.setTitle(String(heading())));
   }
 }
