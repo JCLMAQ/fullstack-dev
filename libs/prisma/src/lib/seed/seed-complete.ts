@@ -224,7 +224,7 @@ async function seed(namespaces: SeedNamespaces) {
   console.log('\n✅ Seed completed successfully!\n');
   console.log('📊 Summary:');
   console.log(`  • Organizations: ${orgs.length}`);
-  console.log(`  • Users: ${users.length} + 1 intervenant de plateforme`);
+  console.log(`  • Users: ${users.length} + 2 comptes de plateforme`);
   console.log(`  • Profiles: ${profiles.length}`);
   console.log(`  • Posts: ~${users.length * 10}`);
   console.log(`  • Comments: ~${users.length * 10 * 2}`);

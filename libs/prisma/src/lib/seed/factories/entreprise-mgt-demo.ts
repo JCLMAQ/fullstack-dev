@@ -1,3 +1,4 @@
+import { createDemoAdmin, createCustomer } from './entreprise-mgt-customer';
 import type { SeedNamespaces } from '../seed-orm';
 import { seedEntrepriseMgtCatalog } from './entreprise-mgt-catalog';
 import { createWorkplace } from './entreprise-mgt-workplace';
@@ -117,7 +118,8 @@ export async function seedEntrepriseMgtDemo(
   if (!(await platform.PlatformRolePermission.where(link).first()))
     await platform.PlatformRolePermission.create(link);
 
-  for (const org of orgs) {
+  const actorId = await createDemoAdmin(orm, validFrom);
+  for (const [index, org] of orgs.entries()) {
     await orm.organization.Company.create({
       id: org.id,
       code: 'DEMO-' + org.name.toUpperCase(),
@@ -135,6 +137,14 @@ export async function seedEntrepriseMgtDemo(
       externalId,
       validFrom,
     );
+    await createCustomer(orm, {
+      org,
+      index,
+      actorId,
+      adminId,
+      structureId: workplace.liegeId,
+      starts: validFrom,
+    });
     await createSupportHistory(
       orm,
       org.id,

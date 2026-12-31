@@ -31,7 +31,11 @@ initialiser les modèles et permissions sans créer de comptes.
 |---|---:|---:|
 | Entreprises et organisations | 2 | 3 |
 | Comptes applicatifs | 4 | 100 |
-| Intervenant de plateforme supplémentaire | 1 | 1 |
+| Comptes de plateforme (admin et support) | 2 | 2 |
+| Contacts CRM et abonnements, chacun | 2 | 3 |
+| Interactions CRM | 4 | 6 |
+| Licences attribuées | 5 | 102 |
+| Factures et tentatives de paiement, chacune | 2 | 2 |
 | Appartenances | 5 | 102 |
 | Travailleurs | 5 | 102 |
 | Structures | 18 | 27 |
@@ -50,6 +54,36 @@ défini dans [user.ts](factories/user.ts) ou [user-bulk.ts](factories/user-bulk.
 Ces scripts enregistrent à la fois le hachage bcrypt et le mot de passe de
 test en clair dans `passWordFaker`. Réserver ces comptes au développement.
 L’intervenant de plateforme ne possède ni mot de passe local ni appartenance.
+
+## Connexion aux deux applications
+
+Après le seed, lancer `pnpm start:dev` et ouvrir le [client](http://localhost:4000)
+et l’[administration](http://localhost:4001). Utiliser ces identifiants uniquement
+sur une base isolée. Garder les envois de courriels désactivés.
+
+| Scénario | Espace | Courriel | Mot de passe |
+|---|---|---|---|
+| Les deux | Administration | `admin@example.test` | `DemoAdmin!2026` |
+| Rapide | TheBest | `alice@prisma.io` | `Azerty123456789##` |
+| Rapide | TheOne | `jcm@jcm.be` | `Azerty123456789##` |
+| Complet | TechCorp | `demo-1@example.test` | `Pwd!123456` |
+| Complet | InnovateLabs | `demo-2@example.test` | `Pwd!123456` |
+| Complet | FutureWorks | `demo-6@example.test` | `Pwd!123456` |
+
+Le rôle `DEMO_ADMIN` ouvre le CRM, les tarifs, les abonnements, les factures,
+les paiements et les paramètres. Ce compte n’appartient à aucune entreprise.
+Les administrateurs clients voient les données de leur entreprise. Le conseiller
+externe utilise `toi@toit.be` ou `demo-3@example.test` avec le mot de passe client
+du scénario correspondant.
+
+- TheBest et TechCorp ont une facture annuelle réglée.
+- TheOne et InnovateLabs ont une facture mensuelle à régler après un refus.
+- FutureWorks a reçu une offre et bénéficie de 14 jours d’essai sans facture.
+
+Les paiements sont simulés en local. Chaque entreprise a un contact, deux
+interactions avec une relance, un profil de facturation, un quota de deux
+places à Liège et une notification non lue. Lancer `seed-verify` juste après
+le chargement, avant de lire les notifications ou de modifier les contrats.
 
 ## Ajuster le scénario complet
 

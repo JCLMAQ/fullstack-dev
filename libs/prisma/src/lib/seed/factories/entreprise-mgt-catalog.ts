@@ -11,6 +11,19 @@ const platformRoles = [
   { code: 'REFERENCE_ADMIN', name: 'Administrateur des référentiels' },
 ];
 
+export const platformPermissions = [
+  'crm.manage',
+  'billing.catalog.read',
+  'billing.catalog.publish',
+  'billing.subscription.manage',
+  'billing.invoice.read',
+  'billing.payment.refund',
+  'billing.payment.manage',
+  'billing.tax.manage',
+  'billing.invoice.issue',
+  'billing.invoice.credit',
+];
+
 const templates = [
   {
     code: 'BILLING_MANAGER',
@@ -96,18 +109,10 @@ export async function seedEntrepriseMgtCatalog(orm: SeedNamespaces) {
   const actions = missing(
     [
       ...permissions,
-      ...[
-        'crm.manage',
-        'billing.catalog.read',
-        'billing.catalog.publish',
-        'billing.subscription.manage',
-        'billing.invoice.read',
-        'billing.payment.refund',
-        'billing.payment.manage',
-        'billing.tax.manage',
-        'billing.invoice.issue',
-        'billing.invoice.credit',
-      ].map((code) => ({ code, context: 'PLATFORM' as const })),
+      ...platformPermissions.map((code) => ({
+        code,
+        context: 'PLATFORM' as const,
+      })),
     ],
     await orm.iam.Permission.all(),
   );

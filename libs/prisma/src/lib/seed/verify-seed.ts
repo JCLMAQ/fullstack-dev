@@ -1,3 +1,5 @@
+import { compare } from 'bcrypt';
+import { platformPermissions } from './factories/entreprise-mgt-catalog';
 import { strict as assert } from 'node:assert';
 import type { SeedNamespaces } from './seed-orm';
 import { createPrisma8Client } from '../prisma8-client';
@@ -118,6 +120,40 @@ async function verifyEntrepriseMgtDemo(orm: SeedNamespaces) {
     companies.length >= 2,
     'Les entreprises de démonstration sont absentes ou incomplètes',
   );
+  const admin = await orm.public.User.where({
+    email: 'admin@example.test',
+  }).firstOrThrow();
+  const secret = await orm.public.UserSecret.where({
+    userId: admin.email,
+  }).firstOrThrow();
+  assert.ok(
+    secret.pwdHash && (await compare('DemoAdmin!2026', secret.pwdHash)),
+  );
+  assert.equal(await iam.Membership.where({ userId: admin.id }).first(), null);
+  const role = await platform.PlatformRole.where({
+    code: 'DEMO_ADMIN',
+    active: true,
+  }).firstOrThrow();
+  await platform.PlatformRoleAssignment.where({
+    userId: admin.id,
+    roleId: role.id,
+    active: true,
+    revokedAt: null,
+  }).firstOrThrow();
+  const links = await platform.PlatformRolePermission.where({
+    roleId: role.id,
+  }).all();
+  const actions = await iam.Permission.where({ context: 'PLATFORM' }).all();
+  assert.deepEqual(
+    new Set(
+      actions
+        .filter((p) => links.some((l) => l.permissionId === p.id))
+        .map((p) => p.code),
+    ),
+    new Set(platformPermissions),
+  );
+  await orm.billing.BillingIssuer.where({ id: 'platform' }).firstOrThrow();
+  const outcomes = new Set<string>();
   const superAdmin = await platform.PlatformRole.where({
     code: 'SUPER_ADMIN',
   }).firstOrThrow();
@@ -132,6 +168,58 @@ async function verifyEntrepriseMgtDemo(orm: SeedNamespaces) {
       code + ' : sous-siège de Verviers manquant',
     );
     const members = await iam.Membership.where(where).all();
+    const { billing } = orm;
+    const contact = await platform.CustomerContact.where(where).firstOrThrow();
+    await platform.CustomerInteraction.where({
+      ...where,
+      contactId: contact.id,
+      actorId: admin.id,
+    }).firstOrThrow();
+    const sub = await billing.Subscription.where(where).firstOrThrow();
+    assert.ok(
+      sub.starts <= new Date() && sub.ends > new Date(),
+      code + ' : abonnement hors période',
+    );
+    const licenses = await billing.License.where({
+      ...where,
+      revokedAt: null,
+    }).all();
+    assert.deepEqual(
+      new Set(licenses.map((l) => l.membershipId)),
+      new Set(members.map((m) => m.id)),
+    );
+    const quota = await billing.SeatQuota.where({
+      ...where,
+      structureId: liege.id,
+    }).firstOrThrow();
+    assert.ok(licenses.length + quota.seats <= sub.seats);
+    await billing.BillingProfile.where({
+      ...where,
+      approvedBy: admin.id,
+    }).firstOrThrow();
+    const invoice = await billing.Invoice.where(where).first();
+    if (sub.status === 'TRIAL') {
+      assert.equal(invoice, null);
+      outcomes.add('TRIAL');
+    } else {
+      assert.equal(sub.status, 'ACTIVE');
+      assert.ok(invoice);
+      const price = await billing.Price.where({
+        id: sub.priceId,
+      }).firstOrThrow();
+      assert.equal(invoice.totalCents, price.cents * sub.seats);
+      const match = { ...where, invoiceId: invoice.id };
+      const doc = await billing.FiscalDocument.where(match).firstOrThrow();
+      assert.equal(doc.netCents, invoice.totalCents);
+      assert.equal(doc.taxCents, Math.round(doc.netCents * 0.21));
+      const payment = await billing.PaymentAttempt.where({
+        ...match,
+        provider: 'LOCAL',
+        kind: 'PAY',
+      }).firstOrThrow();
+      assert.equal(payment.amountCents, doc.grossCents);
+      outcomes.add(payment.status);
+    }
     const grants = await iam.RoleAssignment.where(where).all();
     for (const scope of ['COMPANY', 'STRUCTURE', 'SUBTREE', 'SELF']) {
       assert.ok(
@@ -139,6 +227,41 @@ async function verifyEntrepriseMgtDemo(orm: SeedNamespaces) {
         code + ' : périmètre absent ' + scope,
       );
     }
+    const companyRole = await iam.Role.where({
+      ...where,
+      code: 'COMPANY_ADMIN',
+      active: true,
+    }).firstOrThrow();
+    const client = grants.find(
+      (g) =>
+        g.scope === 'COMPANY' &&
+        g.roleId === companyRole.id &&
+        g.active &&
+        !g.revokedAt,
+    );
+    assert.ok(client);
+    const member = members.find((m) => m.id === client.membershipId);
+    assert.ok(member);
+    const user = await orm.public.User.where({
+      id: member.userId,
+    }).firstOrThrow();
+    const credentials = await orm.public.UserSecret.where({
+      userId: user.email,
+    }).firstOrThrow();
+    assert.ok(
+      credentials.pwdHash &&
+        user.passWordFaker &&
+        (await compare(user.passWordFaker, credentials.pwdHash)),
+    );
+    assert.equal(
+      await platform.PlatformRoleAssignment.where({ userId: user.id }).first(),
+      null,
+    );
+    await billing.BillingNotification.where({
+      ...where,
+      membershipId: client.membershipId,
+      readAt: null,
+    }).firstOrThrow();
     const workers = await hr.Worker.where(where).all();
     for (const member of members) {
       assert.ok(
@@ -228,6 +351,9 @@ async function verifyEntrepriseMgtDemo(orm: SeedNamespaces) {
       ),
     );
     console.log(code, {
+      client: user.email,
+      abonnement: sub.status,
+      licences: licenses.length,
       structures: structures.length,
       membres: members.length,
       attributions: grants.length,
@@ -237,6 +363,8 @@ async function verifyEntrepriseMgtDemo(orm: SeedNamespaces) {
       audit: events.length,
     });
   }
+  assert.ok(outcomes.has('SUCCEEDED') && outcomes.has('FAILED'));
+  if (companies.length === 3) assert.ok(outcomes.has('TRIAL'));
   assert.ok(
     [...externalCompanies.values()].some((ids) => ids.size > 1),
     'Conseiller externe multi-entreprises absent',

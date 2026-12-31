@@ -33,7 +33,7 @@ export const createBulkUsers = async (
   for (let i = 0; i < count; i++) {
     const firstName = faker.person.firstName();
     const lastName = faker.person.lastName();
-    const email = `demo-${i + 1}-${faker.string.alphanumeric(6)}@example.com`;
+    const email = `demo-${i + 1}@example.test`;
 
     const randomLanguage =
       languages.length > 0 ? faker.helpers.arrayElement(languages) : null;
