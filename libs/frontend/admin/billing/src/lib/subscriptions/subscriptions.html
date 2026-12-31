@@ -65,5 +65,22 @@
         </button>
       </mat-expansion-panel>
     </div>
+  } @empty {
+    @if (data() !== null && !busy() && !message()) {
+      <section class="empty">
+        <h2>
+          {{
+            company()
+              ? 'Aucun abonnement pour cette entreprise'
+              : 'Aucun abonnement enregistré'
+          }}
+        </h2>
+        <p>
+          Pour souscrire, un utilisateur autorisé doit ouvrir « Abonnements et
+          licences » dans l’espace entreprise, sélectionner son entreprise puis
+          choisir une offre dans « Comparer les offres ».
+        </p>
+      </section>
+    }
   }
 </lib-admin-billing>
