@@ -1,7 +1,9 @@
-import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 import { jest } from '@jest/globals';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 import { UserStorageService } from '../user-storage/user-storage-service';
@@ -14,7 +16,7 @@ describe('UserProfileService', () => {
 
   const mockEnvironment = {
     API_BACKEND_URL: 'http://localhost:3000',
-    API_BACKEND_PREFIX: 'api',
+    API_BACKEND_PREFIX: '/api/',
   };
 
   afterEach(() => {
@@ -27,7 +29,6 @@ describe('UserProfileService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: ENVIRONMENT_TOKEN, useValue: { API_BACKEND_PREFIX: 'api' } },
         UserProfileService,
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -38,10 +39,9 @@ describe('UserProfileService', () => {
 
     service = TestBed.inject(UserProfileService);
     httpMock = TestBed.inject(HttpTestingController);
-    userStorage = TestBed.inject(UserStorageService) as jest.Mocked<UserStorageService>;
-
-    jest.spyOn(console, 'log').mockImplementation(() => undefined); // Suppress console logs
-    jest.spyOn(console, 'error').mockImplementation(() => undefined); // Suppress console errors
+    userStorage = TestBed.inject(
+      UserStorageService,
+    ) as jest.Mocked<UserStorageService>;
   });
 
   afterEach(() => {
@@ -54,7 +54,7 @@ describe('UserProfileService', () => {
 
   describe('updateUserPhoto', () => {
     const photoUrl = 'https://example.com/photo.jpg';
-    const expectedUrl = `${mockEnvironment.API_BACKEND_URL}/${mockEnvironment.API_BACKEND_PREFIX}/authentication/update-photo`;
+    const expectedUrl = '/api/authentication/update-photo';
 
     it('should update user photo successfully', async () => {
       const mockResponse = {
@@ -111,12 +111,13 @@ describe('UserProfileService', () => {
     });
 
     it('should handle HTTP error with Error instance', async () => {
-      const error = new Error('Network error');
-
       const updatePromise = service.updateUserPhoto(photoUrl);
 
       const req = httpMock.expectOne(expectedUrl);
-      req.error(new ProgressEvent('error'), { status: 500, statusText: 'Server Error' });
+      req.error(new ProgressEvent('error'), {
+        status: 500,
+        statusText: 'Server Error',
+      });
 
       const response = await updatePromise;
 
@@ -129,7 +130,10 @@ describe('UserProfileService', () => {
       const updatePromise = service.updateUserPhoto(photoUrl);
 
       const req = httpMock.expectOne(expectedUrl);
-      req.error(new ProgressEvent('error'), { status: 404, statusText: 'Not Found' });
+      req.error(new ProgressEvent('error'), {
+        status: 404,
+        statusText: 'Not Found',
+      });
 
       const response = await updatePromise;
 
@@ -137,38 +141,14 @@ describe('UserProfileService', () => {
       expect(response.message).toContain('Failed to update photo');
     });
 
-    it('should construct correct URL from environment config', async () => {
-      const mockResponse = {
-        success: true,
-        message: 'Photo updated',
-        photoUrl: photoUrl,
-      };
-
-      const updatePromise = service.updateUserPhoto(photoUrl);
-
-      const req = httpMock.expectOne(
-        `${mockEnvironment.API_BACKEND_URL}/${mockEnvironment.API_BACKEND_PREFIX}/authentication/update-photo`
-      );
-      expect(req.request.url).toBe(expectedUrl);
-      req.flush(mockResponse);
-
-      await updatePromise;
-    });
-  });
-
-  describe('Error Handling', () => {
-    it('should log error details when update fails', async () => {
-      const photoUrl = 'https://example.com/error-photo.jpg';
-      const expectedUrl = `${mockEnvironment.API_BACKEND_URL}/${mockEnvironment.API_BACKEND_PREFIX}/authentication/update-photo`;
-
-      const updatePromise = service.updateUserPhoto(photoUrl);
-
-      const req = httpMock.expectOne(expectedUrl);
-      req.error(new ProgressEvent('error'), { status: 500, statusText: 'Server Error' });
-
-      await updatePromise;
-
-      expect(console.error).toHaveBeenCalled();
+    it('enregistre une image via le proxy même si une URL backend est définie', async () => {
+      const image = 'data:image/png;base64,AAAA';
+      const pending = service.updateUserPhoto(image);
+      const req = httpMock.expectOne({ method: 'PUT', url: expectedUrl });
+      expect(req.request.body).toEqual({ photoUrl: image });
+      req.flush({ success: true, message: 'OK', photoUrl: image });
+      await pending;
+      expect(userStorage.updateUser).toHaveBeenCalledWith({ photoUrl: image });
     });
   });
 });

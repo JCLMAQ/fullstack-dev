@@ -8,7 +8,6 @@ import { ApiConfig } from '@fe/services';
   styleUrl: './user-avatar.scss',
 })
 export class UserAvatar {
-  constructor() {'//test'}
 
   photoUrl = input<string | null | undefined>('');
   alt = input<string>('User profile picture');
@@ -16,7 +15,7 @@ export class UserAvatar {
 
   private apiConfigService = inject(ApiConfig);
   private defaultImage = 'person-placeholder.png';
-  private hasErrored = false;
+  private failedUrl?: string | null;
 
   isEmoji(): boolean {
     const url = this.photoUrl();
@@ -42,7 +41,7 @@ export class UserAvatar {
     const url = this.photoUrl();
 
     // Si l'image a déjà eu une erreur ou si l'URL est vide/null, retourner l'image par défaut
-    if (this.hasErrored || !url || url.trim() === '') {
+    if (this.failedUrl === url || !url || url.trim() === '') {
       return this.defaultImage;
     }
 
@@ -51,7 +50,7 @@ export class UserAvatar {
   }
 
   onImageError(event: Event): void {
-    this.hasErrored = true;
+    this.failedUrl = this.photoUrl();
     const target = event.target as HTMLImageElement;
     target.src = this.defaultImage;
   }

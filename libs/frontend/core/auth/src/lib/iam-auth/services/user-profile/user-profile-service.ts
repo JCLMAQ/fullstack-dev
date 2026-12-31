@@ -3,64 +3,35 @@ import { inject, Injectable } from '@angular/core';
 import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 import { firstValueFrom } from 'rxjs';
 import { UserStorageService } from '../user-storage/user-storage-service';
-// import { AppStore } from '@fe/stores';
 
-/**
- * 📸 Service de gestion du profil utilisateur
- *
- * Responsabilités :
- * - Mise à jour de la photo de profil
- * - Autres opérations sur le profil (futures extensions)
- */
-@Injectable({
-  providedIn: 'root',
-})
+interface PhotoUpdate {
+  success: boolean;
+  message: string;
+  photoUrl?: string;
+}
+
+@Injectable({ providedIn: 'root' })
 export class UserProfileService {
-  private httpClient = inject(HttpClient);
-    // Todo  refactor with httpResource
-  private userStorage = inject(UserStorageService);
-  private environment = inject(ENVIRONMENT_TOKEN);
-  // private appStore = inject(AppStore);
+  private readonly http = inject(HttpClient);
+  private readonly userStorage = inject(UserStorageService);
+  private readonly prefix = (
+    inject(ENVIRONMENT_TOKEN).API_BACKEND_PREFIX ?? 'api'
+  ).replace(/^\/+|\/+$/g, '');
 
-  /**
-   * 📸 Mettre à jour la photo de profil
-   */
-  async updateUserPhoto(photoUrl: string): Promise<{
-    success: boolean;
-    message: string;
-    photoUrl?: string;
-  }> {
-    // Construction dynamique de l'URL backend selon la config d'environnement
-    const apiBaseUrl = this.environment.API_BACKEND_URL?.replace(/\/$/, '');
-    const apiPrefix = this.environment.API_BACKEND_PREFIX?.replace(/^\//, '').replace(/\/$/, '');
-    const pathUrl = `${apiBaseUrl}/${apiPrefix}/authentication/update-photo`;
-
+  async updateUserPhoto(photoUrl: string): Promise<PhotoUpdate> {
+    const url =
+      (this.prefix ? '/' + this.prefix : '') + '/authentication/update-photo';
     try {
-      console.log('📤 Updating user photo:', { photoUrl });
-
       const response = await firstValueFrom(
-        this.httpClient.put<{
-          success: boolean;
-          message: string;
-          photoUrl?: string;
-        }>(`${pathUrl}`, { photoUrl }),
+        this.http.put<PhotoUpdate>(url, { photoUrl }),
       );
-
-      console.log('✅ Photo update response:', response);
-
       if (response.success && response.photoUrl) {
         this.userStorage.updateUser({ photoUrl: response.photoUrl });
-        console.log('🔄 User photo updated locally');
       }
-
       return response;
     } catch (error) {
-      console.error('❌ Error updating photo:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      return {
-        success: false,
-        message: `Failed to update photo: ${errorMessage}`,
-      };
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      return { success: false, message: `Failed to update photo: ${message}` };
     }
   }
 }

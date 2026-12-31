@@ -16,7 +16,10 @@ describe('UserAvatar', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         provideTranslateService(),
-        { provide: ENVIRONMENT_TOKEN, useValue: { API_BACKEND_URL: '/api', defaultLanguage: 'fr' } },
+        {
+          provide: ENVIRONMENT_TOKEN,
+          useValue: { API_BACKEND_URL: '/api', defaultLanguage: 'fr' },
+        },
       ],
     }).compileComponents();
 
@@ -27,5 +30,16 @@ describe('UserAvatar', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('affiche la nouvelle photo même après une erreur sur la précédente', () => {
+    fixture.componentRef.setInput('photoUrl', '/files/avatars/missing.jpg');
+    fixture.detectChanges();
+    const image: HTMLImageElement = fixture.nativeElement.querySelector('img');
+    image.dispatchEvent(new Event('error'));
+    expect(component.getImageSrc()).toBe('person-placeholder.png');
+    fixture.componentRef.setInput('photoUrl', 'data:image/png;base64,AAAA');
+    fixture.detectChanges();
+    expect(image.getAttribute('src')).toBe('data:image/png;base64,AAAA');
   });
 });
