@@ -16,6 +16,8 @@
     "baseUrl": ".",
     "ignoreDeprecations": "6.0",
     "paths": {
+      "@fe/bootstrap": ["libs/frontend/core/bootstrap/src/index.ts"],
+      "@fe/admin-overview": ["libs/frontend/admin/overview/src/index.ts"],
       "@fe/billing": ["libs/frontend/features/billing/src/index.ts"],
       "@fe/shop": ["libs/frontend/features/shop/src/index.ts"],
       "@db/prisma": ["libs/prisma/src/index.ts"],

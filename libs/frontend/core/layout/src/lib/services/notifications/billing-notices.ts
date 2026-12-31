@@ -1,3 +1,4 @@
+import { ADMIN_LAYOUT } from '@fe/tokens';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -72,7 +73,11 @@ import { BillingInbox } from './billing-inbox';
             </header>
             <p>{{ item.message }}</p>
             <footer>
-              <a mat-button routerLink="/billing">Abonnements et licences</a>
+              @if (adminLayout) {
+                <a mat-button routerLink="/dashboard">Tableau de bord</a>
+              } @else {
+                <a mat-button routerLink="/billing">Abonnements et licences</a>
+              }
               @if (!item.readAt) {
                 <button mat-stroked-button (click)="inbox.read(item.id)">
                   Marquer comme lue
@@ -98,6 +103,7 @@ import { BillingInbox } from './billing-inbox';
   `,
 })
 export class BillingNotices {
+  readonly adminLayout = inject(ADMIN_LAYOUT);
   readonly inbox = inject(BillingInbox);
   readonly onlyUnread = signal(false);
   readonly visible = computed(() =>

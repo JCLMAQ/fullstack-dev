@@ -26,7 +26,8 @@ export class CustomSidenav {
   // public menuItems = inject(MENU_ITEMS) as MenuItems[];
   appStore = inject(AppStore);
 
-  public menuItems = inject(MENU_ITEMS_TOKEN);
+  private readonly items = inject(MENU_ITEMS_TOKEN);
+  readonly menuItems = computed(() => Array.isArray(this.items) ? this.items : this.items());
 
   responsiveService = inject(ResponsiveService);
 

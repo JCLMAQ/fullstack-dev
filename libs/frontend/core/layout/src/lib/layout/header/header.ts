@@ -12,6 +12,7 @@ import { MatSidenav } from '@angular/material/sidenav';
 import { MatToolbar } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
+import { ADMIN_LAYOUT } from '@fe/tokens';
 import { AppStore } from '@fe/stores';
 import { UserAvatar } from '@fe/user-avatar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -39,6 +40,7 @@ import { ThemeService } from '../../services/themes/theme-service';
   styleUrl: './header.scss',
 })
 export class Header {
+  readonly adminLayout = inject(ADMIN_LAYOUT);
 
   appStore = inject(AppStore);
   readonly inbox = inject(BillingInbox);

@@ -3,7 +3,7 @@
     <mat-icon>menu</mat-icon>
   </button>
 
-  <h1 class="flex-1">{{"SITETITLE" | translate }}</h1>
+  <h1 class="flex-1">{{ adminLayout ? 'Administration' : ('SITETITLE' | translate) }}</h1>
   <!-- <div class="flex-stretch"></div> -->
   <div class="flex-right"></div>
 
@@ -108,7 +108,7 @@
         </button>
       </mat-menu>
 
-      <!-- Pages selection menu -->
+      @if (!adminLayout) {
       <button class="menu-button" mat-icon-button aria-label="Menu" [matMenuTriggerFor]="submenu">
         <mat-icon>more_vert</mat-icon>
       </button>
@@ -159,4 +159,5 @@
         }
       </mat-menu>
 
+      }
 </mat-toolbar>

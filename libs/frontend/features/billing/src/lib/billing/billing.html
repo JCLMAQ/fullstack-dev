@@ -1,7 +1,9 @@
 <main>
   <nav aria-label="Navigation principale">
     <a matButton routerLink="/">Accueil</a>
-    <a matButton routerLink="/billing">Facturation</a>
+    @if (!section()) {
+      <a matButton routerLink="/billing">Facturation</a>
+    }
     <a matButton routerLink="/notifications">Notifications</a>
   </nav>
   <h1>{{ view()?.name || 'Abonnements et licences' }}</h1>
@@ -66,20 +68,6 @@
     }
   }
   @if (!view()) {
-    @if (catalog().permissions.length) {
-      <h2>Administration de la plateforme</h2>
-      <nav aria-label="Administration de la facturation">
-        @if (catalog().permissions.includes('billing.catalog.read')) {
-          <a matButton routerLink="/platform/billing/plans">Tarifs</a>
-        }
-        @if (catalog().permissions.includes('billing.subscription.manage')) {
-          <a matButton routerLink="/platform/billing/subscriptions">Contrats</a>
-        }
-        @if (catalog().permissions.includes('billing.invoice.read')) {
-          <a matButton routerLink="/platform/billing/invoices">Factures</a>
-        }
-      </nav>
-    }
     @if (section() === 'plans') {
       @for (p of prices(); track p.id) {
         <div class="row">
@@ -108,7 +96,10 @@
       }
     }
     @if (section() === 'subscriptions') {
-      @for (s of subscriptions(); track s.companyId) {
+      @if (company()) {
+        <a matButton routerLink="/platform/billing/subscriptions">Tous les contrats</a>
+      }
+      @for (s of visibleSubscriptions(); track s.companyId) {
         <div class="row">
           {{ s.legalName }} · {{ s.name }} · {{ labels[s.status] }} ·
           {{ s.used }} / {{ s.seats }} places · échéance

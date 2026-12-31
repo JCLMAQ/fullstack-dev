@@ -65,12 +65,12 @@ function generateEnvironmentContent(isProduction: boolean): string {
 const environments = [
   {
     name: 'development',
-    path: './apps/frontend/app-jcm/environments/environment.ts',
+    path: './libs/frontend/core/bootstrap/src/environments/environment.ts',
     isProduction: false
   },
   {
     name: 'production',
-    path: './apps/frontend/app-jcm/environments/environment.prod.ts',
+    path: './libs/frontend/core/bootstrap/src/environments/environment.prod.ts',
     isProduction: true
   }
 ];

@@ -18,6 +18,7 @@ import {
   computed,
   DestroyRef,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -164,6 +165,11 @@ export class Billing {
   readonly subscriptions = signal<
     (Contract & { legalName: string; name: string; used: number })[]
   >([]);
+  readonly company = input<string>();
+  readonly visibleSubscriptions = computed(() => {
+    const id = this.company();
+    return id ? this.subscriptions().filter(s => s.companyId === id) : this.subscriptions();
+  });
   readonly message = signal('');
   readonly busy = signal(false);
   readonly managers = computed(() => {

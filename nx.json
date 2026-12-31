@@ -97,6 +97,7 @@
       "include": [
         "apps/backend/nest-app/**/*",
         "apps/frontend/app-jcm/**/*",
+        "apps/frontend/app-admin/**/*",
         "libs/backend/common/**/*",
         "libs/backend/data-access/address/**/*",
         "libs/backend/data-access/appEmailDomains/**/*",

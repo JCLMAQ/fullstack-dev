@@ -4,8 +4,7 @@ import { provideRouter, RouterOutlet } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { AppStore } from '@fe/stores';
 import { provideTranslateService } from '@ngx-translate/core';
-import { App } from './app';
-import { IdleTimeoutService } from './idle-timeout';
+import { App, IdleTimeoutService } from '@fe/bootstrap';
 
 describe('App', () => {
   it('renders the router outlet', () => {

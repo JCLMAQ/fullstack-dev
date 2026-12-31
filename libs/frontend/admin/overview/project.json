@@ -1,0 +1,10 @@
+{
+  "name": "admin-overview",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend/admin/overview/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": [],
+  "// targets": "to see all targets run: nx show project admin-overview --web",
+  "targets": {}
+}
