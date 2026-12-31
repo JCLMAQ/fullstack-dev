@@ -1,0 +1,66 @@
+# Base de démonstration client et administration
+
+Les deux applications partagent la même base PostgreSQL. Ouvrez le [client](http://localhost:4000) et l’[administration](http://localhost:4001) dans deux onglets pour suivre une même facture côté entreprise et côté plateforme.
+
+> **Réservé au développement et aux tests.** Vérifiez que `DATABASE_URL` désigne une base vide et isolée. Les mots de passe de démonstration sont publics et ceux des clients sont aussi conservés en clair dans `passWordFaker`. Désactivez les envois de courriels.
+
+## 1. Choisir un scénario
+
+| Données | Rapide · `seed-faker` | Complet · `seed-complete` |
+|---|---:|---:|
+| Entreprises | 2 | 3 |
+| Comptes clients | 4 | 100 |
+| Comptes de plateforme | 2 | 2 |
+| Licences attribuées | 5 | 102 |
+| Abonnements actifs | 2 | 2 |
+| Abonnements à l’essai | 0 | 1 |
+| Interactions CRM | 4 | 6 |
+| Factures | 2 | 2 |
+| Paiements simulés | 2 | 2 |
+
+Le scénario rapide suffit pour comparer une facture réglée et un paiement refusé. Choisissez le scénario complet pour tester aussi l’essai gratuit et les listes volumineuses. Le conseiller externe a une licence par entreprise, ce qui explique le nombre de licences supérieur au nombre de comptes clients.
+
+## 2. Charger la base et démarrer
+
+Depuis la racine du dépôt, installez les dépendances avec `pnpm install --frozen-lockfile`. Si vous utilisez PostgreSQL avec Docker, lancez `pnpm run db:docker:up` et attendez que PostgreSQL soit prêt.
+
+Exécutez **un seul scénario par base**. Pour le scénario rapide, remplacez `seed-complete` par `seed-faker` dans le bloc suivant. La ligne `seed-dictionaries` est facultative.
+
+```sh
+pnpm run start:prisma
+pnpm run seed-param
+pnpm run seed-dictionaries
+pnpm run seed-complete
+pnpm run seed-verify
+pnpm run start:dev
+```
+
+Lancez la vérification avant de consulter les notifications ou de modifier les contrats. Elle contrôle notamment les identifiants, les permissions, les licences, les montants des factures et les résultats des paiements. La dernière commande démarre l’API et les deux applications.
+
+## 3. Se connecter
+
+Pour les deux scénarios, ouvrez [l’administration](http://localhost:4001) avec `admin@example.test` et le mot de passe `DemoAdmin!2026`. Ce compte gère le CRM, les tarifs, les abonnements, les factures, les paiements et les paramètres. Le second compte de plateforme sert à l’historique du support et ne possède aucun mot de passe local.
+
+Dans [l’espace client](http://localhost:4000), choisissez le compte qui correspond au scénario chargé.
+
+| Scénario | Entreprise ou rôle | Courriel | Mot de passe |
+|---|---|---|---|
+| Complet | TechCorp | `demo-1@example.test` | `Pwd!123456` |
+| Complet | InnovateLabs | `demo-2@example.test` | `Pwd!123456` |
+| Complet | FutureWorks | `demo-6@example.test` | `Pwd!123456` |
+| Complet | Conseiller externe | `demo-3@example.test` | `Pwd!123456` |
+| Rapide | TheBest | `alice@prisma.io` | `Azerty123456789##` |
+| Rapide | TheOne | `jcm@jcm.be` | `Azerty123456789##` |
+| Rapide | Conseiller externe | `toi@toit.be` | `Azerty123456789##` |
+
+## 4. Comparer les deux espaces
+
+| Entreprise | Côté client | Côté administration |
+|---|---|---|
+| TechCorp ou TheBest | Consulter la facture annuelle réglée. | Retrouver le paiement réussi et le suivi de la formation. |
+| InnovateLabs ou TheOne | Ouvrir la notification de refus et vérifier le solde à payer. | Consulter la tentative échouée et la relance comptable. |
+| FutureWorks | Vérifier les 14 jours d’essai et l’absence de facture. | Retrouver l’offre envoyée dans le CRM. |
+
+Les paiements sont simulés localement. Chaque entreprise dispose aussi de structures, de travailleurs, de risques, de dotations en équipements de protection et d’un historique de support.
+
+Pour explorer les tables, lancez `pnpm run prisma:studio`. Consultez le [guide technique des seeds](libs/prisma/src/lib/seed/README.md) pour les volumes détaillés, les périmètres d’accès et le dépannage, ou le [guide de l’administration](apps/frontend/app-admin/README.md) pour les permissions par route.
