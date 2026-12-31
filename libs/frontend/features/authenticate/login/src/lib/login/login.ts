@@ -1,4 +1,4 @@
-import { Component, inject, isDevMode, signal } from '@angular/core';
+import { Component, inject, input, isDevMode, signal } from '@angular/core';
 import { loginDefaults } from './login-defaults';
 // import { FormsModule } from '@angular/forms';
 import { minLength, email, form, FormField, required, schema, submit } from '@angular/forms/signals';
@@ -45,6 +45,7 @@ const loginUserSchema = schema<LoginUser>((path) => {
   styleUrl: './login.scss',
 })
 export class Login {
+  readonly embedded = input(false);
 
   appStore = inject(AppStore);
   router = inject(Router);
@@ -87,6 +88,6 @@ submitForm() {
 
 
   cancel() {
-    this.router.navigate(['/pages/home']);
+    this.router.navigate([this.embedded() ? '/' : '/pages/home']);
   }
 }

@@ -1,3 +1,4 @@
+import { seedCompanyBranding } from './entreprise-mgt-branding';
 import { createDemoAdmin, createCustomer } from './entreprise-mgt-customer';
 import type { SeedNamespaces } from '../seed-orm';
 import { seedEntrepriseMgtCatalog } from './entreprise-mgt-catalog';
@@ -120,7 +121,7 @@ export async function seedEntrepriseMgtDemo(
 
   const actorId = await createDemoAdmin(orm, validFrom);
   for (const [index, org] of orgs.entries()) {
-    await orm.organization.Company.create({
+    const company = await orm.organization.Company.create({
       id: org.id,
       code: 'DEMO-' + org.name.toUpperCase(),
       legalName: org.name + ' SRL',
@@ -129,6 +130,7 @@ export async function seedEntrepriseMgtDemo(
       countryId: country.id,
       createdAt: validFrom,
     });
+    await seedCompanyBranding(orm, company);
     const workplace = await createWorkplace(orm, org.id, country.id);
     const { adminId, memberCount } = await createCompanyAccess(
       orm,

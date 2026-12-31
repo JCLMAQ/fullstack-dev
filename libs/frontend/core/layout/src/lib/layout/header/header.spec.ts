@@ -1,3 +1,4 @@
+import { HttpTestingController } from '@angular/common/http/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { signal } from '@angular/core';
 import { MatMenuHarness } from '@angular/material/menu/testing';
@@ -8,7 +9,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { Header } from './header';
 
 describe('Header', () => {
-  const user = signal<{ Role?: readonly string[]; Roles?: readonly string[] } | undefined>(undefined);
+  const user = signal<{ id?: string; Role?: readonly string[]; Roles?: readonly string[] } | undefined>(undefined);
   let component: Header;
   let fixture: ComponentFixture<Header>;
 
@@ -60,6 +61,40 @@ describe('Header', () => {
     expect(document.querySelector('lib-theme-selector h2')?.textContent?.trim()).toBe('Votre thème');
     expect(document.querySelector('lib-theme-selector .presets button')?.textContent?.trim()).toBe('Bleu');
     expect(document.querySelectorAll('lib-theme-selector .trigger')).toHaveLength(6);
+  });
+
+  it('edits a company palette without changing the personal theme', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    user.set({ id: 'alice' });
+    fixture.detectChanges();
+    http.expectOne('/api/companies/mine').flush([{ id: 'a', name: 'Acme' }]);
+    http.expectOne('/api/authentication/profile/theme').flush({ theme: null });
+    fixture.detectChanges();
+    const url = '/api/companies/a/branding';
+    http.expectOne(url).flush({ logo: null, theme: null, canEdit: true });
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const menu = await loader.getHarness(MatMenuHarness.with({ selector: '.company' }));
+    await menu.open();
+    const [editor] = await menu.getItems({ text: /Identité visuelle/ });
+    await editor.click();
+    const dialog = document.querySelector('lib-company-branding-dialog')!;
+    const preset = dialog.querySelector('select')!;
+    preset.value = 'red';
+    preset.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    const picker = dialog.querySelector<HTMLInputElement>('input[type=color]')!;
+    picker.value = '#112233';
+    picker.dispatchEvent(new Event('input'));
+    dialog.querySelector<HTMLButtonElement>('button[mat-flat-button]')!.click();
+    const put = http.expectOne({ method: 'PUT', url });
+    expect(put.request.body.theme).toMatchObject({
+      color: 'easy', light: { primary: '#112233' }, dark: { primary: '#ffb4a8' },
+    });
+    put.flush({ ...put.request.body, canEdit: true });
+    fixture.detectChanges();
+    expect(component.themeService.currentColorTheme().id).toBe('blue');
+    expect(component.themeService.companyColors()?.light.primary).toBe('#112233');
   });
 
   it.each([

@@ -10,6 +10,10 @@ test('returns to the translated client welcome page after cancelling login', asy
   await expect(heading).toBeVisible();
   await page.getByRole('link', { name: 'Se connecter' }).click();
   await expect(page).toHaveURL(/\/auth\/login$/);
+  await expect(page.locator('lib-welcome lib-login')).toBeVisible();
+  await expect(page.locator('lib-header')).toHaveCount(0);
+  await expect(language).toHaveValue('fr');
+  await expect(page.locator('.landscape')).toBeVisible();
   await page.getByRole('button', { name: 'Annuler', exact: true }).click();
   await expect(page).toHaveURL('/');
   await expect(heading).toBeVisible();

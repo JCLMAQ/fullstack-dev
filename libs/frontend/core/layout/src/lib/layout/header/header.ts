@@ -1,3 +1,5 @@
+import { CompanyBranding } from '../../services/themes/company-branding';
+import { CompanyBrandingDialog } from './company-branding-dialog';
 import { BillingInbox } from '../../services/notifications/billing-inbox';
 import { MatBadgeModule } from '@angular/material/badge';
 import { ThemeSync } from '../../services/themes/theme-sync';
@@ -67,7 +69,14 @@ export class Header {
 
   private readonly dialog = inject(MatDialog);
 
+  readonly brand = inject(CompanyBranding);
+
+  editBranding() {
+    this.dialog.open(CompanyBrandingDialog, { width: '460px', maxWidth: '96vw' });
+  }
+
   openThemeSelector() {
+    this.brand.personal.set(true);
     this.dialog.open(ThemeSelectorComponent, { width: '460px', maxWidth: '96vw', autoFocus: 'dialog' });
   }
 

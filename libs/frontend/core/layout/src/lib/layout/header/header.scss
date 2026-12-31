@@ -63,3 +63,21 @@ mat-toolbar h1 {
     font-size: 1rem;
   }
 }
+
+.company {
+  min-width: 40px;
+  max-width: min(40vw, 360px);
+  height: 48px;
+  color: inherit;
+  overflow: hidden;
+  img { max-width: 96px; max-height: 36px; vertical-align: middle; margin-right: 8px; }
+  span { vertical-align: middle; }
+}
+@media (max-width: 600px) {
+  .company {
+    padding: 0;
+    span { display: none; }
+    img { max-width: 38px; margin: 0; }
+    mat-icon { margin: 0; }
+  }
+}

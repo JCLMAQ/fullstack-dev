@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'13a5cbbeda603c92bf3d2765919ee64619f5f4574c1b3bb2c486cc8f81ef3b38'>;
+  StorageHashBase<'06cbdafcf6d5130810c5b233685ca42b0cd664d13bdb6c6465868804555759e5'>;
 export type ExecutionHash =
   ExecutionHashBase<'d60fec66cd853709319a59085e54929f05d73b6e71e78cd3aaf1919c66995c8f'>;
 export type ProfileHash =
@@ -1008,6 +1008,13 @@ export namespace Models {
     country: reference_Country | null;
     organization: public_Organization;
     readonly [RelationKeys]?: 'country' | 'organization';
+  };
+  export type organization_CompanyBranding = {
+    companyId: FieldOutputTypes['organization']['CompanyBranding']['companyId'];
+    logo: FieldOutputTypes['organization']['CompanyBranding']['logo'];
+    theme: FieldOutputTypes['organization']['CompanyBranding']['theme'];
+    company: organization_Company;
+    readonly [RelationKeys]?: 'company';
   };
   export type organization_HierarchyRule = {
     childTypeId: FieldOutputTypes['organization']['HierarchyRule']['childTypeId'];
@@ -2090,6 +2097,7 @@ export declare const models: {
   };
   organization: {
     Company: Models.organization_Company;
+    CompanyBranding: Models.organization_CompanyBranding;
     HierarchyRule: Models.organization_HierarchyRule;
     Structure: Models.organization_Structure;
     StructureType: Models.organization_StructureType;
@@ -5153,6 +5161,45 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Organization';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly CompanyBranding: {
+              columns: {
+                readonly companyId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly logo: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly theme: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['companyId'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'organization' & NamespaceId;
+                    readonly tableName: 'CompanyBranding';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'organization' & NamespaceId;
+                    readonly tableName: 'Company';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -12072,6 +12119,10 @@ type ContractBase = Omit<
       readonly namespace: 'organization' & NamespaceId;
       readonly model: 'Company';
     };
+    readonly CompanyBranding: {
+      readonly namespace: 'organization' & NamespaceId;
+      readonly model: 'CompanyBranding';
+    };
     readonly ConfigParam: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ConfigParam';
@@ -14666,6 +14717,45 @@ type ContractBase = Omit<
                 readonly tradeName: { readonly column: 'tradeName' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly vatNumber: { readonly column: 'vatNumber' };
+              };
+            };
+          };
+          readonly CompanyBranding: {
+            readonly fields: {
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly logo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly theme: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+            };
+            readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'organization' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'CompanyBranding';
+              readonly namespaceId: 'organization';
+              readonly fields: {
+                readonly companyId: { readonly column: 'companyId' };
+                readonly logo: { readonly column: 'logo' };
+                readonly theme: { readonly column: 'theme' };
               };
             };
           };

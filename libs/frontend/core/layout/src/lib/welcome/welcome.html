@@ -1,4 +1,4 @@
-<main [attr.lang]="store.selectedLanguage()">
+<main [class.signing-in]="signingIn()" [attr.lang]="store.selectedLanguage()">
   <label class="language">
     <svg
       aria-hidden="true"
@@ -19,17 +19,17 @@
       (change)="store.switchLanguage(language.value)"
     >
       @for (lang of languages; track lang.code) {
-      <option
-        [value]="lang.code"
-        [lang]="lang.code"
-        [selected]="store.selectedLanguage() === lang.code"
-      >
-        {{ lang.name }}
-      </option>
+        <option
+          [value]="lang.code"
+          [lang]="lang.code"
+          [selected]="store.selectedLanguage() === lang.code"
+        >
+          {{ lang.name }}
+        </option>
       }
     </select>
   </label>
-  <section aria-labelledby="welcome-title">
+  <section [attr.aria-labelledby]="signingIn() ? null : 'welcome-title'">
     <div class="brand">
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
         <path fill="#10766f" d="M0 26 12 5l5 9-7 12Z" />
@@ -37,26 +37,34 @@
       </svg>
       {{ 'PORTAL_WELCOME.brand' | translate }}
     </div>
-    <h1 id="welcome-title">
-      {{ ('PORTAL_WELCOME.' + space + '.title') | translate }}
-    </h1>
-    <p>{{ ('PORTAL_WELCOME.' + space + '.description') | translate }}</p>
-    @let connected = auth.getAccessToken();
-    <a [routerLink]="connected ? '/dashboard' : '/auth/login'">
-      {{ (connected ? 'PORTAL_WELCOME.dashboard' : 'PORTAL_WELCOME.login') |
-      translate }}
-      <svg
-        width="21"
-        height="21"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        aria-hidden="true"
-      >
-        <path d="M3 12h17m-7-7 7 7-7 7" />
-      </svg>
-    </a>
+    <router-outlet
+      (activate)="signingIn.set(true)"
+      (deactivate)="signingIn.set(false)"
+    />
+    @if (!signingIn()) {
+      <h1 id="welcome-title">
+        {{ 'PORTAL_WELCOME.' + space + '.title' | translate }}
+      </h1>
+      <p>{{ 'PORTAL_WELCOME.' + space + '.description' | translate }}</p>
+      @let connected = auth.getAccessToken();
+      <a [routerLink]="connected ? '/dashboard' : '/auth/login'">
+        {{
+          (connected ? 'PORTAL_WELCOME.dashboard' : 'PORTAL_WELCOME.login')
+            | translate
+        }}
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M3 12h17m-7-7 7 7-7 7" />
+        </svg>
+      </a>
+    }
   </section>
 
   <svg

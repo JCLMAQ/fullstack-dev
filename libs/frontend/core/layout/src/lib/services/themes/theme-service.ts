@@ -2,8 +2,11 @@ import { computed, DestroyRef, inject, effect, Injectable, signal } from '@angul
 
 import { Subject } from 'rxjs';
 
-export interface ThemePreferences {
+export interface ThemePreferences extends ThemeColors {
   mode: lightDarkTheme['name'];
+}
+
+export interface ThemeColors {
   color: string;
   light: EasyTheme;
   dark: EasyTheme;
@@ -275,23 +278,30 @@ export class ThemeService {
     this.currentColorTheme.set(theme ?? this.themesColor[0]);
   }
 
+  readonly companyColors = signal<ThemeColors | null>(null);
+
+  colorsFor(id: string): ThemeColors {
+    return { color: id, ...(id === 'easy' ? this.palettes() : this.presets[id]) };
+  }
+
   updateThemeClass = effect(() => {
-    const theme = this.currentColorTheme();
+    const company = this.companyColors();
+    const theme = company ? { id: company.color } : this.currentColorTheme();
     document.body.classList.remove(
       ...this.themesColor.map((t) => `${t.id}-theme`),
     );
     const easy = theme.id === 'easy';
-    const palette = this.palette();
+    const palette = company ? this.normalizePalette(this.mode(), company[this.mode()]) : this.palette();
     const base = this.presets[palette.baseId][this.mode()];
     const customized = easy && colorKeys.some(key => palette[key] !== base[key]);
     document.body.classList.toggle('easy-theme', customized);
     document.body.classList.add(`${easy ? palette.baseId : theme.id}-theme`);
     for (const key of colorKeys) {
       const property = '--easy-' + key.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
-      if (easy) document.body.style.setProperty(property, this.palette()[key]);
+      if (easy) document.body.style.setProperty(property, palette[key]);
       else document.body.style.removeProperty(property);
     }
-    if (!this.signedIn && typeof window !== 'undefined') {
+    if (!company && !this.signedIn && typeof window !== 'undefined') {
       try {
         localStorage.setItem(this.STORAGE_COLOR_KEY, theme.id);
       } catch {

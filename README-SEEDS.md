@@ -9,6 +9,7 @@ Les deux applications partagent la même base PostgreSQL. Ouvrez le [client](htt
 | Données | Rapide · `seed-faker` | Complet · `seed-complete` |
 |---|---:|---:|
 | Entreprises | 2 | 3 |
+| Logos et thèmes clair/sombre | 2 | 3 |
 | Comptes clients | 4 | 100 |
 | Comptes de plateforme | 2 | 2 |
 | Licences attribuées | 5 | 102 |
@@ -17,6 +18,13 @@ Les deux applications partagent la même base PostgreSQL. Ouvrez le [client](htt
 | Interactions CRM | 4 | 6 |
 | Factures | 2 | 2 |
 | Paiements simulés | 2 | 2 |
+
+Sur une base de démonstration déjà peuplée, après migration, exécutez
+`pnpm run seed-branding` pour ajouter les identités visuelles manquantes.
+La commande conserve les réglages existants, y compris les suppressions volontaires.
+Les deux scénarios créent automatiquement les logos WebP et les palettes claires
+et sombres. Dans le client, ouvrez le menu de l’entreprise puis **Identité visuelle**
+avec un compte administrateur de cette entreprise.
 
 Le scénario rapide suffit pour comparer une facture réglée et un paiement refusé. Choisissez le scénario complet pour tester aussi l’essai gratuit et les listes volumineuses. Le conseiller externe a une licence par entreprise, ce qui explique le nombre de licences supérieur au nombre de comptes clients.
 

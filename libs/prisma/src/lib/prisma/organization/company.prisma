@@ -7,6 +7,13 @@ enum CompanyStatus {
 }
 
 namespace organization {
+  model CompanyBranding {
+    companyId String  @id
+    company   Company @relation(fields: [companyId], references: [id])
+    logo      String?
+    theme     Json?
+  }
+
   model Company {
     id               String              @id
     organization     public.Organization @relation(fields: [id], references: [id])

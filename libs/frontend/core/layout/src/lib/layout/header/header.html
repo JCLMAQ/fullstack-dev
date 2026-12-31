@@ -3,7 +3,39 @@
     <mat-icon>menu</mat-icon>
   </button>
 
-  <h1 class="flex-1">{{ adminLayout ? 'Administration' : ('SITETITLE' | translate) }}</h1>
+  @if (brand.companies().length || brand.failed()) {
+    <button mat-button class="company" [matMenuTriggerFor]="companyMenu" aria-label="Entreprise et identité visuelle">
+      @if (brand.appearance()?.logo; as logo) {
+        <img [src]="logo" [alt]="brand.company()?.name" />
+      } @else {
+        <mat-icon>business</mat-icon>
+      }
+      <span>{{ brand.company()?.name || 'Entreprise' }}</span>
+    </button>
+    <mat-menu #companyMenu="matMenu">
+      @if (brand.failed()) {
+        <button mat-menu-item (click)="brand.retry()">Réessayer le chargement</button>
+      }
+      @if (brand.appearance()?.canEdit) {
+        <button mat-menu-item (click)="editBranding()"><mat-icon>palette</mat-icon>Identité visuelle</button>
+      }
+      @if (brand.appearance()?.theme) {
+        <button mat-menu-item (click)="brand.personal.set(!brand.personal())">
+          {{ brand.personal() ? 'Utiliser le thème de l’entreprise' : 'Utiliser mon thème' }}
+        </button>
+      }
+      @if (!brand.routeCompany()) {
+        <button mat-menu-item (click)="brand.selected.set(null)">Espace personnel</button>
+        @for (c of brand.companies(); track c.id) {
+          <button mat-menu-item (click)="brand.selected.set(c.id)">{{ c.name }}</button>
+        }
+      } @else {
+        <a mat-menu-item routerLink="/">Accueil</a>
+      }
+    </mat-menu>
+  } @else {
+    <h1 class="flex-1">{{ adminLayout ? 'Administration' : ('SITETITLE' | translate) }}</h1>
+  }
   <!-- <div class="flex-stretch"></div> -->
   <div class="flex-right"></div>
 
@@ -29,12 +61,12 @@
     <mat-icon>format_color_fill</mat-icon>
   </button>
   <mat-menu #themeColorMenu="matMenu">
-    @let activeTheme = themeService.currentColorTheme().id;
+    @let activeTheme = themeService.companyColors()?.color ?? themeService.currentColorTheme().id;
     @for (theme of themeService.menuThemes(); track theme.id) {
       <button
         mat-menu-item
         [attr.aria-current]="activeTheme === theme.id ? 'true' : null"
-        (click)="themeService.setColorTheme(theme.id)"
+        (click)="brand.personal.set(true); themeService.setColorTheme(theme.id)"
       >
         <span class="theme-menu-item" [style.color]="theme.primary">
           <span class="color-preview" aria-hidden="true"></span>

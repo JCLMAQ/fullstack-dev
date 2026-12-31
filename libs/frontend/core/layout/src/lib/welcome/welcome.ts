@@ -3,9 +3,10 @@ import {
   Component,
   effect,
   inject,
+  signal,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { IamAuth } from '@fe/auth';
 import { ADMIN_LAYOUT } from '@fe/tokens';
 import { AppStore } from '@fe/stores';
@@ -13,12 +14,13 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'lib-welcome',
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, RouterOutlet, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './welcome.html',
   styleUrl: './welcome.scss',
 })
 export class Welcome {
+  protected readonly signingIn = signal(false);
   protected readonly space = inject(ADMIN_LAYOUT) ? 'admin' : 'client';
   protected readonly auth = inject(IamAuth);
   protected readonly store = inject(AppStore);
@@ -41,6 +43,7 @@ export class Welcome {
     ) {
       this.store.switchLanguage('fr');
     }
-    effect(() => title.setTitle(String(heading())));
+    const login = translate.translate('LOGIN.title');
+    effect(() => title.setTitle(String(this.signingIn() ? login() : heading())));
   }
 }

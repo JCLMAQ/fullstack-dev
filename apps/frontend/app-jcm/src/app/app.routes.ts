@@ -8,13 +8,26 @@ const billing = () => import('@fe/billing').then(m => m.Billing);
 export const appRoutes: Route[] = [
   {
     path: '',
-    pathMatch: 'full',
     canMatch: [anonymous],
     loadComponent: () => import('@fe/layout').then(m => m.Welcome),
+    children: [
+      { path: 'auth', pathMatch: 'full', redirectTo: 'auth/login' },
+      {
+        path: 'auth/login',
+        data: { embedded: true },
+        loadComponent: () => import('@fe/login').then(m => m.Login),
+      },
+    ],
   },
-  { path: 'company/:companyId/structures/:structureId/billing', title: 'Licences locales', loadComponent: billing },
+  {
+    path: 'company',
+    loadComponent: () => import('@fe/layout').then(m => m.Layout),
+    children: [
+      { path: ':companyId/structures/:structureId/billing', title: 'Licences locales', loadComponent: billing },
+      { path: ':companyId/billing/overview', title: 'Abonnement et licences', loadComponent: billing },
+    ],
+  },
   { path: 'billing', title: 'Facturation', loadComponent: billing },
-  { path: 'company/:companyId/billing/overview', title: 'Abonnement et licences', loadComponent: billing },
   {
     path: 'prisma-studio',
     title: 'Prisma Studio',

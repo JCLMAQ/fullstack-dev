@@ -46,6 +46,7 @@
     "seed-faker": "pnpm run seed:run libs/prisma/src/lib/seed/seed-faker.ts",
     "seed-complete": "pnpm run seed:run libs/prisma/src/lib/seed/seed-complete.ts",
     "seed-dictionaries": "pnpm run seed:run libs/prisma/src/lib/seed/seed-dictionaries.ts",
+    "seed-branding": "pnpm run seed:run libs/prisma/src/lib/seed/seed-branding.ts",
     "seed-verify": "pnpm run seed:run libs/prisma/src/lib/seed/verify-seed.ts",
     "graphql:codegen:watch": "pnpm run graphql:codegen -- --watch",
     "graphql:codegen": "ts-node --project scripts/tsconfig.graphql.json --transpile-only -r tsconfig-paths/register scripts/graphql-schema.ts && graphql-codegen --config codegen.ts",

@@ -18,6 +18,7 @@ export type Category = ModelRow<'Category'>;
 export type ChangesTracking = ModelRow<'ChangesTracking'>;
 export type Comment = ModelRow<'Comment'>;
 export type Company = FieldOutputTypes['organization']['Company'];
+export type CompanyBranding = FieldOutputTypes['organization']['CompanyBranding'];
 export type ConfigParam = ModelRow<'ConfigParam'>;
 export type Country = FieldOutputTypes['reference']['Country'];
 export type CustomerContact = FieldOutputTypes['platform']['CustomerContact'];

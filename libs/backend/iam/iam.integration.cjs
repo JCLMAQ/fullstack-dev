@@ -16,6 +16,9 @@ const {
 const {
   OtpAuthenticationService,
 } = require('./src/lib/authentication/otp-authentication/otp-authentication.service.ts');
+const {
+  CompanyBrandingController,
+} = require('./src/lib/company-branding.controller.ts');
 const { Reflector } = require('@nestjs/core');
 const {
   ExecutionContextHost,
@@ -112,6 +115,35 @@ test('Company grants are isolated, scoped and revocable', async () => {
           );
         }
 
+        // Exercise the real route metadata and writes inside the rollback fixture.
+        const branding = new CompanyBrandingController({
+          db: {
+            orm: db.orm,
+            raw: db.raw,
+            query: db.query.bind(db),
+            transaction: (fn) => fn(db),
+          },
+        });
+        const user = { sub };
+        const access = (method, target = companyId) =>
+          guard.canActivate(
+            new ExecutionContextHost(
+              [{ params: { companyId: target }, user }],
+              CompanyBrandingController,
+              branding[method],
+            ),
+          );
+        assert.deepEqual(await branding.list(user), [
+          { id: companyId, name: companyId },
+        ]);
+        assert.equal(await access('read'), true);
+        assert.equal(await access('read', randomUUID()), false);
+        assert.equal(await access('save'), false);
+        assert.deepEqual(await branding.read(user, companyId), {
+          logo: null,
+          theme: null,
+          canEdit: false,
+        });
         assert.equal(await allowed(), false);
         assert.equal(await allowed({ companyId: randomUUID() }, {}), false);
         assert.equal(await allowed({ structureId: child.id }), true);
@@ -131,6 +163,49 @@ test('Company grants are isolated, scoped and revocable', async () => {
         assert.equal(await allowed({ userId: sub }), true);
         await assignment.updateAndCount({ scope: 'COMPANY' });
         assert.equal(await allowed(), true);
+        const update =
+          (await iam.Permission.where({
+            code: 'company.update',
+            context: 'COMPANY',
+          }).first()) ??
+          (await iam.Permission.create({
+            code: 'company.update',
+            context: 'COMPANY',
+          }));
+        await iam.RolePermission.create({
+          companyId,
+          roleId,
+          permissionId: update.id,
+        });
+        assert.equal(await access('save'), true);
+        const palette = {
+          baseId: 'red',
+          primary: '#abc',
+          primaryLight: '#fff',
+          primaryDark: '#000',
+          background: '#fff',
+          ripple: '#abc1',
+          error: '#c00',
+        };
+        const theme = { color: 'easy', light: palette, dark: palette };
+        const logo =
+          'data:image/png;base64,' +
+          (
+            await require('sharp')({
+              create: { width: 8, height: 8, channels: 3, background: 'blue' },
+            })
+              .png()
+              .toBuffer()
+          ).toString('base64');
+        const saved = await branding.save(user, companyId, { theme, logo });
+        assert.match(saved.logo, /^data:image\/webp;base64,/);
+        assert.deepEqual(await branding.read(user, companyId), saved);
+        await branding.save(user, companyId, { logo: null, theme: null });
+        assert.deepEqual(await branding.read(user, companyId), {
+          logo: null,
+          theme: null,
+          canEdit: true,
+        });
         await assignment.updateAndCount({
           validFrom: new Date(Date.now() + 60000),
         });

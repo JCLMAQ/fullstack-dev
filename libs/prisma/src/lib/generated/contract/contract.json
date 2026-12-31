@@ -68,6 +68,10 @@
       "model": "Company",
       "namespace": "organization"
     },
+    "CompanyBranding": {
+      "model": "CompanyBranding",
+      "namespace": "organization"
+    },
     "ConfigParam": {
       "model": "ConfigParam",
       "namespace": "public"
@@ -4249,6 +4253,64 @@
               },
               "namespaceId": "organization",
               "table": "Company"
+            }
+          },
+          "CompanyBranding": {
+            "fields": {
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "logo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "theme": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "organization"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "companyId": {
+                  "column": "companyId"
+                },
+                "logo": {
+                  "column": "logo"
+                },
+                "theme": {
+                  "column": "theme"
+                }
+              },
+              "namespaceId": "organization",
+              "table": "CompanyBranding"
             }
           },
           "HierarchyRule": {
@@ -18916,6 +18978,53 @@
                 }
               ]
             },
+            "CompanyBranding": {
+              "columns": {
+                "companyId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "logo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "theme": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "organization",
+                    "tableName": "CompanyBranding"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "organization",
+                    "tableName": "Company"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "companyId"
+                ]
+              },
+              "uniques": []
+            },
             "HierarchyRule": {
               "columns": {
                 "childTypeId": {
@@ -27505,7 +27614,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "13a5cbbeda603c92bf3d2765919ee64619f5f4574c1b3bb2c486cc8f81ef3b38"
+    "storageHash": "06cbdafcf6d5130810c5b233685ca42b0cd664d13bdb6c6465868804555759e5"
   },
   "execution": {
     "executionHash": "d60fec66cd853709319a59085e54929f05d73b6e71e78cd3aaf1919c66995c8f",

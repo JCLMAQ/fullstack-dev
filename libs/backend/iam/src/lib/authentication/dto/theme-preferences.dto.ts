@@ -27,10 +27,7 @@ class PaletteDto {
   error!: string;
 }
 
-export class ThemePreferencesDto {
-  @IsIn(['light', 'dark', 'system'])
-  mode!: string;
-
+export class ThemeColorsDto {
   @IsIn([...presets, 'easy'])
   color!: string;
 
@@ -43,4 +40,9 @@ export class ThemePreferencesDto {
   @ValidateNested()
   @Type(() => PaletteDto)
   dark!: PaletteDto;
+}
+
+export class ThemePreferencesDto extends ThemeColorsDto {
+  @IsIn(['light', 'dark', 'system'])
+  mode!: string;
 }

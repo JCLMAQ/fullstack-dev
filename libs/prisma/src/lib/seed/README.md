@@ -30,6 +30,7 @@ initialiser les modèles et permissions sans créer de comptes.
 | Données sur une base vide | seed-faker | seed-complete |
 |---|---:|---:|
 | Entreprises et organisations | 2 | 3 |
+| Logos et thèmes clair/sombre | 2 | 3 |
 | Comptes applicatifs | 4 | 100 |
 | Comptes de plateforme (admin et support) | 2 | 2 |
 | Contacts CRM et abonnements, chacun | 2 | 3 |
@@ -44,6 +45,13 @@ initialiser les modèles et permissions sans créer de comptes.
 | Sessions de support clôturées | 2 | 3 |
 | Publications et tâches à faire (todos), chacune | 8 | 1 000 |
 | Tâches (tasks) | 16 | 2 000 à 3 000 |
+
+Sur une base de démonstration déjà peuplée, après migration, exécutez
+`pnpm run seed-branding` pour ajouter les identités visuelles manquantes.
+La commande conserve les réglages existants, y compris les suppressions volontaires.
+Les deux scénarios créent automatiquement les logos WebP et les palettes claires
+et sombres. Dans le client, ouvrez le menu de l’entreprise puis **Identité visuelle**
+avec un compte administrateur de cette entreprise.
 
 Le scénario complet ajoute aussi profils, adresses, téléphones, commentaires,
 tags, images, abonnements et mentions « J’aime ». Il crée aussi les affectations

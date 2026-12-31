@@ -8,6 +8,7 @@ main {
 }
 
 section {
+  min-width: 0;
   align-self: center;
   padding: 6rem 5vw 6rem 8vw;
 }
@@ -99,7 +100,14 @@ a {
   }
 }
 
+.signing-in section {
+  padding-bottom: 2rem;
+}
+
 @media (max-width: 800px) {
+  main.signing-in {
+    grid-template-rows: clamp(6rem, 18svh, 10rem) 1fr;
+  }
   main {
     grid-template-columns: 100%;
     grid-template-rows: minmax(15rem, 36svh) 1fr;

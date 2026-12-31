@@ -32,6 +32,26 @@
   );
 }
 
+.login-layout.embedded {
+  justify-items: start;
+  padding-block: 1.25rem 0;
+
+  .login-panel {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #123942;
+    --mat-sys-on-surface: #123942;
+    --mat-sys-primary: #096960;
+    --mat-sys-on-primary: white;
+  }
+
+  h1 {
+    font: 600 2rem/1.2 Inter, system-ui, sans-serif;
+    letter-spacing: -0.035em;
+  }
+}
+
 button.text-primary,
 a.text-primary {
   color: var(--mat-sys-primary);

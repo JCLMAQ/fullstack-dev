@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { compare } from 'bcrypt';
 import { platformPermissions } from './factories/entreprise-mgt-catalog';
 import { strict as assert } from 'node:assert';
@@ -120,6 +121,33 @@ async function verifyEntrepriseMgtDemo(orm: SeedNamespaces) {
     companies.length >= 2,
     'Les entreprises de démonstration sont absentes ou incomplètes',
   );
+  for (const { id: companyId, code } of companies) {
+    const brand = await organization.CompanyBranding.where({
+      companyId,
+    }).firstOrThrow();
+    assert.ok(
+      brand.logo && brand.logo.startsWith('data:image/webp;base64,'),
+      code,
+    );
+    const image = await sharp(
+      Buffer.from(brand.logo.split(',')[1], 'base64'),
+    ).metadata();
+    assert.equal(image.format, 'webp', code);
+    assert.ok(image.width <= 512 && image.height <= 256, code);
+    const theme = brand.theme;
+    assert.ok(
+      theme && typeof theme === 'object' && 'light' in theme && 'dark' in theme,
+      code,
+    );
+    for (const palette of [theme['light'], theme['dark']]) {
+      assert.ok(
+        palette && typeof palette === 'object' && 'primary' in palette,
+        code,
+      );
+      assert.match(String(palette['primary']), /^#[a-f0-9]{6}$/i, code);
+    }
+  }
+  console.log('  ✓ Logos et thèmes des entreprises :', companies.length);
   const admin = await orm.public.User.where({
     email: 'admin@example.test',
   }).firstOrThrow();
