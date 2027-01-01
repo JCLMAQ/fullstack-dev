@@ -72,3 +72,18 @@ Dans [l’espace client](http://localhost:4000), choisissez le compte qui corres
 Les paiements sont simulés localement. Chaque entreprise dispose aussi de structures, de travailleurs, de risques, de dotations en équipements de protection et d’un historique de support.
 
 Pour explorer les tables, lancez `pnpm run prisma:studio`. Consultez le [guide technique des seeds](libs/prisma/src/lib/seed/README.md) pour les volumes détaillés, les périmètres d’accès et le dépannage, ou le [guide de l’administration](apps/frontend/app-admin/README.md) pour les permissions par route.
+
+## Découverte avec un compte personnel
+
+Dans le client, inscrivez-vous sur `/auth/register` puis connectez-vous. Sans organisation, vous arrivez sur `/discovery`. Le menu **Mes entreprises et démo** permet d’y revenir.
+
+- **Ouvrir ma démo** conserve les exemples et les changements dans le stockage de session de l’onglet, séparément par compte. Le changement de rôle et la réinitialisation ne modifient aucun droit, abonnement ou enregistrement métier sur le serveur. Utilisez des données fictives.
+- **Créer mon entreprise** crée une entreprise privée en base pour un compte sans adhésion active. Le fondateur devient administrateur de cette entreprise, sans abonnement automatique. Le catalogue des rôles et permissions doit être initialisé par `pnpm entreprise-mgt:seed` ou l’un des deux scénarios ci-dessus.
+- **Rejoindre une entreprise** affiche les invitations reçues dans l’application. Un administrateur invite un compte existant par son adresse. Aucun courriel ne part. Le destinataire accepte depuis son espace pour devenir travailleur avec une portée personnelle.
+
+Pour tester le parcours dans Chromium, utilisez une base PostgreSQL locale migrée. Le test ouvre un serveur local temporaire et annule sa transaction à la fin.
+
+```sh
+pnpm nx build frontend/app-jcm --configuration=development
+DISCOVERY_BROWSER=1 TSX_TSCONFIG_PATH=tsconfig.base.json node --import tsx --test --test-name-pattern=Discovery libs/backend/iam/iam.integration.cjs
+```

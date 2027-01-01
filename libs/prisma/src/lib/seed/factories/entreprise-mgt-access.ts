@@ -1,56 +1,9 @@
+import { companyRights as rights } from '../../company-rights';
 import { randomUUID } from 'node:crypto';
 import type { SeedNamespaces } from '../seed-orm';
 import type { AccessScope } from '../../contract-enums';
 import type { createWorkplace } from './entreprise-mgt-workplace';
 
-const rights = {
-  COMPANY_ADMIN: [
-    'subscription.read',
-    'subscription.accept',
-    'subscription.change',
-    'license.read',
-    'license.delegate',
-    'license.allocate',
-    'license.request',
-    'license.exempt',
-    'license.assign',
-    'license.revoke',
-    'invoice.read',
-    'invoice.pay',
-    'invoice.profile',
-    'company.read',
-    'company.update',
-    'structure.create',
-    'structure.update',
-    'member.invite',
-    'member.disable',
-    'role.assign',
-    'role.manage',
-    'risk.read',
-    'hazard.report',
-    'report.export',
-  ],
-  SITE_MANAGER: [
-    'risk.read',
-    'risk.create',
-    'risk.update',
-    'hazard.report',
-    'equipment.manage',
-    'allocation.manage',
-  ],
-  PREVENTION_ADVISOR: [
-    'risk.read',
-    'risk.create',
-    'risk.update',
-    'risk.validate',
-    'hazard.report',
-    'equipment.manage',
-    'allocation.manage',
-    'report.export',
-  ],
-  AUDITOR: ['risk.read', 'audit.read', 'report.export'],
-  WORKER: ['risk.read', 'hazard.report'],
-};
 type Profile = keyof typeof rights;
 type Workplace = Awaited<ReturnType<typeof createWorkplace>>;
 

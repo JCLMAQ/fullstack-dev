@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanMatchFn, Route } from '@angular/router';
+import { CanMatchFn, Route, Router } from '@angular/router';
 import { IamAuth } from '@fe/auth';
 
 const anonymous: CanMatchFn = () => !inject(IamAuth).getAccessToken();
@@ -23,6 +23,16 @@ export const appRoutes: Route[] = [
         loadComponent: () => import('@fe/register').then(m => m.Register),
       },
     ],
+  },
+  {
+    path: 'discovery',
+    canActivate: [() => !!inject(IamAuth).getAccessToken() || inject(Router).parseUrl('/auth/login')],
+    loadComponent: () => import('@fe/layout').then(m => m.Layout),
+    children: [{
+      path: '',
+      title: 'Mes entreprises et démo',
+      loadComponent: () => import('./discovery/discovery').then(m => m.Discovery),
+    }],
   },
   {
     path: 'company',

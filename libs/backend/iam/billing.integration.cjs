@@ -40,6 +40,7 @@ test('Risk-Mgt 1.2 — abonnement, licences, fiscalité et paiements', async (t)
     const members = [];
     for (let i = 0; i < 2; i++) {
       const { id: userId } = await shared.User.create({
+        Orgs: (orgs) => orgs.connect({ id: companyId }),
         email: randomUUID() + '@example.test',
       });
       members.push(

@@ -1,0 +1,288 @@
+<main>
+  @if (demo(); as sim) {
+    <button matButton (click)="demo.set(null)">← Mes entreprises</button>
+    <header>
+      <div>
+        <small>Démo personnelle · Données fictives</small>
+        <h1>Ateliers de la Meuse</h1>
+        <p>Les modifications restent dans cet onglet. Aucun paiement réel.</p>
+      </div>
+      <label
+        >Explorer en tant que
+        <select
+          #role
+          [value]="sim.profile()"
+          (change)="sim.profile.set(sim.profiles[role.selectedIndex].code)"
+        >
+          @for (p of sim.profiles; track p.code) {
+            <option [value]="p.code">{{ p.name }}</option>
+          }
+        </select>
+      </label>
+    </header>
+    <p>Sites · {{ sim.site() || 'Liège (atelier de Verviers) et Namur' }}</p>
+    @if (sim.profile() === 'WORKER') {
+      <p>Vous incarnez Lina Simon. Signalez un danger dans votre atelier.</p>
+    }
+    <div class="grid">
+      <article>
+        <h2>Registre des risques</h2>
+        @for (r of sim.risks(); track $index) {
+          <section>
+            <small
+              >{{ r.site }} · {{ r.validated ? 'Validé' : 'À valider' }}</small
+            >
+            <h3>{{ r.title }}</h3>
+            <p>{{ r.action }}</p>
+            @if (!r.validated && sim.can('risk.validate')) {
+              <button matButton="tonal" (click)="sim.validate(r)">
+                Valider la mesure
+              </button>
+            }
+          </section>
+        }
+        @if (sim.can('risk.create')) {
+          <form
+            (submit)="
+              $event.preventDefault();
+              sim.addRisk(hazard.value, measure.value);
+              hazard.value = '';
+              measure.value = ''
+            "
+          >
+            <label
+              >Risque à Verviers<input
+                #hazard
+                required
+                pattern=".*\S.*"
+                maxlength="100"
+                placeholder="Ex. Chute de plain-pied"
+            /></label>
+            <label
+              >Mesure proposée<input
+                #measure
+                required
+                pattern=".*\S.*"
+                maxlength="200"
+                placeholder="Ex. Poser un revêtement antidérapant"
+            /></label>
+            <button matButton="tonal">Ajouter au registre</button>
+          </form>
+        }
+        @if (sim.profile() === 'COMPANY_ADMIN') {
+          <p>Choisissez « Conseil en prévention » pour valider une mesure.</p>
+        }
+      </article>
+      <article>
+        <h2>Équipe et équipements</h2>
+        @for (w of sim.workers(); track w.name) {
+          <section>
+            <small>{{ w.site }} · {{ w.job }}</small>
+            <h3>{{ w.name }}</h3>
+            <p>{{ w.equipment }} · {{ w.issued ? 'Remis' : 'À remettre' }}</p>
+            @if (!w.issued && sim.can('allocation.manage')) {
+              <button matButton="tonal" (click)="sim.issue(w.name)">
+                Confirmer la remise
+              </button>
+            }
+          </section>
+        }
+      </article>
+      @if (sim.can('hazard.report')) {
+        <article>
+          <h2>Signalements</h2>
+          <form
+            (submit)="
+              $event.preventDefault();
+              sim.report(report.value);
+              report.value = ''
+            "
+          >
+            <label
+              >Danger à Verviers<input
+                #report
+                required
+                maxlength="200"
+                pattern=".*\S.*"
+                placeholder="Ex. Sol glissant près du quai"
+            /></label>
+            <button matButton="filled">Signaler</button>
+          </form>
+          <div aria-live="polite">
+            @for (item of sim.data().reports; track $index) {
+              <section>{{ item }}</section>
+            }
+          </div>
+        </article>
+      }
+      @if (sim.can('subscription.change')) {
+        <article>
+          <h2>Abonnement simulé</h2>
+          <p>Professionnel · 29 € par licence et par mois</p>
+          <h3 aria-live="polite">
+            {{ sim.data().workers.length }} / {{ sim.data().seats }} licences
+            utilisées · {{ sim.data().seats * 29 }} €/mois
+          </h3>
+          <button
+            matButton
+            [disabled]="sim.data().seats <= sim.data().workers.length"
+            (click)="sim.resize(-1)"
+          >
+            Retirer une licence
+          </button>
+          <button matButton="tonal" (click)="sim.resize(1)">
+            Ajouter une licence
+          </button>
+        </article>
+      }
+      @if (sim.can('audit.read')) {
+        <article>
+          <h2>Journal d’audit de Namur</h2>
+          @for (item of sim.data().history; track $index) {
+            @if (item.startsWith('Namur ·')) {
+              <section>{{ item }}</section>
+            }
+          }
+        </article>
+      }
+    </div>
+    @if (confirmReset()) {
+      <p>Effacer vos changements et restaurer les exemples de cette démo ?</p>
+      <button matButton="filled" (click)="sim.reset(); confirmReset.set(false)">
+        Confirmer la réinitialisation
+      </button>
+      <button matButton (click)="confirmReset.set(false)">Annuler</button>
+    } @else {
+      <button matButton (click)="confirmReset.set(true)">
+        Réinitialiser la démo
+      </button>
+    }
+  } @else {
+    <header>
+      <div>
+        <small>Entreprise-Mgt</small>
+        <h1>Mes entreprises et démo</h1>
+        <p>Découvrez les outils de prévention ou accédez à votre entreprise.</p>
+      </div>
+      <a matButton routerLink="/pages/home">Accueil →</a>
+    </header>
+    @if (busy()) {
+      <p role="status">Chargement…</p>
+    }
+    @if (message()) {
+      <p role="status">{{ message() }}</p>
+    }
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+      <button matButton (click)="load()">Actualiser</button>
+    }
+    @if (overview()) {
+      <div class="grid">
+        <article class="feature">
+          <mat-icon>explore</mat-icon>
+          <h2>Explorer la démo</h2>
+          <p>
+            Découvrez les ateliers de Verviers et Namur. Changez de rôle pour
+            signaler un danger, valider une mesure ou remettre un équipement.
+          </p>
+          <button matButton="filled" (click)="explore()" [disabled]="busy()">
+            Ouvrir ma démo
+          </button>
+        </article>
+        @if (!active().length) {
+          <article>
+            <mat-icon>domain_add</mat-icon>
+            <h2>Créer mon entreprise</h2>
+            <p>
+              Vous deviendrez administrateur de cette entreprise réelle, créée
+              sans abonnement.
+            </p>
+            <form
+              (submit)="
+                $event.preventDefault();
+                load('create', { name: name.value.trim() }, 'Entreprise créée.')
+              "
+            >
+              <label
+                >Raison sociale<input
+                  #name
+                  required
+                  pattern=".*\S.*"
+                  maxlength="180"
+                  autocomplete="organization"
+              /></label>
+              <button matButton="filled" [disabled]="busy()">
+                Créer mon entreprise
+              </button>
+            </form>
+          </article>
+        }
+        <article>
+          <mat-icon>mark_email_unread</mat-icon>
+          <h2>Rejoindre une entreprise</h2>
+          @for (c of invitations(); track c.id) {
+            <section>
+              <h3>{{ c.name }}</h3>
+              <button
+                matButton="tonal"
+                [disabled]="busy()"
+                (click)="load(c.id + '/accept', {}, 'Invitation acceptée.')"
+              >
+                Accepter l’invitation
+              </button>
+            </section>
+          } @empty {
+            <p>
+              Aucune invitation en attente. Demandez à votre administrateur de
+              vous inviter avec l’adresse de votre compte.
+            </p>
+          }
+          <button matButton [disabled]="busy()" (click)="load()">
+            Actualiser les invitations
+          </button>
+        </article>
+        @for (c of active(); track c.id) {
+          <article>
+            <small
+              >{{ c.admin ? 'Administrateur' : 'Membre' }} · Entreprise
+              active</small
+            >
+            <h2>{{ c.name }}</h2>
+            @if (c.admin) {
+              <a
+                matButton
+                [routerLink]="['/company', c.company, 'billing', 'overview']"
+                >Abonnement et licences →</a
+              >
+              <form
+                (submit)="
+                  $event.preventDefault();
+                  load(
+                    c.company + '/invite',
+                    { email: email.value.trim() },
+                    'Invitation disponible dans l’espace du destinataire.'
+                  )
+                "
+              >
+                <label
+                  >Adresse d’un compte existant<input
+                    #email
+                    required
+                    type="email"
+                    maxlength="254"
+                /></label>
+                <p>
+                  L’invitation apparaîtra dans « Mes entreprises et démo ». Le
+                  membre aura le rôle travailleur.
+                </p>
+                <button matButton="tonal" [disabled]="busy()">Inviter</button>
+              </form>
+            } @else {
+              <a matButton routerLink="/pages/home">Revenir à l’accueil</a>
+            }
+          </article>
+        }
+      </div>
+    }
+  }
+</main>

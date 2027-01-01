@@ -177,6 +177,10 @@
             <span>{{"ToolBarMenu.Choices" | translate}}</span>
           </button>
         @if (appStore.user()) {
+          <a mat-menu-item routerLink="/discovery">
+            <mat-icon>explore</mat-icon>
+            <span>Mes entreprises et démo</span>
+          </a>
           <a mat-menu-item routerLink="/billing">
             <mat-icon>receipt_long</mat-icon>
             <span>Abonnements et licences</span>

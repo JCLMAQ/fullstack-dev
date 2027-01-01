@@ -1,3 +1,4 @@
+import { DiscoveryController } from './discovery.controller';
 import { CompanyBrandingController } from './company-branding.controller';
 import { CompaniesController } from './companies.controller';
 import { PaymentWorker,PaymentWebhook } from './payment-worker';
@@ -50,6 +51,7 @@ import { UploadController } from './upload/upload.controller';
   controllers: [
     BillingController,
     CompaniesController,
+    DiscoveryController,
     CompanyBrandingController,
     PaymentWebhook,
     BillingInbox,

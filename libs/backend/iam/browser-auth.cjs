@@ -78,7 +78,7 @@ exports.prepare = async (moduleRef, db, sub) => {
   moduleRef.get(UsersController).usersService = new UsersService(prisma);
   return {
     guard,
-    async login(page, origin, headers) {
+    async login(page, origin, headers, destination = '/pages/home') {
       const url = origin + '/api/authentication/';
       const profile = (token) =>
         page.request.get(url + 'profile', {
@@ -112,7 +112,7 @@ exports.prepare = async (moduleRef, db, sub) => {
         page.locator('lib-login button[mat-flat-button]').click(),
       ]);
       expect((await loaded.json()).user.id).toBe(sub);
-      await page.waitForURL('**/pages/home');
+      await page.waitForURL(origin + destination);
       expect(leaked).toBe(false);
       const access = await page.evaluate(() =>
         localStorage.getItem('authJwtToken'),

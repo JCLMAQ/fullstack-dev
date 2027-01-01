@@ -4,7 +4,7 @@ import { inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { Organization, User } from '@db/prisma';
-import { IAM_AUTH_TOKEN } from '@fe/tokens';
+import { ADMIN_LAYOUT, IAM_AUTH_TOKEN } from '@fe/tokens';
 
 // TODO Circular dependency avec IamAuth
 import {
@@ -31,6 +31,7 @@ export function withAppAuthFeatures(availableLanguages: string[]): SignalStoreFe
       // _authService: inject(IamAuth),
       _authService: inject(IAM_AUTH_TOKEN),
       _router: inject(Router),
+      _adminLayout: inject(ADMIN_LAYOUT),
       _snackbar: inject(MatSnackBar),
       _httpClient: inject(HttpClient),
         // Todo  refactor with httpResource
@@ -89,7 +90,7 @@ export function withAppAuthFeatures(availableLanguages: string[]): SignalStoreFe
             isLoggedIn: isLoggedIn,
           });
 
-          store._router.navigate(['/pages/home']);
+          store._router.navigate([!store._adminLayout && !orgId ? '/discovery' : '/pages/home']);
 
         } catch (error) {
           store._snackbar.open(

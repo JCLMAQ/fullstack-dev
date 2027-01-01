@@ -276,3 +276,80 @@ test('Company grants are isolated, scoped and revocable', async () => {
     await client.close();
   }
 });
+
+test('Discovery keeps company grants and invitations bound to their owners', async () => {
+  const { DiscoveryController } = require('./src/lib/discovery.controller.ts');
+  const {
+    seedEntrepriseMgtCatalog,
+  } = require('../../prisma/src/lib/seed/factories/entreprise-mgt-catalog.ts');
+  const url = process.env.DATABASE_URL;
+  assert.ok(
+    ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname),
+  );
+  const client = await createPrisma8Client(url);
+  const rollback = new Error('test rollback');
+  try {
+    await assert.rejects(
+      client.transaction(async (db) => {
+        await seedEntrepriseMgtCatalog(db.orm);
+        const controller = new DiscoveryController({
+          db: {
+            raw: db.raw,
+            query: db.query.bind(db),
+            transaction: (fn) => fn(db),
+          },
+        });
+        async function account() {
+          const email = randomUUID() + '@example.test';
+          const { id: sub } = await db.orm.public.User.create({ email });
+          return { sub, email };
+        }
+        const founder = await account();
+        const worker = await account();
+        const stranger = await account();
+        const { companyId } = await controller.create(founder, {
+          name: randomUUID(),
+        });
+        assert.equal((await controller.list(founder)).companies[0].admin, true);
+        const guard = new CompanyAccessGuard(new Reflector(), { db });
+        if (process.env.DISCOVERY_BROWSER === '1') {
+          await require('./discovery-browser.cjs')(db, (await account()).sub, guard);
+        }
+        const canInvite = (user) =>
+          guard.canActivate(
+            new ExecutionContextHost(
+              [{ params: { companyId }, user }],
+              DiscoveryController,
+              controller.invite,
+            ),
+          );
+        assert.equal(await canInvite(founder), true);
+        assert.equal(await canInvite(stranger), false);
+        await controller.invite(founder, companyId, { email: worker.email });
+        const [pending] = (await controller.list(worker)).companies;
+        assert.equal(pending.status, 'INVITED');
+        assert.deepEqual((await controller.list(stranger)).companies, []);
+        await assert.rejects(controller.accept(stranger, pending.id), {
+          status: 404,
+        });
+        await controller.accept(worker, pending.id);
+        await assert.rejects(controller.accept(worker, pending.id), {
+          status: 404,
+        });
+        assert.equal(
+          (await controller.list(worker)).companies[0].status,
+          'ACTIVE',
+        );
+        assert.equal(await canInvite(worker), false);
+        const linked = await db.orm.public.User.where({ id: worker.sub })
+          .include('Orgs')
+          .first();
+        assert.equal(linked.Orgs[0].id, companyId);
+        throw rollback;
+      }),
+      (error) => error === rollback,
+    );
+  } finally {
+    await client.close();
+  }
+});
