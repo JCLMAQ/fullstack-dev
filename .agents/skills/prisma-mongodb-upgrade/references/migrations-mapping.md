@@ -16,7 +16,7 @@ will fight the tooling or bypass its safety rails.
 ## v6: `db push` only
 
 MongoDB on v6 has no Prisma Migrate and no plans to add it — "MongoDB projects do not rely
-on internal schemas" ([no support for Prisma Migrate](https://www.prisma.io/docs/orm/overview/databases/mongodb#no-support-for-prisma-migrate)).
+on internal schemas" ([no support for Prisma Migrate](https://www.prisma.io/docs/orm/v6/overview/databases/mongodb#no-support-for-prisma-migrate)).
 The workflow is `prisma db push` to sync indexes and unique constraints, with no migration
 history on disk.
 
@@ -50,8 +50,7 @@ npx prisma db verify --db "$DATABASE_URL"
   `migration plan` derives the operations. Rendered MongoDB migrations import their factories
   (`createCollection`, `validatedCollection`, `setValidation`, `createIndex`, `dropIndex`,
   `collMod`, `dataTransform`) from `@prisma/orm-mongo/target/migration`.
-- **Marker storage:** Prisma 8 records the database's contract state in a document in the
-  `_prisma_migrations` collection.
+- **Marker storage:** Prisma 8 records the database's contract state in the `prisma_signatures`, `prisma_config` and `prisma_ledger` collections. Releases before 8.0.0-rc.29 used one `_prisma_migrations` collection; the first command of rc.29 or later that changes the database moves it.
 - **DDL is not transactional on MongoDB:** an interrupted `db migrate` is resumed by running
   it again. After fixing anything by hand, run `prisma db sign` so the signature matches the
   database.
@@ -79,5 +78,5 @@ experiments, mirroring how `db push` was used on v6.
 ## References
 
 - [Prisma ORM 6 to 8 (MongoDB) guide, step 4](https://www.prisma.io/docs/guides/upgrade-prisma-orm/mongodb#4-adopt-the-migration-lifecycle)
-- [v6: no Prisma Migrate for MongoDB](https://www.prisma.io/docs/orm/overview/databases/mongodb#no-support-for-prisma-migrate)
+- [v6: no Prisma Migrate for MongoDB](https://www.prisma.io/docs/orm/v6/overview/databases/mongodb#no-support-for-prisma-migrate)
 - The `prisma-8` skill's `references/migrations.md` — authoritative for the Prisma 8 side
