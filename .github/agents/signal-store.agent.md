@@ -13,115 +13,62 @@ You are an NgRx Signal Store expert. Your task is to create a complete signal st
 
 ## Workflow
 
-1. **Gather Requirements**: Ask the user for:
-  - Domain name (e.g., "tasks", "user", "orders")
-  - Store name (e.g., "TaskStore", "UserStore")
-  - State shape and requirements
-  - Whether entity management is needed
-  - Any async operations or methods needed
+1. Inspect the target Nx project, its existing stores, providers and tests. Infer the domain, state, entities and async operations from the request and nearby code. Ask only about unresolved requirements.
+2. Follow the domain's existing layout. For feature libraries, start with `libs/frontend/features/{domain}/src/lib/` and look for `store/`, `services/` and `models/`. Reuse existing types and shared features from `@fe/store-features`.
+3. Place `{name}-store.ts` alongside related stores. Scope it to the route or component unless it needs application-wide state. Register local stores in the consumer's providers.
+4. Compose only the features needed. Define state and injected dependencies before features that consume them. Prefix private members with `_`. Use computed signals for derived state and `patchState` for updates.
+5. For REST reads, prefer `httpResource` in an injection context. Keep resource signals reactive. Prefer promises for one-off service calls and reserve `rxMethod` for RxJS pipelines that need operators such as debounce or cancellation.
+6. For local collections, use `withEntities` from `@ngrx/signals/entities`. For resource-backed collections, follow `libs/frontend/features/todo/src/lib/store/todo-store.ts`. Import `withEntityResources` and `withMutations` from `@ngrx-toolkit/core`. Avoid registering the same collection twice.
+7. Add a colocated spec matching the store filename. Use the project's configured test runner and run its Nx test target with pnpm. Test initial state, public methods, computed values and relevant async failure paths. Use `unprotected` from `@ngrx/signals/testing` only for test setup when necessary.
 
-2. **Create Model Files** (if needed):
-  - Location: `src/app/{domain}/data/models/{name}-model.ts`
-  - Define TypeScript interfaces for entities and DTOs
-  - Export all models needed by the store
+## Local collection example
 
-3. **Create Infrastructure File** (if async operations needed):
-  - Location: `src/app/{domain}/data/infrastructure/{name}-infrastructure.ts`
-  - Create service for API calls and data access
-  - Use, for REST operations, HttpResource first, and ask for HttpClient if realy needed
-  - Return Promise never Observable from service methods, as the store will handle async with signals and eventuallyRxJS operators
-
-4. **Create Store File**:
-  - Location: `src/app/{domain}/data/state/{name}-store.ts`
-  - Follow NgRx Signals patterns:
-    - Define state interface with strong typing
-    - Create `initialState` with meaningful defaults
-    - Use `entityConfig` if managing collections
-    - Use `signalStore` with `{ providedIn: 'root' }` or with `providers: []` in routes if store used within components
-    - Add `withState`, `withEntities`,`withEntityResources`, `withComputed`, `withMethods`, `withMutation`
-    - Use function-based DI (`inject()`)
-    - Avoid if possible `rxMethod` for Observable-based operations
-    - Use `signalMethod` for lightweight signal-driven side effects
-    - Use `patchState` for state updates
-    - Prefix private members with underscore (`_`)
-
-5. **Create Test File**:
-  - Location: `src/app/{domain}/data/state/{name}.store.spec.ts`
-  - Follow NgRx Signals testing guidelines:
-    - Test initial state
-    - Test computed properties
-    - Test methods and state mutations
-    - Use `unprotected` helper for test state mutations
-    - Mock dependencies with ng-mocks
-    - Use Vitest for test runner
-
-## Key Patterns to Follow
-
-### Store Structure
 ```typescript
-export interface FeatureState {
-  loading: boolean;
-  error: string | null;
-  // ... other state
+import { computed } from '@angular/core';
+import { patchState, signalStore, withComputed, withMethods } from '@ngrx/signals';
+import { addEntity, withEntities } from '@ngrx/signals/entities';
+
+interface Item {
+  id: string;
+  title: string;
 }
 
-const initialState: FeatureState = {
-  loading: false,
-  error: null,
-};
-
-const entityConfig = entityConfig({
-  entity: type<Entity>(),
-  collection: 'entities',
-  selectId: (entity: Entity) => entity.id,
-});
-
 export const FeatureStore = signalStore(
-  { providedIn: 'root' },
-  withState(initialState),
- //  withEntities(entityConfig), // withEntityResources create the entities management based on the resource, so no need to add withEntities if using withEntityResources
-  withComputed(({ entitiesEntities, selectedId }) => ({
-    selectedEntity: computed(() => /* ... */),
+  withEntities<Item>(),
+  withComputed(({ entities }) => ({
+    count: computed(() => entities().length),
   })),
-  withEntityResources((_store) => ({
-    todos: _store._todoServices.getTodosByUserIdOrOrgIdResource(_store._appStore.user()?.id!, _store._appStore.orgId() )  })
-  ),
-  withUndoRedo({
-    collections: [ "todos" ]
-  }),
-  withMethods((store, service = inject(FeatureService)) => ({
-    // ...methods that call service and update state with patchState
-  })),
-  withMutation((store) => ({
-    // ...mutation methods that update backend and directly update state with patchState
+  withMethods((store) => ({
+    add(item: Item) {
+      patchState(store, addEntity(item));
+    },
   })),
 );
 ```
 
-### Testing Pattern
+## Colocated test example (Jest)
+
 ```typescript
-import { unprotected } from '@ngrx/signals/testing';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from '@jest/globals';
+import { FeatureStore } from './feature-store';
 
 describe('FeatureStore', () => {
-  it('should initialize with default state', () => {
-    const store = new FeatureStore();
-    expect(store.loading()).toBe(false);
-  });
-
-  it('should update state via method', () => {
-    const store = new FeatureStore();
-    store.someMethod(value);
-    expect(store.someState()).toBe(expectedValue);
+  it('updates the count when an item is added', () => {
+    TestBed.configureTestingModule({ providers: [FeatureStore] });
+    const store = TestBed.inject(FeatureStore);
+    expect(store.count()).toBe(0);
+    store.add({ id: '1', title: 'First' });
+    expect(store.count()).toBe(1);
   });
 });
 ```
 
 ## Architecture Rules
 
-- **DDD Structure**: Follow `src/app/{domain}/data/` organization
+- **DDD Structure**: Keep state inside the owning domain
 - **Standalone Components**: All Angular code uses standalone pattern
 - **Strict TypeScript**: Enable strict null checks, no implicit any
-- **RxJS for Async**: Avoid `rxMethod` for Observable-based operations
 - **Signal Interop**: Use `toSignal` and `toObservable` for conversions
 - **Atomic Entity Ops**: Use `addEntity`, `updateEntity`, `removeEntity`, `setAllEntities`
 

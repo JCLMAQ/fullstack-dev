@@ -1,20 +1,19 @@
 {
   "version": 2,
   "skills": {
-    "angular-best-practices-material": {
-      "source": "alfredoperez/angular-best-practices",
-      "sourceType": "github",
-      "computedHash": "f0035a38529b67de34d0ba6c1b2c3fae663e4a51f058051e74172e2005c6980a"
-    },
-    "angular-best-practices-signalstore": {
-      "source": "alfredoperez/angular-best-practices",
-      "sourceType": "github",
-      "computedHash": ""
-    },
     "angular-developer": {
       "source": "angular/skills",
+      "commit": "292159b1144a3f7c33f682d5b73e8b6e3ccd97c5",
       "sourceType": "github",
-      "computedHash": "2bab632ce3e02d395c675fce16357262372c03207d6ef553c2730fa520a1d6da"
+      "skillPath": "angular-developer/SKILL.md",
+      "computedHash": "9b35012ac0bdd4c4c311016b29fecb6cb88a86c344dad3372993dbcaf96b9640"
+    },
+    "angular-new-app": {
+      "source": "angular/skills",
+      "commit": "292159b1144a3f7c33f682d5b73e8b6e3ccd97c5",
+      "sourceType": "github",
+      "skillPath": "angular-new-app/SKILL.md",
+      "computedHash": "792a4e4b24e5d51640c8710c776d7b5bff0f5ccd726557420181d5c6c878b478"
     },
     "prisma-cli": {
       "source": "prisma/skills",
