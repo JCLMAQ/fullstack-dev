@@ -1,14 +1,14 @@
-name: fullstac-dev
+name: fullstack-dev
 services:
     postgres:
-        container_name: postgres:19-alpine
+        container_name: postgres
         image: postgres:19-alpine
         environment:
             POSTGRES_USER: ${POSTGRES_USER}
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
             POSTGRES_DB: ${POSTGRES_DB}
         volumes:
-            - postgres-fullstack-dev-data:/var/lib/postgresql
+            - postgres-data:/var/lib/postgresql
         # Uncomment the next two lines to connect to your your database from outside the Docker environment, e.g. using a database GUI like Postico
         healthcheck:
           test: ["CMD-SHELL", "pg_isready -U workspace -d dev_workspace"]
@@ -25,7 +25,7 @@ services:
         #         ipv4_address: 172.16.238.10
         restart: unless-stopped
 volumes:
-  postgres-fullstack-dev-data:
+  postgres-data:
 
 
     # pgadmin:
@@ -60,9 +60,9 @@ volumes:
 networks:
     fullstack-dev-network-3000:
 
-volumes:
-    postgres:
-        name: basedev-dev-postgres-19-3000
+# volumes:
+#     postgres:
+#         name: basedev-dev-postgres-19-3000
     # pgadmin:
     #     name: pgadmin-dev-3000
 
