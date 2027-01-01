@@ -445,9 +445,13 @@ async function main() {
     });
     console.log('\n📚 Creating dictionary entries...\n');
 
-    // Créer les Words et Translations
+    const existing = new Set(
+      (await db.orm.public.Word.select('slug').all()).map((word) => word.slug),
+    );
+    let created = 0;
     for (let i = 0; i < dictionaryDataset.length; i++) {
       const entry = dictionaryDataset[i];
+      if (existing.has(entry.slug)) continue;
       console.log(`[${i + 1}/${dictionaryDataset.length}] Creating: ${entry.slug} (${entry.type})`);
 
       await db.transaction(async (tx) => {
@@ -462,11 +466,12 @@ async function main() {
           { wordId: word.id, languageId: languages.nl, text: entry.translations.nl },
         ]);
       });
+      created++;
     }
 
     console.log('\n✅ Dictionary seed completed successfully!');
     console.log(
-      `📊 Created ${dictionaryDataset.length} words with ${dictionaryDataset.length * 4} translations`
+      `📊 Created ${created} words with ${created * 4} translations`
     );
 
     // Statistiques par type

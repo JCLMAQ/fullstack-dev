@@ -30,7 +30,21 @@ Le scénario rapide suffit pour comparer une facture réglée et un paiement ref
 
 ## 2. Charger la base et démarrer
 
-Depuis la racine du dépôt, installez les dépendances avec `pnpm install --frozen-lockfile`. Si vous utilisez PostgreSQL avec Docker, lancez `pnpm run db:docker:up` et attendez que PostgreSQL soit prêt.
+Depuis la racine du dépôt, installez les dépendances avec `pnpm install --frozen-lockfile`.
+
+Pour initialiser le scénario complet en local, lancez `pnpm run db:start`.
+Si PostgreSQL refuse la connexion, la commande démarre le service Docker Compose
+du dépôt et attend qu’il soit prêt. Elle génère le contrat Prisma, applique les
+migrations, initialise les paramètres et les langues, ajoute les mots manquants
+du dictionnaire, charge le scénario complet puis vérifie les données.
+
+Une relance conserve les paramètres et ignore `seed-complete` dès qu’il existe
+un utilisateur ou une organisation. Elle ne convertit donc pas le scénario rapide
+en scénario complet. Lancez ensuite `pnpm run start:dev` pour les applications.
+
+### Exécution manuelle
+
+Avec Docker, lancez `pnpm run db:docker:up` et attendez que PostgreSQL soit prêt.
 
 Exécutez **un seul scénario par base**. Pour le scénario rapide, remplacez `seed-complete` par `seed-faker` dans le bloc suivant. La ligne `seed-dictionaries` est facultative.
 

@@ -20,6 +20,7 @@ Les modèles du schéma PostgreSQL `public` sont regroupés par domaine dans
 
 ## Commandes
 
+- `pnpm run db:start` initialise et vérifie la [base de démonstration complète](../../README-SEEDS.md#2-charger-la-base-et-démarrer) en local.
 - `pnpm run db:emit` régénère le contrat, ses types et les exports partagés des modèles et énumérations.
 - `pnpm run db:init --dry-run` prévisualise l’initialisation à partir du contrat émis. Sur une base neuve indépendante, `pnpm run db:init` crée les objets et signe le schéma.
 - `pnpm run db:plan --name ma_modification` prépare une migration à partir du contrat émis.
