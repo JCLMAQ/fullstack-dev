@@ -19,7 +19,7 @@ export class StoriesService {
         .include('user')
         .create(createData('Story', data));
     } catch (error) {
-      throw new Error(`Failed to create story: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to create story: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -44,7 +44,7 @@ export class StoriesService {
         orderBy: orderBy || { numSeq: 'desc' },
       }, (query) => query.include('user').all());
     } catch (error) {
-      throw new Error(`Failed to fetch stories: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch stories: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -66,7 +66,7 @@ export class StoriesService {
 
       return story;
     } catch (error) {
-      throw new Error(`Failed to fetch story: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch story: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -80,7 +80,7 @@ export class StoriesService {
         `Story with ID ${id} not found`,
       );
     } catch (error) {
-      throw new Error(`Failed to update story: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update story: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -93,7 +93,7 @@ export class StoriesService {
       if (!updated) throw new Error(`Story with ID ${id} not found`);
       return updated;
     } catch (error) {
-      throw new Error(`Failed to delete story: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to delete story: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -105,7 +105,7 @@ export class StoriesService {
         orderBy: { numSeq: 'desc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch stories for user: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch stories for user: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -116,7 +116,7 @@ export class StoriesService {
         where: { published },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch stories by published status: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch stories by published status: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -130,7 +130,7 @@ export class StoriesService {
         },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch public stories: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch public stories: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -146,7 +146,7 @@ export class StoriesService {
         },
       });
     } catch (error) {
-      throw new Error(`Failed to search stories: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to search stories: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -159,7 +159,7 @@ export class StoriesService {
         },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch stories by creation date: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch stories by creation date: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -176,7 +176,7 @@ export class StoriesService {
         orderBy: { numSeq: 'asc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch stories by sequence range: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch stories by sequence range: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -187,7 +187,7 @@ export class StoriesService {
         published,
       });
     } catch (error) {
-      throw new Error(`Failed to update story publication status: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update story publication status: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -198,7 +198,7 @@ export class StoriesService {
         isPublic,
       });
     } catch (error) {
-      throw new Error(`Failed to update story visibility: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update story visibility: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -214,7 +214,7 @@ export class StoriesService {
         },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch recent stories: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch recent stories: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -229,7 +229,7 @@ export class StoriesService {
         }).aggregate((row) => ({ total: row.count() }))
       ).total;
     } catch (error) {
-      throw new Error(`Failed to count stories for user: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to count stories for user: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -240,7 +240,7 @@ export class StoriesService {
         caption,
       });
     } catch (error) {
-      throw new Error(`Failed to update story caption: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update story caption: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -257,7 +257,7 @@ export class StoriesService {
         orderBy: { createdAt: 'desc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch stories by date range: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch stories by date range: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 }

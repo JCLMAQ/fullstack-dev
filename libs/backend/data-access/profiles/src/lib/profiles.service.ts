@@ -19,7 +19,7 @@ export class ProfilesService {
         .include('Users')
         .create(createData('Profile', data));
     } catch (error) {
-      throw new Error(`Failed to create profile: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to create profile: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -44,7 +44,7 @@ export class ProfilesService {
         orderBy: orderBy || { orderProfile: 'asc' },
       }, (query) => query.include('Users').all());
     } catch (error) {
-      throw new Error(`Failed to fetch profiles: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch profiles: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -66,7 +66,7 @@ export class ProfilesService {
 
       return profile;
     } catch (error) {
-      throw new Error(`Failed to fetch profile: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch profile: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -80,7 +80,7 @@ export class ProfilesService {
         `Profile with ID ${id} not found`,
       );
     } catch (error) {
-      throw new Error(`Failed to update profile: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update profile: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -93,7 +93,7 @@ export class ProfilesService {
       if (!updated) throw new Error(`Profile with ID ${id} not found`);
       return updated;
     } catch (error) {
-      throw new Error(`Failed to delete profile: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to delete profile: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -104,7 +104,7 @@ export class ProfilesService {
         where: { published },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch profiles by published status: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch profiles by published status: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -118,7 +118,7 @@ export class ProfilesService {
         },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch public profiles: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch public profiles: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -134,7 +134,7 @@ export class ProfilesService {
         },
       });
     } catch (error) {
-      throw new Error(`Failed to search profiles: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to search profiles: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -145,7 +145,7 @@ export class ProfilesService {
         orderProfile: newOrder,
       });
     } catch (error) {
-      throw new Error(`Failed to update profile order: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update profile order: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -158,7 +158,7 @@ export class ProfilesService {
         },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch profiles by creation date: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch profiles by creation date: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -174,7 +174,7 @@ export class ProfilesService {
         ...profile, Users: Users.rows, _count: { Users: Users.count },
       }));
     } catch (error) {
-      throw new Error(`Failed to fetch profiles with users count: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch profiles with users count: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -185,7 +185,7 @@ export class ProfilesService {
         published,
       });
     } catch (error) {
-      throw new Error(`Failed to update profile publication status: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update profile publication status: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -196,7 +196,7 @@ export class ProfilesService {
         isPublic,
       });
     } catch (error) {
-      throw new Error(`Failed to update profile visibility: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update profile visibility: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -213,7 +213,7 @@ export class ProfilesService {
         orderBy: { orderProfile: 'asc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch profiles by order range: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch profiles by order range: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 }

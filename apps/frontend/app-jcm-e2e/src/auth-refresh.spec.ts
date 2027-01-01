@@ -22,14 +22,14 @@ test.describe('Flow Auth + Refresh Token', () => {
 
     // 2. Vérifier que l’utilisateur est connecté (présence d’un token)
     await page.waitForTimeout(1000);
-    let tokens = await getTokens(page);
+    const tokens = await getTokens(page);
     expect(tokens.accessToken).toBeTruthy();
     expect(tokens.refreshToken).toBeTruthy();
 
     // 3. Invalider manuellement l’accessToken (simulateur d’expiration)
     await page.evaluate(() => localStorage.setItem('authJwtToken', 'invalid-token'));
 
-    // 4. Déclencher une requête protégée (ex : accès à /pages/home)
+    // 4. Déclencher une requête protégée (ex : accès à /pages/home)
     await page.goto('/pages/home');
     await page.waitForTimeout(1000);
 
@@ -48,7 +48,7 @@ test.describe('Flow Auth + Refresh Token', () => {
     const tokensFinal = await getTokens(page);
     expect(tokensFinal.accessToken).toBeFalsy();
     expect(tokensFinal.refreshToken).toBeFalsy();
-    // Optionnel : vérifier la redirection vers /login
+    // Optionnel : vérifier la redirection vers /login
     expect(page.url()).toContain('/login');
   });
 });

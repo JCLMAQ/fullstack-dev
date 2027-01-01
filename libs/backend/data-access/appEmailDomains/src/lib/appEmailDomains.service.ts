@@ -91,12 +91,10 @@ export class AppEmailDomainsService {
 
   async isEmailDomainAccepted(domain: string): Promise<boolean> {
     // Verify the domain for the email is an accepted one
-    let isAccepted = false;
     const result= await this.findOneUnique({domain: domain})
     if(result === null) {
       // Look within the .env file
-      isAccepted = (this.configService.get<string>("EMAIL_ALLOWED_DOMAIN") === domain);
-      return isAccepted
+      return this.configService.get<string>("EMAIL_ALLOWED_DOMAIN") === domain;
     }
     const finalAccepted = !result?.allowed ? false : true;
   return finalAccepted;

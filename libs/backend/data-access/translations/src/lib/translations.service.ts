@@ -18,7 +18,7 @@ export class TranslationsService {
         .include('word')
         .create(createData('Translation', data));
     } catch (error) {
-      throw new Error(`Failed to create translation: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to create translation: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -37,7 +37,7 @@ export class TranslationsService {
         orderBy: orderBy || { id: 'desc' },
       }, (query) => query.include('language').include('word').all());
     } catch (error) {
-      throw new Error(`Failed to fetch translations: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch translations: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -56,7 +56,7 @@ export class TranslationsService {
 
       return translation;
     } catch (error) {
-      throw new Error(`Failed to fetch translation: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch translation: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -70,7 +70,7 @@ export class TranslationsService {
         `Translation with ID ${id} not found`,
       );
     } catch (error) {
-      throw new Error(`Failed to update translation: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update translation: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -84,7 +84,7 @@ export class TranslationsService {
       if (!deleted) throw new Error(`Translation with ID ${id} not found`);
       return deleted;
     } catch (error) {
-      throw new Error(`Failed to delete translation: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to delete translation: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 }

@@ -15,7 +15,7 @@ export class LanguagesService {
     try {
       return await this.prisma.db.orm.public.Language.create(createData('Language', data));
     } catch (error) {
-      throw new Error(`Failed to create language: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to create language: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -34,7 +34,7 @@ export class LanguagesService {
         orderBy: orderBy || { name: 'asc' },
       }, (query) => query.all());
     } catch (error) {
-      throw new Error(`Failed to fetch languages: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch languages: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -49,7 +49,7 @@ export class LanguagesService {
 
       return language;
     } catch (error) {
-      throw new Error(`Failed to fetch language: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch language: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -60,7 +60,7 @@ export class LanguagesService {
         `Language with ID ${id} not found`,
       );
     } catch (error) {
-      throw new Error(`Failed to update language: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update language: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -73,7 +73,7 @@ export class LanguagesService {
       }
       return language;
     } catch (error) {
-      throw new Error(`Failed to delete language: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to delete language: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -82,7 +82,7 @@ export class LanguagesService {
       const db = this.prisma.db;
       return (await db.orm.public.Language.where({ code }).first()) ?? null;
     } catch (error) {
-      throw new Error(`Failed to fetch language by code: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch language by code: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 }

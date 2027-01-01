@@ -95,9 +95,7 @@ import * as nodemailer from 'nodemailer';
   */
   // Compare password and verify passwor
   async verifyPwd( password: string | undefined , verifyPassword: string | undefined): Promise<boolean> {
-    let answer = false
-   answer = password === verifyPassword ?  true : false
-   return answer
+    return password === verifyPassword;
   }
 
   // Compare AppURL with domain of email
@@ -151,15 +149,12 @@ import * as nodemailer from 'nodemailer';
 
     async isEmailDomainAccepted(domain: string): Promise<boolean> {
       // Verify the domain for the email is an accepted one
-      let isAccepted = false;
       const result: AppEmailDomain | null = await this.findOneUniqueEmailDomain({ domain })
       if(result === null) {
         // Look within the .env file
-        isAccepted = (this.configService.get<string>("APP_EMAIL_ALLOWED_DOMAIN") === domain);
-        return isAccepted
+        return this.configService.get<string>("APP_EMAIL_ALLOWED_DOMAIN") === domain;
       }
-      isAccepted = result?.allowed  ? true : false;
-      return isAccepted
+      return Boolean(result.allowed);
     }
   /*
   *** Email Allowed Domain Validation - End

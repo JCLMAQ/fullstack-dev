@@ -272,7 +272,7 @@ export class ImagesService {
         if (!deleted) throw new Error(`Image with ID ${id} not found`);
         return normalizeImage(deleted);
       } catch (error) {
-        throw new Error(`Failed to delete image: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        throw new Error(`Failed to delete image: ${error instanceof Error ? error.message : 'Unknown error'}`, { cause: error });
       }
     }
   }

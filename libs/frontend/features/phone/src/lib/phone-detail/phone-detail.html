@@ -18,14 +18,14 @@
 			@if (navigation(); as nav) {
 				<nav class="record-navigation" aria-label="Navigation entre les téléphones">
 					<button mat-icon-button type="button" queryParamsHandling="preserve" aria-label="Téléphone précédent"
-						[disabled]="nav.previous == null"
-						[routerLink]="nav.previous == null ? null : ['/phones/detail', nav.previous]">
+						[disabled]="(nav.previous === null || nav.previous === undefined)"
+						[routerLink]="(nav.previous === null || nav.previous === undefined) ? null : ['/phones/detail', nav.previous]">
 						<mat-icon>chevron_left</mat-icon>
 					</button>
 					<span>{{ nav.position }} / {{ nav.total }}</span>
 					<button mat-icon-button type="button" queryParamsHandling="preserve" aria-label="Téléphone suivant"
-						[disabled]="nav.next == null"
-						[routerLink]="nav.next == null ? null : ['/phones/detail', nav.next]">
+						[disabled]="(nav.next === null || nav.next === undefined)"
+						[routerLink]="(nav.next === null || nav.next === undefined) ? null : ['/phones/detail', nav.next]">
 						<mat-icon>chevron_right</mat-icon>
 					</button>
 				</nav>

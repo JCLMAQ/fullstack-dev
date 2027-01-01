@@ -32,7 +32,7 @@ export class ConfigParamsService {
         isDeletedDT: typeof isDeletedDT === 'string' ? new Date(isDeletedDT) : isDeletedDT,
       });
     } catch (error) {
-      throw new Error(`Failed to create config parameter: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to create config parameter: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -98,7 +98,7 @@ export class ConfigParamsService {
       const result = await parameters.all();
       return reverse ? result.reverse() : result;
     } catch (error) {
-      throw new Error(`Failed to fetch config parameters: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch config parameters: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -111,7 +111,7 @@ export class ConfigParamsService {
         .first();
       return parameter ?? null;
     } catch (error) {
-      throw new Error(`Failed to fetch config parameter: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch config parameter: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -124,7 +124,7 @@ export class ConfigParamsService {
         .first();
       return parameter ?? null;
     } catch (error) {
-      throw new Error(`Failed to fetch config parameter by name: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch config parameter by name: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -146,7 +146,7 @@ export class ConfigParamsService {
       if (!updated) throw new Error('Config parameter not found or is deleted');
       return updated;
     } catch (error) {
-      throw new Error(`Failed to update config parameter: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update config parameter: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -163,7 +163,7 @@ export class ConfigParamsService {
       }
       return parameter;
     } catch (error) {
-      throw new Error(`Failed to delete config parameter: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to delete config parameter: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -177,7 +177,7 @@ export class ConfigParamsService {
       }
       return parameter;
     } catch (error) {
-      throw new Error(`Failed to permanently delete config parameter: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to permanently delete config parameter: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -202,7 +202,7 @@ export class ConfigParamsService {
       }
       return parameter;
     } catch (error) {
-      throw new Error(`Failed to restore config parameter: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to restore config parameter: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -212,7 +212,7 @@ export class ConfigParamsService {
       const param = await this.findByName(name);
       return param?.value || null;
     } catch (error) {
-      throw new Error(`Failed to get parameter value: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to get parameter value: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -227,7 +227,7 @@ export class ConfigParamsService {
         return await this.create({ name, value, utility });
       }
     } catch (error) {
-      throw new Error(`Failed to set parameter value: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to set parameter value: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -238,7 +238,7 @@ export class ConfigParamsService {
         where: { published: true },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch published config parameters: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch published config parameters: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -249,7 +249,7 @@ export class ConfigParamsService {
         where: { isPublic: true },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch public config parameters: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch public config parameters: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -265,7 +265,7 @@ export class ConfigParamsService {
         },
       });
     } catch (error) {
-      throw new Error(`Failed to search config parameters: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to search config parameters: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -276,7 +276,7 @@ export class ConfigParamsService {
         where: { utility },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch config parameters by utility: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch config parameters by utility: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -292,7 +292,7 @@ export class ConfigParamsService {
         published: !existing.published,
       });
     } catch (error) {
-      throw new Error(`Failed to toggle published status: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to toggle published status: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -308,7 +308,7 @@ export class ConfigParamsService {
         isPublic: !existing.isPublic,
       });
     } catch (error) {
-      throw new Error(`Failed to toggle public status: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to toggle public status: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -347,7 +347,7 @@ export class ConfigParamsService {
         utilities: utilities.map(({ utility, count }) => ({ utility, count: Number(count) })),
       };
     } catch (error) {
-      throw new Error(`Failed to get config parameters statistics: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to get config parameters statistics: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -359,7 +359,7 @@ export class ConfigParamsService {
       );
       return results;
     } catch (error) {
-      throw new Error(`Failed to bulk update config parameters: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to bulk update config parameters: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -378,7 +378,7 @@ export class ConfigParamsService {
         return acc;
       }, {} as Record<string, string>);
     } catch (error) {
-      throw new Error(`Failed to get config parameters as key-value pairs: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to get config parameters as key-value pairs: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 }

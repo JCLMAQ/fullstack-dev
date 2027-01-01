@@ -17,7 +17,7 @@ export class WordsService {
         .include('translations', (relation) => relation.include('language'))
         .create(createData('Word', data));
     } catch (error) {
-      throw new Error(`Failed to create word: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to create word: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -36,7 +36,7 @@ export class WordsService {
         orderBy: orderBy || { createdAt: 'desc' },
       }, (query) => query.include('translations', (rows) => rows.include('language')).all());
     } catch (error) {
-      throw new Error(`Failed to fetch words: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch words: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -54,7 +54,7 @@ export class WordsService {
 
       return word;
     } catch (error) {
-      throw new Error(`Failed to fetch word: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch word: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -67,7 +67,7 @@ export class WordsService {
           .first()) ?? null
       );
     } catch (error) {
-      throw new Error(`Failed to fetch word by slug: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch word by slug: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -80,7 +80,7 @@ export class WordsService {
         `Word with ID ${id} not found`,
       );
     } catch (error) {
-      throw new Error(`Failed to update word: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update word: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -93,7 +93,7 @@ export class WordsService {
       if (!deleted) throw new Error(`Word with ID ${id} not found`);
       return deleted;
     } catch (error) {
-      throw new Error(`Failed to delete word: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to delete word: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 }

@@ -19,7 +19,7 @@ export class CategoriesService {
         .include('Posts')
         .create(createData('Category', data));
     } catch (error) {
-      throw new Error(`Failed to create category: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to create category: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -44,7 +44,7 @@ export class CategoriesService {
         orderBy: orderBy || { orderCategory: 'asc' },
       }, (query) => query.include('Posts').all());
     } catch (error) {
-      throw new Error(`Failed to fetch categories: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch categories: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -66,7 +66,7 @@ export class CategoriesService {
 
       return category;
     } catch (error) {
-      throw new Error(`Failed to fetch category: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch category: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -80,7 +80,7 @@ export class CategoriesService {
         `Category with ID ${id} not found`,
       );
     } catch (error) {
-      throw new Error(`Failed to update category: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update category: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -94,7 +94,7 @@ export class CategoriesService {
       if (!category) throw new Error(`Category with ID ${id} not found`);
       return category;
     } catch (error) {
-      throw new Error(`Failed to delete category: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to delete category: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -105,7 +105,7 @@ export class CategoriesService {
         where: { published },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch categories by published status: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch categories by published status: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -119,7 +119,7 @@ export class CategoriesService {
         },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch public categories: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch public categories: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -135,7 +135,7 @@ export class CategoriesService {
         },
       });
     } catch (error) {
-      throw new Error(`Failed to search categories: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to search categories: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -146,7 +146,7 @@ export class CategoriesService {
         orderCategory: newOrder,
       });
     } catch (error) {
-      throw new Error(`Failed to update category order: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update category order: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -159,7 +159,7 @@ export class CategoriesService {
         },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch categories by creation date: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch categories by creation date: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -177,7 +177,7 @@ export class CategoriesService {
         _count: { Posts: Posts.count },
       }));
     } catch (error) {
-      throw new Error(`Failed to fetch categories with posts count: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch categories with posts count: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -194,7 +194,7 @@ export class CategoriesService {
         orderBy: { numSeq: 'asc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch categories by sequence range: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch categories by sequence range: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -205,7 +205,7 @@ export class CategoriesService {
         published,
       });
     } catch (error) {
-      throw new Error(`Failed to update category publication status: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update category publication status: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -216,7 +216,7 @@ export class CategoriesService {
         isPublic,
       });
     } catch (error) {
-      throw new Error(`Failed to update category visibility: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update category visibility: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -233,7 +233,7 @@ export class CategoriesService {
         orderBy: { orderCategory: 'asc' },
       });
     } catch (error) {
-      throw new Error(`Failed to fetch categories by order range: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch categories by order range: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -250,7 +250,7 @@ export class CategoriesService {
           .first()) ?? null
       );
     } catch (error) {
-      throw new Error(`Failed to find category by name: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to find category by name: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -271,7 +271,7 @@ export class CategoriesService {
         _count: { Posts: Posts.count },
       }));
     } catch (error) {
-      throw new Error(`Failed to fetch most popular categories: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to fetch most popular categories: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 
@@ -282,7 +282,7 @@ export class CategoriesService {
         name,
       });
     } catch (error) {
-      throw new Error(`Failed to update category name: ${getErrorMessage(error)}`);
+      throw new Error(`Failed to update category name: ${getErrorMessage(error)}`, { cause: error });
     }
   }
 }
