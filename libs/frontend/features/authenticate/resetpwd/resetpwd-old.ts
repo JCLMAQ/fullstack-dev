@@ -1,5 +1,5 @@
+import { ResetPasswordApi } from './reset-password-api';
 import { JsonPipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { apply, Field, FieldTree, form, schema, SchemaPath } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
@@ -12,8 +12,6 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IAM_AUTH_TOKEN } from '@fe/auth';
 import { FieldError, passwordWithConfirmSchema } from '@fe/signalform-utilities';
-import type { Environment } from '@fe/tokens';
-import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 import { TranslatePipe } from '@ngx-translate/core';
 
 
@@ -33,6 +31,7 @@ const resetPasswordSchema = schema<ResetPasswordCredentials>((path: SchemaPath<R
 
 
 @Component({
+  providers: [ResetPasswordApi],
   selector: 'lib-resetpwd',
   imports: [
     MatCard,
@@ -60,9 +59,8 @@ export class Resetpwd implements OnInit {
 
   private  router: Router = inject(Router);
   private  route: ActivatedRoute = inject(ActivatedRoute);
-  private  http: HttpClient = inject(HttpClient);
+  private readonly api = inject(ResetPasswordApi);
   private  snackBar: MatSnackBar = inject(MatSnackBar);
-  private  environment: Environment = inject<Environment>(ENVIRONMENT_TOKEN);
 
   _authService = inject(IAM_AUTH_TOKEN);
 
@@ -125,10 +123,7 @@ export class Resetpwd implements OnInit {
 
   private verifyToken(token: string): void {
     this.isLoading.set(true);
-    const apiPrefix = this.environment.API_BACKEND_PREFIX?.replace(/^\//, '').replace(/\/$/, '');
-    const apiUrl = `${apiPrefix}/authentication/reset-password/${token}`;
-
-    this.http.get<{ valid: boolean; message: string }>(apiUrl).subscribe({
+    this.api.verifyToken(token).subscribe({
       next: (response: { valid: boolean; message: string }) => {
         this.isLoading.set(false);
         if (response.valid) {

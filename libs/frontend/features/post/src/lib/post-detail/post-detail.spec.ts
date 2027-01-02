@@ -12,7 +12,12 @@ import {
   IAM_AUTH_TOKEN,
   LOCALSTORAGE_CLEANER_TOKEN,
 } from '@fe/tokens';
-import { provideRouter } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { PostStore } from '../store/post-store';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -22,7 +27,11 @@ describe('PostDetail', () => {
   let component: PostDetail;
   let fixture: ComponentFixture<PostDetail>;
 
+  const params = new BehaviorSubject(convertToParamMap({}));
+  const query = new BehaviorSubject(convertToParamMap({}));
   beforeEach(async () => {
+    params.next(convertToParamMap({}));
+    query.next(convertToParamMap({}));
     await TestBed.configureTestingModule({
       providers: [
         provideApollo(() => ({
@@ -33,6 +42,14 @@ describe('PostDetail', () => {
         provideHttpClientTesting(),
         { provide: ENVIRONMENT_TOKEN, useValue: { API_BACKEND_PREFIX: 'api' } },
         provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { paramMap: params.value, queryParamMap: query.value },
+            paramMap: params,
+            queryParamMap: query,
+          },
+        },
         provideTranslateService(),
         PostStore,
         { provide: IAM_AUTH_TOKEN, useValue: {} },
@@ -52,7 +69,7 @@ describe('PostDetail', () => {
   });
 
   it('loads the selected post with the generated document and handles a missing post', async () => {
-    component['postId'].set('p');
+    params.next(convertToParamMap({ id: 'p' }));
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
     await new Promise((resolve) => setTimeout(resolve, 0));

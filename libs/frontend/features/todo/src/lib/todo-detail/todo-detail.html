@@ -17,7 +17,7 @@
 						<mat-tab-group
 							[preserveContent]="true"
 							[selectedIndex]="store.selectedTabIndex()"
-							(selectedIndexChange)="onSelectedTabIndexChange($event)"
+							(selectedIndexChange)="editor.nav.setTab($event)"
 						>
 							<mat-tab label="{{ 'todos.content' | translate }}">
 								<section class="form-section">
@@ -124,7 +124,7 @@
 							<mat-tab label="{{ 'todos.mainTodo' | translate }}">
 								<section class="form-section">
 									<div class="tab-content">
-									@if (mainTodoData(); as mainTodo) {
+									@if (relations.mainTodoData(); as mainTodo) {
 										<mat-card>
 											<mat-card-header>
 												<mat-card-title>{{ mainTodo.title }}</mat-card-title>
@@ -146,14 +146,14 @@
 							<section class="form-section">
 								<div class="tab-content">
 									<div class="tab-header">
-										<button mat-raised-button color="primary" type="button" (click)="addSubTodo()" [disabled]="!currentTodo()">
+										<button mat-raised-button color="primary" type="button" (click)="relations.addSubTodo()" [disabled]="!currentTodo()">
 											<mat-icon>add</mat-icon>
 											Ajouter une sous-todo
 										</button>
 									</div>
-									@if (subTodosData().length > 0) {
+									@if (relations.subTodosData().length > 0) {
 										<div class="sub-todos-list">
-											@for (subTodo of subTodosData(); track subTodo.id) {
+											@for (subTodo of relations.subTodosData(); track subTodo.id) {
 												<mat-card class="sub-todo-card">
 													<mat-card-header>
 														<mat-card-title>
@@ -173,10 +173,10 @@
 														</div>
 													</mat-card-content>
 													<mat-card-actions class="card-actions">
-														<button mat-icon-button matTooltip="Éditer" type="button" (click)="editSubTodo(subTodo)">
+														<button mat-icon-button matTooltip="Éditer" type="button" (click)="relations.editSubTodo(subTodo)">
 															<mat-icon>edit</mat-icon>
 														</button>
-														<button mat-icon-button matTooltip="Supprimer" type="button" (click)="deleteSubTodo(subTodo.id)" color="warn">
+														<button mat-icon-button matTooltip="Supprimer" type="button" (click)="relations.deleteSubTodo(subTodo.id)" color="warn">
 															<mat-icon>delete</mat-icon>
 														</button>
 													</mat-card-actions>
@@ -193,9 +193,9 @@
 						<mat-tab label="{{ 'todos.linkedTasks' | translate }}">
 							<section class="form-section">
 								<div class="tab-content">
-									@if (linkedTasksData().length > 0) {
+									@if (relations.linkedTasksData().length > 0) {
 										<div class="linked-tasks-list">
-											@for (task of linkedTasksData(); track task.id) {
+											@for (task of relations.linkedTasksData(); track task.id) {
 												<mat-card class="task-card">
 													<mat-card-header>
 														<mat-card-title>
@@ -216,7 +216,7 @@
 														</div>
 													</mat-card-content>
 													<mat-card-actions class="card-actions">
-														<button mat-icon-button matTooltip="Voir la tâche" (click)="navigateToTask(task.id)">
+														<button mat-icon-button matTooltip="Voir la tâche" (click)="relations.navigateToTask(task.id)">
 															<mat-icon>visibility</mat-icon>
 														</button>
 													</mat-card-actions>
@@ -295,10 +295,10 @@
 				<mat-icon>content_copy</mat-icon>
 			</button>
       @if(mode() === 'add' || mode() === 'edit') {
-        <button mat-icon-button matTooltip="Reset" type="button" [disabled]="mode() === 'view'" (click)="reset()">
+        <button mat-icon-button matTooltip="Reset" type="button" [disabled]="mode() === 'view'" (click)="editor.reset()">
 				<mat-icon>autorenew</mat-icon>
         </button>
-        <button mat-icon-button matTooltip="Next invalid field" [disabled]="mode() === 'view'" (click)="next()">
+        <button mat-icon-button matTooltip="Next invalid field" [disabled]="mode() === 'view'" (click)="nextInvalidField()">
           <mat-icon>next_plan</mat-icon>
         </button>
         <mat-divider [vertical]="true"></mat-divider>
@@ -309,31 +309,31 @@
           <mat-icon>check_circle</mat-icon>
         </button>
       }
-      @if (mainTodoData()) {
+      @if (relations.mainTodoData()) {
         <mat-divider [vertical]="true"></mat-divider>
-        <button mat-icon-button matTooltip="Retour au todo principal" type="button" (click)="returnToMainTodo()">
+        <button mat-icon-button matTooltip="Retour au todo principal" type="button" (click)="relations.returnToMainTodo()">
           <mat-icon>arrow_back</mat-icon>
         </button>
       }
 
-			<button mat-icon-button matTooltip="Edit" type="button" [disabled]="mode() !== 'view'" (click)="setMode('edit')">
+			<button mat-icon-button matTooltip="Edit" type="button" [disabled]="mode() !== 'view'" (click)="editor.nav.setMode('edit')">
 				<mat-icon>edit</mat-icon>
 			</button>
 			<mat-divider [vertical]="true"></mat-divider>
 			@if (store.selectedIds().length > 0) {
-							<button mat-icon-button [matMenuTriggerFor]="orderMenu" matTooltip="Order" type="button" [disabled]="!hasActiveSort()">
+							<button mat-icon-button [matMenuTriggerFor]="orderMenu" matTooltip="Order" type="button" [disabled]="!order.hasActiveSort()">
 					<mat-icon>sort</mat-icon>
 				</button>
 				<mat-menu #orderMenu="matMenu">
-								<button mat-menu-item type="button" (click)="applySelectionOrder('selection')">
+								<button mat-menu-item type="button" (click)="order.apply('selection')">
 						<mat-icon>touch_app</mat-icon>
 						<span>Selection</span>
 					</button>
-								<button mat-menu-item type="button" (click)="applySelectionOrder('store')">
+								<button mat-menu-item type="button" (click)="order.apply('store')">
 						<mat-icon>storage</mat-icon>
 						<span>Store</span>
 					</button>
-								<button mat-menu-item type="button" (click)="applySelectionOrder('sort')">
+								<button mat-menu-item type="button" (click)="order.apply('sort')">
 						<mat-icon>sort_by_alpha</mat-icon>
 						<span>Sort</span>
 					</button>
@@ -341,19 +341,19 @@
 			}
 			<mat-divider [vertical]="true"></mat-divider>
 			@if (store.selectedIds().length > 1) {
-					<button mat-icon-button matTooltip="First" type="button" [disabled]="mode() !== 'view' || store.navigation().isFirst" (click)="first()">
+					<button mat-icon-button matTooltip="First" type="button" [disabled]="mode() !== 'view' || store.navigation().isFirst" (click)="editor.nav.move('first')">
 					<mat-icon>first_page</mat-icon>
 				</button>
-					<button mat-icon-button matTooltip="Previous" type="button" [disabled]="mode() !== 'view' || !store.navigation().hasPrevious" (click)="previous()">
+					<button mat-icon-button matTooltip="Previous" type="button" [disabled]="mode() !== 'view' || !store.navigation().hasPrevious" (click)="editor.nav.move('previous')">
 					<mat-icon>skip_previous</mat-icon>
 				</button>
 				<span class="navigation-indicator">
 					{{ store.currentPosition() + 1 }} / {{ store.selectedIds().length }}
 				</span>
-					<button mat-icon-button matTooltip="Next" type="button" [disabled]="mode() !== 'view' || !store.navigation().hasNext" (click)="next()">
+					<button mat-icon-button matTooltip="Next" type="button" [disabled]="mode() !== 'view' || !store.navigation().hasNext" (click)="editor.nav.move('next')">
 					<mat-icon>skip_next</mat-icon>
 				</button>
-					<button mat-icon-button matTooltip="Last" type="button" [disabled]="mode() !== 'view' || store.navigation().isLast" (click)="last()">
+					<button mat-icon-button matTooltip="Last" type="button" [disabled]="mode() !== 'view' || store.navigation().isLast" (click)="editor.nav.move('last')">
 					<mat-icon>last_page</mat-icon>
 				</button>
 			}

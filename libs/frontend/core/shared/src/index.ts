@@ -11,3 +11,5 @@ export * from './lib/utilities/signal-utilities/index';
 export * from './lib/utilities/zod-utilities/zod-helper';
 
 
+export * from './lib/utilities/detail-navigation';
+export * from './lib/utilities/selection-order';

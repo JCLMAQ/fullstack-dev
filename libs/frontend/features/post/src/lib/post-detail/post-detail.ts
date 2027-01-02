@@ -1,9 +1,8 @@
+import { PostEditor } from './post-editor';
+import { PostDetailApi } from './post-detail-api';
 import { DatePipe } from '@angular/common';
-import { Apollo } from 'apollo-angular';
-import { map } from 'rxjs';
-import { Component, computed, effect, inject, signal } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { apply, disabled, form, FormField } from '@angular/forms/signals';
+import { Component, computed, inject } from '@angular/core';
+import { FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -19,45 +18,17 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { PostWithRelations } from '@db/prisma';
 import { ConfirmDialogService } from '@fe/messages';
 import { UserOrganizationsService } from '@fe/services';
-import { baseTextSchema, baseTextSchemRequired, FieldError } from '@fe/signalform-utilities';
+import { FieldError } from '@fe/signalform-utilities';
 import { AppStore } from '@fe/stores';
 import { TranslatePipe } from '@ngx-translate/core';
-import { PostDetailDocument } from '../services/posts.generated';
 import { PostStore } from '../store/post-store';
 
-type PostFormData = {
-  id: string;
-  numSeq: number;
-  title: string;
-  content: string;
-  orderPost: number | null;
-  ownerId: string;
-  orgId: string | null;
-  isPublic: boolean;
-  published: boolean;
-  createdAt: Date | null;
-  updatedAt: Date | null;
-};
-
-const defaultPostData: PostFormData = {
-  id: '',
-  numSeq: 0,
-  title: '',
-  content: '',
-  orderPost: null,
-  ownerId: '',
-  orgId: null,
-  isPublic: false,
-  published: true,
-  createdAt: null,
-  updatedAt: null,
-};
-
 @Component({
+  providers: [PostDetailApi, PostEditor],
   selector: 'lib-post-detail',
   imports: [
     DatePipe,
@@ -78,69 +49,26 @@ const defaultPostData: PostFormData = {
     MatTabsModule,
     MatToolbarModule,
     MatTooltipModule,
-    TranslatePipe],
+    TranslatePipe,
+  ],
   templateUrl: './post-detail.html',
   styleUrl: './post-detail.scss',
 })
 export class PostDetail {
   protected readonly store = inject(PostStore);
   private readonly appStore = inject(AppStore);
-  private readonly apollo = inject(Apollo);
   private readonly confirmDialog = inject(ConfirmDialogService);
-  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
 
-  private readonly paramMap = toSignal(this.route.paramMap, {
-    initialValue: this.route.snapshot.paramMap,
-  });
-  private readonly queryParamMap = toSignal(this.route.queryParamMap, {
-    initialValue: this.route.snapshot.queryParamMap,
-  });
-
-  protected readonly mode = signal<'view' | 'edit' | 'add'>('view');
-  protected readonly postId = signal<string | null>(null);
-  protected readonly detail = rxResource({
-    params: () => this.postId() ?? undefined,
-    stream: ({ params: id }) => this.apollo.query({
-      query: PostDetailDocument,
-      variables: { id },
-      fetchPolicy: 'no-cache',
-    }).pipe(map(({ data }) => {
-      const post = data?.post;
-      return post ? { ...post, createdAt: new Date(post.createdAt), updatedAt: new Date(post.updatedAt) } : null;
-    })),
-  });
-
-  protected readonly postData = signal<PostFormData>(defaultPostData);
-
-  protected readonly postForm = form(this.postData, (path) => {
-    apply(path.title, baseTextSchemRequired);
-    apply(path.content, baseTextSchema);
-
-    const disableInView = () => this.mode() === 'view';
-    disabled(path.title, disableInView);
-    disabled(path.content, disableInView);
-    disabled(path.orderPost, disableInView);
-    disabled(path.orgId, disableInView);
-    disabled(path.isPublic, disableInView);
-    disabled(path.published, disableInView);
-  });
-
-  private readonly organizations = inject(UserOrganizationsService)
-    .viewerOrganizations(() => this.appStore.user()?.id);
-  protected readonly orgIdOptions = computed(() =>
-    this.organizations.hasValue() ? this.organizations.value() : [],
-  );
-  private readonly addInitRequested = signal(false);
-  private readonly allowTabSync = signal(false);
-
-  protected readonly currentPost = computed(() => {
-    const id = this.postId();
-    if (!id) return null;
-    return this.store.posts().find(p => p.id === id) ?? (this.detail.hasValue() ? this.detail.value() : null);
-  });
-
+  protected readonly editor = inject(PostEditor);
+  protected readonly mode = this.editor.nav.mode;
+  protected readonly postForm = this.editor.postForm;
+  protected readonly currentPost = this.editor.currentPost;
+  protected readonly detail = this.editor.detail;
+  protected readonly postId = this.editor.nav.id;
+  private readonly organizations = inject(UserOrganizationsService).viewerOrganizations(() => this.appStore.user()?.id);
+  protected readonly orgIdOptions = computed(() => (this.organizations.hasValue() ? this.organizations.value() : []));
   protected readonly tagsCount = computed(() => this.detail.value()?.tagsCount ?? '–');
   protected readonly categoriesCount = computed(() => this.detail.value()?.categoriesCount ?? '–');
   protected readonly commentsCount = computed(() => this.detail.value()?.commentsCount ?? '–');
@@ -148,75 +76,6 @@ export class PostDetail {
   protected readonly groupsCount = computed(() => this.detail.value()?.groupsCount ?? '–');
   protected readonly imagesCount = computed(() => this.detail.value()?.imagesCount ?? '–');
   protected readonly filesCount = computed(() => this.detail.value()?.filesCount ?? '–');
-
-  constructor() {
-    effect(() => {
-      const params = this.paramMap();
-      const query = this.queryParamMap();
-      const id = params.get('id');
-
-      this.postId.set(id);
-
-      const queryMode = query.get('mode');
-      const matrixMode = params.get('mode');
-      const nextMode = (queryMode ?? matrixMode) as 'view' | 'edit' | 'add' | null;
-
-      if (nextMode) {
-        this.mode.set(nextMode);
-      } else if (!id) {
-        this.mode.set('add');
-      } else {
-        this.mode.set('view');
-      }
-
-      if (this.mode() === 'add') {
-        this.addInitRequested.set(true);
-      }
-
-      if (id) {
-        this.store.setSelectedId(id);
-      } else if (this.mode() !== 'add' && this.store.posts().length > 0) {
-        this.store.setSelectedId(this.store.posts()[0]?.id ?? null);
-      }
-
-      const tabParam = query.get('tab');
-      const tabIndex = tabParam ? Number(tabParam) : Number.NaN;
-      if (Number.isInteger(tabIndex) && tabIndex >= 0) {
-        this.store.setSelectedTabIndex(tabIndex);
-      }
-    });
-
-    effect(() => {
-      const selectedPost = this.currentPost();
-      if (selectedPost && this.mode() !== 'add') {
-        this.store.initNavButton(selectedPost.id);
-        this.postForm().reset({
-          id: selectedPost.id,
-          numSeq: selectedPost.numSeq,
-          title: selectedPost.title ?? '',
-          content: selectedPost.content ?? '',
-          orderPost: selectedPost.orderPost ?? null,
-          ownerId: selectedPost.ownerId ?? '',
-          orgId: selectedPost.orgId ?? null,
-          isPublic: selectedPost.isPublic ?? false,
-          published: selectedPost.published ?? false,
-          createdAt: selectedPost.createdAt ?? null,
-          updatedAt: selectedPost.updatedAt ?? null,
-        });
-      } else if (this.mode() === 'add' && this.addInitRequested()) {
-        const ownerId = this.appStore.user()?.id ?? '';
-        const orgId = this.appStore.orgId()?.[0] ?? null;
-        this.postForm().reset({
-          ...defaultPostData,
-          ownerId,
-          orgId,
-        });
-        this.addInitRequested.set(false);
-      }
-    });
-
-    queueMicrotask(() => this.allowTabSync.set(true));
-  }
 
   protected orgDisplayName(orgId: string | null): string {
     if (!orgId) {
@@ -261,7 +120,7 @@ export class PostDetail {
 
     this.store.savePost(payload);
     this.snackBar.open('Post saved', 'OK', { duration: 3000 });
-    this.setMode('view');
+    this.editor.nav.setMode('view');
 
     if (wasInAddMode) {
       this.router.navigate(['/posts']);
@@ -275,64 +134,18 @@ export class PostDetail {
       return;
     }
 
-    const selectedPost = this.currentPost();
-    if (selectedPost) {
-      this.postForm().reset({
-        id: selectedPost.id,
-        numSeq: selectedPost.numSeq,
-        title: selectedPost.title ?? '',
-        content: selectedPost.content ?? '',
-        orderPost: selectedPost.orderPost ?? null,
-        ownerId: selectedPost.ownerId ?? '',
-        orgId: selectedPost.orgId ?? null,
-        isPublic: selectedPost.isPublic ?? false,
-        published: selectedPost.published ?? false,
-        createdAt: selectedPost.createdAt ?? null,
-        updatedAt: selectedPost.updatedAt ?? null,
-      });
-    }
-    this.setMode('view');
+    this.editor.restore();
+    this.editor.nav.setMode('view');
   }
 
   protected add(): void {
-    this.setMode('add');
-    this.postForm().reset({
-      ...defaultPostData,
-      ownerId: this.appStore.user()?.id ?? '',
-      orgId: this.appStore.orgId()?.[0] ?? null,
-    });
+    this.editor.add();
     this.snackBar.open('Create a new post', 'OK', { duration: 3000 });
   }
 
   protected duplicate(): void {
-    const source = this.postForm().value();
-    const ownerId = source.ownerId || this.appStore.user()?.id || '';
-    const orgId = source.orgId ?? this.appStore.orgId()?.[0] ?? null;
-
-    this.addInitRequested.set(false);
-    this.setMode('add');
-    this.postForm().reset({
-      ...defaultPostData,
-      title: source.title ?? '',
-      content: source.content ?? '',
-      orderPost: source.orderPost ?? null,
-      ownerId,
-      orgId,
-      isPublic: !!source.isPublic,
-      published: !!source.published,
-    });
-
+    this.editor.duplicate();
     this.snackBar.open('Post duplicated', 'OK', { duration: 3000 });
-  }
-
-  protected setMode(nextMode: 'view' | 'edit' | 'add'): void {
-    this.mode.set(nextMode);
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { mode: nextMode === 'view' ? null : nextMode },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
   }
 
   protected softDelete(id: string): void {
@@ -361,64 +174,11 @@ export class PostDetail {
     });
   }
 
-  protected reset(): void {
-    this.postData.set({
-      ...defaultPostData,
-    });
-    this.postForm().reset();
-    this.postForm().focusBoundControl();
-  }
-
   protected nextInvalidField(): void {
     const nextInvalidField = this.postForm().errorSummary()[0];
     if (nextInvalidField) {
       nextInvalidField.fieldTree().focusBoundControl();
     }
-  }
-
-  protected first = () => {
-    this.store.first();
-    const newId = this.store.selectedItemId();
-    if (newId) {
-      this.router.navigate(['/posts/detail', newId]);
-    }
-  };
-
-  protected previous = () => {
-    this.store.previous();
-    const newId = this.store.selectedItemId();
-    if (newId) {
-      this.router.navigate(['/posts/detail', newId]);
-    }
-  };
-
-  protected next = () => {
-    this.store.next();
-    const newId = this.store.selectedItemId();
-    if (newId) {
-      this.router.navigate(['/posts/detail', newId]);
-    }
-  };
-
-  protected last = () => {
-    this.store.last();
-    const newId = this.store.selectedItemId();
-    if (newId) {
-      this.router.navigate(['/posts/detail', newId]);
-    }
-  };
-
-  protected onSelectedTabIndexChange(index: number): void {
-    if (!this.allowTabSync()) {
-      return;
-    }
-    this.store.setSelectedTabIndex(index);
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { tab: index },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
   }
 
   protected goBack(): void {

@@ -21,3 +21,7 @@
 - The `nx-generate` skill handles generator discovery internally - don't call nx_docs just to look up generator syntax
 
 <!-- nx configuration end-->
+
+## Conventions du monorepo
+
+Lire [CODING-STANDARDS.md](./CODING-STANDARDS.md) avant de modifier le code. Pour une revue, suivre [code-review](./.agents/skills/code-review/SKILL.md). Corriger les violations à la source sans désactiver les règles.

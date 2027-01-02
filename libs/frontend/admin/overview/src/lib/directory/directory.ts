@@ -1,9 +1,6 @@
+import { DirectoryApi, type Company } from './directory-api';
 import { DatePipe } from '@angular/common';
-import {
-  HttpClient,
-  HttpErrorResponse,
-  httpResource,
-} from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -21,63 +18,9 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { Router, RouterLink } from '@angular/router';
-import { ENVIRONMENT_TOKEN } from '@fe/tokens';
-import { firstValueFrom } from 'rxjs';
-
-interface Company {
-  id: string;
-  legalName: string;
-  code: string;
-  tradeName?: string;
-  enterpriseNumber?: string;
-  vatNumber?: string;
-  legalForm?: string;
-  status: string;
-  stage?: string;
-  due?: string;
-  subscription?: {
-    status: string;
-    seats: number;
-    ends: string;
-    price: { name: string };
-  };
-}
-interface Person {
-  firstName: string | null;
-  lastName: string | null;
-  email: string;
-}
-interface FileDetails {
-  structures: {
-    id: string;
-    code: string;
-    name: string;
-    type: { name: string };
-    active: boolean;
-    parentId?: string;
-  }[];
-  members: { id: string; user: Person; status: string }[];
-  roles: { membershipId: string; structureId?: string; name: string }[];
-  contacts: {
-    id: string;
-    name: string;
-    email?: string;
-    position?: string;
-    phone?: string;
-  }[];
-  history: {
-    id: string;
-    summary: string;
-    channel: string;
-    stage: string;
-    followUp?: string;
-    createdAt: string;
-    actor: Person;
-    contactId?: string;
-  }[];
-}
 
 @Component({
+  providers: [DirectoryApi],
   selector: 'lib-admin-directory',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
@@ -103,25 +46,15 @@ export class Directory {
   readonly heading = computed(() =>
     this.clients() ? 'Clients' : 'Entreprises',
   );
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(DirectoryApi);
   private readonly router = inject(Router);
-  private readonly prefix = inject(
-    ENVIRONMENT_TOKEN,
-  ).API_BACKEND_PREFIX.replace(/^\/+|\/+$/g, '');
-  private readonly url =
-    (this.prefix ? '/' + this.prefix : '') + '/platform/companies';
-  readonly list = httpResource<Company[]>(() => this.url);
+  readonly list = this.api.list();
   readonly current = computed(() =>
     this.list.hasValue()
       ? this.list.value().find((c) => c.id === this.id())
       : undefined,
   );
-  readonly details = httpResource<FileDetails>(() => {
-    const company = this.current();
-    return company
-      ? this.url + '/' + encodeURIComponent(company.id)
-      : undefined;
-  });
+  readonly details = this.api.details(this.current);
   readonly query = signal('');
   readonly filter = signal('');
   readonly saving = signal(false);
@@ -201,9 +134,7 @@ export class Directory {
     this.saving.set(true);
     this.message.set('');
     try {
-      const result = await firstValueFrom(
-        this.http.post<{ id: string }>(this.url + path, data),
-      );
+      const result = await this.api.save(path, data);
       if (this.id() !== originalId) return;
       form.reset();
       this.editing.set(false);

@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { ResetPasswordApi } from './reset-password-api';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { apply, form, FormField, schema, SchemaPath } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,8 +12,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { IAM_AUTH_TOKEN } from '@fe/auth';
 import { MatFormFieldStatusDirective } from '@fe/directives';
 import { FieldError, PasswordMatch, PasswordStrength, passwordWithConfirmSchema } from '@fe/signalform-utilities';
-import type { Environment } from '@fe/tokens';
-import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 import { TranslatePipe } from '@ngx-translate/core';
 
 interface ResetPasswordCredentials {
@@ -27,6 +25,7 @@ const resetPasswordSchema = schema<ResetPasswordCredentials>((path: SchemaPath<R
 
 
 @Component({
+  providers: [ResetPasswordApi],
   selector: 'lib-resetpwd',
   imports: [
     MatCard,
@@ -55,10 +54,8 @@ export class Resetpwd implements OnInit {
 
   private  router: Router = inject(Router);
   private  route: ActivatedRoute = inject(ActivatedRoute);
-  private  http: HttpClient = inject(HttpClient);
-    // Todo  refactor with httpResource
+  private readonly api = inject(ResetPasswordApi);
   private  snackBar: MatSnackBar = inject(MatSnackBar);
-  private  environment: Environment = inject<Environment>(ENVIRONMENT_TOKEN);
 
   _authService = inject(IAM_AUTH_TOKEN);
 
@@ -96,10 +93,7 @@ export class Resetpwd implements OnInit {
 
   private verifyToken(token: string): void {
     this.isLoading.set(true);
-    const apiPrefix = this.environment.API_BACKEND_PREFIX?.replace(/^\//, '').replace(/\/$/, '');
-    const apiUrl = `${apiPrefix}/authentication/reset-password/${token}`;
-
-    this.http.get<{ valid: boolean; message: string }>(apiUrl).subscribe({
+    this.api.verifyToken(token).subscribe({
       next: (response: { valid: boolean; message: string }) => {
         this.isLoading.set(false);
         if (response.valid) {

@@ -2,6 +2,16 @@
   "name": "@fullstack-dev/source",
   "version": "0.0.0",
   "license": "MIT",
+  "nx": {
+    "targets": {
+      "lint-agentic": {
+        "command": "eslint --no-inline-config --config tools/eslint/audit.mjs 'apps/frontend/**/*.ts' 'libs/frontend/**/*.ts'"
+      },
+      "test-agentic": {
+        "command": "node --test tools/eslint/index.spec.mjs"
+      }
+    }
+  },
   "scripts": {
     "start:dev:full": "pnpm run configangular -- --environment=dev && pnpm run configproxy && pnpm run update-project-port && dotenvx run -- pnpm nx run-many -t serve --projects=nest-app,frontend/app-jcm,frontend/app-admin --parallel=3",
     "dev:start Api and Web": "pnpm run configangular -- --environment=dev && pnpm run configproxy && pnpm run update-project-port && dotenvx run -- nx run-many -t serve --projects=nest-app,frontend/app-jcm --parallel=2",

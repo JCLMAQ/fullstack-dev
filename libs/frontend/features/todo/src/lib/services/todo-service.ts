@@ -79,12 +79,11 @@ export class TodoService {
     });
   }
 
-  getTodoByIdResource(id: string): HttpResourceRef<TodoWithRelations | null> {
-    const url = `${this.apiPrefix}/todos/${id}`;
-    return httpResource<TodoWithRelations | null>(() => ({
-      url,
-      method: 'GET',
-    }), {
+  getTodoByIdResource(id: string | (() => string | null)): HttpResourceRef<TodoWithRelations | null> {
+    return httpResource<TodoWithRelations | null>(() => {
+      const current = typeof id === 'string' ? id : id();
+      return current ? { url: `${this.apiPrefix}/todos/${current}`, method: 'GET' } : undefined;
+    }, {
       defaultValue: null,
       parse: (data) => data ? parseResponse(TodoSchema, data) as TodoWithRelations : null
     });

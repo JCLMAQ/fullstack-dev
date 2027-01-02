@@ -1,6 +1,9 @@
 import nx from '@nx/eslint-plugin';
 
+import { frontendRules } from './tools/eslint/index.mjs';
+
 export default [
+  { ...frontendRules, basePath: import.meta.dirname },
   ...nx.configs['flat/base'],
   ...nx.configs['flat/typescript'],
   ...nx.configs['flat/javascript'],

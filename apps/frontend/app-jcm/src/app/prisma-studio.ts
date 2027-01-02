@@ -1,4 +1,5 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { StudioApi } from './studio-api';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -11,15 +12,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IamAuth } from '@fe/auth';
-import { ENVIRONMENT_TOKEN } from '@fe/tokens';
-import { createStudioBFFClient } from '@prisma/studio-core/data/bff';
 import { createPostgresAdapter } from '@prisma/studio-core/data/postgres-core';
 import { Studio } from '@prisma/studio-core/ui';
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { firstValueFrom, fromEvent, NEVER, takeUntil } from 'rxjs';
 
 @Component({
+  providers: [StudioApi],
   selector: 'app-prisma-studio',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -41,13 +40,10 @@ import { firstValueFrom, fromEvent, NEVER, takeUntil } from 'rxjs';
   `,
 })
 export class PrismaStudio {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(StudioApi);
   private readonly auth = inject(IamAuth);
   private readonly destroyRef = inject(DestroyRef);
   private readonly studio = viewChild.required<ElementRef<HTMLDivElement>>('studio');
-  private readonly prefix = (inject(ENVIRONMENT_TOKEN).API_BACKEND_PREFIX ?? 'api')
-    .replace(/^\/+|\/+$/g, '');
-  private readonly url = this.prefix ? `/${this.prefix}/studio` : '/studio';
   protected readonly stylesheet = 'assets/prisma-studio/index.css';
   protected readonly message = signal('Chargement de Prisma Studio…');
 
@@ -58,7 +54,7 @@ export class PrismaStudio {
         return;
       }
 
-      this.http.get(this.url).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      this.api.checkAccess().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => this.mountStudio(),
         error: (error: HttpErrorResponse) => {
           switch (error.status) {
@@ -86,32 +82,7 @@ export class PrismaStudio {
   }
 
   private mountStudio() {
-    const executor = createStudioBFFClient({
-      url: this.url,
-      fetch: async (_input, options) => {
-        const abortSignal = options?.signal;
-        abortSignal?.throwIfAborted();
-
-        try {
-          const response = await firstValueFrom(this.http.post(this.url, options?.body, {
-            headers: { 'Content-Type': 'application/json' },
-            observe: 'response',
-            responseType: 'text',
-          }).pipe(
-            takeUntil(abortSignal ? fromEvent(abortSignal, 'abort') : NEVER),
-            takeUntilDestroyed(this.destroyRef),
-          ));
-          return new Response(response.body, { status: response.status });
-        } catch (error) {
-          abortSignal?.throwIfAborted();
-          if (error instanceof HttpErrorResponse && error.status > 0) {
-            return new Response(`Prisma Studio HTTP ${error.status}`, { status: error.status });
-          }
-          throw error;
-        }
-      },
-    });
-    const adapter = createPostgresAdapter({ executor });
+    const adapter = createPostgresAdapter({ executor: this.api.executor() });
     const root = createRoot(this.studio().nativeElement);
     this.destroyRef.onDestroy(() => root.unmount());
     this.message.set('');

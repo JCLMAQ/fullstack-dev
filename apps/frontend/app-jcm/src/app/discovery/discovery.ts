@@ -1,3 +1,4 @@
+import { DiscoveryApi, type Overview } from './discovery-api';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,28 +6,15 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { ENVIRONMENT_TOKEN } from '@fe/tokens';
 import { AppStore } from '@fe/stores';
-import { firstValueFrom } from 'rxjs';
 import { Simulation } from './simulation';
 
-interface Company {
-  id: string;
-  name: string;
-  status: 'ACTIVE' | 'INVITED';
-  company: string;
-  admin: boolean;
-}
-interface Overview {
-  userId: string;
-  companies: Company[];
-}
-
 @Component({
+  providers: [DiscoveryApi],
   selector: 'app-discovery',
   imports: [RouterLink, MatButtonModule, MatIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,12 +22,8 @@ interface Overview {
   styleUrl: './discovery.scss',
 })
 export class Discovery {
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(DiscoveryApi);
   private readonly store = inject(AppStore);
-  private readonly prefix = (
-    inject(ENVIRONMENT_TOKEN).API_BACKEND_PREFIX ?? 'api'
-  ).replace(/^\/+|\/+$/g, '');
-  private readonly url = (this.prefix ? '/' + this.prefix : '') + '/discovery';
   readonly overview = signal<Overview | null>(null);
   readonly active = computed(
     () => this.overview()?.companies.filter((c) => c.status === 'ACTIVE') ?? [],
@@ -64,13 +48,11 @@ export class Discovery {
     this.message.set('');
     try {
       if (path) {
-        await firstValueFrom(this.http.post(this.url + '/' + path, body));
+        await this.api.execute(path, body);
         this.message.set(success);
         if (!path.endsWith('/invite')) await this.store['refreshUserData']();
       }
-      this.overview.set(
-        await firstValueFrom(this.http.get<Overview>(this.url)),
-      );
+      this.overview.set(await this.api.overview());
     } catch (e) {
       this.error.set(
         e instanceof HttpErrorResponse &&

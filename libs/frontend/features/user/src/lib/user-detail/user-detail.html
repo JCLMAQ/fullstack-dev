@@ -439,19 +439,19 @@
       <mat-divider [vertical]="true"></mat-divider>
       <!-- Selection Order Menu -->
       @if (this.store.selectedIds().length > 0) {
-        <button mat-icon-button [matMenuTriggerFor]="orderMenu" matTooltip="Ordre de navigation" [disabled]="!hasActiveSort()">
+        <button mat-icon-button [matMenuTriggerFor]="orderMenu" matTooltip="Ordre de navigation" [disabled]="!order.hasActiveSort()">
           <mat-icon>sort</mat-icon>
         </button>
         <mat-menu #orderMenu="matMenu">
-          <button mat-menu-item (click)="applySelectionOrder('selection')">
+          <button mat-menu-item (click)="order.apply('selection')">
             <mat-icon>touch_app</mat-icon>
             <span>Ordre de sélection</span>
           </button>
-          <button mat-menu-item (click)="applySelectionOrder('store')">
+          <button mat-menu-item (click)="order.apply('store')">
             <mat-icon>storage</mat-icon>
             <span>Ordre des enregistrements</span>
           </button>
-          <button mat-menu-item (click)="applySelectionOrder('sort')">
+          <button mat-menu-item (click)="order.apply('sort')">
             <mat-icon>sort_by_alpha</mat-icon>
             <span>Ordre du tri</span>
           </button>
@@ -478,7 +478,7 @@
       }
       <mat-divider [vertical]="true"></mat-divider>
       <!-- Utility Buttons -->
-      <button mat-icon-button matTooltip="Reset" (click)="reload()">
+      <button mat-icon-button matTooltip="Reset" (click)="reset()">
         <mat-icon>autorenew</mat-icon>
       </button>
       <button mat-icon-button matTooltip="Back to list" (click)="goBack()">
