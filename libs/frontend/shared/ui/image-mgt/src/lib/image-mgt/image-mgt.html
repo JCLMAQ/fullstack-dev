@@ -107,7 +107,7 @@
                 <mat-card-content>
                   <div class="stats-grid">
                     <div class="stat-item">
-                      <div class="mat-headline-3">{{ totalImages() }}</div>
+                      <div class="mat-headline-3">{{ page.total() }}</div>
                       <div class="mat-body-2 text-muted">{{ 'IMAGE_MANAGEMENT.TOTAL_IMAGES' | translate }}</div>
                     </div>
                     @if (selectedImages().length > 0) {
@@ -117,7 +117,7 @@
                       </div>
                     }
                     <div class="stat-item">
-                      <div class="mat-headline-3">{{ formatFileSize(totalSize()) }}</div>
+                      <div class="mat-headline-3">{{ formatFileSize(page.bytes()) }}</div>
                       <div class="mat-body-2 text-muted">{{ 'IMAGE_MANAGEMENT.TOTAL_SIZE' | translate }}</div>
                     </div>
                   </div>
@@ -127,7 +127,7 @@
 
             <!-- Galerie d'images -->
             <lib-image-gallery
-              [images]="displayedImages()"
+              [images]="page.visible()"
               [selectionMode]="selectionMode()"
               [showActions]="true"
               [loading]="loading()"
@@ -139,13 +139,13 @@
             </lib-image-gallery>
 
             <!-- Pagination -->
-            @if (!loading() && totalImages() > pageSize) {
+            @if (!loading() && page.total() > page.size()) {
               <mat-paginator
-                [length]="totalImages()"
-                [pageSize]="pageSize"
-                [pageSizeOptions]="pageSizeOptions"
-                [pageIndex]="currentPage"
-                (page)="onPageChange($event)"
+                [length]="page.total()"
+                [pageSize]="page.size()"
+                [pageSizeOptions]="page.options"
+                [pageIndex]="page.index()"
+                (page)="page.change($event)"
                 class="gallery-paginator">
               </mat-paginator>
             }

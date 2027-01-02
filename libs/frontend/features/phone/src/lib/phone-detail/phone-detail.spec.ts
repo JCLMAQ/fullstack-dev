@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ENVIRONMENT_TOKEN, IAM_AUTH_TOKEN, LOCALSTORAGE_CLEANER_TOKEN } from '@fe/tokens';
 import { By } from '@angular/platform-browser';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { provideRouter, Router, RouterLink } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -18,7 +19,7 @@ describe('PhoneDetail', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: ENVIRONMENT_TOKEN, useValue: { API_BACKEND_PREFIX: 'api' } },
-        provideRouter([]),
+        provideRouter([{ path: 'phone/:id', component: PhoneDetail }]),
         { provide: PhoneStore, useValue: { phoneEntities: () => [{ id: 8 }, { id: 3 }, { id: 21 }] } },
         provideTranslateService(),
         { provide: IAM_AUTH_TOKEN, useValue: {} },
@@ -33,31 +34,38 @@ describe('PhoneDetail', () => {
   });
 
   it('prefills the national number and country after loading a record', async () => {
-    component.isLoading.set(true);
-    fixture.detectChanges();
-    component.phoneState.update(state => ({
-      ...state, id: 1, countryIso: 'FR', countryCode: '+33', number: '0612345678',
-    }));
-    component.isLoading.set(false);
-    fixture.detectChanges();
-    await new Promise(resolve => setTimeout(resolve, 0));
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type="tel"]');
-    expect(input.value).toBe('06 12 34 56 78');
-    const prefix: HTMLInputElement = fixture.nativeElement.querySelector('.prefix-form-field input');
-    expect(prefix.value).toBe('+33');
+    const harness = await RouterTestingHarness.create();
+    const loaded = await harness.navigateByUrl('/phone/1', PhoneDetail);
+    expect(loaded.isLoading()).toBe(true);
+    TestBed.inject(HttpTestingController).expectOne('api/phones/1').flush({
+      id: 1,
+      userId: 'owner',
+      countryIso: 'FR',
+      countryCode: '+33',
+      number: '0612345678',
+    });
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(loaded.phoneState().number).toBe('0612345678');
+    expect(loaded.isLoading()).toBe(false);
+    const input = harness.routeNativeElement?.querySelector<HTMLInputElement>('input[type="tel"]');
+    expect(input?.value).toBe('06 12 34 56 78');
+    const prefix = harness.routeNativeElement?.querySelector<HTMLInputElement>('.prefix-form-field input');
+    expect(prefix?.value).toBe('+33');
   });
 
   it('keeps the original profile when browsing other phones', async () => {
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/?fromUser=first&mode=edit');
-    component.phoneState.update(state => ({ ...state, id: 3, userId: 'other' }));
+    component.phoneState.update((state) => ({ ...state, id: 3, userId: 'other' }));
     fixture.detectChanges();
-    const urls = fixture.debugElement.queryAll(By.directive(RouterLink))
-      .map(link => link.injector.get(RouterLink).urlTree?.toString());
+    const urls = fixture.debugElement
+      .queryAll(By.directive(RouterLink))
+      .map((link) => link.injector.get(RouterLink).urlTree?.toString());
     expect(urls).toEqual([
       '/users/detail/first?tab=phones&mode=edit',
       '/phones/detail/8?fromUser=first&mode=edit',
@@ -66,7 +74,7 @@ describe('PhoneDetail', () => {
   });
 
   it('returns to the personal profile or the phone owner for a direct visit', async () => {
-    component.phoneState.update(state => ({ ...state, id: 3, userId: 'owner' }));
+    component.phoneState.update((state) => ({ ...state, id: 3, userId: 'owner' }));
     fixture.detectChanges();
     const back = () => fixture.nativeElement.querySelector('a[mat-button]').getAttribute('href');
     expect(back()).toBe('/users/detail/owner?tab=phones&mode=view');
@@ -77,11 +85,12 @@ describe('PhoneDetail', () => {
 
   it('disables the arrows at the ends of the list in display order', () => {
     for (const [index, id] of [8, 3, 21].entries()) {
-      component.phoneState.update(state => ({ ...state, id }));
+      component.phoneState.update((state) => ({ ...state, id }));
       fixture.detectChanges();
       const buttons = fixture.nativeElement.querySelectorAll('nav button');
-      const links = fixture.debugElement.queryAll(By.directive(RouterLink))
-        .map(link => link.injector.get(RouterLink).urlTree?.toString());
+      const links = fixture.debugElement
+        .queryAll(By.directive(RouterLink))
+        .map((link) => link.injector.get(RouterLink).urlTree?.toString());
       expect(links).toEqual([
         [undefined, '/phones/detail/8', '/phones/detail/3'][index],
         ['/phones/detail/3', '/phones/detail/21', undefined][index],

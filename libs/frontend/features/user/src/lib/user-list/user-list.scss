@@ -385,3 +385,8 @@ tr.detail-row {
     }
   }
 }
+
+    :host ::ng-deep .mat-mdc-row:hover {
+      background-color: var(--mat-sys-secondary-container) !important;
+      cursor: pointer;
+    }

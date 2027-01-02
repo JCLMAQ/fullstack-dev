@@ -300,4 +300,25 @@ describe('Carousel', () => {
       expect.objectContaining({ ...customParams, take: 5, isPublic: true })
     );
   });
+
+  it('resets the current slide when a refresh shortens the list', async () => {
+    await render();
+    component.goToSlide(1);
+    imageService.getImages.mockResolvedValue([mockImages[0]]);
+    component.refresh();
+    await render();
+    expect(component.currentIndex()).toBe(0);
+    expect(component.currentImage()?.id).toBe('1');
+  });
+
+  it('keeps autoplay paused when manually navigating', async () => {
+    fixture.componentRef.setInput('config', {autoPlay: true, loop: true});
+    await render();
+    expect(component.isPlaying()).toBe(true);
+    component.toggleAutoPlay();
+    component.nextSlide();
+    await render();
+    expect(component.currentIndex()).toBe(1);
+    expect(component.isPlaying()).toBe(false);
+  });
 });

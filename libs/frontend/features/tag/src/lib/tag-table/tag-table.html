@@ -51,13 +51,13 @@
 						<button
 							mat-icon-button
 							type="button"
-							(click)="setAddColor(color.value)"
+							(click)="setColorField(addForm.color(), color.value)"
 							[attr.aria-label]="'Couleur ' + color.label"
 						>
 							<span class="color-swatch" [style.--tag-color]="color.value"></span>
 						</button>
 					}
-					<button mat-icon-button type="button" class="clear-color" (click)="clearAddColor()" aria-label="Sans couleur">
+					<button mat-icon-button type="button" class="clear-color" (click)="setColorField(addForm.color(), '')" aria-label="Sans couleur">
 						<mat-icon>block</mat-icon>
 					</button>
 				</div>
@@ -71,7 +71,7 @@
 						class="native-color-input"
 						type="color"
 						[value]="addForm.color().value() || defaultColor"
-						(input)="setAddColor($any($event.target).value)"
+						(input)="setColorField(addForm.color(), $any($event.target).value)"
 						aria-label="Choisir une couleur"
 					/>
 				</div>
@@ -118,7 +118,7 @@
 										<button
 											mat-icon-button
 											type="button"
-											(click)="setEditColor(color.value)"
+											(click)="setColorField(editForm.color(), color.value)"
 											[attr.aria-label]="'Couleur ' + color.label"
 										>
 											<span class="color-swatch" [style.--tag-color]="color.value"></span>
@@ -128,7 +128,7 @@
 										mat-icon-button
 										type="button"
 										class="clear-color"
-										(click)="clearEditColor()"
+										(click)="setColorField(editForm.color(), '')"
 										aria-label="Sans couleur"
 									>
 										<mat-icon>block</mat-icon>
@@ -144,7 +144,7 @@
 										class="native-color-input"
 										type="color"
 										[value]="editForm.color().value() || defaultColor"
-										(input)="setEditColor($any($event.target).value)"
+										(input)="setColorField(editForm.color(), $any($event.target).value)"
 										aria-label="Choisir une couleur"
 									/>
 								</div>

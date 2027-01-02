@@ -30,12 +30,6 @@ import { UserStore } from '../store/user-store';
   ],
   templateUrl: './user-list.html',
   styleUrl: './user-list.scss',
-  styles: [`
-    :host ::ng-deep .mat-mdc-row:hover {
-      background-color: var(--mat-sys-secondary-container) !important;
-      cursor: pointer;
-    }
-  `],
   providers: [{ provide: MatPaginatorIntl, useClass: DictionaryPaginatorIntl }]
 })
 export class UserList {
@@ -57,7 +51,6 @@ export class UserList {
       }
     });
 
-
     // Synchroniser la sélection triée avec la liste filtrée et triée
     effect(() => {
       const users = this.filteredUsers();
@@ -71,37 +64,27 @@ export class UserList {
   master = false; // true : button is disable
   owner = false; // true button is disable
 
-  // ViewChild pour tri et pagination
   protected readonly sort = viewChild(MatSort);
   protected readonly paginator = viewChild(MatPaginator);
   protected readonly sortState = computed(() => this.store.currentSort() || { active: '', direction: '' });
 
-  // Configuration de la table
   protected readonly displayedColumns: string[] = ['select', 'firstName', 'lastName', 'email', 'actions'];
   columnsToDisplay: string[] = ['select', 'numSeq','firstName', 'lastName', 'email'];
-  // columnsToDisplayWithExpand = [...this.columnsToDisplay, 'expand',  'tools'];
+
   columnsToDisplayWithExpand = [...this.columnsToDisplay,  'tools'];
   expandedElement!: UserWithRelations | null;
 
-  // Filtrage
   protected readonly filterValue = this.store.filterValue;
   protected readonly filteredUsers = this.store.sortedItems;
 
-  // Pagination
   protected readonly pageIndex = this.store.pageIndex;
   protected readonly pageSize = this.store.pageSize;
   protected readonly totalItems = this.store.totalCount;
 
-
-  // Actions
   protected refreshUsers(): void {
     this.store.reload();
   }
 
-  // Sélection
-  /**
-   * True si tous les utilisateurs paginés sont sélectionnés
-   */
   readonly isAllPaginatedSelected = computed(() => {
     const paginated = this.store.paginatedItems();
     return paginated.length > 0 && paginated.every(item => this.store.selection().isSelected(item));
@@ -113,7 +96,6 @@ export class UserList {
     return numSelected > 0 && numSelected < paginated.length;
   });
 
-// Selection Mgt
   protected toggleAll(): void {
     this.store.toggleAll();
   }
@@ -130,23 +112,14 @@ export class UserList {
     return this.store.selectedIds().length;
   }
 
-  // Méthodes d'actions sur les utilisateurs
-
-  /**
-   * Navigue vers le formulaire de détail d'un utilisateur.
-   * @param id - ID de l'utilisateur à afficher
-   * @param mode - Mode d'affichage (non utilisé - le mode est géré dans le composant de détail)
-   */
   navigateToDetail( id: string, mode: string ) { // Vers le formulaire de détail
-    // Définir l'utilisateur sélectionné avant de naviguer
+
     this.store.setSelectedId(id);
     console.log('Selected user ID set in store:', id, 'mode:', mode);
     this.store.initNavButton(id);
-    // Naviguer vers le détail avec le mode en query param
+
     this.router.navigate([this.routeToDetail, id], { queryParams: { mode } });
   }
-
-
 
   protected softDeleteUser(id: string): void {
     // TODO: Implémenter le soft delete via le store
@@ -163,7 +136,7 @@ export class UserList {
   protected applyFilter(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.store.updateFilter(value.trim());
-    // Reset à la première page
+
     this.store.setPage(0);
   }
 
@@ -171,7 +144,6 @@ export class UserList {
     this.store.setPagination(event.pageIndex, event.pageSize);
   }
 
-  // Keyboard management for multi-selection with shift key
   private isShiftPressed = false;
 
   @HostListener('window:keydown.shift')
@@ -204,21 +176,11 @@ export class UserList {
   }
 
   protected masterToggle(): void {
-    const paginatedUsers = this.store.paginatedItems();
-    const allSelected = paginatedUsers.length > 0 && paginatedUsers.every(user => this.store.selection().isSelected(user));
-    if (allSelected) {
-      paginatedUsers.forEach(user => {
-        if (this.store.selection().isSelected(user)) {
-          this.store.toggleSelection(user.id);
-        }
-      });
-    } else {
-      paginatedUsers.forEach(user => {
-        if (!this.store.selection().isSelected(user)) {
-          this.store.toggleSelection(user.id);
-        }
-      });
+    const allSelected = this.isAllPaginatedSelected();
+    for (const item of this.store.paginatedItems()) {
+      if (this.store.selection().isSelected(item) === allSelected) {
+        this.store.toggleSelection(item.id);
+      }
     }
   }
-
 }

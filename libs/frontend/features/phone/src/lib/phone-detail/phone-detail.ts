@@ -1,5 +1,5 @@
 import { JsonPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, resource } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormField, form, maxLength, minLength, required, schema } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
@@ -58,7 +58,7 @@ const phoneSchema = schema<PhoneFormModel>((f) => {
     MatButtonModule,
     MatProgressSpinnerModule,
     MatDividerModule,
-    PhoneInclude
+    PhoneInclude,
   ],
   templateUrl: './phone-detail.html',
   styleUrl: './phone-detail.scss',
@@ -69,12 +69,15 @@ export class PhoneDetail {
   private readonly route = inject(ActivatedRoute);
   private readonly phoneService = inject(PhoneService);
 
-  readonly phoneId = toSignal(
-    this.route.paramMap.pipe(map((params) => params.get('id'))),
-    { initialValue: null },
-  );
+  readonly phoneId = toSignal(this.route.paramMap.pipe(map((params) => params.get('id'))), { initialValue: null });
 
-  readonly phoneState = signal<PhoneFormModel>(this.createEmptyPhone());
+  private readonly record = resource({
+    params: () => this.phoneId() ?? undefined,
+    loader: ({ params }) => this.phoneService.getPhoneById(params),
+  });
+  readonly phoneState = linkedSignal(() =>
+    this.record.hasValue() ? this.mapPhoneToForm(this.record.value()) : this.createEmptyPhone(),
+  );
   private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
   protected readonly returnLink = computed(() => {
     const query = this.query();
@@ -93,16 +96,19 @@ export class PhoneDetail {
 
   readonly phoneTypeOptions = Object.values(PhoneType);
 
-  readonly isLoading = signal(false);
-  readonly loadError = signal<string | null>(null);
-  readonly submittedPhone = signal<PhoneFormModel | null>(null);
+  readonly isLoading = this.record.isLoading;
+  readonly loadError = computed(() => (this.record.error() ? 'Impossible de charger ce téléphone.' : null));
+  readonly submittedPhone = linkedSignal<string | null, PhoneFormModel | null>({
+    source: this.phoneId,
+    computation: () => null,
+  });
 
   readonly hasExistingId = computed(() => !!this.phoneState().id);
 
   protected readonly navigation = computed(() => {
     const phones = this.store.phoneEntities();
     const id = this.phoneState().id;
-    const index = phones.findIndex(phone => Number(phone.id) === id);
+    const index = phones.findIndex((phone) => Number(phone.id) === id);
     if (index < 0 || this.isLoading()) return null;
 
     return {
@@ -113,22 +119,6 @@ export class PhoneDetail {
     };
   });
 
-  constructor() {
-    effect(() => {
-      const id = this.phoneId();
-
-      this.submittedPhone.set(null);
-
-      if (!id) {
-        this.loadError.set(null);
-        this.phoneState.set(this.createEmptyPhone());
-        return;
-      }
-
-      void this.loadPhone(id);
-    });
-  }
-
   submit(): void {
     if (!this.phoneForm().valid()) {
       this.touchAllFields();
@@ -136,21 +126,6 @@ export class PhoneDetail {
     }
 
     this.submittedPhone.set(this.phoneState());
-  }
-
-  private async loadPhone(id: string): Promise<void> {
-    this.isLoading.set(true);
-    this.loadError.set(null);
-
-    try {
-      const phone = await this.phoneService.getPhoneById(id);
-      this.phoneState.set(this.mapPhoneToForm(phone));
-    } catch {
-      this.loadError.set('Impossible de charger ce téléphone.');
-      this.phoneState.set(this.createEmptyPhone());
-    } finally {
-      this.isLoading.set(false);
-    }
   }
 
   private touchAllFields(): void {

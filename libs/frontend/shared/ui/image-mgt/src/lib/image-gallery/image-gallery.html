@@ -18,7 +18,7 @@
 
           @if (selectionMode() && hasSelectedImages()) {
             <button
-              (click)="deselectAll()"
+              (click)="clearSelection()"
               class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
               <mat-icon class="mr-1">deselect</mat-icon>
@@ -44,7 +44,7 @@
             </button>
 
             <button
-              (click)="downloadSelected()"
+              (click)="actions.downloadSelected(selectedImages())"
               class="inline-flex items-center px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
             >
               <mat-icon class="mr-1">download</mat-icon>
@@ -150,11 +150,11 @@
                 <mat-icon>edit</mat-icon>
                 <span>{{ 'IMAGE_GALLERY.EDIT' | translate }}</span>
               </button>
-              <button mat-menu-item (click)="downloadImage(image)">
+              <button mat-menu-item (click)="actions.downloadImage(image)">
                 <mat-icon>download</mat-icon>
                 <span>{{ 'IMAGE_GALLERY.DOWNLOAD' | translate }}</span>
               </button>
-              <button mat-menu-item (click)="copyImageUrl(image)">
+              <button mat-menu-item (click)="actions.copyImageUrl(image)">
                 <mat-icon>link</mat-icon>
                 <span>{{ 'IMAGE_GALLERY.COPY_URL' | translate }}</span>
               </button>

@@ -13,3 +13,4 @@ export * from './lib/utilities/zod-utilities/zod-helper';
 
 export * from './lib/utilities/detail-navigation';
 export * from './lib/utilities/selection-order';
+export * from './lib/utilities/media-page';

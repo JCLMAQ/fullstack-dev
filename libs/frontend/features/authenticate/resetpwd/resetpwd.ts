@@ -1,6 +1,7 @@
+import { resetPasswordSchema, type ResetPasswordCredentials } from './reset-password.schema';
 import { ResetPasswordApi } from './reset-password-api';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { apply, form, FormField, schema, SchemaPath } from '@angular/forms/signals';
+import { form, FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
@@ -11,18 +12,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { IAM_AUTH_TOKEN } from '@fe/auth';
 import { MatFormFieldStatusDirective } from '@fe/directives';
-import { FieldError, PasswordMatch, PasswordStrength, passwordWithConfirmSchema } from '@fe/signalform-utilities';
+import { FieldError, PasswordMatch, PasswordStrength } from '@fe/signalform-utilities';
 import { TranslatePipe } from '@ngx-translate/core';
-
-interface ResetPasswordCredentials {
-  password: string;
-  confirmPassword: string;
-}
-
-const resetPasswordSchema = schema<ResetPasswordCredentials>((path: SchemaPath<ResetPasswordCredentials>) => {
-  apply(path, passwordWithConfirmSchema);
-});
-
 
 @Component({
   providers: [ResetPasswordApi],
@@ -172,8 +163,6 @@ export class Resetpwd implements OnInit {
   backhome(): void {
     this.router.navigate(['/auth/login']);
   }
-
-
 
   private showError(message: string): void {
     this.snackBar.open(message, 'Fermer', {

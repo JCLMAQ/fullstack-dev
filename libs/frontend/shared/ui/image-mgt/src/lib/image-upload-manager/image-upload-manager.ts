@@ -1,3 +1,4 @@
+import { formatFileSize } from '../image-size';
 import { DecimalPipe } from '@angular/common';
 import { Component, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -13,17 +14,10 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import type { Image } from '@db/prisma';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ImageService } from '../services/image.service';
-
-interface FileData {
-  file: File;
-  preview: string;
-  dimensions?: { width: number; height: number };
-  uploading?: boolean;
-  progress?: number;
-}
+import { ImageUpload, type FileData } from './image-upload';
 
 @Component({
+  providers: [ImageUpload],
   selector: 'lib-image-upload-manager',
   imports: [
     ReactiveFormsModule,
@@ -37,15 +31,15 @@ interface FileData {
     MatSlideToggleModule,
     MatProgressBarModule,
     DecimalPipe,
-    TranslatePipe
+    TranslatePipe,
   ],
   templateUrl: './image-upload-manager.html',
-  styleUrl: './image-upload-manager.scss'
+  styleUrl: './image-upload-manager.scss',
 })
 export class ImageUploadManagerComponent {
   private fb = inject(FormBuilder);
   private snackBar = inject(MatSnackBar);
-  private imageService = inject(ImageService);
+  private readonly queue = inject(ImageUpload);
 
   // Inputs
   multiple = input<boolean>(true);
@@ -64,10 +58,10 @@ export class ImageUploadManagerComponent {
   fileInput = viewChild<ElementRef>('fileInput');
 
   // State
-  selectedFiles = signal<FileData[]>([]);
-  isDragOver = signal<boolean>(false);
-  uploading = signal<boolean>(false);
-  overallProgress = signal<number>(0);
+  readonly selectedFiles = this.queue.selectedFiles;
+  readonly isDragOver = signal(false);
+  readonly uploading = this.queue.uploading;
+  readonly overallProgress = this.queue.overallProgress;
   tags = signal<string[]>([]);
 
   // Form
@@ -81,7 +75,7 @@ export class ImageUploadManagerComponent {
       isPublic: [false],
       postId: [''],
       profileUserId: [''],
-      orgId: ['']
+      orgId: [''],
     });
   }
 
@@ -117,87 +111,15 @@ export class ImageUploadManagerComponent {
     this.processFiles(files);
   }
 
-  private processFiles(files: File[]): void {
-    const validFiles = files.filter(file => this.validateFile(file));
-
-    if (validFiles.length !== files.length) {
-      const invalidCount = files.length - validFiles.length;
-      this.snackBar.open(
-        `${invalidCount} fichier(s) ignoré(s) (type ou taille non valide)`,
-        'Fermer',
-        { duration: 3000 }
-      );
-    }
-
-    validFiles.forEach(file => this.addFile(file));
+  private processFiles(files: File[]) {
+    this.queue.processFiles(files, this.maxFileSize(), this.multiple());
   }
-
-  private validateFile(file: File): boolean {
-    // Vérifier le type
-    if (!file.type.startsWith('image/')) {
-      return false;
-    }
-
-    // Vérifier la taille
-    if (file.size > this.maxFileSize()) {
-      return false;
-    }
-
-    return true;
+  removeFile(name: string) {
+    this.queue.removeFile(name);
   }
-
-  private addFile(file: File): void {
-    const reader = new FileReader();
-
-    reader.onload = (e) => {
-      const preview = e.target?.result as string;
-
-      // Obtenir les dimensions de l'image
-      const img = new Image();
-      img.onload = () => {
-        const fileData: FileData = {
-          file,
-          preview,
-          dimensions: { width: img.width, height: img.height },
-          uploading: false,
-          progress: 0
-        };
-
-        const currentFiles = this.selectedFiles();
-        if (!this.multiple() && currentFiles.length > 0) {
-          this.selectedFiles.set([fileData]);
-        } else {
-          this.selectedFiles.set([...currentFiles, fileData]);
-        }
-      };
-      img.src = preview;
-    };
-
-    reader.readAsDataURL(file);
+  clearFiles() {
+    this.queue.clearFiles();
   }
-
-  removeFile(fileName: string): void {
-    const currentFiles = this.selectedFiles();
-    const filteredFiles = currentFiles.filter(fileData => fileData.file.name !== fileName);
-    this.selectedFiles.set(filteredFiles);
-  }
-
-  clearFiles(): void {
-    this.selectedFiles.set([]);
-    this.overallProgress.set(0);
-  }
-
-  addTag(event: { value: string; chipInput: { clear(): void } }): void {
-    const value = event.value?.trim();
-    if (value) {
-      const currentTags = this.tags();
-      if (!currentTags.includes(value)) {
-        this.tags.set([...currentTags, value]);
-      }
-    }
-    event.chipInput.clear();
-  }
-
   addTagFromInput(input: HTMLInputElement): void {
     const value = input.value?.trim();
     if (value) {
@@ -211,99 +133,19 @@ export class ImageUploadManagerComponent {
 
   removeTag(tag: string): void {
     const currentTags = this.tags();
-    const filteredTags = currentTags.filter(t => t !== tag);
+    const filteredTags = currentTags.filter((t) => t !== tag);
     this.tags.set(filteredTags);
   }
 
-  async uploadFiles(): Promise<void> {
-    if (this.selectedFiles().length === 0 || this.uploading()) {
-      return;
-    }
-
-    this.uploading.set(true);
-    const uploadedImages: Image[] = [];
-    const totalFiles = this.selectedFiles().length;
-    let completedFiles = 0;
-
-    const formData = this.metadataForm.value;
-    const tags = this.tags();
-
-    try {
-      for (const fileData of this.selectedFiles()) {
-        // Marquer ce fichier comme en cours d'upload
-        fileData.uploading = true;
-        fileData.progress = 0;
-
-        const metadata = {
-          ...formData,
-          filename: fileData.file.name,
-          originalName: fileData.file.name,
-          mimeType: fileData.file.type,
-          fileSize: fileData.file.size,
-          width: fileData.dimensions?.width,
-          height: fileData.dimensions?.height,
-          tags: tags.length > 0 ? tags : undefined,
-          uploadedById: this.uploadedById() || 'anonymous'
-        };
-
-        try {
-          const uploadedImage = await this.imageService.uploadFile(fileData.file, metadata);
-
-          if (uploadedImage) {
-            uploadedImages.push(uploadedImage);
-            fileData.progress = 100;
-          }
-        } catch (error: any) {
-          console.error(`Erreur upload ${fileData.file.name}:`, error);
-
-          // Extraire le message d'erreur détaillé
-          let errorMessage = `Erreur lors de l'upload de ${fileData.file.name}`;
-          if (error?.error?.message) {
-            errorMessage += `: ${error.error.message}`;
-          } else if (error?.message) {
-            errorMessage += `: ${error.message}`;
-          } else if (error?.status) {
-            errorMessage += ` (Status: ${error.status})`;
-          }
-
-          console.error('Détails de l\'erreur:', {
-            status: error?.status,
-            statusText: error?.statusText,
-            message: error?.error?.message || error?.message,
-            error: error?.error,
-            fullError: error
-          });
-
-          this.snackBar.open(
-            errorMessage,
-            'Fermer',
-            { duration: 5000 }
-          );
-        }
-
-        completedFiles++;
-        const progress = (completedFiles / totalFiles) * 100;
-        this.overallProgress.set(progress);
-        this.uploadProgress.emit(progress);
-      }
-
-      if (uploadedImages.length > 0) {
-        this.filesUploaded.emit(uploadedImages);
-        this.snackBar.open(
-          `${uploadedImages.length} image(s) uploadée(s) avec succès`,
-          'Fermer',
-          { duration: 3000 }
-        );
-
-        // Nettoyer après succès
-        this.clearFiles();
-        this.resetForm();
-      }
-
-    } finally {
-      this.uploading.set(false);
-      this.overallProgress.set(0);
-    }
+  async uploadFiles() {
+    const images = await this.queue.upload(this.metadataForm.value, this.tags(), this.uploadedById(), (progress) =>
+      this.uploadProgress.emit(progress),
+    );
+    if (!images.length) return;
+    this.filesUploaded.emit(images);
+    this.snackBar.open(`${images.length} image(s) uploadée(s) avec succès`, 'Fermer', { duration: 3000 });
+    this.clearFiles();
+    this.resetForm();
   }
 
   cancel(): void {
@@ -315,16 +157,10 @@ export class ImageUploadManagerComponent {
   private resetForm(): void {
     this.metadataForm.reset({
       storageType: 'local',
-      isPublic: false
+      isPublic: false,
     });
     this.tags.set([]);
   }
 
-  formatFileSize(bytes: number): string {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  }
+  readonly formatFileSize = formatFileSize;
 }

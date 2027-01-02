@@ -36,12 +36,6 @@ import { TodoSubList } from '../todo-sub-list/todo-sub-list';
   ],
   templateUrl: './todo-list.html',
   styleUrl: './todo-list.scss',
-  styles: [`
-    :host ::ng-deep .mat-mdc-row:hover {
-      background-color: var(--mat-sys-secondary-container) !important;
-      cursor: pointer;
-    }
-  `],
   providers: [{ provide: MatPaginatorIntl, useClass: DictionaryPaginatorIntl }]
 })
 export class TodoList {
@@ -66,18 +60,15 @@ export class TodoList {
   owner = false; // true button is disable;
   admin = false; // true button is enable
 
-  // ViewChild pour tri et pagination
   protected readonly sort = viewChild(MatSort);
   protected readonly paginator = viewChild(MatPaginator);
   protected readonly sortState = computed(() => this._store.currentSort() || { active: '', direction: '' });
 
-  // Configuration de la table
   protected readonly displayedColumns: string[] = ['select', 'order', 'numSeq', 'title', 'state', 'actions'];
   columnsToDisplay: string[] = ['select', 'order', 'numSeq', 'title', 'state'];
   columnsToDisplayWithExpand = [...this.columnsToDisplay, 'tools'];
   expandedElement: TodoWithRelations | null = null;
 
-  // Filtrage
   protected readonly filterValue = this._store.filterValue;
   protected readonly showSubTodos = signal(false);
   protected readonly visibleItems = computed(() => {
@@ -91,25 +82,16 @@ export class TodoList {
   });
   protected readonly totalVisibleItems = computed(() => this.visibleItems().length);
 
-  // Pagination
   protected readonly pageIndex = this._store.pageIndex;
   protected readonly pageSize = this._store.pageSize;
 
 // Available actions on the list of todos
-  // todos$ = this.store.todosValue;
-  // todosStatus$ = this.store.todosStatus;
-  // todosError$ = this.store.todosError;
-  // todosIsLoading$ = this.store.todosIsLoading;
-  // todosIds$ = this.store.todosIds;
-  // todosEntityMap$ = this.store.todosEntityMap;
-  // todosEntities$ = this.store.todosEntities;
 
-// Méthodes d'actions sur les todos
   navigateToDetail(id: string, mode: string): void {
-    // Définir l'utilisateur sélectionné avant de naviguer
+
     this._store.setSelectedId(id);
     this._store.initNavButton(id);
-    // Naviguer vers le détail avec le mode en query param
+
     this._router.navigate([this.routeToDetail, id], { queryParams: { mode } });
   }
 
@@ -140,17 +122,10 @@ export class TodoList {
     this._store.reload();
   }
 
-  /**
-   * Navigue vers le formulaire de détail d'un todo.
-   * @param id - ID du todo à afficher
-   * @param mode - Mode d'affichage
-   */
-
   protected onPageChange(event: { pageIndex: number; pageSize: number }): void {
     this._store.setPagination(event.pageIndex, event.pageSize);
   }
 
-  // Keyboard management for multi-selection with shift key
   private isShiftPressed = false;
 
   @HostListener('window:keydown.shift')
@@ -163,12 +138,10 @@ export class TodoList {
     this.isShiftPressed = false;
   }
 
-
-// Filter and sort management
   protected applyFilter(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this._store.updateFilter(value.trim());
-    // Reset à la première page
+
     this._store.setPage(0);
   }
 
@@ -186,9 +159,6 @@ export class TodoList {
     this._store.setPage(0);
   }
 
-  /**
-   * True si tous les utilisateurs paginés sont sélectionnés
-   */
   readonly isAllPaginatedSelected = computed(() => {
     const paginated = this.paginatedItems();
     return paginated.length > 0 && paginated.every(item => this._store.selection().isSelected(item));
@@ -216,21 +186,11 @@ export class TodoList {
   }
 
   protected masterToggle(): void {
-    const paginatedItems = this.paginatedItems();
-    const allSelected = paginatedItems.length > 0 && paginatedItems.every(item => this._store.selection().isSelected(item));
-    if (allSelected) {
-      paginatedItems.forEach(item => {
-        if (this._store.selection().isSelected(item)) {
-          this._store.toggleSelection(item.id);
-        }
-      });
-    } else {
-      paginatedItems.forEach(item => {
-        if (!this._store.selection().isSelected(item)) {
-          this._store.toggleSelection(item.id);
-        }
-      });
+    const allSelected = this.isAllPaginatedSelected();
+    for (const item of this.paginatedItems()) {
+      if (this._store.selection().isSelected(item) === allSelected) {
+        this._store.toggleSelection(item.id);
+      }
     }
   }
 }
-

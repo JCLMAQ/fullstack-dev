@@ -16,7 +16,7 @@ describe('PhoneNumber', () => {
   let component: PhoneNumberInput;
   let fixture: ComponentFixture<PhoneNumberInput>;
 
-  let phoneNumberUtil: PhoneNumberUtil;
+
   const geoIpServiceMock = {
     geoIpLookup: jest.fn().mockReturnValue(of({} as GeoData))
   };
@@ -28,6 +28,7 @@ describe('PhoneNumber', () => {
   };
 
   beforeEach(async () => {
+    geoIpServiceMock.geoIpLookup.mockReturnValue(of({} as GeoData));
     await TestBed.configureTestingModule({
       imports: [PhoneNumberInput],
       providers: [
@@ -35,11 +36,14 @@ describe('PhoneNumber', () => {
         { provide: GeoIpService, useValue: geoIpServiceMock },
         { provide: TranslateService, useValue: translateServiceMock }
       ]
+    }).overrideComponent(PhoneNumberInput, {
+      remove: { providers: [GeoIpService] },
+      add: { providers: [{ provide: GeoIpService, useValue: geoIpServiceMock }] },
     }).compileComponents();
 
     fixture = TestBed.createComponent(PhoneNumberInput);
     component = fixture.componentInstance;
-    phoneNumberUtil = PhoneNumberUtil.getInstance();
+
     fixture.detectChanges();
   });
 
@@ -102,7 +106,7 @@ describe('PhoneNumber', () => {
     component.ngOnInit();
     const phoneNumber = '+34678906543';
     const phoneNumberUtil = PhoneNumberUtil.getInstance();
-    const parsed = phoneNumberUtil.parse(phoneNumber);
+    expect(phoneNumberUtil.parse(phoneNumber)).toBeDefined();
     const country: Country = {
       emojiFlag: '🇪🇸',
       name: 'Spain (España)',
@@ -156,7 +160,7 @@ describe('PhoneNumber', () => {
 
     it('should call setInitialTelValue', () => {
       const setInitialTelValueSpy = jest.spyOn(
-        component as any,
+        component.countries as any,
         'setInitialTelValue'
       );
       component.ngOnInit();
@@ -190,7 +194,7 @@ describe('PhoneNumber', () => {
 
   describe('fetchCountryData', () => {
     beforeEach(() => {
-      (component as any).countryDataService = {
+      (component.countries as any).countryDataService = {
         processCountries: jest
           .fn()
           .mockReturnValue([
@@ -201,11 +205,11 @@ describe('PhoneNumber', () => {
     });
 
     it('should fetch and set country data', () => {
-      component['fetchCountryData']();
+      component.countries['fetchCountryData']();
       expect(
-        (component as any).countryDataService.processCountries
+        (component.countries as any).countryDataService.processCountries
       ).toHaveBeenCalledWith(
-        (component as any).countryCodeData,
+        (component.countries as any).countryCodeData,
         component.enablePlaceholder(),
         component.includeDialCode(),
         component.visibleCountries(),
@@ -236,15 +240,15 @@ describe('PhoneNumber', () => {
         { name: 'Spain', iso2: 'es', dialCode: '34' } as Country,
         { name: 'United States', iso2: 'us', dialCode: '1' } as Country
       ];
-      jest.spyOn(component as any, 'setAutoSelectedCountry');
-      (component as any).geoIpService = geoIpServiceMock;
+      jest.spyOn(component.countries as any, 'setAutoSelectedCountry');
+
     });
 
     it('should set prefix when country is found', () => {
       const mockGeoData = { country_code: 'ES' } as GeoData;
       geoIpServiceMock.geoIpLookup.mockReturnValue(of(mockGeoData));
 
-      component['geoIpLookup']();
+      component.countries['geoIpLookup']();
 
       expect(component.selectedPrefix()?.iso2).toBe('es');
       expect(component.isLoading()).toBe(false);
@@ -254,33 +258,34 @@ describe('PhoneNumber', () => {
       const mockGeoData = { country_code: 'XX' } as GeoData;
       geoIpServiceMock.geoIpLookup.mockReturnValue(of(mockGeoData));
 
-      component['geoIpLookup']();
+      component.countries['geoIpLookup']();
 
-      expect(component['setAutoSelectedCountry']).toHaveBeenCalled();
+      expect(component.countries['setAutoSelectedCountry']).toHaveBeenCalled();
       expect(component.isLoading()).toBe(false);
     });
 
-    it('should call setAutoSelectedCountry on error', () => {
+    it('finishes loading with the first available country after a GeoIP error', () => {
       const errorObservable = new Subject<GeoData>();
       geoIpServiceMock.geoIpLookup.mockReturnValue(
         errorObservable.asObservable()
       );
 
-      component['geoIpLookup']();
+      component.countries['geoIpLookup']();
 
       errorObservable.error(new Error('Network error'));
 
-      expect(component['setAutoSelectedCountry']).toHaveBeenCalled();
-      expect(component.isLoading()).toBe(true);
+      expect(component.countries['setAutoSelectedCountry']).toHaveBeenCalled();
+      expect(component.selectedPrefix()?.iso2).toBe('es');
+      expect(component.isLoading()).toBe(false);
     });
 
     it('should handle null country_code', () => {
       const mockGeoData = { country_code: null } as unknown as GeoData;
       geoIpServiceMock.geoIpLookup.mockReturnValue(of(mockGeoData));
 
-      component['geoIpLookup']();
+      component.countries['geoIpLookup']();
 
-      expect(component['setAutoSelectedCountry']).toHaveBeenCalled();
+      expect(component.countries['setAutoSelectedCountry']).toHaveBeenCalled();
       expect(component.isLoading()).toBe(false);
     });
 
@@ -288,9 +293,9 @@ describe('PhoneNumber', () => {
       const mockGeoData = {} as unknown as GeoData;
       geoIpServiceMock.geoIpLookup.mockReturnValue(of(mockGeoData));
 
-      component['geoIpLookup']();
+      component.countries['geoIpLookup']();
 
-      expect(component['setAutoSelectedCountry']).toHaveBeenCalled();
+      expect(component.countries['setAutoSelectedCountry']).toHaveBeenCalled();
       expect(component.isLoading()).toBe(false);
     });
   });
@@ -367,8 +372,8 @@ describe('PhoneNumber', () => {
           priority: 0
         } as Country
       ];
-      jest.spyOn(component as any, 'geoIpLookup');
-      jest.spyOn(component as any, 'setAutoSelectedCountry');
+      jest.spyOn(component.countries as any, 'geoIpLookup');
+      jest.spyOn(component.countries as any, 'setAutoSelectedCountry');
     });
 
     it('should call geoIpLookup when autoIpLookup and autoSelectCountry are true and no initial value', () => {
@@ -385,8 +390,8 @@ describe('PhoneNumber', () => {
         writable: true
       });
 
-      component['setInitialTelValue']();
-      expect(component['geoIpLookup']).toHaveBeenCalled();
+      component.countries['setInitialTelValue']();
+      expect(component.countries['geoIpLookup']).toHaveBeenCalled();
     });
 
     it('should call setAutoSelectedCountry when autoSelectCountry is true but autoIpLookup is false', () => {
@@ -403,8 +408,8 @@ describe('PhoneNumber', () => {
         writable: true
       });
 
-      component['setInitialTelValue']();
-      expect(component['setAutoSelectedCountry']).toHaveBeenCalled();
+      component.countries['setInitialTelValue']();
+      expect(component.countries['setAutoSelectedCountry']).toHaveBeenCalled();
       expect(component.isLoading()).toBe(false);
     });
 
@@ -418,7 +423,7 @@ describe('PhoneNumber', () => {
         writable: true
       });
 
-      component['setInitialTelValue']();
+      component.countries['setInitialTelValue']();
       expect(component.isLoading()).toBe(false);
     });
 
@@ -428,7 +433,7 @@ describe('PhoneNumber', () => {
         writable: true
       });
 
-      component['setInitialTelValue']();
+      component.countries['setInitialTelValue']();
 
       expect(component.selectedPrefix()?.dialCode).toBe('34');
       expect(component.isLoading()).toBe(false);
@@ -440,7 +445,7 @@ describe('PhoneNumber', () => {
         writable: true
       });
 
-      component['setInitialTelValue']();
+      component.countries['setInitialTelValue']();
 
       expect(component.phoneNumber()).toBe('invalid-number');
       expect(component.isLoading()).toBe(false);
@@ -462,7 +467,7 @@ describe('PhoneNumber', () => {
         writable: true
       });
 
-      component['setAutoSelectedCountry']();
+      component.countries['setAutoSelectedCountry']();
       expect(component.selectedPrefix()?.iso2).toBe('us');
     });
 
@@ -472,7 +477,7 @@ describe('PhoneNumber', () => {
         writable: true
       });
 
-      component['setAutoSelectedCountry']();
+      component.countries['setAutoSelectedCountry']();
       expect(component.selectedPrefix()?.iso2).toBe('es');
     });
 
@@ -486,13 +491,13 @@ describe('PhoneNumber', () => {
         { name: 'France', iso2: 'fr', dialCode: '33' } as Country
       ];
 
-      component['setAutoSelectedCountry']();
+      component.countries['setAutoSelectedCountry']();
       expect(component.selectedPrefix()?.iso2).toBe('us');
     });
 
     it('should handle empty allCountries array', () => {
       component.allCountries = [];
-      component['setAutoSelectedCountry']();
+      component.countries['setAutoSelectedCountry']();
       expect(component.selectedPrefix()).toBeNull();
     });
   });
@@ -523,7 +528,7 @@ describe('PhoneNumber', () => {
         getPreferredDomesticCarrierCode: jest.fn().mockReturnValue(''),
         hasPreferredDomesticCarrierCode: jest.fn().mockReturnValue(false)
       };
-      jest.spyOn(component as any, 'adjustCursorPosition').mockReturnValue(10);
+      jest.spyOn(component.formatting as any, 'adjustCursorPosition').mockReturnValue(10);
       jest.useFakeTimers();
     });
 
@@ -532,7 +537,7 @@ describe('PhoneNumber', () => {
     });
 
     it('should set cursor position after timeout', () => {
-      component['setCursorPosition'](
+      component.formatting['setCursorPosition'](
         mockInputElement,
         5,
         mockParsedNumber,
@@ -549,7 +554,7 @@ describe('PhoneNumber', () => {
         writable: true
       });
 
-      component['setCursorPosition'](
+      component.formatting['setCursorPosition'](
         mockInputElement,
         5,
         mockParsedNumber,
@@ -558,14 +563,14 @@ describe('PhoneNumber', () => {
 
       jest.advanceTimersByTime(1);
       expect(mockInputElement.setSelectionRange).not.toHaveBeenCalled();
-      expect(component['adjustCursorPosition']).not.toHaveBeenCalled();
+      expect(component.formatting['adjustCursorPosition']).not.toHaveBeenCalled();
     });
   });
 
   describe('adjustCursorPosition', () => {
     beforeEach(() => {
       jest
-        .spyOn(component as any, 'countSpacesBeforePosition')
+        .spyOn(component.formatting as any, 'countSpacesBeforePosition')
         .mockImplementation((...args: any[]) => {
           const [value, position] = args as [string, number];
           return value
@@ -576,7 +581,7 @@ describe('PhoneNumber', () => {
     });
 
     it('should return new value length when original position is at end', () => {
-      const result = component['adjustCursorPosition'](
+      const result = component.formatting['adjustCursorPosition'](
         5,
         '12345',
         '123 456 789'
@@ -585,34 +590,34 @@ describe('PhoneNumber', () => {
     });
 
     it('should adjust cursor position based on space count difference', () => {
-      const result = component['adjustCursorPosition'](3, '123456', '123 456');
+      const result = component.formatting['adjustCursorPosition'](3, '123456', '123 456');
       expect(result).toBe(3); // Position 3 in '123456' maps to position 3 in '123 456' (before the space)
     });
 
     it('should ensure cursor position is within bounds', () => {
-      const result = component['adjustCursorPosition'](-5, '123', '123456');
+      const result = component.formatting['adjustCursorPosition'](-5, '123', '123456');
       expect(result).toBe(0);
     });
 
     it('should not exceed new value length', () => {
-      const result = component['adjustCursorPosition'](10, '123456789', '123');
+      const result = component.formatting['adjustCursorPosition'](10, '123456789', '123');
       expect(result).toBe(3);
     });
   });
 
   describe('countSpacesBeforePosition', () => {
     it('should count spaces before position', () => {
-      const result = component['countSpacesBeforePosition']('12 34 56', 5);
+      const result = component.formatting['countSpacesBeforePosition']('12 34 56', 5);
       expect(result).toBe(1); // Only one space before position 5 ('12 34')
     });
 
     it('should return 0 when no spaces', () => {
-      const result = component['countSpacesBeforePosition']('123456', 3);
+      const result = component.formatting['countSpacesBeforePosition']('123456', 3);
       expect(result).toBe(0);
     });
 
     it('should handle position at start', () => {
-      const result = component['countSpacesBeforePosition'](' 123', 0);
+      const result = component.formatting['countSpacesBeforePosition'](' 123', 0);
       expect(result).toBe(0);
     });
   });
@@ -624,12 +629,12 @@ describe('PhoneNumber', () => {
         number: '1234567890'
       });
       jest
-        .spyOn(component as any, 'isCurrentNumberValidAndFormatted')
+        .spyOn(component.lengthPolicy as any, 'isCurrentNumberValidAndFormatted')
         .mockReturnValue(false);
       jest
-        .spyOn(component as any, 'calculateFormattingBuffer')
+        .spyOn(component.lengthPolicy as any, 'calculateFormattingBuffer')
         .mockReturnValue(4);
-      jest.spyOn(component as any, 'calculateSafetyMargin').mockReturnValue(2);
+      jest.spyOn(component.lengthPolicy as any, 'calculateSafetyMargin').mockReturnValue(2);
       Object.defineProperty(component, 'includeDialCode', {
         value: jest.fn().mockReturnValue(false),
         writable: true
@@ -647,7 +652,7 @@ describe('PhoneNumber', () => {
 
     it('should return extended length for valid formatted numbers', () => {
       jest
-        .spyOn(component as any, 'isCurrentNumberValidAndFormatted')
+        .spyOn(component.lengthPolicy as any, 'isCurrentNumberValidAndFormatted')
         .mockReturnValue(true);
       const result = component.getMaxInputLength('us');
       expect(result).toBeGreaterThan(15);
@@ -655,7 +660,7 @@ describe('PhoneNumber', () => {
 
     it('should return restricted length for invalid numbers', () => {
       jest
-        .spyOn(component as any, 'isCurrentNumberValidAndFormatted')
+        .spyOn(component.lengthPolicy as any, 'isCurrentNumberValidAndFormatted')
         .mockReturnValue(false);
       const result = component.getMaxInputLength('us');
       expect(result).toBeLessThan(20);
@@ -677,7 +682,7 @@ describe('PhoneNumber', () => {
 
     it('should handle errors gracefully', () => {
       jest
-        .spyOn(component as any, 'isCurrentNumberValidAndFormatted')
+        .spyOn(component.lengthPolicy as any, 'isCurrentNumberValidAndFormatted')
         .mockImplementation(() => {
           throw new Error('Test error');
         });
@@ -700,17 +705,17 @@ describe('PhoneNumber', () => {
     });
 
     it('should return false for short values', () => {
-      const result = component['isCurrentNumberValidAndFormatted']('12', 'us');
+      const result = component.lengthPolicy['isCurrentNumberValidAndFormatted']('12', 'us');
       expect(result).toBe(false);
     });
 
     it('should return false for empty values', () => {
-      const result = component['isCurrentNumberValidAndFormatted']('', 'us');
+      const result = component.lengthPolicy['isCurrentNumberValidAndFormatted']('', 'us');
       expect(result).toBe(false);
     });
 
     it('should return false for invalid numbers', () => {
-      const result = component['isCurrentNumberValidAndFormatted'](
+      const result = component.lengthPolicy['isCurrentNumberValidAndFormatted'](
         'invalid',
         'us'
       );
@@ -731,7 +736,7 @@ describe('PhoneNumber', () => {
     });
 
     it('should return base margin for international format', () => {
-      const result = component['calculateSafetyMargin']();
+      const result = component.lengthPolicy['calculateSafetyMargin']();
       expect(result).toBe(2); // 1 base + 1 for international
     });
 
@@ -741,7 +746,7 @@ describe('PhoneNumber', () => {
         writable: true
       });
 
-      const result = component['calculateSafetyMargin']();
+      const result = component.lengthPolicy['calculateSafetyMargin']();
       expect(result).toBe(3); // 1 base + 1 for includeDialCode + 1 for international
     });
 
@@ -751,7 +756,7 @@ describe('PhoneNumber', () => {
         writable: true
       });
 
-      const result = component['calculateSafetyMargin']();
+      const result = component.lengthPolicy['calculateSafetyMargin']();
       expect(result).toBe(3); // 1 base + 2 for RFC3966
     });
 
@@ -761,19 +766,19 @@ describe('PhoneNumber', () => {
         writable: true
       });
 
-      const result = component['calculateSafetyMargin']();
+      const result = component.lengthPolicy['calculateSafetyMargin']();
       expect(result).toBe(1); // 1 base + 0 for E164
     });
   });
 
   describe('calculateFormattingBuffer', () => {
     it('should calculate formatting buffer based on example numbers', () => {
-      const result = component['calculateFormattingBuffer']('us', 10);
+      const result = component.lengthPolicy['calculateFormattingBuffer']('us');
       expect(result).toBeGreaterThanOrEqual(0);
     });
 
     it('should return default buffer when no examples available', () => {
-      const result = component['calculateFormattingBuffer']('xx', 10);
+      const result = component.lengthPolicy['calculateFormattingBuffer']('xx');
       expect(result).toBe(4); // Default fallback
     });
 
@@ -784,7 +789,7 @@ describe('PhoneNumber', () => {
         throw new Error('PhoneNumberUtil error');
       });
 
-      const result = component['calculateFormattingBuffer']('us', 10);
+      const result = component.lengthPolicy['calculateFormattingBuffer']('us');
       expect(result).toBe(4); // Fallback value from outer catch block
 
       // Restore original implementation
@@ -805,7 +810,7 @@ describe('PhoneNumber', () => {
 
     it('should handle empty allCountries array', () => {
       component.allCountries = [];
-      component['setAutoSelectedCountry']();
+      component.countries['setAutoSelectedCountry']();
       expect(component.selectedPrefix()).toBeNull();
     });
 
@@ -815,7 +820,7 @@ describe('PhoneNumber', () => {
         writable: true
       });
 
-      expect(() => component['setInitialTelValue']()).not.toThrow();
+      expect(() => component.countries['setInitialTelValue']()).not.toThrow();
       expect(component.isLoading()).toBe(false);
     });
   });

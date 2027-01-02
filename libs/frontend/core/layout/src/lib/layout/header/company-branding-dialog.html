@@ -1,0 +1,83 @@
+<h2 mat-dialog-title>Identité visuelle · {{ company.name }}</h2>
+<mat-dialog-content>
+  <label
+    >Logo
+    <input
+      type="file"
+      accept="image/png,image/jpeg,image/webp"
+      #file
+      [disabled]="saving() || reading()"
+      (change)="choose(file.files?.item(0)); file.value = ''"
+    />
+  </label>
+  <small>PNG, JPEG ou WebP · 1 Mo maximum</small>
+  @if (logo(); as src) {
+    <img [src]="src" alt="Aperçu du logo" />
+    <button mat-button [disabled]="saving()" (click)="logo.set(null)">
+      Retirer le logo
+    </button>
+  }
+  <label
+    >Thème de l’entreprise
+    <select #color [disabled]="saving()" (change)="pick(color.value)">
+      <option value="" [selected]="!theme()">
+        Préférences de chaque membre
+      </option>
+      @for (preset of themes.definedThemes; track preset.id) {
+        <option
+          [value]="preset.id"
+          [selected]="theme()?.color === preset.id"
+        >
+          {{ 'theme.presets.' + preset.id | translate }}
+        </option>
+      }
+      @if (theme()?.color === 'easy') {
+        <option value="easy" selected>Palette personnalisée</option>
+      }
+    </select>
+  </label>
+  <button
+    mat-button
+    [disabled]="saving()"
+    (click)="theme.set(themes.colorsFor('easy'))"
+  >
+    Copier mes palettes personnalisées
+  </button>
+  @if (theme(); as colors) {
+    @for (mode of modes; track mode) {
+      <div
+        [style.background]="colors[mode].primary"
+        [style.color]="colors[mode].primaryLight"
+      >
+        <strong>{{
+          mode === 'light' ? 'Mode clair' : 'Mode sombre'
+        }}</strong>
+        @for (key of keys; track key) {
+          <label>
+            {{ key === 'primary' ? 'Fond du bandeau' : 'Texte du bandeau' }}
+            <input
+              type="color"
+              #picker
+              [disabled]="saving()"
+              [value]="rgb(colors[mode][key])"
+              (input)="customize(mode, key, picker.value)"
+            />
+          </label>
+        }
+      </div>
+    }
+  }
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button mat-button mat-dialog-close [disabled]="saving()">Annuler</button>
+  <button
+    mat-flat-button
+    [disabled]="saving() || reading()"
+    (click)="save()"
+  >
+    Enregistrer
+  </button>
+</mat-dialog-actions>

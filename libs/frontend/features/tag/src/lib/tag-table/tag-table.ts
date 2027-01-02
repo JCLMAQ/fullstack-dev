@@ -1,6 +1,5 @@
-
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
-import { form, FormField, min, required, schema, validate } from '@angular/forms/signals';
+import { form, FormField } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -14,47 +13,12 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TagCategories } from '@db/prisma';
 import { ConfirmDialogService } from '@fe/messages';
 import { FieldError } from '@fe/signalform-utilities';
-import type { CreateTagDto, TagListItem, UpdateTagDto } from '../models/tag.models';
+import type { CreateTagDto, TagListItem } from '../models/tag.models';
 import { TagService } from '../services/tag-service';
 import { TagStore } from '../store/tag-store';
 import { TagSubtableDialog } from '../tag-subtable-dialog/tag-subtable-dialog';
 
-type TagFormData = {
-  name: string;
-  tagCategoriesId: number | null;
-  position: number;
-  color: string;
-};
-
-const COLOR_PALETTE: ReadonlyArray<{ label: string; value: string }> = [
-  { label: 'Rouge', value: '#ef4444' },
-  { label: 'Orange', value: '#f97316' },
-  { label: 'Ambre', value: '#f59e0b' },
-  { label: 'Vert', value: '#22c55e' },
-  { label: 'Sarcelle', value: '#14b8a6' },
-  { label: 'Bleu', value: '#3b82f6' },
-  { label: 'Indigo', value: '#6366f1' },
-  { label: 'Violet', value: '#8b5cf6' },
-  { label: 'Rose', value: '#ec4899' },
-  { label: 'Ardoise', value: '#64748b' },
-];
-
-const tagSchema = schema<TagFormData>((path) => {
-  required(path.name);
-  required(path.tagCategoriesId);
-  min(path.position, 0);
-  validate(path.color, (field) => {
-    const value = field.value().trim();
-    if (!value) return null;
-    const isValid = /^#[0-9a-fA-F]{6}$/.test(value);
-    return isValid ? null : { kind: 'pattern', message: 'Format attendu: #RRGGBB' };
-  });
-});
-
-const searchSchema = schema<{ search: string }>(() => {
-  // La recherche accepte toute chaîne, y compris une valeur vide.
-});
-
+import { emptyTag, type TagFormData, COLOR_PALETTE, tagSchema, searchSchema, tagPayload} from './tag.schema';
 @Component({
   selector: 'lib-tag-table',
   imports: [
@@ -93,20 +57,14 @@ export class TagTable {
   protected readonly categories = computed<TagCategories[]>(() => this.categoriesResource.value() ?? []);
 
   protected readonly displayedColumns = computed(() => [
-    'name',
-    'color',
-    'category',
-    'position',
-    'subTagCount',
-    'usageCount',
-    'actions',
+    'name', 'color', 'category', 'position', 'subTagCount', 'usageCount', 'actions',
   ]);
 
   protected readonly editingId = signal<number | null>(null);
   protected readonly addingNew = signal(false);
 
-  protected readonly editState = signal<TagFormData>({ name: '', tagCategoriesId: null, position: 0, color: '' });
-  protected readonly addState = signal<TagFormData>({ name: '', tagCategoriesId: null, position: 0, color: '' });
+  protected readonly editState = signal<TagFormData>(emptyTag());
+  protected readonly addState = signal<TagFormData>(emptyTag());
   protected readonly editForm = form(this.editState, tagSchema);
   protected readonly addForm = form(this.addState, tagSchema);
 
@@ -122,9 +80,7 @@ export class TagTable {
   protected readonly pageSize = this.store.pageSize;
 
   constructor() {
-    effect(() => {
-      this.store.setMainTagId(this.mainTagId());
-    });
+    effect(() => this.store.setMainTagId(this.mainTagId()));
 
     effect((onCleanup) => {
       const { search } = this.searchState();
@@ -150,12 +106,12 @@ export class TagTable {
 
   protected startAdd(): void {
     this.addingNew.set(true);
-    this.addState.set({ name: '', tagCategoriesId: null, position: 0, color: '' });
+    this.addState.set(emptyTag());
   }
 
   protected cancelAdd(): void {
     this.addingNew.set(false);
-    this.addState.set({ name: '', tagCategoriesId: null, position: 0, color: '' });
+    this.addState.set(emptyTag());
   }
 
   protected saveAdd(): void {
@@ -164,15 +120,8 @@ export class TagTable {
       return;
     }
 
-    const formValue = this.addState();
     const payload: CreateTagDto = {
-      name: formValue.name.trim(),
-      tagCategoriesId: Number(formValue.tagCategoriesId),
-      position: Number(formValue.position ?? 0),
-      color: this.normalizeColor(formValue.color),
-      mainTagId: this.mainTagId(),
-      published: true,
-      isPublic: true,
+      ...tagPayload(this.addState(), this.mainTagId()), published: true, isPublic: true,
     };
 
     this.store.createTag(payload);
@@ -191,7 +140,7 @@ export class TagTable {
 
   protected cancelEdit(): void {
     this.editingId.set(null);
-    this.editState.set({ name: '', tagCategoriesId: null, position: 0, color: '' });
+    this.editState.set(emptyTag());
   }
 
   protected saveEdit(tag: TagListItem): void {
@@ -200,14 +149,7 @@ export class TagTable {
       return;
     }
 
-    const formValue = this.editState();
-    const payload: UpdateTagDto = {
-      name: formValue.name.trim(),
-      tagCategoriesId: Number(formValue.tagCategoriesId),
-      position: Number(formValue.position ?? 0),
-      color: this.normalizeColor(formValue.color),
-      mainTagId: this.mainTagId(),
-    };
+    const payload = tagPayload(this.editState(), this.mainTagId());
 
     this.store.updateTag({ id: tag.id, payload });
     this.cancelEdit();
@@ -247,32 +189,10 @@ export class TagTable {
     this.searchState.set({ search: '' });
   }
 
-  protected setAddColor(value: string): void {
-    this.setColorField(this.addForm.color(), value);
-  }
-
-  protected clearAddColor(): void {
-    this.setColorField(this.addForm.color(), '');
-  }
-
-  protected setEditColor(value: string): void {
-    this.setColorField(this.editForm.color(), value);
-  }
-
-  protected clearEditColor(): void {
-    this.setColorField(this.editForm.color(), '');
-  }
-
-  private setColorField(field: ReturnType<typeof this.addForm.color>, value: string): void {
+  protected setColorField(field: ReturnType<typeof this.addForm.color>, value: string): void {
     field.value.set(value);
     field.markAsDirty();
     field.markAsTouched();
   }
 
-  private normalizeColor(value: string | null | undefined): string | null {
-    if (!value) return null;
-    const trimmed = value.trim();
-    if (!trimmed) return null;
-    return trimmed.toLowerCase();
-  }
 }

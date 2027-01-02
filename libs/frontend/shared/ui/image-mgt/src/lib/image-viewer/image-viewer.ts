@@ -1,3 +1,4 @@
+import { formatFileSize } from '../image-size';
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
@@ -31,177 +32,7 @@ export interface ImageViewerData {
     DatePipe,
     TranslatePipe
   ],
-  template: `
-    <div class="image-viewer">
-      <!-- Header avec actions -->
-      <div class="viewer-header" mat-dialog-title>
-        <div class="image-title">
-          <h2>{{ currentImage().originalName }}</h2>
-          <p class="image-details">
-            {{ formatFileSize(currentImage().fileSize) }}
-            @if (currentImage().width && currentImage().height) {
-              <span>
-                • {{ currentImage().width }}x{{ currentImage().height }}
-              </span>
-            }
-            @if (currentImage().mimeType) {
-              <span>
-                • {{ currentImage().mimeType }}
-              </span>
-            }
-          </p>
-        </div>
-
-        <div class="viewer-actions">
-          <!-- Navigation si plusieurs images -->
-          @if (hasMultipleImages()) {
-            <div class="navigation">
-              <button mat-icon-button
-                      (click)="previousImage()"
-                      [disabled]="currentIndex() === 0"
-                      matTooltip="{{ 'IMAGE_VIEWER.PREVIOUS' | translate }}">
-                <mat-icon>chevron_left</mat-icon>
-              </button>
-              <span class="image-counter">{{ currentIndex() + 1 }} / {{ totalImages() }}</span>
-              <button mat-icon-button
-                      (click)="nextImage()"
-                      [disabled]="currentIndex() === totalImages() - 1"
-                      matTooltip="{{ 'IMAGE_VIEWER.NEXT' | translate }}">
-                <mat-icon>chevron_right</mat-icon>
-              </button>
-            </div>
-          }
-
-          <!-- Actions sur l'image -->
-          <button mat-icon-button
-                  (click)="downloadImage()"
-                  matTooltip="{{ 'IMAGE_VIEWER.DOWNLOAD' | translate }}">
-            <mat-icon>download</mat-icon>
-          </button>
-
-          <button mat-icon-button
-                  (click)="copyImageUrl()"
-                  matTooltip="{{ 'IMAGE_VIEWER.COPY_URL' | translate }}">
-            <mat-icon>link</mat-icon>
-          </button>
-
-          <button mat-icon-button
-                  (click)="toggleZoom()"
-                  matTooltip="{{ isZoomed() ? ('IMAGE_VIEWER.ZOOM_OUT' | translate) : ('IMAGE_VIEWER.ZOOM_IN' | translate) }}">
-            <mat-icon>{{ isZoomed() ? 'zoom_out' : 'zoom_in' }}</mat-icon>
-          </button>
-
-          <button mat-icon-button
-                  (click)="deleteImage()"
-                  color="warn"
-                  matTooltip="{{ 'IMAGE_VIEWER.DELETE' | translate }}">
-            <mat-icon>delete</mat-icon>
-          </button>
-
-          <button mat-icon-button
-                  (click)="closeDialog()"
-                  matTooltip="{{ 'IMAGE_VIEWER.CLOSE' | translate }}">
-            <mat-icon>close</mat-icon>
-          </button>
-        </div>
-      </div>
-
-      <!-- Contenu de l'image -->
-      <div class="viewer-content" mat-dialog-content>
-        <div class="image-container"
-             [class.zoomed]="isZoomed()"
-             (click)="toggleZoom()"
-             (keyup.enter)="toggleZoom()"
-             (keyup.space)="toggleZoom()"
-             tabindex="0"
-             role="button"
-             [attr.aria-label]="isZoomed() ? ('IMAGE_VIEWER.ZOOM_OUT' | translate) : ('IMAGE_VIEWER.ZOOM_IN' | translate)">
-
-          <!-- Chargement -->
-          @if (imageLoading()) {
-            <div class="loading-overlay">
-              <mat-progress-spinner diameter="50"></mat-progress-spinner>
-            </div>
-          }
-
-          <!-- Image principale -->
-          <img
-            [src]="getImageUrl(currentImage())"
-            [alt]="currentImage().altText || currentImage().originalName"
-            class="main-image"
-            [class.zoomed]="isZoomed()"
-            (load)="onImageLoad()"
-            (error)="onImageError($event)"
-            (click)="$event.stopPropagation()"
-            (keyup.enter)="$event.stopPropagation()"
-            (keyup.space)="$event.stopPropagation()"
-            tabindex="0"
-          />
-        </div>
-      </div>
-
-      <!-- Footer avec métadonnées -->
-      <div class="viewer-footer" mat-dialog-actions>
-        <div class="image-metadata">
-                    <!-- Description -->
-          @if (currentImage().description) {
-            <div class="metadata-item">
-              <strong>{{ 'IMAGE_VIEWER.DESCRIPTION' | translate }}:</strong>
-              {{ currentImage().description }}
-            </div>
-          }
-
-          <!-- Texte alternatif -->
-          @if (currentImage().altText) {
-            <div class="metadata-item">
-              <strong>{{ 'IMAGE_VIEWER.ALT_TEXT' | translate }}:</strong>
-              {{ currentImage().altText }}
-            </div>
-          }
-
-          <!-- Tags -->
-          @if ((currentImage().tags?.length ?? 0) > 0) {
-            <div class="metadata-item">
-              <strong>{{ 'IMAGE_VIEWER.TAGS' | translate }}:</strong>
-              <div class="tags-container">
-                <mat-chip-set>
-                  @for (tag of currentImage().tags ?? []; track $index) {
-                    @if (tag !== null) { <mat-chip>{{ tag }}</mat-chip> }
-                  }
-                </mat-chip-set>
-              </div>
-            </div>
-          }
-
-          <!-- Dates -->
-          <div class="metadata-dates">
-            <div class="metadata-item">
-              <strong>{{ 'IMAGE_VIEWER.UPLOADED' | translate }}:</strong>
-              <span>{{ formatDate(currentImage().createdAt) }}</span>
-            </div>
-                        <div class="date-info">
-              <strong>{{ 'IMAGE_VIEWER.CREATED_AT' | translate }}:</strong>
-              {{ currentImage().createdAt | date : 'medium' }}
-            </div>
-            @if (currentImage().updatedAt !== currentImage().createdAt) {
-              <div class="metadata-item">
-                <strong>{{ 'IMAGE_VIEWER.UPDATED_AT' | translate }}:</strong>
-                {{ currentImage().updatedAt | date : 'medium' }}
-              </div>
-            }
-          </div>
-
-          <!-- Statut -->
-          <div class="metadata-item">
-            <strong>{{ 'IMAGE_VIEWER.STATUS' | translate }}:</strong>
-            <span [class]="currentImage().isPublic ? 'public' : 'private'">
-              {{ currentImage().isPublic ? ('IMAGE_VIEWER.PUBLIC' | translate) : ('IMAGE_VIEWER.PRIVATE' | translate) }}
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-  `,
+  templateUrl: './image-viewer.html',
   styleUrl: './image-viewer.scss'
 })
 export class ImageViewerComponent {
@@ -343,13 +174,7 @@ export class ImageViewerComponent {
     imgElement.src = '/assets/images/placeholder.png';
   }
 
-  formatFileSize(bytes: number): string {
-    if (bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  }
+  readonly formatFileSize = formatFileSize;
 
   formatDate(date: Date | string): string {
     const dateObj = typeof date === 'string' ? new Date(date) : date;

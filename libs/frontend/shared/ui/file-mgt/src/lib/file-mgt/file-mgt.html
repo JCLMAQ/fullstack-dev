@@ -111,7 +111,7 @@
                 <mat-card-content>
                   <div class="stats-grid">
                     <div class="stat-item">
-                      <div class="mat-headline-3">{{ totalFiles() }}</div>
+                      <div class="mat-headline-3">{{ page.total() }}</div>
                       <div class="mat-body-2 text-muted">{{ 'FILE_MANAGEMENT.TOTAL_FILES' | translate }}</div>
                     </div>
                     @if (selectedFiles().length > 0) {
@@ -120,7 +120,7 @@
                         <div class="mat-body-2 text-muted">{{ 'FILE_MANAGEMENT.SELECTED' | translate }}</div>
                       </div>
                       <div class="stat-item">
-                        <div class="mat-headline-3">{{ formatFileSize(totalSize()) }}</div>
+                        <div class="mat-headline-3">{{ formatFileSize(page.bytes()) }}</div>
                         <div class="mat-body-2 text-muted">{{ 'FILE_MANAGEMENT.TOTAL_SIZE' | translate }}</div>
                       </div>
                     }
@@ -138,16 +138,16 @@
                     <span>{{ 'FILE_MANAGEMENT.LOADING' | translate }}</span>
                   </div>
                 }
-                @if (!loading() && displayedFiles().length === 0) {
+                @if (!loading() && page.visible().length === 0) {
                   <div class="empty-state">
                     <mat-icon>folder_open</mat-icon>
                     <h3>{{ 'FILE_MANAGEMENT.NO_FILES' | translate }}</h3>
                     <p>{{ 'FILE_MANAGEMENT.NO_FILES_DESC' | translate }}</p>
                   </div>
                 }
-                @if (!loading() && displayedFiles().length > 0) {
+                @if (!loading() && page.visible().length > 0) {
                   <div class="files-grid" [class.list-view]="viewMode === 'list'">
-                    @for (file of displayedFiles(); track file.id) {
+                    @for (file of page.visible(); track file.id) {
                       <mat-card class="file-card" [class.selected]="selectedFiles().includes(file)">
                         <mat-card-header>
                           <mat-icon mat-card-avatar>{{ fileService.getMimeTypeIcon(file.mimeType) }}</mat-icon>
@@ -165,7 +165,7 @@
                                 <mat-icon>more_vert</mat-icon>
                               </button>
                               <mat-menu #fileMenu="matMenu">
-                                <button mat-menu-item (click)="downloadFile(file)">
+                                <button mat-menu-item (click)="transfers.downloadFile(file)">
                                   <mat-icon>download</mat-icon>
                                   <span>{{ 'FILE_MANAGEMENT.DOWNLOAD' | translate }}</span>
                                 </button>
@@ -209,13 +209,13 @@
             </mat-card>
 
             <!-- Pagination -->
-            @if (!loading() && totalFiles() > pageSize) {
+            @if (!loading() && page.total() > page.size()) {
               <mat-paginator
-                [length]="totalFiles()"
-                [pageSize]="pageSize"
-                [pageSizeOptions]="pageSizeOptions"
-                [pageIndex]="currentPage"
-                (page)="onPageChange($event)"
+                [length]="page.total()"
+                [pageSize]="page.size()"
+                [pageSizeOptions]="page.options"
+                [pageIndex]="page.index()"
+                (page)="page.change($event)"
                 class="gallery-paginator">
               </mat-paginator>
             }

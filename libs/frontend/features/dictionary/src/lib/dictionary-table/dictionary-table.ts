@@ -1,12 +1,5 @@
 import { CommonModule } from '@angular/common';
-import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    effect,
-    inject,
-    signal
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, linkedSignal, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -16,35 +9,21 @@ import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/materi
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { form, FormField, required, schema } from '@angular/forms/signals';
+import { form, FormField } from '@angular/forms/signals';
 import { MatSortModule, Sort } from '@angular/material/sort';
 import { DictionaryPaginatorIntl } from '@fe/material';
 import { ConfirmDialogService } from '@fe/messages';
 import { TranslateService } from '@ngx-translate/core';
-import {
-    DictioEntryType,
-    type CreateWordDto,
-    type Language,
-    type Translation,
-    type UpdateWordDto,
-    type Word,
-    TranslationApiService,
-    WordApiService,
-} from '@fe/dictionary-data-access';
+import type { Word, Translation } from '@fe/dictionary-data-access';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { of, switchMap, timer, map } from 'rxjs';
+import { searchSchema } from './word.schema';
+import { DictionaryEditor } from './dictionary-editor';
 
 export interface WordWithTranslations {
   word: Word;
   translationsByLanguage: Map<number, Translation>;
 }
-
-const wordSchema = schema<CreateWordDto>((f) => {
-  required(f.slug);
-  required(f.type);
-});
-
-const searchSchema = schema<{ search: string }>(() => {
-  // La recherche accepte toute chaîne, y compris une valeur vide.
-});
 
 @Component({
   selector: 'lib-dictionary-table',
@@ -65,48 +44,34 @@ const searchSchema = schema<{ search: string }>(() => {
     FormField,
     MatDialogModule,
   ],
-  providers: [{ provide: MatPaginatorIntl, useClass: DictionaryPaginatorIntl }],
+  providers: [DictionaryEditor, { provide: MatPaginatorIntl, useClass: DictionaryPaginatorIntl }],
 })
 export class DictionaryTable {
   private readonly confirmDialog = inject(ConfirmDialogService);
-  private readonly wordApiService = inject(WordApiService);
-  private readonly translationApiService = inject(TranslationApiService);
   private readonly translate = inject(TranslateService);
 
-  // State signals
-  readonly words = signal<Word[]>([]);
-  readonly translations = signal<Translation[]>([]);
-  readonly languages = signal<Language[]>([]);
-  readonly searchFilter = signal<string>('');
-  readonly editingRowId = signal<number | null>(null);
-  readonly addingNewRow = signal<boolean>(false);
-  readonly translationEditState = signal<Record<number, string>>({});
-  readonly newTranslationState = signal<Record<number, string>>({});
-  readonly pageIndex = signal<number>(0);
-  readonly pageSize = signal<number>(10);
-
-  // Forms
-  readonly editState = signal<CreateWordDto>({ slug: '', type: DictioEntryType.WORD });
-  readonly editForm = form(this.editState, wordSchema);
-  readonly addState = signal<CreateWordDto>({ slug: '', type: DictioEntryType.WORD });
-  readonly addForm = form(this.addState, wordSchema);
+  readonly editor = inject(DictionaryEditor);
+  readonly words = this.editor.words;
+  readonly translations = this.editor.translations;
+  readonly languages = this.editor.languages;
+  readonly pageSize = signal(10);
   readonly searchState = signal<{ search: string }>({ search: '' });
   readonly searchForm = form(this.searchState, searchSchema);
 
-  // Type context for template
   element!: WordWithTranslations;
+  protected readonly dictionary = this.editor.dictionary;
+  private readonly search = toSignal(
+    toObservable(this.searchState).pipe(
+      switchMap(({ search }) => (search ? timer(300).pipe(map(() => search)) : of(''))),
+    ),
+    { initialValue: '' },
+  );
+  readonly searchFilter = linkedSignal(this.search);
+  readonly pageIndex = linkedSignal({ source: this.searchFilter, computation: () => 0 });
 
-  protected readonly dictionary = this.wordApiService.tableResource();
-
-  // Computed properties
   readonly displayedColumns = computed(() => {
     const langColumns = this.languages().map((l) => l.code.toLowerCase());
     return ['id', 'slug', 'type', ...langColumns, 'actions'];
-  });
-
-  readonly hasAtLeastOneTranslation = computed(() => {
-    const translations = this.newTranslationState();
-    return Object.values(translations).some((t) => t && t.trim().length > 0);
   });
 
   readonly wordsWithTranslations = computed(() => {
@@ -116,7 +81,7 @@ export class DictionaryTable {
       row.set(translation.languageId, translation);
       index.set(translation.wordId, row);
     }
-    return this.words().map(word => ({
+    return this.words().map((word) => ({
       word,
       translationsByLanguage: index.get(word.id) ?? new Map<number, Translation>(),
     }));
@@ -128,125 +93,15 @@ export class DictionaryTable {
       if (!filter) return true;
       const matchSlug = item.word.slug?.toLowerCase().includes(filter);
       const matchType = item.word.type?.toLowerCase().includes(filter);
-      const matchTranslations = Array.from(item.translationsByLanguage.values()).some(
-        (t) => t.text?.toLowerCase().includes(filter)
+      const matchTranslations = Array.from(item.translationsByLanguage.values()).some((t) =>
+        t.text?.toLowerCase().includes(filter),
       );
       return matchSlug || matchType || matchTranslations;
     });
   });
 
-  constructor() {
-    effect(() => {
-      if (!this.dictionary.hasValue()) return;
-      const { words, translations, languages } = this.dictionary.value();
-      this.words.set(words);
-      this.translations.set(translations);
-      this.languages.set(languages);
-    });
-
-    // Sync search state to filter
-    effect((onCleanup) => {
-      const { search } = this.searchState();
-
-      if (!search) {
-        this.searchFilter.set(search);
-        this.pageIndex.set(0);
-        return;
-      }
-
-      const timer = setTimeout(() => {
-        this.searchFilter.set(search);
-        this.pageIndex.set(0);
-      }, 300);
-
-      onCleanup(() => clearTimeout(timer));
-    });
-  }
-
   onClearSearch(): void {
     this.searchState.set({ search: '' });
-  }
-
-  onEdit(word: Word): void {
-    this.editingRowId.set(word.id);
-    this.editState.set({
-      slug: word.slug,
-      type: word.type,
-    });
-
-    const translations = this.translations().filter((t) => t.wordId === word.id);
-    const transState: Record<number, string> = {};
-    this.languages().forEach((lang) => {
-      const t = translations.find((tr) => tr.languageId === lang.id);
-      transState[lang.id] = t?.text || '';
-    });
-    this.translationEditState.set(transState);
-  }
-
-  onCancelEdit(): void {
-    this.editingRowId.set(null);
-    this.editState.set({ slug: '', type: DictioEntryType.WORD });
-    this.translationEditState.set({});
-  }
-
-  onSaveEdit(word: Word): void {
-    if (!this.editForm().valid()) return;
-
-    const formValue = this.editState();
-    const dto: UpdateWordDto = {
-      slug: formValue.slug,
-      type: formValue.type,
-    };
-
-    this.wordApiService.update(word.id, dto).subscribe(
-      (updatedWord) => {
-        const wordIndex = this.words().findIndex((w) => w.id === word.id);
-        if (wordIndex !== -1) {
-          const updated = [...this.words()];
-          updated[wordIndex] = updatedWord;
-          this.words.set(updated);
-        }
-        this.editingRowId.set(null);
-        this.editState.set({ slug: '', type: DictioEntryType.WORD });
-        this.translationEditState.set({});
-      },
-      (error) => {
-        console.error('Error updating word:', error);
-      }
-    );
-
-    // Save Translations
-    const transState = this.translationEditState();
-    const currentTranslations = this.translations().filter(
-      (t) => t.wordId === word.id
-    );
-
-    this.languages().forEach((lang) => {
-      const newText = transState[lang.id];
-      const existingTrans = currentTranslations.find(
-        (t) => t.languageId === lang.id
-      );
-
-      if (existingTrans) {
-        if (newText !== existingTrans.text) {
-          this.translationApiService
-            .update(existingTrans.id, {
-              text: newText,
-              languageId: lang.id,
-              wordId: word.id,
-            })
-            .subscribe((updated) => {
-              this.translations.update((ts) =>
-                ts.map((t) => (t.id === updated.id ? updated : t))
-              );
-            });
-        }
-      } else if (newText) {
-        this.translationApiService
-          .create({ text: newText, languageId: lang.id, wordId: word.id })
-          .subscribe((created) => this.translations.update((ts) => [...ts, created]));
-      }
-    });
   }
 
   onDelete(id: number, slug: string): void {
@@ -259,20 +114,8 @@ export class DictionaryTable {
         confirmColor: 'warn',
       })
       .subscribe((result) => {
-      if (result) {
-        this.wordApiService.delete(id).subscribe(
-          () => {
-            this.words.set(this.words().filter((w) => w.id !== id));
-            this.translations.set(
-              this.translations().filter((t) => t.wordId !== id)
-            );
-          },
-          (error) => {
-            console.error('Error deleting word:', error);
-          }
-        );
-      }
-    });
+        if (result) this.editor.delete(id);
+      });
   }
 
   onVirtualDelete(id: number, slug: string): void {
@@ -291,66 +134,7 @@ export class DictionaryTable {
       });
   }
 
-  onAdd(): void {
-    this.addingNewRow.set(true);
-    this.addState.set({ slug: '', type: DictioEntryType.WORD });
-    this.newTranslationState.set({});
-  }
-
-  onCancelAdd(): void {
-    this.addingNewRow.set(false);
-    this.addState.set({ slug: '', type: DictioEntryType.WORD });
-    this.newTranslationState.set({});
-  }
-
-  onSaveAdd(): void {
-    if (!this.addForm().valid() || !this.hasAtLeastOneTranslation()) return;
-
-    const formValue = this.addState();
-    const dto: CreateWordDto = {
-      slug: formValue.slug,
-      type: formValue.type,
-    };
-
-    this.wordApiService.create(dto).subscribe(
-      (newWord) => {
-        this.words.set([...this.words(), newWord]);
-
-        // Save translations for the new word
-        const transState = this.newTranslationState();
-        this.languages().forEach((lang) => {
-          const text = transState[lang.id];
-          if (text) {
-            this.translationApiService
-              .create({ text, languageId: lang.id, wordId: newWord.id })
-              .subscribe((created) =>
-                this.translations.update((ts) => [...ts, created])
-              );
-          }
-        });
-
-        this.addingNewRow.set(false);
-        this.addState.set({ slug: '', type: DictioEntryType.WORD });
-        this.newTranslationState.set({});
-      },
-      (error) => {
-        console.error('Error creating word:', error);
-      }
-    );
-  }
-
-  isEditing(word: Word): boolean {
-    return this.editingRowId() === word.id;
-  }
-
-  isAddingNew(): boolean {
-    return this.addingNewRow();
-  }
-
-  getTranslationText(
-    item: WordWithTranslations | undefined,
-    languageId: number
-  ): string {
+  getTranslationText(item: WordWithTranslations | undefined, languageId: number): string {
     return item?.translationsByLanguage?.get(languageId)?.text ?? '—';
   }
 
@@ -359,40 +143,13 @@ export class DictionaryTable {
     this.pageSize.set(event.pageSize);
   }
 
-  getSlugControl() {
-    return this.editForm.slug;
-  }
-
-  getTypeControl() {
-    return this.editForm.type;
-  }
-
-  updateTranslation(languageId: number, text: string): void {
-    this.translationEditState.update((state) => ({
-      ...state,
-      [languageId]: text,
-    }));
-  }
-
-  updateNewTranslation(languageId: number, text: string): void {
-    this.newTranslationState.update((state) => ({
-      ...state,
-      [languageId]: text,
-    }));
-  }
-
-  // Sorting functionality can be added here in the future
-  // 1. Add state for sorting
   protected readonly sortState = signal<Sort>({ active: 'id', direction: 'asc' });
 
-  // 2. Implement the method called by the template
   protected onSortChange(sort: Sort) {
     this.sortState.set(sort);
   }
 
-  // 3. Create a computed signal to sort the data
   protected readonly sortedWords = computed(() => {
-    // Use your existing filteredWords signal as the source
     const words = this.filteredWords();
     const { active, direction } = this.sortState();
 
@@ -400,40 +157,21 @@ export class DictionaryTable {
       return words;
     }
 
-    const isAsc = direction === 'asc';
-
+    const lang = this.languages().find((l) => l.code.toLowerCase() === active);
+    const value = (row: WordWithTranslations) => {
+      if (active === 'id' || active === 'slug' || active === 'type') return row.word[active] ?? '';
+      return lang ? this.getTranslationText(row, lang.id) : '';
+    };
     return [...words].sort((a, b) => {
-      switch (active) {
-        case 'id':
-          return this.compare(a.word?.id, b.word?.id, isAsc);
-        case 'slug':
-          return this.compare(a.word?.slug, b.word?.slug, isAsc);
-        case 'type':
-          return this.compare(a.word?.type, b.word?.type, isAsc);
-        default: {
-          // Handle dynamic language columns (active is the language code)
-          const lang = this.languages().find(l => l.code.toLowerCase() === active);
-          if (lang) {
-            // Use your existing getTranslationText method
-            const valA = this.getTranslationText(a, lang.id);
-            const valB = this.getTranslationText(b, lang.id);
-            return this.compare(valA, valB, isAsc);
-          }
-          return 0;
-        }
-      }
+      const left = value(a),
+        right = value(b);
+      return (left === right ? 0 : left < right ? -1 : 1) * (direction === 'asc' ? 1 : -1);
     });
   });
 
-  // 4. Update your existing paginatedWords to use sortedWords() instead of filteredWords()
   protected readonly paginatedWords = computed(() => {
     const words = this.sortedWords(); // Changed from filteredWords()
     const startIndex = this.pageIndex() * this.pageSize();
     return words.slice(startIndex, startIndex + this.pageSize());
   });
-
-  // 5. Helper method for comparison
-  private compare(a: number | string | undefined, b: number | string | undefined, isAsc: boolean) {
-    return (a ?? '' < (b ?? '') ? -1 : 1) * (isAsc ? 1 : -1);
-  }
 }
